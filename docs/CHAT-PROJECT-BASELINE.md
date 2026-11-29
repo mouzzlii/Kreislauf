@@ -109,14 +109,17 @@ Eigenständige App zur Erstellung und Verwaltung vieler Produktinserate; eigene 
 **Abgrenzung:** CHRONOS (Fotoarchiv) ist nicht dasselbe Projekt wie KRONOS 01.
 
 **Dokumentierter Stand**
-- Lokaler Fotoarchiv-Prototyp, Milestone 0.5.
-- Desktop- und Android-Anwendung arbeiten getrennt und lokal; keine Synchronisierung.
-- Read-only-Scan, SHA-256-Duplikate, EXIF-/Metadaten, lokale Vorschaubilder, vorsichtige Ähnlichkeitskandidaten, Tages-Zeitleiste und heuristische Ereignisvorschläge.
-- Originalfotos werden nicht verändert oder gelöscht.
+- Lokaler Fotoarchiv-Prototyp, Milestone 0.5. Desktop- und Android-Anwendung arbeiten getrennt und lokal; keine Synchronisierung.
+- Read-only-Scan, SHA-256-Duplikate, EXIF-/Metadaten, lokale Vorschaubilder, vorsichtige Ähnlichkeitskandidaten, Tages-Zeitleiste und heuristische Ereignisvorschläge. Originalfotos werden nicht verändert oder gelöscht.
 - Lokale API ist nur für Loopback vorgesehen; keine Authentifizierung/TLS für Mehrbenutzerbetrieb.
-- Desktop-Backup enthält Indexdaten und Vorschaubilder, keine Originalfotos. main verwendet weiterhin das unverschlüsselte Legacy-ZIP-Format. Draft-PR [#62](https://github.com/mouzzlii/CHRONOS/pull/62) ergänzt optionale AES-256-GCM-Backups, Restore-Härtung (Windows-Gerätenamen, nachgestellte Punkte/Leerzeichen und normalisierte Pfadkollisionen) sowie eine Fail-closed-Sperre an fünf Windows-Backup-/Restore-Einstiegspunkten. Aktueller PR-Head `dbbd9cddf548be29385187cca1c846948439d849` (zusätzlich unveränderliche GitHub-Action-Pins; keine Änderung der Laufzeitlogik). CI-Runs [46032122163](https://github.com/mouzzlii/CHRONOS/actions/runs/46032122163) und [46032132987](https://github.com/mouzzlii/CHRONOS/actions/runs/46032132987) endeten für alle vier Jobs (Python 3.11/3.12/3.13 und Windows-Gate) vor dem ersten Schritt (`steps=[]`); keine Tests wurden ausgeführt und kein Codefehler ist damit belegt. Explizite Windows-DACL-Erstellung und Read-back-Verifikation fehlen weiterhin; Windows-Backup/Restore bleibt gesperrt. Kein erfolgreicher Testnachweis für den aktuellen Head.
-- Python-CI und Android-/Robolectric-Prüfungen sind in der Statusdokumentation belegt. Echte Android-Geräte-, Prozessabbruch-, Backup-/Restore- und Großbibliothekstests bleiben offen.
+- Desktop-Backup enthält Indexdaten und Vorschaubilder, keine Originalfotos. Der unveränderte main-Zweig verwendet weiterhin das unverschlüsselte Legacy-ZIP-Format.
+- Draft-PR [#62](https://github.com/mouzzlii/CHRONOS/pull/62), Branch security/encrypted-backups-2026-11-24, aktueller Head 1ec5080dfa1df482bc7f5a29a98f274b7a7373c6: optionale AES-256-GCM-Backups, PBKDF2-HMAC-SHA256 mit 600.000 Iterationen, zufälliges Salt/Nonce, authentifizierter Header, Streaming, Größenlimits, Restore-Härtung gegen Windows-Gerätenamen/Pfadkollisionen und Fail-closed-Sperre an Windows-Backup-/Restore-Einstiegspunkten.
+- **Windows bleibt bewusst gesperrt:** Explizite geschützte DACL-Erstellung und Read-back-Verifikation fehlen. Den Gate-Fehler nicht entfernen oder durch einfache chmod-/ACL-Annahmen ersetzen. Erst nach echter Windows-Implementierung und Prüfung freigeben.
+- GitHub Actions Run [#46038660054](https://github.com/mouzzlii/CHRONOS/actions/runs/46038660054) endete vor dem ersten Schritt (keine Job-Steps); daraus folgt weder ein bestandener CI-Test noch ein belegter Codefehler. Ein isolierter lokaler Linux-Prüflauf auf den verschlüsselten Backup-Modulen bestand: 6-MiB-Rundlauf, POSIX-Modus 0600, falsches Passwort, manipuliertes GCM-Tag mit Bereinigung, Passwort-Mindestlänge und simuliertes Windows-Fail-closed-Gate. Das ist kein vollständiger Repository-Test und kein Windows-Test.
+- Draft-PR [#63](https://github.com/mouzzlii/CHRONOS/pull/63), Branch docs/release-updateability-policy, aktueller Head f637ef6f9d7b321bf14b9f85de06dc68d5bb2cee: Release-/Update-Anforderungen als Dokumentation; keine fertige Release-Pipeline und kein signierter Installer nachgewiesen.
+- Echte Android-Geräte-, Windows-DACL-, Prozessabbruch-, Backup-/Restore- und Großbibliothekstests bleiben offen. Keine Release-Reife behaupten.
 - Gesichtserkennung ist nicht enthalten und darf nicht ohne ausdrückliche Einwilligung sowie Datenschutz-/Rechtsprüfung ergänzt werden.
+
 
 ### BOOK YOUR COOK – Buchungsplattform
 
