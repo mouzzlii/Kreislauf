@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createCouncilTaskIdempotencyKey, parseCouncilTaskComment, parsePublicDebateRequest, resolveCouncilTaskProject, validateCouncilTaskEnvelope } from "./ai-team-interop.mjs";
+import { createCouncilTaskIdempotencyKey, parseCouncilTaskComment, parsePublicDebateRequest, resolveCouncilTaskProject, validateCouncilTaskEnvelope, createTaskExecutionBudget, isWithinUtf8ByteLimit } from "./ai-team-interop.mjs";
 
 const NOW = new Date("2026-11-26T10:30:00.000Z");
 
@@ -258,4 +258,48 @@ test("requires explicit safe data classification for free Council debate request
     "[public]   ",
     null,
   ]) assert.equal(parsePublicDebateRequest(value).success, false, String(value));
+});
+
+
+test("task execution budget clamps the requested runtime to the workflow ceiling", () => {
+  assert.deepEqual(createTaskExecutionBudget({
+    maxRuntimeSeconds: 1800,
+    maxInputBytes: 4096,
+    maxOutputBytes: 8192,
+  }, { now: 1000, workflowMaxRuntimeSeconds: 420 }), {
+    deadlineAt: 421000,
+    maxInputBytes: 4096,
+    maxOutputBytes: 8192,
+  });
+
+  assert.equal(createTaskExecutionBudget({
+    maxRuntimeSeconds: 90,
+    maxInputBytes: 10,
+    maxOutputBytes: 20,
+  }, { now: 1000 }).deadlineAt, 91000);
+});
+
+test("task byte limits count UTF-8 bytes rather than JavaScript characters", () => {
+  assert.equal(isWithinUtf8ByteLimit("ä", 2), true);
+  assert.equal(isWithinUtf8ByteLimit("ä", 1), false);
+  assert.equal(isWithinUtf8ByteLimit("ok", 2), true);
+  assert.equal(isWithinUtf8ByteLimit("too long", 2), false);
+});
+
+test("task execution budget rejects invalid or unbounded declarations", () => {
+  assert.throws(() => createTaskExecutionBudget({
+    maxRuntimeSeconds: 0,
+    maxInputBytes: 10,
+    maxOutputBytes: 10,
+  }), /budget is invalid/);
+  assert.throws(() => createTaskExecutionBudget({
+    maxRuntimeSeconds: 60,
+    maxInputBytes: 0,
+    maxOutputBytes: 10,
+  }), /budget is invalid/);
+  assert.throws(() => createTaskExecutionBudget({
+    maxRuntimeSeconds: 60,
+    maxInputBytes: 10,
+    maxOutputBytes: 104857601,
+  }), /budget is invalid/);
 });

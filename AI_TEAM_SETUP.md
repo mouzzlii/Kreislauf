@@ -107,3 +107,14 @@ Unter der geltenden Zusatzbudgetgrenze von **0 EUR** bleibt der Gateway-Relay te
 - Das historische Repository mouzzlii/Fuck und das private multi-carrier-gateway werden nicht als externe Council-Quellen verwendet.
 - Die strukturierte Task-Route ist weiterhin ausschließlich für KI-ARBEITSPLATZ vorgesehen; sie kann TRAKUNA-PR #6 derzeit nicht anfordern. Freie Debatten lesen nur den Default-Branch und sind ebenfalls durch die globale Live-Sperre blockiert.
 - Keine Modellaufrufe, keine Aktivierung und keine Kosten. Llama bleibt bis zum Nachweis einer geeigneten EU-Datenverarbeitung ausgeschlossen.
+
+
+## Strukturierte Task-Ausführungsgrenzen
+
+Strukturierte Task-Envelopes werden zusätzlich zu den allgemeinen Zeichen-/Tokenlimits mit den deklarierten Grenzen ausgeführt:
+- `maxRuntimeSeconds` wird auf höchstens 420 Sekunden gekappt; GitHub- und Gateway-Aufrufe erhalten jeweils nur die verbleibende Zeit.
+- `maxInputBytes` wird auf die tatsächliche UTF-8-Größe jedes Gateway-Request-Bodys angewendet.
+- `maxOutputBytes` wird auf die vollständige veröffentlichte Council-Antwort angewendet; bei Überschreitung wird keine Teilausgabe veröffentlicht.
+- Fehlende, ungültige oder unbeschränkte Grenzwerte werden fail-closed abgewiesen.
+
+Diese Grenzen reduzieren Laufzeit und Datenvolumen, sind aber **keine monetäre Kostenobergrenze**. Sie ersetzen weder den erforderlichen anbieterübergreifenden Hard Cap noch eine ausdrückliche Budgetfreigabe. Der Live-Relay bleibt deaktiviert.

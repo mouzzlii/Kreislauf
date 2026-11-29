@@ -123,3 +123,21 @@ test("relay and workflow use the same fixed four-model Gateway contract", async 
   assert.ok(setup.includes("0 EUR"));
   assert.ok(setup.includes("numerischen Hard Cap"));
 });
+
+
+test("runtime hard stop returns before reading GitHub event data", async () => {
+  const relaySource = await readFile(new URL("./ai-team-relay.mjs", import.meta.url), "utf8");
+  const mainEntry = relaySource.indexOf("async function main()");
+  const runtimeGate = relaySource.indexOf("if (!RELAY_LIVE_ENABLED)", mainEntry);
+  const eventRead = relaySource.indexOf("readFile(GITHUB_EVENT_PATH", mainEntry);
+  assert.ok(mainEntry >= 0 && runtimeGate > mainEntry && eventRead > runtimeGate,
+    "runtime hard-disable must return before reading the event or performing network work");
+});
+
+test("structured task runtime and byte limits are enforced in the relay", async () => {
+  const relaySource = await readFile(new URL("./ai-team-relay.mjs", import.meta.url), "utf8");
+  assert.ok(relaySource.includes("createTaskExecutionBudget"));
+  assert.ok(relaySource.includes("taskExecutionBudget.maxInputBytes"));
+  assert.ok(relaySource.includes("taskExecutionBudget.maxOutputBytes"));
+  assert.ok(relaySource.includes("taskBudgeted: Boolean(taskExecutionBudget)"));
+});
