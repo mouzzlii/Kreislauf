@@ -18,38 +18,45 @@ Für Arbeiten an KREISLAUF gilt:
 
 ## 2. Projektübersicht – bestätigte Chats und aktueller Repository-Abgleich
 
-### TRAKUNA – Paketshop- und Multi-Carrier-System
+### TRAKUNA – Paketshop und Multi-Carrier (Version 2.0)
 
-**Repositories**
-- Android-App: [mouzzlii/Fuck](https://github.com/mouzzlii/Fuck)
-- Architektur und Carrier-Integration: [mouzzlii/multi-carrier-gateway](https://github.com/mouzzlii/multi-carrier-gateway)
-- multi-carrier-gateway-neu ist ein separates Experiment und nicht automatisch die kanonische Implementierung.
+**Kanonische Android-App:** [mouzzlii/Pakete-Scanner](https://github.com/mouzzlii/Pakete-Scanner)  
+**Separates Carrier-/Gateway-Projekt:** [mouzzlii/multi-carrier-gateway](https://github.com/mouzzlii/multi-carrier-gateway) (privat; nicht automatisch mit der Android-App verbunden).  
+**Historischer Vorgänger:** [mouzzlii/Fuck](https://github.com/mouzzlii/Fuck); nicht mehr als aktuelle TRAKUNA-2.0-Quelle verwenden.  
+**Legacy-Prototyp:** [mouzzlii/multi-carrier-gateway-neu](https://github.com/mouzzlii/multi-carrier-gateway-neu); Draft-PR #1 markiert dieses Repository als historisch. Keine automatische Übernahme.
 
-**Bestätigtes Zielbild (26.11.2026)**
-- Ein Smartphone als zentrale Bedienoberfläche.
-- Ein einziger Etikettendrucker für alle vorgesehenen Versanddienstleister.
-- WLAN und Bluetooth als auswählbare Druckverbindungen, sofern das konkrete Druckermodell beide Wege unterstützt.
-- Zebra-Handgeräte sind in diesem Portalablauf nur Internet-/Portalgeräte; keine neue Zebra-Scanner-/DataWedge-Hardwareintegration dafür planen.
-- Anbieterportale bleiben nutzbar. Labelübergabe nur über offizielle API-, Download-, Teilen- oder andere dokumentierte Portalwege.
-- Drucksteuerung direkt am Android-Smartphone; kein zusätzlicher PC, Cloud-Druckdienst oder separater Printserver als Voraussetzung.
-- Zentrale Druckwarteschlange, Labelintegritätsprüfung, Duplikatschutz und ehrliche Druckstatus sind Pflicht.
+**Verbindlicher Sollablauf (Nutzerentscheidung, 29.11.2026)**
+1. Paketpartner vor jedem einzelnen Paket ausdrücklich auswählen.
+2. Paketbarcode scannen oder manuell eingeben; Partnerwahl wird nach erfolgreicher Erfassung zurückgesetzt, damit das nächste Paket nicht versehentlich falsch zugeordnet wird.
+3. Codes lokal im App-Cache sammeln; Duplikate innerhalb der Sammelliste abweisen.
+4. Gesamtliste prüfen, korrigieren/entfernen und ausdrücklich bestätigen.
+5. Nach Bestätigung die Codes je Partner gruppieren, gemeinsam kopieren und das jeweilige Geschäftskundenportal öffnen. Eine automatische Portalübernahme wird nicht behauptet.
+6. Ein vom Partnerprogramm zurückgegebenes PDF-/Bildetikett über Android Teilen/Öffnen an TRAKUNA übergeben und über das Android Print Framework drucken.
 
-**Vorgesehene Anbieterprofile**
-DPD, GLS, Hermes, UPS, Österreichische Post, DHL Express, FedEx und LogoiX. Diese Profile sind keine bestätigten produktiven Carrier-Integrationen. API-/Partnerzugang, Verträge und Labelbereitstellung müssen je Anbieter nachgewiesen werden.
+**Ausdrücklich ausgeschlossen**
+- Keine Sendungsverfolgung und keine Tracking-Ansicht.
+- Kein Lager, kein „Im Lager“-Modus und keine Lagerverwaltung in TRAKUNA. Das Lagersystem wird separat entwickelt.
+- Keine automatische Buchung, Statusänderung oder automatische Formularbefüllung im Partnerportal.
+- Keine neue universelle Scan-Engine; bestehende Google-ML-Kit-Barcode-Scanlösung weiterverwenden.
+
+**Partnerprofile im aktuellen Android-Entwurf**
+Österreichische Post, Hermes, DPD, GLS, UPS, DHL und FedEx. LogoiX ist im separaten Architekturkontext erwähnt, aber nicht Teil der aktuellen Sieben-Partner-Liste im Android-Entwurf. Geschäftskundenkonten, Verträge und konkrete Portalrechte bleiben je Anbieter erforderlich.
+
+**Druckweg und Grenzen**
+- Die App nimmt derzeit einzelne PDF-/Bilddateien über Android ACTION_SEND bzw. ACTION_VIEW an. PDF-Dateien werden auf 20 MB begrenzt und anhand der PDF-Signatur geprüft; Bilder werden auf 20 MB und 8 Megapixel begrenzt.
+- Bilder werden ohne Beschnitt und mit beibehaltener Seitenproportion auf eine 4×6-Zoll-PDF-Seite gelegt.
+- TRAKUNA startet anschließend den Android-Druckdialog. Die tatsächliche Druckerauswahl, WLAN-/Bluetooth-Verbindung und Druckprotokolle hängen vom installierten Android-Druckdienst/Treiber ab. Es gibt noch keinen eigenen TRAKUNA-PrintService und keinen direkten universellen IPP-/Bluetooth-Druckclient.
+- Ein gemeinsamer Drucker bleibt das Zielbild; dass alle Mitarbeitergeräte ihn ohne zusätzliche Einrichtung erreichen, ist nicht nachgewiesen. Universelle Druckerkompatibilität und reale Barcode-Lesbarkeit dürfen nicht behauptet werden.
 
 **Aktueller GitHub-Stand**
-- Gateway PR #4: offene Architekturänderungen; Smartphone-/Ein-Drucker-Konzept und Spezifikation sind dort dokumentiert, nicht in main gemergt.
-- Gateway PR #5: Dokumentationskorrektur am 26.11.2026 in main gemergt (Commit c1e0f244ff38c699bc3b01e9c818273da1d529cd); README und Projektkoordination enthalten das bestätigte Ein-Drucker-Ziel und den damaligen CI-Status.
-- App PR #25: Draft/offen, nicht gemergt; aktueller Head-SHA `64e108a552ddbcaa997f49c346b54a9e10c62c4f` (Readback 27.11.2026). Build-Run [46009974496](https://github.com/mouzzlii/Fuck/actions/runs/46009974496) und Emulator-Instrumentierungs-Run [46009974511](https://github.com/mouzzlii/Fuck/actions/runs/46009974511) sind für diesen Head erfolgreich; Build, Unit-Tests, Android-Lint, APK-Build und Emulator-Instrumentierung liefen durch. Release-Signierung und Release-Veröffentlichung wurden übersprungen; daraus folgt kein signiertes Release. Kein physischer Zebra-, Smartphone- oder Druckertest daraus ableiten.
-- App PR #33: Draft/offen; Abhängigkeiten zum Gateway beachten.
-- Kein vollständiger produktiver Carrier-Backend-Dienst und keine bestätigte Live-Carrier-Buchung behaupten.
-- Vorhandene Scanner-/DataWedge-Arbeit in offenen PRs nicht unkontrolliert löschen; nach der neuen Produktentscheidung separat auf Relevanz prüfen.
+- [PR #6](https://github.com/mouzzlii/Pakete-Scanner/pull/6), Branch trakuna-2.0-hardening, ist offen, Draft und ungemergt. Aktueller Head: fa62b5ce7a3ad6ca2817d907e35ef8e4bb0191c3.
+- Die Android-Quelldateien liegen nun regulär unter app/; der Build-Workflow enthält keine eingebetteten App-Quelldateien mehr. Unit-Tests, Android Lint und APK-Prüfung laufen über den normalen Gradle-Projektaufbau.
+- Der aktuelle Actions-Lauf [#46229167572](https://github.com/mouzzlii/Pakete-Scanner/actions/runs/46229167572) war beim letzten Read-back noch in Bearbeitung. Für diesen Head wird daher noch kein bestandener Build oder APK-Artefakt behauptet.
+- Der frühere erfolgreiche Lauf [#46220023911](https://github.com/mouzzlii/Pakete-Scanner/actions/runs/46220023911) gehört zum vorherigen Workflow-generierten Stand und ist kein Buildnachweis für den aktuellen Head.
+- PR #9 im selben Repository wurde geschlossen und nicht gemergt; sein alter Feature-Branch ist nicht die kanonische Integrationslinie.
+- Keine echte Anmeldung in Partnerkonten, kein realer Portalimport, kein physischer Android-/Druckertest und keine Druckerhardware-Abnahme sind dokumentiert.
+- main bleibt unangetastet; keine Freigabe zur Veröffentlichung oder zum Merge.
 
-**Offen**
-- Konkretes Smartphone-/Android-Modell und Druckermodell/Firmware/Protokolle prüfen.
-- Android-Systemdruck, Hersteller-SDK und direkte lokale WLAN-/Bluetooth-Verfahren vergleichen.
-- Je Anbieter offiziell unterstützte Labelübergabe nachweisen.
-- Echte Drucktests, Barcode-/QR-Lesbarkeit, Wiederverbindung und Duplikatschutz abnehmen.
 
 ### KREISLAUF – Menschheitsfamilie (gemeinsames Produkt)
 
