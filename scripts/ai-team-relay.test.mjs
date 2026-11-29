@@ -121,4 +121,5 @@ test("relay and workflow use the same fixed four-model Gateway contract", async 
   assert.ok(setup.includes("unabhängige Runtime-Sperre"));
   assert.ok(setup.includes("AI_TEAM_BUDGET_CONFIRMED"));
   assert.ok(setup.includes("0 EUR"));
+  assert.ok(setup.includes("numerischen Hard Cap"));
 });
