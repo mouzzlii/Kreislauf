@@ -263,7 +263,7 @@ Der Nutzer wünscht, dass Council-Mitglieder einander Fragen und Aufgaben stelle
 
 ### Technische Projektunterlagen
 - [Technischer Relay und Provider-Konfiguration](../AI_TEAM_SETUP.md)
-- [Council-Governance und Projektgrenzen](https://github.com/mouzzlii/Fuck/blob/main/KI-COUNCIL-GOVERNANCE.md)
+- [Council-Governance und Projektgrenzen](../AI_TEAM_SETUP.md)
 - [Live- und Integrationsstatus](COUNCIL_LIVE_STATUS.md)
 
 `COUNCIL_LIVE_STATUS.md` dokumentiert pro Instanz/Verbindung Anbieter bzw. lokale Komponente, Verbindungsart, letzten erfolgreichen Verbindungstest, Berechtigungsumfang, Kostenstatus, letzten real gesendeten Auftrag, Antwortnachweis, Teststatus und offene Blocker. Keine Secrets oder Tokens eintragen. Veraltete Angaben als historisch kennzeichnen.
