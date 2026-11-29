@@ -35,8 +35,8 @@ const PRIORITY_PATHS = [
   "src/lib/auth/server.ts",
   "app/src/main/AndroidManifest.xml",
   "app/build.gradle.kts",
-  "app/src/main/java/de/trakuna/app/ShipmentStore.kt",
-  "app/src/main/java/de/trakuna/app/MainActivity.kt",
+  "app/src/main/java/at/trakuna/app/MainActivity.kt",
+  "app/src/test/java/at/trakuna/app/ParcelCodeNormalizerTest.kt",
   "scripts/verify-static-release.mjs",
   "RELEASE-VERIFICATION-2026-11-23.md",
   "public/core.js",
@@ -57,6 +57,12 @@ export const MAX_SOURCE_FILE_CHARS = 1_800;
 export const MAX_SOURCE_CONTEXT_CHARS = 6_500;
 
 const PROJECT_PRIORITY_PATHS = {
+  TRAKUNA: [
+    "app/src/main/java/at/trakuna/app/MainActivity.kt",
+    "app/src/test/java/at/trakuna/app/ParcelCodeNormalizerTest.kt",
+    "app/src/main/AndroidManifest.xml",
+    "README.md",
+  ],
   "KI-ARBEITSPLATZ": [
     "MASTERWERK-ROADMAP.md",
     "Offline-Modus/Lib/Common.ps1",

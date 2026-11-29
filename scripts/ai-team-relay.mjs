@@ -15,7 +15,7 @@ const {
 
 const PROJECT_REPOS = {
   KREISLAUF: process.env.PROJECT_REPO_KREISLAUF || "mouzzlii/Kreislauf",
-  TRAKUNA: process.env.PROJECT_REPO_TRAKUNA || "mouzzlii/multi-carrier-gateway",
+  TRAKUNA: "mouzzlii/Pakete-Scanner",
   "SCAN-PROFIT": process.env.PROJECT_REPO_SCAN_PROFIT || "mouzzlii/SCAN-PROFIT",
   CHRONOS: process.env.PROJECT_REPO_CHRONOS || "mouzzlii/CHRONOS",
   "INSERAT-PROFI-AI": process.env.PROJECT_REPO_INSERAT_PROFI_AI || "mouzzlii/INSERAT-PROFI-AI",
@@ -24,11 +24,9 @@ const PROJECT_REPOS = {
   "KI-ARBEITSPLATZ": process.env.PROJECT_REPO_KI_ARBEITSPLATZ || "mouzzlii/KI-Arbeitsplatz",
 };
 
-// The canonical gateway repository holds coordination/architecture docs;
-// the active Android implementation is maintained in its dedicated source repo.
-const PROJECT_RELATED_REPOS = {
-  TRAKUNA: [process.env.PROJECT_REPO_TRAKUNA_ANDROID?.trim() || "mouzzlii/Fuck"],
-};
+// TRAKUNA's current public Android source of truth is Pakete-Scanner.
+// The private gateway and historical predecessor repositories are deliberately excluded.
+const PROJECT_RELATED_REPOS = {};
 
 // Fixed Vercel AI Gateway aliases prevent accidental provider/model substitution.
 const AI_TEAM_ALLOWED_USERS = process.env.AI_TEAM_ALLOWED_USERS || "mouzzlii";

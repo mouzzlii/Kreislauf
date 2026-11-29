@@ -18,7 +18,7 @@ test("source selection prefers coordination, security and real application entry
   const selected = selectSourcePaths([
     ".env",
     "README.md",
-    "app/src/main/java/de/trakuna/app/MainActivity.kt",
+    "app/src/main/java/at/trakuna/app/MainActivity.kt",
     "src/lib/db.ts",
     "docs/PROJECT-COORDINATION.md",
     ".github/AI-COLLABORATION.md",
@@ -294,4 +294,21 @@ test("issue and user request remain present when repository context is oversized
     request: `Check this value ${"b".repeat(64)}`,
   });
   assert.equal(withHexSecret.includes("b".repeat(64)), false);
+});
+
+test("TRAKUNA prefers the current public Android source, manifest and normalizer tests", () => {
+  const selected = selectSourcePaths([
+    "README.md",
+    "app/src/main/AndroidManifest.xml",
+    "app/src/main/java/at/trakuna/app/MainActivity.kt",
+    "app/src/test/java/at/trakuna/app/ParcelCodeNormalizerTest.kt",
+    "app/src/main/java/de/trakuna/app/MainActivity.kt",
+    "app/src/main/java/at/trakuna/app/LegacyActivity.kt",
+  ], undefined, "TRAKUNA");
+  assert.deepEqual(selected, [
+    "app/src/main/java/at/trakuna/app/MainActivity.kt",
+    "app/src/test/java/at/trakuna/app/ParcelCodeNormalizerTest.kt",
+    "app/src/main/AndroidManifest.xml",
+    "README.md",
+  ]);
 });

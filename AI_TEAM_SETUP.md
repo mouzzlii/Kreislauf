@@ -1,6 +1,6 @@
 # KI-Team-Relay – Einrichtung und Sicherheitsgrenzen
 
-Stand: 27.11.2026. Diese Datei beschreibt ausschließlich den aktiven Gateway-Relay. Die globale Arbeitsweise, Kosten- und Freigabegrenzen richten sich weiterhin nach [MAINPROMPT 2.0.8](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/MAINPROMPT.md); dieses Dokument ersetzt keine globale Projektvorgabe. Frühere direkte OpenAI-/Anthropic-/Meta-/Llama-Provider-Anleitungen sind entfernt, weil sie nicht mehr zum aktiven Workflow passen.
+Stand: 29.11.2026. Diese Datei beschreibt ausschließlich den aktiven Gateway-Relay. Die globale Arbeitsweise, Kosten- und Freigabegrenzen richten sich weiterhin nach [MAINPROMPT 2.2.2](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/MAINPROMPT.md); dieses Dokument ersetzt keine globale Projektvorgabe. Frühere direkte OpenAI-/Anthropic-/Meta-/Llama-Provider-Anleitungen sind entfernt, weil sie nicht mehr zum aktiven Workflow passen.
 
 ## Aktiver Vercel AI Gateway
 
@@ -95,3 +95,11 @@ Für einen realen Council-Lauf müssen zusätzlich die beiden GitHub-Secrets und
 ## Verbindliche Kosten- und Aktivierungssperre
 
 Unter der geltenden Zusatzbudgetgrenze von **0 EUR** bleibt der Gateway-Relay technisch deaktiviert. Es bestehen jetzt zwei voneinander unabhängige Sperren: (1) der GitHub-Actions-Job enthält eine feste `false && ...`-Bedingung und (2) das Relay-Programm prüft am Anfang von `main()` die fest auf `false` gesetzte, unabhängige Runtime-Sperre `RELAY_LIVE_ENABLED`. Diese Runtime-Sperre beendet den Prozess, bevor Event-Daten gelesen, GitHub-Anfragen ausgeführt, Budgets reserviert oder Provider aufgerufen werden. Auch `AI_TEAM_BUDGET_CONFIRMED=true` kann keine der beiden Sperren übersteuern. Das vorhandene Vercel-Soft-Cap von 5 USD/Monat ist keine harte Kostenobergrenze. Eine spätere Aktivierung erfordert eine neue ausdrückliche Budgetfreigabe sowie einen nachweislich anbieterübergreifenden numerischen Hard Cap mit Preisgrundlage, atomarer Reservierung, tatsächlicher Nutzungs-/Kostenprüfung und Fail-Closed-Verhalten. Bis dahin keine Provider-Aufrufe und keine Live-Council-Debatte.
+
+## TRAKUNA – kanonische öffentliche Quelle
+
+- Aktuelles öffentliches Android-Repository: [mouzzlii/Pakete-Scanner](https://github.com/mouzzlii/Pakete-Scanner).
+- Das Repository main enthält beim letzten Read-back noch keinen Android-App-Quellbaum; dieser liegt im offenen Draft PR #6. Eine Prüfung dieses Implementierungsstands muss daher einen konkreten öffentlichen Commit-SHA und die freigegebenen Pfade verwenden.
+- Das historische Repository mouzzlii/Fuck und das private multi-carrier-gateway werden nicht als externe Council-Quellen verwendet.
+- Die strukturierte Task-Route ist weiterhin ausschließlich für KI-ARBEITSPLATZ vorgesehen; sie kann TRAKUNA-PR #6 derzeit nicht anfordern. Freie Debatten lesen nur den Default-Branch und sind ebenfalls durch die globale Live-Sperre blockiert.
+- Keine Modellaufrufe, keine Aktivierung und keine Kosten. Llama bleibt bis zum Nachweis einer geeigneten EU-Datenverarbeitung ausgeschlossen.

@@ -1,6 +1,6 @@
 # KI-Council – Live- und Integrationsstatus
 
-**Letzte Prüfung:** 27.11.2026, 17:00 Europe/Vienna  
+**Code-Read-back:** 29.11.2026, 06:00 Europe/Vienna · **Gateway-Konfigurations-Read-back:** 27.11.2026  
 **Zweck:** Nachweisbare Übersicht der tatsächlich verfügbaren Council-Instanzen, Modellkonfigurationen, Aufrufwege, Datenschutzgrenzen und Kostenkontrollen. Keine Zugangsdaten, Tokens oder Secrets eintragen.
 
 ## Tatsächlicher Status
@@ -37,7 +37,17 @@ Der aktive Workflow `.github/workflows/ai-team-communication.yml` und `scripts/a
 3. wahlweise Meta Muse oder Llama als dritten Provider,
 4. OpenAI direkt für die abschließende Synthese.
 
-Der Workflow übergibt **kein** `AI_GATEWAY_API_KEY`; die fünf Vercel-Virtual-Model-Aliase werden vom aktiven `main`-Relay nicht aufgerufen. Gemini und Grok sind dort keine auswählbaren Council-Mitglieder. Der Gateway-Umbau in KREISLAUF PR #38 ist ein separater Draft-Branch und nicht Bestandteil von `main`; er bleibt wegen divergierender Historie und fehlender aktueller Freigaben ungemergt.
+Der Workflow übergibt **kein** `AI_GATEWAY_API_KEY`; die fünf Vercel-Virtual-Model-Aliase werden vom aktiven `main`-Relay nicht aufgerufen. Gemini und Grok sind dort keine auswählbaren Council-Mitglieder. Der aktuelle Gateway-Umbau ist Draft PR #63; er bleibt wegen 40 vorausliegenden und 3 fehlenden Mainline-Commits, fehlender Freigabe und aktiver Live-Sperren ungemergt. Der ältere PR #38 ist nicht die Integrationslinie.
+
+
+## Kandidatenstand im Draft PR #63
+
+- [PR #63](https://github.com/mouzzlii/Kreislauf/pull/63), Branch integration/council-relay-mainline, Head c9a1008dafad350c5799b49932b116c7074312d5: vier feste Gateway-Aliase (GPT, Claude, Gemini, Grok), Modellidentitätsprüfung, Public-only-Quellprüfung, Secret-Redaktion, feste Quellpfad-Allowlist und vertrauenswürdiger Tagesbudget-Ledger.
+- **Doppelte Live-Sperre bleibt aktiv:** Workflow-Bedingung false && und Runtime-Konstante RELAY_LIVE_ENABLED = false. Kein Provideraufruf, keine Live-Inferenz und keine Kosten.
+- PR #63 ist offen und Draft, im Branchvergleich 40 Commits voraus und 3 zurück (diverged); nicht merge-ready. Kein Merge oder Deployment.
+- Llama und Meta Muse sind in diesem Kandidaten-Relay nicht enthalten. Llama bleibt ausgeschlossen, bis ein geeigneter EU-Datenpfad nachgewiesen ist.
+- TRAKUNA ist auf das öffentliche Repository mouzzlii/Pakete-Scanner korrigiert. Das dortige main enthält derzeit noch keinen Android-App-Quellbaum; der aktuelle App-Stand liegt in Draft PR #6. Eine Quellprüfung dieses Stands benötigt einen fest gepinnten öffentlichen Commit. Die strukturierte Task-Route ist derzeit noch auf KI-ARBEITSPLATZ beschränkt; eine TRAKUNA-Taskroute ist nicht implementiert.
+- Die private KI-Arbeitsplatz-Quelle bleibt ausdrücklich vom externen Council ausgeschlossen.
 
 ## Credential- und Kostenstatus
 
@@ -46,7 +56,7 @@ Der Workflow übergibt **kein** `AI_GATEWAY_API_KEY`; die fünf Vercel-Virtual-M
 - Das Vercel-Projektbudget beträgt **5 USD monatlich**, zuletzt gemeldeter Verbrauch **0 USD**. Das Sieben-Tage-Usage-Fenster vom 20.11. bis 27.11.2026 enthielt **0 Requests** und keine Kosten.
 - **Das 5-USD-Budget ist keine harte Kostenobergrenze:** Laut aktueller Vercel-Dokumentation wird die Budgetprüfung vor jedem Request durchgeführt, aber ein Request, der die Grenze überschreitet, kann noch abgeschlossen werden. Die Gesamtausgaben können daher leicht über dem Budget liegen. Quelle: https://vercel.com/docs/ai-gateway/observability-and-spend/budgets
 - Die Eingabe-/Ausgabelimits und das Tageskontingent des GitHub-Relays sind ebenfalls keine garantierte monetäre Obergrenze.
-- MAINPROMPT 2.0.8 setzt Zusatzbudget standardmäßig auf **0 EUR** und Live-Council auf AUS. Deshalb wurden keine Provider-Aufrufe ausgelöst. Die bestehende 5-USD-Konfiguration ist keine zusätzliche Nutzerfreigabe.
+- MAINPROMPT 2.2.2 setzt Zusatzbudget standardmäßig auf **0 EUR** und Live-Council auf AUS. Die Legacy-Sperr-PR #62 ist noch nicht in main; bis sie wirksam integriert ist, darf der alte main-Workflow nicht durch `/ai-team debate` ausgelöst werden. Deshalb wurden keine Provider-Aufrufe ausgelöst. Die bestehende 5-USD-Konfiguration ist keine zusätzliche Nutzerfreigabe.
 
 ## Sicherheits- und Datenschutzgrenzen
 
@@ -75,7 +85,7 @@ Der Workflow übergibt **kein** `AI_GATEWAY_API_KEY`; die fünf Vercel-Virtual-M
    - Diese Prüfung erfolgt vor Tagesbudgetreservierung und Provider-Aufrufen. Das private Repository `mouzzlii/KI-Arbeitsplatz` wird daher nicht gelesen; der strukturierte Task-Eingang ist für dessen aktuellen privaten Quellstand nicht operativ nutzbar.
    - Die Tests prüfen öffentliche/private/interne/unbekannte Metadaten, fehlende Sichtbarkeit, Datenklassifikation und die Reihenfolge der Metadatenprüfung vor README-/Tree-/Dateizugriff. Relay-CI Run 46031375856 ist auf dem exakten PR-Head grün.
 2. **Modell-/Endpoint-Identität weiterhin offen:** `askCouncilModel` extrahiert nur Antworttext. Provider, tatsächliches Modell, Endpoint/Route und Request-ID werden nicht anhand von Antwortmetadaten gespeichert und geprüft. Ein späterer Live-Status wäre damit noch nicht belastbar nachweisbar.
-3. **Harter monetärer Kostenstopp weiterhin offen:** Das Relay nutzt einen manuellen booleschen Freigabeschalter, maximal zwei Debatten pro UTC-Tag und begrenzte Ausgabetokens. Eine verifizierte Preisobergrenze und atomare monetäre Budgetreservierung fehlen. Das Vercel-Projektbudget von 5 USD ist ein Soft Cap und erfüllt den 0-EUR-Standard des MAINPROMPT 2.0.8 nicht.
+3. **Harter monetärer Kostenstopp weiterhin offen:** Das Relay nutzt einen manuellen booleschen Freigabeschalter, maximal zwei Debatten pro UTC-Tag und begrenzte Ausgabetokens. Eine verifizierte Preisobergrenze und atomare monetäre Budgetreservierung fehlen. Das Vercel-Projektbudget von 5 USD ist ein Soft Cap und erfüllt den 0-EUR-Standard des MAINPROMPT 2.2.2 nicht.
 4. **Council-Peer-Review weiterhin offen:** GPT, Claude, Gemini und Grok erstellen getrennte Erstanalysen; danach erstellt GPT die Synthese. Eine echte unabhängige Peer-Review-Runde, in der die anderen Modelle die Erstanalysen kritisch gegeneinander prüfen, ist noch nicht implementiert.
 5. **Harte Aktivierungssperre:** `.github/workflows/ai-team-communication.yml` enthält ein explizites `false &&`-Gate. Auch vorhandene Secrets oder `AI_TEAM_BUDGET_CONFIRMED=true` können keinen Provider-Aufruf auslösen, solange dieses Gate nicht nach Kostenkontrolle und ausdrücklicher Freigabe bewusst entfernt wird.
 6. **Integrationsrisiko:** PR #38 bleibt Draft. Der Branch liegt 146 Commits vor und 79 hinter `main`; GitHub meldet `mergeable=false`. Kein Merge oder automatisches Update dieses Branches.
