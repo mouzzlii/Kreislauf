@@ -19,8 +19,8 @@ Für Arbeiten an KREISLAUF gilt:
 ## 1.1 Hosting-Inventar – verifizierter Stand 29.11.2026
 
 **Vercel / SCAN-PROFIT**
-- Vercel meldet das aktuelle Production-Deployment als **READY**: `dpl_BJpW7oHNZoT3Q5fqAJ3t1LUsgzpW`, Commit `d5e9d15a1492217167136c9cd996a8417e82ade8`, Branch `main`.
-- Der GitHub-Commit enthält ausschließlich eine README-Brandingänderung; daraus folgt kein neuer App-Code-Release. Die dokumentierte App-Version bleibt 2.0.66.
+- Vercel meldet das aktuelle Production-Deployment als **READY**: `dpl_74dc5RPFLCGmN5PuBuMMWdyvHvXT`, Commit `4f2467da721f42c8e8cc3daf342535d8cea60175`, Branch `main`. Die bestätigten Production-Aliase sind `scan-profit-app.vercel.app`, `scan-profit-app-kreislauf.vercel.app` und `scan-profit-app-git-main-kreislauf.vercel.app`.
+- Der aktuelle Commit enthält ausschließlich eine README-Statuskorrektur; daraus folgt kein neuer App-Code-Release. Die dokumentierte App-Version bleibt 2.0.66.
 - Direkte öffentliche HTTP-/Ressourcen-/Header- und Android-Praxistests bleiben offen.
 
 **Netlify – drei Sites im verbundenen Konto**
