@@ -37,14 +37,14 @@ Der historische Workflow `.github/workflows/ai-team-communication.yml` und `scri
 3. wahlweise Meta Muse oder Llama als dritten Provider,
 4. OpenAI direkt für die abschließende Synthese.
 
-Der Workflow übergibt **kein** `AI_GATEWAY_API_KEY`; der Legacy-Job ist seit Commit `2e550e73134c12053318c462b0f70c0f53bba8ef` auf Job-Ebene durch `false &&` deaktiviert. Die fünf Vercel-Virtual-Model-Aliase werden von `main` nicht aufgerufen. Gemini und Grok sind dort keine auswählbaren Council-Mitglieder. Der aktuelle Gateway-Kandidat ist Draft PR #63. Der Branch wurde auf den aktuellen mainline-Stand integriert (Head `06719bb`, 43 ahead / 0 behind). Er bleibt wegen fehlender Kosten-Hard-Cap, nicht belegter EU-Routen und fehlender ausdrücklicher Aktivierungsfreigabe ungemergt. Der ältere PR #38 ist nicht die Integrationslinie.
+Der Workflow übergibt **kein** `AI_GATEWAY_API_KEY`; der Legacy-Job ist seit Commit `2e550e73134c12053318c462b0f70c0f53bba8ef` auf Job-Ebene durch `false &&` deaktiviert. Die fünf Vercel-Virtual-Model-Aliase werden von `main` nicht aufgerufen. Gemini und Grok sind dort keine auswählbaren Council-Mitglieder. Der aktuelle Gateway-Kandidat ist Draft PR #63. Der Branch wurde auf den aktuellen mainline-Stand integriert (Merge-Commit `06719bb`); aktueller Head `396cbfd`, 44 ahead / 0 behind. Er bleibt wegen fehlender Kosten-Hard-Cap, nicht belegter EU-Routen und fehlender ausdrücklicher Aktivierungsfreigabe ungemergt. Der ältere PR #38 ist nicht die Integrationslinie.
 
 
 ## Kandidatenstand im Draft PR #63
 
-- [PR #63](https://github.com/mouzzlii/Kreislauf/pull/63), Branch integration/council-relay-mainline, Head 06719bb705ea68a7cfa81f36716a109bd2190afe: vier feste Gateway-Aliase (GPT, Claude, Gemini, Grok), Modellidentitätsprüfung, Public-only-Quellprüfung, Secret-Redaktion, feste Quellpfad-Allowlist und vertrauenswürdiger Tagesbudget-Ledger.
+- [PR #63](https://github.com/mouzzlii/Kreislauf/pull/63), Branch integration/council-relay-mainline, Head 396cbfdd74628fb9463962cf22f57acf4878f97d: vier feste Gateway-Aliase (GPT, Claude, Gemini, Grok), Modellidentitätsprüfung, Public-only-Quellprüfung, Secret-Redaktion, feste Quellpfad-Allowlist und vertrauenswürdiger Tagesbudget-Ledger.
 - **Doppelte Live-Sperre bleibt aktiv:** Workflow-Bedingung false && und Runtime-Konstante RELAY_LIVE_ENABLED = false. Kein Provideraufruf, keine Live-Inferenz und keine Kosten.
-- PR #63 ist offen und Draft, nach Integration des aktuellen mainline-Stands 43 Commits voraus und 0 zurück. PR bleibt Draft; kein Merge nach main und kein Deployment.
+- PR #63 ist offen und Draft, nach Integration des aktuellen mainline-Stands 44 Commits voraus und 0 zurück. PR bleibt Draft; kein Merge nach main und kein Deployment.
 - Llama und Meta Muse sind in diesem Kandidaten-Relay nicht enthalten. Llama bleibt ausgeschlossen, bis ein geeigneter EU-Datenpfad nachgewiesen ist.
 - TRAKUNA ist auf das öffentliche Repository mouzzlii/Pakete-Scanner korrigiert. Das dortige main enthält derzeit noch keinen Android-App-Quellbaum; der aktuelle App-Stand liegt in Draft PR #6. Eine Quellprüfung dieses Stands benötigt einen fest gepinnten öffentlichen Commit. Die strukturierte Task-Route ist derzeit noch auf KI-ARBEITSPLATZ beschränkt; eine TRAKUNA-Taskroute ist nicht implementiert.
 - Die private KI-Arbeitsplatz-Quelle bleibt ausdrücklich vom externen Council ausgeschlossen.
