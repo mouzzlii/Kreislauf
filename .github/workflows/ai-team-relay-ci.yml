@@ -7,6 +7,7 @@ on:
       - chore/ai-team-communication-foundation
       - feature/portfolio-council-routing
       - feature/ai-team-ki-arbeitsplatz-routing
+      - integration/council-relay-mainline
     paths:
       - "scripts/ai-team-interop.mjs"
       - "scripts/ai-team-interop.test.mjs"
@@ -76,7 +77,9 @@ jobs:
           const source = readFileSync("scripts/ai-team-relay.mjs", "utf8");
           const setup = readFileSync("AI_TEAM_SETUP.md", "utf8");
           const workflow = readFileSync(".github/workflows/ai-team-communication.yml", "utf8");
-          assert.ok(source.includes('TRAKUNA: process.env.PROJECT_REPO_TRAKUNA || "mouzzlii/multi-carrier-gateway"'));
+          assert.ok(source.includes('TRAKUNA: "mouzzlii/Pakete-Scanner"'));
+          assert.ok(!source.includes("mouzzlii/multi-carrier-gateway"));
+          assert.ok(!source.includes("mouzzlii/Fuck"));
           assert.ok(source.includes('"SCAN-PROFIT": process.env.PROJECT_REPO_SCAN_PROFIT || "mouzzlii/SCAN-PROFIT"'));
           assert.ok(source.includes('"INSERAT-PROFI-AI": process.env.PROJECT_REPO_INSERAT_PROFI_AI || "mouzzlii/INSERAT-PROFI-AI"'));
           assert.ok(source.includes('"BOOK-YOUR-COOK": process.env.PROJECT_REPO_BOOK_YOUR_COOK || "mouzzlii/book-your-cook"'));
@@ -84,6 +87,9 @@ jobs:
           assert.ok(workflow.includes("PROJECT_REPO_INSERAT_PROFI_AI"));
           assert.ok(workflow.includes("PROJECT_REPO_BOOK_YOUR_COOK"));
           assert.ok(workflow.includes("PROJECT_REPO_LARA_QUIZ"));
+          const sourceContext = readFileSync("scripts/ai-team-source-context.mjs", "utf8");
+          assert.ok(sourceContext.includes("app/src/main/java/at/trakuna/app/MainActivity.kt"));
+          assert.ok(sourceContext.includes("app/src/test/java/at/trakuna/app/ParcelCodeNormalizerTest.kt"));
           assert.ok(source.includes("getMissingProviderConfiguration({"));
           const incomplete = getMissingProviderConfiguration({});
           assert.deepEqual(incomplete, {

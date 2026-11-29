@@ -42,7 +42,7 @@ Der Workflow übergibt **kein** `AI_GATEWAY_API_KEY`; die fünf Vercel-Virtual-M
 
 ## Kandidatenstand im Draft PR #63
 
-- [PR #63](https://github.com/mouzzlii/Kreislauf/pull/63), Branch integration/council-relay-mainline, Head c9a1008dafad350c5799b49932b116c7074312d5: vier feste Gateway-Aliase (GPT, Claude, Gemini, Grok), Modellidentitätsprüfung, Public-only-Quellprüfung, Secret-Redaktion, feste Quellpfad-Allowlist und vertrauenswürdiger Tagesbudget-Ledger.
+- [PR #63](https://github.com/mouzzlii/Kreislauf/pull/63), Branch integration/council-relay-mainline, Head 93ed679f925d7aff34d3b68719f7f4d9e47241c3: vier feste Gateway-Aliase (GPT, Claude, Gemini, Grok), Modellidentitätsprüfung, Public-only-Quellprüfung, Secret-Redaktion, feste Quellpfad-Allowlist und vertrauenswürdiger Tagesbudget-Ledger.
 - **Doppelte Live-Sperre bleibt aktiv:** Workflow-Bedingung false && und Runtime-Konstante RELAY_LIVE_ENABLED = false. Kein Provideraufruf, keine Live-Inferenz und keine Kosten.
 - PR #63 ist offen und Draft, im Branchvergleich 40 Commits voraus und 3 zurück (diverged); nicht merge-ready. Kein Merge oder Deployment.
 - Llama und Meta Muse sind in diesem Kandidaten-Relay nicht enthalten. Llama bleibt ausgeschlossen, bis ein geeigneter EU-Datenpfad nachgewiesen ist.
