@@ -1,11 +1,11 @@
 # Projektportfolio und chatbasierter Projektkontext
 
-**Stand:** 27.11.2026  
+**Stand:** 29.11.2026  
 **Zweck:** Diese Übersicht bündelt bestätigte Projektentscheidungen, kanonische Repositories, Abhängigkeiten, Statusnachweise und offene Aufgaben. Sie ist ein Navigations- und Koordinationsdokument, keine globale Arbeitsverfassung und kein Ersatz für projektspezifische Spezifikationen, Quellcode, Tests oder Freigaben.
 
 ## 1. Rolle dieser Projektbaseline und Abgrenzung zum MAINPROMPT
 
-Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 2.0.8** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
+Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 2.2.2** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
 
 Diese Datei ist dagegen die **KREISLAUF-Projekt- und Portfolio-Baseline**. Sie dokumentiert bestätigte Projektentscheidungen, Repository-Zuordnungen, Abhängigkeiten, Statusnachweise und offene Punkte. Sie ist keine zweite globale Arbeitsverfassung und überschreibt den MAINPROMPT nicht.
 
@@ -18,38 +18,46 @@ Für Arbeiten an KREISLAUF gilt:
 
 ## 2. Projektübersicht – bestätigte Chats und aktueller Repository-Abgleich
 
-### TRAKUNA – Paketshop- und Multi-Carrier-System
+### TRAKUNA 2.0 – Mehrfachscan, Partnerübergabe und Etikettendruck
 
-**Repositories**
+**Kanonische Repositories**
 - Android-App: [mouzzlii/Fuck](https://github.com/mouzzlii/Fuck)
 - Architektur und Carrier-Integration: [mouzzlii/multi-carrier-gateway](https://github.com/mouzzlii/multi-carrier-gateway)
-- multi-carrier-gateway-neu ist ein separates Experiment und nicht automatisch die kanonische Implementierung.
+- Historische/experimentelle Paket-Repositories bleiben erhalten; sie sind keine parallelen Quellen der Wahrheit.
 
-**Bestätigtes Zielbild (26.11.2026)**
-- Ein Smartphone als zentrale Bedienoberfläche.
-- Ein einziger Etikettendrucker für alle vorgesehenen Versanddienstleister.
-- WLAN und Bluetooth als auswählbare Druckverbindungen, sofern das konkrete Druckermodell beide Wege unterstützt.
-- Zebra-Handgeräte sind in diesem Portalablauf nur Internet-/Portalgeräte; keine neue Zebra-Scanner-/DataWedge-Hardwareintegration dafür planen.
-- Anbieterportale bleiben nutzbar. Labelübergabe nur über offizielle API-, Download-, Teilen- oder andere dokumentierte Portalwege.
-- Drucksteuerung direkt am Android-Smartphone; kein zusätzlicher PC, Cloud-Druckdienst oder separater Printserver als Voraussetzung.
-- Zentrale Druckwarteschlange, Labelintegritätsprüfung, Duplikatschutz und ehrliche Druckstatus sind Pflicht.
+**Neueste bestätigte Produktentscheidung (29.11.2026)**
+- TRAKUNA ist die zentrale Scan-, Sammel-, Bestätigungs- und Druckdrehscheibe.
+- Mehrere Pakete nacheinander mit dem Smartphone scannen oder manuell erfassen.
+- Scans vorübergehend lokal im Cache sammeln und in einer übersichtlichen Sammelliste zusammenführen.
+- Vor jeder externen Übergabe muss der Mitarbeiter die Liste ausdrücklich prüfen und bestätigen.
+- Danach die Pakete nach eindeutig zugeordnetem Paketdienst gruppieren und an die jeweils vorgesehenen Partnerprogramme bzw. Geschäftskunden-Portale übergeben.
+- Vom Partner bereitgestellte Etiketten über einen dokumentierten Weg an TRAKUNA zurückgeben und von dort an genau einen verbundenen Drucker weiterleiten.
+- WLAN und Bluetooth sind gewünschte Druckwege; reale Unterstützung hängt von Drucker, Firmware, Android und PrintService ab.
+- Die Oberfläche orientiert sich an der W-PHONE-Technologie und bleibt bewusst minimal.
 
-**Vorgesehene Anbieterprofile**
-DPD, GLS, Hermes, UPS, Österreichische Post, DHL Express, FedEx und LogoiX. Diese Profile sind keine bestätigten produktiven Carrier-Integrationen. API-/Partnerzugang, Verträge und Labelbereitstellung müssen je Anbieter nachgewiesen werden.
+**Ausdrücklich ausgeschlossen**
+- Keine Sendungsverfolgung.
+- Keine eigene Lagerverwaltung oder Lagerplatzverwaltung in TRAKUNA 2.0. Ein separates Lagersystem bleibt ein späteres eigenständiges Vorhaben.
+- Keine eigenständige Versandbuchung oder Labelerstellung durch TRAKUNA.
+- Keine nicht dokumentierte Portalautomatisierung, kein Scraping und keine vorgetäuschte Partnerübertragung.
 
-**Aktueller GitHub-Stand**
-- Gateway PR #4: offene Architekturänderungen; Smartphone-/Ein-Drucker-Konzept und Spezifikation sind dort dokumentiert, nicht in main gemergt.
-- Gateway PR #5: Dokumentationskorrektur am 26.11.2026 in main gemergt (Commit c1e0f244ff38c699bc3b01e9c818273da1d529cd); README und Projektkoordination enthalten das bestätigte Ein-Drucker-Ziel und den damaligen CI-Status.
-- App PR #25: Draft/offen, nicht gemergt; aktueller Head-SHA `64e108a552ddbcaa997f49c346b54a9e10c62c4f` (Readback 27.11.2026). Build-Run [46009974496](https://github.com/mouzzlii/Fuck/actions/runs/46009974496) und Emulator-Instrumentierungs-Run [46009974511](https://github.com/mouzzlii/Fuck/actions/runs/46009974511) sind für diesen Head erfolgreich; Build, Unit-Tests, Android-Lint, APK-Build und Emulator-Instrumentierung liefen durch. Release-Signierung und Release-Veröffentlichung wurden übersprungen; daraus folgt kein signiertes Release. Kein physischer Zebra-, Smartphone- oder Druckertest daraus ableiten.
-- App PR #33: Draft/offen; Abhängigkeiten zum Gateway beachten.
-- Kein vollständiger produktiver Carrier-Backend-Dienst und keine bestätigte Live-Carrier-Buchung behaupten.
-- Vorhandene Scanner-/DataWedge-Arbeit in offenen PRs nicht unkontrolliert löschen; nach der neuen Produktentscheidung separat auf Relevanz prüfen.
+**Technische Grenzen**
+- Ein Portalaufruf beweist keine Datenübernahme. Ohne offiziell unterstützte API oder dokumentierten Übergabeweg bleibt nur ein klar gekennzeichneter manueller Partnerablauf.
+- Unklare Carrier-Zuordnung wird vor der Bestätigung manuell geprüft; Code-Länge oder einzelnes Präfix reichen nicht als sichere Zuordnung. Alphanumerische GLS-Codes müssen berücksichtigt werden.
+- Ein unklarer Übergabe- oder Druckausgang darf keinen automatischen Doppelauftrag auslösen.
+- Bestehende Android-Offline-Sicherheitsgrenzen und CI-Prüfungen dürfen nicht stillschweigend gelockert werden.
 
-**Offen**
-- Konkretes Smartphone-/Android-Modell und Druckermodell/Firmware/Protokolle prüfen.
-- Android-Systemdruck, Hersteller-SDK und direkte lokale WLAN-/Bluetooth-Verfahren vergleichen.
-- Je Anbieter offiziell unterstützte Labelübergabe nachweisen.
-- Echte Drucktests, Barcode-/QR-Lesbarkeit, Wiederverbindung und Duplikatschutz abnehmen.
+**Dokumentationsstand**
+- Die verbindliche technische Scope-Baseline liegt im Gateway unter [docs/TRAKUNA-2.0-SCOPE.md](https://github.com/mouzzlii/multi-carrier-gateway/blob/docs/trakuna-v2-scope-2026-11-29/docs/TRAKUNA-2.0-SCOPE.md).
+- Zugehöriger Draft-PR: [Gateway PR #9](https://github.com/mouzzlii/multi-carrier-gateway/pull/9), noch nicht gemergt.
+- Der Scope ist dokumentiert, aber noch keine Implementierung. Partnerfreigaben, echte Datenübergaben und physische Drucktests sind nicht nachgewiesen.
+
+**Nächste Schritte**
+- Vorhandenen Android-Code und offene PRs gegen die neue Scope-Baseline prüfen.
+- Mehrfachscan-/Cache-/Sammellistenlogik auf Wiederverwendbarkeit und Fehlerfälle prüfen.
+- Pro Partner die tatsächlich freigegebenen Übergabe- und Etikettenrückgabewege feststellen.
+- Ein-Drucker-Transport zuerst über Android Print Framework/Hersteller-PrintService prüfen; keine ungeprüfte Netzwerkberechtigung ergänzen.
+- Automatisierte Tests, Emulatorprüfungen, reale Geräte- und Partnerabnahme getrennt dokumentieren.
 
 ### KREISLAUF – regionales Tauschsystem Yspertal / B36
 
