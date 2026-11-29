@@ -51,7 +51,7 @@ Für Arbeiten an KREISLAUF gilt:
 
 **Build- und Druckstatus**
 - Android-Paket: `at.trakuna.app`, Version `2.0`, versionCode 2, minSdk 24, targetSdk 34. Google ML Kit Code Scanner ist eingebunden.
-- CI Run [#46230233422](https://github.com/mouzzlii/Pakete-Scanner/actions/runs/46230233422) vollständig erfolgreich: Unit-Tests, Android Lint, APK-Build und APK-Prüfung. Artefakt `TRAKUNA-2.0-Android`, ID `15297314939`, Größe 9.780.907 Bytes als ZIP; enthaltenes APK 9.788.442 Bytes, SHA-256 `6fa860013013c07f416d05a4c6d7c422d7a8042312d79d4cb4caddec43e6810d`.
+- CI Run [#46230233422](https://github.com/mouzzlii/Pakete-Scanner/actions/runs/46230233422) vollständig erfolgreich: Unit-Tests, Android Lint, APK-Build und APK-Prüfung. CI bestätigte Paket-ID `at.trakuna.app`, Version `2.0`, versionCode `2` und APK-Signatur v2. Artefakt `TRAKUNA-2.0-Android`, ID `15297314939`, Größe 9.780.907 Bytes als ZIP; enthaltenes APK 9.788.442 Bytes, SHA-256 `6fa860013013c07f416d05a4c6d7c422d7a8042312d79d4cb4caddec43e6810d`.
 - Dies ist ein Debug-Testbuild, kein Release. Kein echter Android-Geräte-, Carrier-Portal- oder Drucker-Ende-zu-Ende-Test nachgewiesen.
 - PDF-/Bildannahme über ACTION_SEND: maximal 20 MB; PDF-Signaturprüfung, Bildmaximum 8 MP. Bilder werden ohne Beschnitt auf eine 4×6-Zoll-PDF-Seite gelegt. Das ist keine vollständige PDF-Sicherheits-/Malwareprüfung.
 - Der PrintDocumentAdapter unterstützt „Alle Seiten“; Teilseiten-Druck wird bewusst abgewiesen. Android Print Framework und installierter Druckdienst übernehmen die eigentliche Druckerverbindung. WLAN/Bluetooth hängt vom vorhandenen Druckdienst/Treiber ab; „jeder Drucker“ ist nicht garantiert. Kein direkter RAW-, IPP- oder Bluetooth-Druckcode in TRAKUNA.
