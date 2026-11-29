@@ -611,7 +611,7 @@ const auditTable = [
   "| Alias | Antwortmodell (validiert) | Provider laut Gateway-Antwort | Response-ID | Tokens Prompt/Completion/Gesamt |",
   "|---|---|---|---|---|",
   ...modelAudit.map((entry) => `| ${safeAuditCell(entry.requestedAlias)} | ${safeAuditCell(entry.returnedModel)} | ${safeAuditCell(entry.providerReported)} | ${safeAuditCell(entry.responseId)} | ${entry.usage.promptTokens ?? "—"}/${entry.usage.completionTokens ?? "—"}/${entry.usage.totalTokens ?? "—"} |`),
-].join("\\n");
+].join("\n");
 
 const body = [
     marker,
