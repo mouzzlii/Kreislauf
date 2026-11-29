@@ -79,12 +79,24 @@ Eigenständiges, deutschsprachiges und Österreich-fokussiertes mobiles Reseller
 **Dokumentierter Umfang**
 Barcode-/Produkteingabe, Einkaufskalkulation, Bestand, Käufe/Verkäufe, Gewinn-/Lageranalyse, Suchradar, JSON-Backup und CSV-Export. Local-first ohne Benutzerkonto und ohne Cloud-Synchronisierung.
 
-**Nachweisbarer Stand**
+**Nachweisbarer Produktionsstand**
 - Repository-README führt Version 2.0.66.
 - Release-Verifikation vom 25.11.2026 dokumentiert 155/155 Tests, statischen Build und Smoke-Test als bestanden.
 - Production-Deployment wurde für Commit a40045f168289c3a43e13c90935a5150fc41010b als Vercel READY dokumentiert.
-- Direkter unabhängiger Abruf der aktuellen Production-Ressourcen/HTTP-Header sowie Android-Praxis- und Live-Schnittstellentests waren laut Release-Dokument noch offen.
-- Ein erwähntes 2.0.67-Quellpaket darf ohne tatsächlich vorliegendes und geprüftes Archiv nicht als vorhandener Release ausgegeben werden.
+- Die folgenden Draft-PRs verändern weder main noch das bestehende Production-Deployment.
+
+**Aktuelle Preisvergleichsarbeit**
+- Draft-PR [#20](https://github.com/mouzzlii/SCAN-PROFIT/pull/20), Branch feature/product-intelligence-foundation, Head 6100ab4280cbd6dffae9fe2c5cbaeb9a1c6f2623: Architektur und Datenverträge für Produktidentität, GTIN-Prüfung, Angebots-/Versandkosten, Hersteller-Alternativen und quellenbasierte Qualitätsbewertung. Dokumentation, keine Live-Provideranbindung.
+- Draft-PR [#21](https://github.com/mouzzlii/SCAN-PROFIT/pull/21), Branch feature/product-intelligence-core, Head 71534cd8f2a874de57d6fe4b7140475680480695: manuelle Preisvergleichsoberfläche ist mit dem Berechnungskern verbunden. Sie sortiert nach Gesamtpreis inklusive Versand/Pflichtgebühren und berechnet EUR/kg, EUR/L bzw. EUR/Stück. Deutsche Euro-Eingabe, Pflichtfeld für genaue Produktvariante, Anbieter-Suchlinks und Offline-Assets sind ergänzt.
+- Die Preise werden manuell eingegeben; es gibt keine Live-Angebotsabfrage, kein Scraping und keine automatische Prüfung, ob zwei Händler wirklich dieselbe Variante anbieten. Das muss der Nutzer anhand Marke/Modell/Packungsgröße prüfen.
+- Herstellerübergreifende Ähnlichkeits- und Qualitätsbewertung existiert derzeit nur als Berechnungsgrundlage. Sie wird noch nicht als verifizierte Produktbewertung in der Oberfläche ausgegeben.
+- Lokaler Node-Prüflauf auf dem ausgelesenen Kern/UI-Quellstand: 22/22 Tests bestanden. GitHub Actions für den aktuellen PR-#21-Head [#46229987677](https://github.com/mouzzlii/SCAN-PROFIT/actions/runs/46229987677) und [#46229987672](https://github.com/mouzzlii/SCAN-PROFIT/actions/runs/46229987672) endeten vor dem ersten Job-Schritt; vollständiger CI-/Static-Build-Nachweis fehlt weiterhin.
+- Keine Android-Praxisabnahme, keine Live-Schnittstellentests und keine Änderung am Production-Deployment nachgewiesen.
+
+**Separater Next.js-Quellzweig**
+- Draft-PR [#16](https://github.com/mouzzlii/SCAN-PROFIT/pull/16), Branch ai/scan-profit-next-app-2.0.66, Head 6dd11675fced69446eee04ce8d68080e9828a9c6: validierte Next.js-2.0.66-Quellfassung. Noch nicht in den Standard-Produktionspfad integriert oder deployed.
+- Vor einer Zusammenführung zuerst die Zielarchitektur und den bestehenden statischen Hauptpfad vergleichen; keine zweite parallele Produktoberfläche ohne klaren Migrationsgrund aufbauen.
+
 
 ### INSERAT-PROFI AI – Inseratsproduktion
 
