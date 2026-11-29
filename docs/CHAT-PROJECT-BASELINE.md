@@ -34,113 +34,78 @@ Für Arbeiten an KREISLAUF gilt:
 
 ### TRAKUNA 2.0 – Mehrfachscan, Partnerübergabe und Etikettendruck
 
-**Kanonische Repositories**
-- Android-App: [mouzzlii/Fuck](https://github.com/mouzzlii/Fuck)
-- Architektur und Carrier-Integration: [mouzzlii/multi-carrier-gateway](https://github.com/mouzzlii/multi-carrier-gateway)
-- Historische/experimentelle Paket-Repositories bleiben erhalten; sie sind keine parallelen Quellen der Wahrheit.
+**Kanonisches öffentliches Repository:** [mouzzlii/Pakete-Scanner](https://github.com/mouzzlii/Pakete-Scanner). Die historischen Repositories `mouzzlii/Fuck` und das private `multi-carrier-gateway` sind keine aktuelle App-Quelle.
 
 **Neueste bestätigte Produktentscheidung (29.11.2026)**
-- TRAKUNA ist die zentrale Scan-, Sammel-, Bestätigungs- und Druckdrehscheibe.
-- Mehrere Pakete nacheinander mit dem Smartphone scannen oder manuell erfassen.
-- Scans vorübergehend lokal im Cache sammeln und in einer übersichtlichen Sammelliste zusammenführen.
+- Mehrere Pakete nacheinander mit dem Smartphone scannen oder manuell ergänzen.
+- Jedes Paket ausdrücklich einem Partner zuordnen; die Auswahl wird nach dem Hinzufügen zurückgesetzt. Zuordnungen können in der Sammelliste korrigiert werden.
+- Scans vorübergehend lokal im Cache sammeln, Duplikate abweisen und in einer übersichtlichen Sammelliste zusammenführen.
 - Vor jeder externen Übergabe muss der Mitarbeiter die Liste ausdrücklich prüfen und bestätigen.
-- Danach die Pakete nach eindeutig zugeordnetem Paketdienst gruppieren und an die jeweils vorgesehenen Partnerprogramme bzw. Geschäftskunden-Portale übergeben.
-- Vom Partner bereitgestellte Etiketten über einen dokumentierten Weg an TRAKUNA zurückgeben und von dort an genau einen verbundenen Drucker weiterleiten.
-- WLAN und Bluetooth sind gewünschte Druckwege; reale Unterstützung hängt von Drucker, Firmware, Android und PrintService ab.
+- Danach die Pakete nach Partner gruppieren, Gruppennummern gemeinsam kopieren und das jeweilige Geschäftskundenportal öffnen. Ohne bestätigte API oder dokumentierten Übergabeweg wird keine automatische Datenübernahme behauptet.
+- Das Partnerprogramm liefert das Etikett zurück an TRAKUNA; PDF/Bild wird über Android Teilen (`ACTION_SEND`) angenommen und an Android Print Framework weitergereicht.
+- Ein gemeinsamer Drucker kann systemseitig verwendet werden. WLAN/Bluetooth und konkrete Kompatibilität hängen von Android-PrintService, Treiber, Drucker und Firmware ab.
 - Die Oberfläche orientiert sich an der W-PHONE-Technologie und bleibt bewusst minimal.
 
 **Ausdrücklich ausgeschlossen**
-- Keine Sendungsverfolgung.
+- Keine Sendungsverfolgung und keine Tracking-Ansicht.
 - Keine eigene Lagerverwaltung oder Lagerplatzverwaltung in TRAKUNA 2.0. Ein separates Lagersystem bleibt ein späteres eigenständiges Vorhaben.
 - Keine eigenständige Versandbuchung oder Labelerstellung durch TRAKUNA.
-- Keine nicht dokumentierte Portalautomatisierung, kein Scraping und keine vorgetäuschte Partnerübertragung.
+- Kein Scraping und keine nicht dokumentierte Portalautomatisierung.
 
-**Technische Grenzen**
-- Ein Portalaufruf beweist keine Datenübernahme. Ohne offiziell unterstützte API oder dokumentierten Übergabeweg bleibt nur ein klar gekennzeichneter manueller Partnerablauf.
-- Unklare Carrier-Zuordnung wird vor der Bestätigung manuell geprüft; Code-Länge oder einzelnes Präfix reichen nicht als sichere Zuordnung. Alphanumerische GLS-Codes müssen berücksichtigt werden.
-- Ein unklarer Übergabe- oder Druckausgang darf keinen automatischen Doppelauftrag auslösen.
-- Bestehende Android-Offline-Sicherheitsgrenzen und CI-Prüfungen dürfen nicht stillschweigend gelockert werden.
+**Partnerprofile im aktuellen Android-Entwurf**
+Österreichische Post, Hermes, DPD, GLS, UPS, DHL und FedEx. Es sind Geschäftskunden-Einstiegsseiten, keine verifizierten Carrier-APIs. LogoiX ist nicht Teil der aktuellen Sieben-Partner-Liste.
 
-**Dokumentationsstand**
-- Die verbindliche technische Scope-Baseline liegt im Gateway unter [docs/TRAKUNA-2.0-SCOPE.md](https://github.com/mouzzlii/multi-carrier-gateway/blob/docs/trakuna-v2-scope-2026-11-29/docs/TRAKUNA-2.0-SCOPE.md).
-- Zugehöriger Draft-PR: [Gateway PR #9](https://github.com/mouzzlii/multi-carrier-gateway/pull/9), noch nicht gemergt.
-- Der Scope ist dokumentiert, aber noch keine Implementierung. Partnerfreigaben, echte Datenübergaben und physische Drucktests sind nicht nachgewiesen.
-- Die konkrete Android-Umsetzung ist als [TRAKUNA Issue #37](https://github.com/mouzzlii/Fuck/issues/37) angelegt; bestehender Einzel-Scan-/Ledger-Code ist noch nicht auf V2 umgestellt.
+**Build- und Druckstatus**
+- Draft PR [#6](https://github.com/mouzzlii/Pakete-Scanner/pull/6), Branch `trakuna-2.0-hardening`, Head `d095e85420336b8c4d5e96e51ae276b864fa5543`; kein Merge in main.
+- CI Run [#46230233422](https://github.com/mouzzlii/Pakete-Scanner/actions/runs/46230233422) vollständig erfolgreich: Unit-Tests, Android Lint, Debug-APK-Build und APK-Prüfung. CI bestätigte Paket-ID `at.trakuna.app`, Version `2.0`, versionCode `2` und APK-Signatur v2.
+- Artefakt `TRAKUNA-2.0-Android`, ID `15297314939`; APK 9.788.442 Bytes, SHA-256 `6fa860013013c07f416d05a4c6d7c422d7a8042312d79d4cb4caddec43e6810d`. Debug-Testbuild, kein Release.
+- PDF-/Bildannahme über ACTION_SEND: maximal 20 MB; PDF-Signaturprüfung, Bildmaximum 8 MP. Bilder werden ohne Beschnitt auf eine 4×6-Zoll-PDF-Seite gelegt. Keine vollständige PDF-/Malwareprüfung.
+- Der PrintDocumentAdapter unterstützt „Alle Seiten“; Teilseiten-Druck wird bewusst abgewiesen. Android Print Framework und der installierte Druckdienst übernehmen die eigentliche Druckerverbindung. Kein direkter RAW-, IPP- oder Bluetooth-Druckcode in TRAKUNA.
+- Kein echter Android-Geräte-, Carrier-Portal- oder Drucker-Ende-zu-Ende-Test nachgewiesen. Installation, Kamera-/Barcode-Tests mit realen Paketen, Partnerportal-Rückgabe und Druck auf realer Hardware bleiben offen.
 
-**Vertiefter Code-Audit und erster Implementierungsschritt (29.11.2026)**
 
-- Der bestehende Kamera-Scanner sammelt Kandidaten über 12 Bestätigungsbilder, verwirft danach aber mehrere unterschiedliche Codes statt mehrere Pakete anzulegen.
-- Der bisherige `SecureHandoffCache` speichert nur eine einzelne Sendungsnummer. Der separate `ShipmentStore` enthält verschlüsselte Shopvorgänge und Backup-Schema 2; dieser Bestand muss unangetastet und migrationsfähig bleiben.
-- Die aktuelle Format-Erkennung identifiziert UPS, Österreichische Post und DHL anhand spezifischer Muster. GLS und Hermes bleiben ohne manuelle Zuordnung ungeklärt; keine automatische Zuordnung nach Nummernlänge.
-- Die bestehende Partnerübergabe öffnet zugeordnete Android-Apps mit generischen Intent-Extras. Eine tatsächliche automatische Datenübernahme ist nicht nachgewiesen.
-- Erster isolierter V2-Domainbaustein: [Android Draft PR #38](https://github.com/mouzzlii/Fuck/pull/38), Branch `feature/trakuna-v2-batch-domain-2026-11-29`. Er enthält Sammelsitzungsmodell, Dublettenerkennung, Erhalt des Originalscans, manuelle Carrier-Zuordnung, vollständiges Bestätigungsgate und Gruppierung erst nach Bestätigung.
-- PR #38 ist Draft, nicht gemergt und noch nicht in die Oberfläche oder einen verschlüsselten persistenten Cache integriert. Keine Partneraktion, Druckfunktion, Manifest- oder Berechtigungsänderung.
-- Die Domainlogik wurde in einer lokalen Kotlin-Compiler-Prüfung mit isolierten Test-Stubs ausgeführt. Der vollständige Android-Gradle-Build und die Repository-JUnit-Suite sind **nicht** nachgewiesen. Der aktuelle Android-Workflow reagiert nur auf Pushes nach `main` oder manuellen Dispatch; für den Feature-Branch wurde kein CI-Lauf gefunden.
+### KREISLAUF – Menschheitsfamilie (ein gemeinsames Produkt)
 
-**Nächste Schritte**
-- Vorhandenen Android-Code und offene PRs gegen die neue Scope-Baseline prüfen.
-- Mehrfachscan-/Cache-/Sammellistenlogik auf Wiederverwendbarkeit und Fehlerfälle prüfen.
-- Pro Partner die tatsächlich freigegebenen Übergabe- und Etikettenrückgabewege feststellen.
-- Ein-Drucker-Transport zuerst über Android Print Framework/Hersteller-PrintService prüfen; keine ungeprüfte Netzwerkberechtigung ergänzen.
-- Automatisierte Tests, Emulatorprüfungen, reale Geräte- und Partnerabnahme getrennt dokumentieren.
+**Kanonisches Repository:** [mouzzlii/Kreislauf](https://github.com/mouzzlii/Kreislauf). Historische Konzeptquelle: [mouzzlii/Gemeinwohl](https://github.com/mouzzlii/Gemeinwohl); sie wird nicht als zweite aktive Plattform fortgeführt.
 
-### KREISLAUF – regionales Tauschsystem Yspertal / B36
+**Produktentscheidung (28.11.2026):** KREISLAUF und „Menschheitsfamilie – Der Tausch verbindet uns“ sind **ein gemeinsames Produkt und eine gemeinsame Plattform**. KREISLAUF bleibt technischer Produkt- und Repository-Anker; Menschheitsfamilie ist die übergeordnete gesellschaftliche Vision und Gemeinschaftsidentität. Yspertal/B36 ist die regionale Pilotphase, spätere Gemeinden/Regionen nutzen dieselbe Plattform. Keine zweite App.
 
-**Repository:** [mouzzlii/Kreislauf](https://github.com/mouzzlii/Kreislauf)
+**Leitlinien**
+- Leitspruch: „Der Tausch verbindet uns“. „Keine Werbung. Kein Geld. Nur echte Verbindungen.“
+- Geldloser Austausch von Gütern, Dienstleistungen, Fähigkeiten und Hilfe; Nachbarschaft, Vereine, Schulen, Unternehmen und Gemeinden.
+- Marktplatz mit Gesuchen („Ich suche“), Angeboten („Ich biete“) und Angeboten in der Nähe.
+- Inseratdetailseiten, weitere Inserate desselben Anbieters, Foto-/Kurzvideoauswahl und regionale Suche.
+- Direkter Tausch, Punkte-Tausch und kombinierte Angebote; inserat- und vorgangsgebundene Nachrichten.
+- Gemeinschaftspunkte und Fonds sind nicht auszahlbar und kein Geld. Keine Nutzer-zu-Nutzer-Geldtransfers.
+- „3 Punkte 1 Ort“, Treuhand, Moderation, Profile und mobile Bedienung gehören zum Zielbild; produktive Punkte-/Treuhandvorgänge bleiben bis zur gesonderten fachlichen, rechtlichen und technischen Abnahme gesperrt.
+- Finanzierung durch freiwillige Sponsoren-/Partnerbeiträge bleibt Konzept, nicht als gesichert ausgeben.
 
-**Bestätigtes Ziel**
-Ein regionales Kreislauf-, Tausch- und Hilfesystem für Menschen, Vereine, Schulen und Betriebe im Yspertal und entlang der B36. Waldgrün/Naturfarben, hochwertige mobile Bedienung und die W-Signatur in Gold/Waldgrün.
-
-**Bestätigte Funktions- und Produktanforderungen**
-- Marktplatz mit getrennten Bereichen für Gesuche („Ich suche“) und Angebote („Ich biete“) sowie einer Ansicht für Angebote in der Nähe.
-- Inserat öffnet eine Produktdetailseite; dort soll ein gut sichtbarer Weg zu weiteren Inseraten desselben Anbieters vorhanden sein.
-- Produktfoto in der Inseratvorschau.
-- Beim Erstellen eines Inserats Foto- und Kurzvideoauswahl mit den vorgesehenen Begrenzungen: entweder 1 × 60 Sekunden, 2 × 30 Sekunden oder 4 × bis zu 20 Sekunden.
-- Nachrichten sind mit Inseraten, Tauschanfragen, Angeboten und dem zugehörigen Tauschvorgang verbunden; eingehende Angebote lösen passende Nachrichten aus.
-- Direkter Tausch, Tausch gegen Punkte und kombinierte Angebote.
-- Gemeinschaftsfonds und Inflationsschutz sind Teil der gewünschten Punktearchitektur. Die konkrete endgültige Berechnungsregel muss getrennt von vorhandenen Codewerten dokumentiert werden.
-- Das Element „3 Punkte 1 Ort“ soll als Koordinations-/Gemeinschaftselement wieder enthalten sein.
-- Treuhand, Moderation, Profile, mobile Bedienung und Admin gehören zum Funktionsumfang.
-- Keine Nutzer-zu-Nutzer-Geldtransfers. Punkte sind internes Gemeinschaftsguthaben, kein Geld und nicht auszahlbar.
-- Die frühere Produktentscheidung bevorzugt zunächst eine Demo/Testversion; bestehende Supabase-Projekte werden nicht als bereits angebunden ausgegeben.
-
-**Aktueller Repository-Abgleich**
-- main-README beschreibt eine Demo-/Entwicklungsbasis, Waldgrün-Oberfläche, Marktplatz, Karma-Ledger, Profile, Tauschabläufe und Nachrichten.
-- Treuhand-/Sharing-Demo mit Community-Abstimmungen ist laut README weiterhin in einem getrennten Preview-Branch und nicht als Main-/Produktionsfunktion abzunehmen.
-- App-Code verwendet aktuell PGlite oder Neon/Postgres über DATABASE_URL; Supabase ist nicht automatisch verbunden.
+**Technischer Stand**
+- Verbindliche Produktbaseline: [docs/KREISLAUF-MENSCHHEITSFAMILIE/PROJECT_BASELINE.md](KREISLAUF-MENSCHHEITSFAMILIE/PROJECT_BASELINE.md).
+- main ist eine Demo-/Entwicklungsbasis; Preview-Funktionen nicht als Produktionsabnahme ausgeben.
+- App-Code verwendet PGlite oder Neon/Postgres über DATABASE_URL; Supabase ist nicht automatisch angebunden.
 - Authentifizierungslose Demo darf nicht öffentlich betrieben werden.
-- Die oben aufgeführten neueren Medien-, Detailseiten- und Punkteanforderungen sind bestätigte Produktanforderungen; ihre vollständige Umsetzung ist nicht aus dem README allein nachgewiesen.
+- Gemeinwohl bleibt historische Konzeptquelle; Inhalte vor einer späteren Archivierung prüfen und sichern.
 
-### MENSCHHEITSFAMILIE – „Der Tausch verbindet uns“
-
-**Projektstatus:** eigenständige Community-/Gesellschaftsebene mit konzeptioneller Verbindung zu KREISLAUF; Daten- und Berechtigungsgrenzen bleiben getrennt.
-
-**Bestätigte Leitlinien**
-- Slogan: „Der Tausch verbindet uns“.
-- „Keine Werbung. Kein Geld. Nur echte Verbindungen.“
-- Geldloser Austausch von Gütern, Dienstleistungen, Punkten, B2B-Leistungen, Bürger-/Hilfsaufgaben und Offline-QR-Märkten.
-- Gemeinschaftspunkte, Community-Fonds, Anti-Inflations-/Anti-Deflationsmechanismen und gemeinnützige Aufgaben als mögliche Verteilungswege.
-- Keine Werbung und keine Nutzergebühren als Leitlinie; Finanzierungsideen über freiwillige Sponsoren-/Partnerbeiträge sind Konzept, nicht als gesicherte Finanzierung ausgeben.
-- Moderation und Treuhand müssen transparent, nachvollziehbar und gegen Interessenkonflikte geschützt sein.
-
-**Repository-Hinweis:** mouzzlii/Gemeinwohl enthält laut aktuellem Root-Inventar derzeit ein ZIP-Artefakt und einen Rechtehinweis, aber keinen aus dem Root-README verifizierbaren vollständigen Quellbaum. Deshalb keine aktive Plattformimplementierung behaupten.
 
 ### SCAN-PROFIT – Reseller-Cockpit
 
 **Repository:** [mouzzlii/SCAN-PROFIT](https://github.com/mouzzlii/SCAN-PROFIT)
 
-**Bestätigtes Ziel**
-Eigenständiges, deutschsprachiges und Österreich-fokussiertes mobiles Reseller-Cockpit. SCAN-PROFIT bleibt unabhängig von INSERAT-PROFI AI; keine Laufzeitabhängigkeit und keine gemeinsame Datenbank.
+**Ziel:** Eigenständiges, deutschsprachiges und Österreich-fokussiertes mobiles Reseller-Cockpit. Unabhängig von INSERAT-PROFI AI; keine Laufzeitabhängigkeit und keine gemeinsame Datenbank.
 
-**Dokumentierter Umfang**
-Barcode-/Produkteingabe, Einkaufskalkulation, Bestand, Käufe/Verkäufe, Gewinn-/Lageranalyse, Suchradar, JSON-Backup und CSV-Export. Local-first ohne Benutzerkonto und ohne Cloud-Synchronisierung.
+**Umfang:** Barcode-/Produkteingabe, Einkaufskalkulation, Bestand, Käufe/Verkäufe, Gewinn-/Lageranalyse, Suchradar, JSON-Backup und CSV-Export. Local-first ohne Benutzerkonto und ohne Cloud-Synchronisierung.
 
-**Nachweisbarer Stand**
-- Repository-README führt Version 2.0.66.
-- Release-Verifikation vom 25.11.2026 dokumentiert 155/155 Tests, statischen Build und Smoke-Test als bestanden.
-- Production-Deployment wurde für Commit a40045f168289c3a43e13c90935a5150fc41010b als Vercel READY dokumentiert.
-- Direkter unabhängiger Abruf der aktuellen Production-Ressourcen/HTTP-Header sowie Android-Praxis- und Live-Schnittstellentests waren laut Release-Dokument noch offen.
-- Ein erwähntes 2.0.67-Quellpaket darf ohne tatsächlich vorliegendes und geprüftes Archiv nicht als vorhandener Release ausgegeben werden.
+**Nachweisbarer Produktionsstand**
+- README führt Version 2.0.66; Release-Verifikation vom 25.11.2026 dokumentiert 155/155 Tests, statischen Build und Smoke-Test als bestanden.
+- Production-Deployment für Commit `a40045f168289c3a43e13c90935a5150fc41010b` als Vercel READY dokumentiert.
+- Draft PR [#20](https://github.com/mouzzlii/SCAN-PROFIT/pull/20), Head `6100ab4280cbd6dffae9fe2c5cbaeb9a1c6f2623`: Architektur und Datenverträge für Produktidentität, GTIN-Prüfung, Angebots-/Versandkosten, Hersteller-Alternativen und quellenbasierte Qualitätsbewertung.
+- Draft PR [#21](https://github.com/mouzzlii/SCAN-PROFIT/pull/21), Head `71534cd8f2a874de57d6fe4b7140475680480695`: manuelle Preisvergleichsoberfläche mit Gesamtpreis inkl. Versand/Pflichtgebühren sowie EUR/kg, EUR/L und EUR/Stück; genaue Produktvariante ist Pflicht.
+- Preise werden manuell eingegeben; keine Live-Angebotsabfrage, kein Scraping und keine automatische Prüfung, ob Händler wirklich dieselbe Variante anbieten.
+- Herstellerübergreifende Ähnlichkeits- und Qualitätsbewertung existiert als Berechnungsgrundlage, wird aber noch nicht als verifizierte Produktbewertung in der UI ausgegeben.
+- Lokaler Node-Prüflauf gegen den Core/UI-Quellstand: 22/22 Tests bestanden. GitHub Actions für den aktuellen PR-#21-Head endeten vor dem ersten Job-Schritt; vollständiger CI-/Static-Build-Nachweis fehlt.
+- Draft PR [#16](https://github.com/mouzzlii/SCAN-PROFIT/pull/16) enthält eine separate Next.js-Quellfassung; noch nicht in den Standard-Produktionspfad integriert oder deployed.
+
 
 ### INSERAT-PROFI AI – Inseratsproduktion
 
@@ -160,19 +125,19 @@ Eigenständige App zur Erstellung und Verwaltung vieler Produktinserate; eigene 
 
 ### CHRONOS – privates Fotoarchiv
 
-**Repository:** [mouzzlii/CHRONOS](https://github.com/mouzzlii/CHRONOS)
-
-**Abgrenzung:** CHRONOS (Fotoarchiv) ist nicht dasselbe Projekt wie KRONOS 01.
+**Repository:** [mouzzlii/CHRONOS](https://github.com/mouzzlii/CHRONOS). Nicht mit KRONOS 01 verwechseln.
 
 **Dokumentierter Stand**
-- Lokaler Fotoarchiv-Prototyp, Milestone 0.5.
-- Desktop- und Android-Anwendung arbeiten getrennt und lokal; keine Synchronisierung.
-- Read-only-Scan, SHA-256-Duplikate, EXIF-/Metadaten, lokale Vorschaubilder, vorsichtige Ähnlichkeitskandidaten, Tages-Zeitleiste und heuristische Ereignisvorschläge.
-- Originalfotos werden nicht verändert oder gelöscht.
-- Lokale API ist nur für Loopback vorgesehen; keine Authentifizierung/TLS für Mehrbenutzerbetrieb.
-- Desktop-Backup enthält Indexdaten und Vorschaubilder, keine Originalfotos. main verwendet weiterhin das unverschlüsselte Legacy-ZIP-Format. Draft-PR [#62](https://github.com/mouzzlii/CHRONOS/pull/62) ergänzt optionale AES-256-GCM-Backups, Restore-Härtung (Windows-Gerätenamen, nachgestellte Punkte/Leerzeichen und normalisierte Pfadkollisionen) sowie eine Fail-closed-Sperre an fünf Windows-Backup-/Restore-Einstiegspunkten. Aktueller PR-Head `dbbd9cddf548be29385187cca1c846948439d849` (zusätzlich unveränderliche GitHub-Action-Pins; keine Änderung der Laufzeitlogik). CI-Runs [46032122163](https://github.com/mouzzlii/CHRONOS/actions/runs/46032122163) und [46032132987](https://github.com/mouzzlii/CHRONOS/actions/runs/46032132987) endeten für alle vier Jobs (Python 3.11/3.12/3.13 und Windows-Gate) vor dem ersten Schritt (`steps=[]`); keine Tests wurden ausgeführt und kein Codefehler ist damit belegt. Explizite Windows-DACL-Erstellung und Read-back-Verifikation fehlen weiterhin; Windows-Backup/Restore bleibt gesperrt. Kein erfolgreicher Testnachweis für den aktuellen Head.
-- Python-CI und Android-/Robolectric-Prüfungen sind in der Statusdokumentation belegt. Echte Android-Geräte-, Prozessabbruch-, Backup-/Restore- und Großbibliothekstests bleiben offen.
-- Gesichtserkennung ist nicht enthalten und darf nicht ohne ausdrückliche Einwilligung sowie Datenschutz-/Rechtsprüfung ergänzt werden.
+- Lokaler Fotoarchiv-Prototyp, Milestone 0.5. Desktop und Android arbeiten getrennt und lokal; keine Synchronisierung.
+- Read-only-Scan, SHA-256-Duplikate, EXIF-/Metadaten, lokale Vorschaubilder, vorsichtige Ähnlichkeitskandidaten, Tages-Zeitleiste und heuristische Ereignisvorschläge. Originalfotos werden nicht verändert oder gelöscht.
+- Lokale API nur für Loopback; keine Authentifizierung/TLS für Mehrbenutzerbetrieb.
+- Desktop-Backup enthält Indexdaten und Vorschaubilder, keine Originalfotos. main verwendet weiterhin das unverschlüsselte Legacy-ZIP-Format.
+- Draft PR [#62](https://github.com/mouzzlii/CHRONOS/pull/62), Head `1ec5080dfa1df482bc7f5a29a98f274b7a7373c6`: optionale AES-256-GCM-Backups, PBKDF2-HMAC-SHA256 mit 600.000 Iterationen, Restore-Pfad-Härtung und Fail-closed-Sperre an fünf Windows-Backup-/Restore-Einstiegspunkten.
+- **Windows bleibt bewusst gesperrt:** geschützte DACL-Erstellung und Read-back-Verifikation fehlen. `0o600` ist unter Windows kein DACL-Nachweis. Die Sperre darf nicht entfernt werden, bevor temporäre Dateien, Verzeichnisse, Archive, Restore-Staging und extrahierte Dateien auf Windows/NTFS geschützt und verifiziert sind.
+- GitHub Actions [Run #46038660054](https://github.com/mouzzlii/CHRONOS/actions/runs/46038660054) endete für alle Jobs ohne ausgeführte Steps; kein aktueller CI-Testnachweis. Ein isolierter lokaler Linux-Prüflauf auf den exakten Verschlüsselungsmodulen bestand: 6-MiB-Rundlauf, POSIX-Modus 0600, falsches Passwort, manipuliertes GCM-Tag mit Bereinigung, Mindestpasswortlänge und simuliertes Windows-Fail-closed-Gate. Kein vollständiger Repository- und kein Windows-Test.
+- Draft PR [#63](https://github.com/mouzzlii/CHRONOS/pull/63) dokumentiert Release-/Update-Anforderungen; keine fertige Release-Pipeline und kein signierter Installer nachgewiesen.
+- Echte Android-Geräte-, Windows-DACL-, Prozessabbruch-, Backup-/Restore- und Großbibliothekstests bleiben offen. Gesichtserkennung ist nicht enthalten und erfordert ausdrückliche Einwilligung sowie Datenschutz-/Rechtsprüfung.
+
 
 ### BOOK YOUR COOK – Buchungsplattform
 
@@ -189,60 +154,55 @@ Eigenständige App zur Erstellung und Verwaltung vieler Produktinserate; eigene 
 - Offene Abnahme: echte Edge-Function-/Stripe-Webhook-Tests mit synthetischen Testfixtures, Checkout-Expiry-/Webhook-Race-E2E und fachliche/steuerliche Freigabe der Brutto-/Netto-Preislogik. Keine produktive Zahlungsreife behaupten.
 
 ### KI-ARBEITSPLATZ – zentrale Entwicklungs-/Koordinationshilfe
-**Repository:** [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz)
 
-**Bestätigtes Ziel**
-Bestehendes Projekt „KI-Arbeitsplatz – Meisterwerk Edition v1.0.0“ fortführen statt doppelt entwickeln. Android-Smartphone ist die maßgebliche Nutzerplattform; ursprüngliche Windows-Annahmen sind nicht mehr passend. Vorgesehen sind zentrale Auftragsverwaltung, Projektkoordination, sichere GitHub-Arbeit, Tests/Fehlerprotokolle und Wiederherstellung.
+**Repository:** [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), privat. Externe Council-Quellzugriffe auf dieses Repository bleiben ausgeschlossen.
 
-**Tatsächlicher GitHub-Stand (erneut geprüft am 27.11.2026)**
-- Repository-Root enthält das unveränderte Originalarchiv `KI-Arbeitsplatz-Meisterwerk-v1.0.0.zip`, `README.md`, `app/`, `docs/`, `src/windows/` und GitHub-Workflowdateien.
-- Das ZIP wurde laut Repository-Audit vollständig inventarisiert; zehn Textdateien wurden extrahiert und gelesen. Die separat versionierte Windows-Quellfassung enthält ausgewählte Sicherheitskorrekturen 1.0.1; das Originalarchiv v1.0.0 blieb unverändert. Windows-Laufzeittests und ein neues Installationspaket sind nicht nachgewiesen.
-- Unter `app/` liegt ein statischer Android-PWA-Prototyp mit Projektkatalog, Service Worker und dokumentiertem Testplan. Browser-/Android-Installation, Offlineverhalten und End-to-End-Betrieb sind noch nicht als erfolgreich abgenommen.
-- Die Windows-Quellfassung ist eine lokale PowerShell-/CMD-Anwendung, keine autonome Agentenplattform und kein Council.
-- `docs/COUNCIL-INTEGRATION-BOUNDARY.md` beschreibt die getrennte Zielarchitektur. PR #12 im Repository `mouzzlii/KI-Arbeitsplatz` ergänzt auf `feat/offline-council-workbench` einen lokalen PWA-Council-Testplatz mit synthetischen Mock-Rollen, strikter Schema-Prüfung, JSON-Export/Import und festem Kostenlimit 0 EUR. Der PR ist Draft/offen und nicht in `main`; keine produktive Council-Engine, echten Provider-Aufrufe oder unabhängigen Modellreviews behaupten.
-- Der GitHub-Actions-Runner ist weiterhin ein nachgewiesener Blocker: Der PR-Workflow `pwa-council-tests.yml` und ein erneuter Job-Retry scheiterten am 27.11.2026 jeweils vor dem ersten Schritt; der Retry lieferte `steps=[]` und keine Job-Logs. Ein neuer Workflow-Lauf für den zuletzt aktualisierten PR-Head wurde bei der Commit-Abfrage nicht zurückgegeben. Eine isolierte lokale Node-Prüfung der Engine-Logik/Modulsyntax anhand der implementierten Quellfassung war zuvor erfolgreich; das ersetzt keinen Lauf des vollständigen Repository-Testpakets. Browser-/Android-Tests bleiben offen.
-- PR #12 wurde nach Quellprüfung zusätzlich gehärtet: JSON-Download-URLs werden verzögert widerrufen, importierte Mock-Ergebnisse weisen doppelte Rollen zurück; Änderungen sind im PR-Branch dokumentiert und per GitHub-Readback bestätigt; aktueller PR-Head nach Dokumentations-Readback: `6a6d193387bc43706c87e6a757f5775bb75ce7ed` (41 Commits, 10 geänderte Dateien). Die zusätzlichen Härtungen sind noch nicht durch CI ausgeführt.
-- Vercel-Readback bestätigt eine READY-Preview `https://ki-arbeitsplatz-test-ef8cdwbc3-kreislauf.vercel.app` für den aktuellen ausgelieferten Runtime-Code-Commit `8e6303e6b6248adcb133698e8f76b4559faaab61` (Deployment `dpl_92NQ16RkMQnZpGAMTjBvZ4uEMJyz`). Vier spätere PR-Commits betreffen nur Test-/Dokumentationsdateien; ausgelieferte Runtime-Dateien sind unverändert. Die Preview bleibt SSO-geschützt. Browser-/Android-Abnahme ist weiterhin nicht erfolgt. Der Vercel-Statuscheck auf dem neuesten PR-Head meldet wegen des kostenlosen Build-/Deployment-Limits `failure`; keine weiteren Deployments auslösen.
-- Bei adversarialer Quellprüfung wurde ein UI-Zustandsfehler behoben: alte Mock-Ergebnisse und Exportaktionen werden vor neuen Aufträgen/Imports zurückgesetzt, damit fehlgeschlagene Vorgänge keine veralteten Resultate als aktuell anzeigen. Regressionstest und Testplan ergänzt; per GitHub-Readback bestätigt, CI aber nicht ausgeführt.
-- GitHub-Actions-Lauf #9 (`45941851994`) scheiterte erneut vor dem ersten Schritt; Job `140317713053` meldet `steps=[]`, keine Logs und keinen Runner. Vercel-Statuscheck meldet `failure` wegen `build-rate-limit`; aktuelle Preview-Bereitstellung ist nicht nachgewiesen.
-- Die exakt aus GitHub abgerufene Council-Engine wurde separat in einer isolierten V8-Laufzeit geprüft: zunächst 14/14, nach zusätzlicher Fixture-Integritätsprüfung 18/18 gezielte Engine-/Quellprüfungen bestanden. Dies ersetzt weder den vollständigen Repository-Node-Testlauf noch Browser-/Android-Tests.
-- PR #12 bleibt Draft/offen. Keine PR-Reviews eingegangen. Keine parallele Agentenbasis aufbauen: vorhandene Windows-Quelle, PWA und Council-Architektur getrennt weiterprüfen und gezielt integrieren.
+- Aktueller main-Stand von `docs/MAINPROMPT.md`: **Version 2.2.2** (Read-back 28.11.2026). Diese Fassung bleibt maßgeblich, bis eine neue Fassung ausdrücklich freigegeben und integriert ist.
+- Draft PR [#24](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/24), MAINPROMPT 3.0.2, Head `7eeb82498304e710353e1c053313939b1848b768`: nicht gemergt und nicht kanonisch; die PR-Beschreibung verweist noch auf 2.2.1 und muss vor einer späteren Abnahme aktualisiert werden.
+- Draft PR [#21](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/21), Projekt-Metriken-Ledger, Head `8264324fce8e2564b2b1e3fb8ecb53217f6fa338`: lokaler Collector, Mapping-Beispiel und Validierung; nicht integriert.
+- Draft PR [#28](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/28), W-PHONE-Ökosystemarchitektur, Head `6d0b9014f2b7c45e8616eb4c7cab2956face1943`: Architektur-/Dokumentationsstand, keine eigenständige Super-App und keine erzwungene gemeinsame Datenbank.
+- Draft PR [#12](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/12), Offline-Council-Workbench, Head `e78185c6d23d94f4a892fd2044c2c795734f606f`: lokaler Mock-/Vertragstestplatz, ausdrücklich keine echten Provider-Aufrufe oder unabhängigen KI-Antworten.
+- Keine Änderung an main, keine ungeprüfte Übernahme privater Projektinhalte in externe Modelle.
+
 
 ### Weitere Konzept- und Forschungsprojekte
 
-Die folgenden Projekte wurden in Chats besprochen. Sie werden als eigene Projektstränge geführt, aber nicht mit unbelegten Implementierungs- oder Testständen versehen. Technische Erfindungsdetails bleiben aus öffentlichen Portfolio-Dokumenten heraus.
+Die folgenden Projekte bleiben eigenständige Konzept-/Forschungsstränge; vertrauliche technische Erfindungsdetails gehören nicht in dieses öffentliche Portfolio-Dokument.
 
-- **KRONOS 01:** eigenständiges Projekt; nicht mit CHRONOS-Fotoarchiv verwechseln. W-Signatur und Gold/Waldgrün als gewünschte Markenfarbwelt berücksichtigen.
-- **KREISLAUF ReFlex / VacMail:** Produkt- und Verpackungs-/Schutzkonzepte. Konzeptstand, Materialannahmen und offene Machbarkeit sind von nachgewiesenen Prototypen zu trennen. Keine technische Produktionsreife behaupten.
-- **VR-SCENT:** eigenständiger Forschungs-/Produktstrang; modulare Erweiterbarkeit und Betrieb mit VR oder Steuerungs-App sind bestätigte Richtungen. Speicherung und konkrete technische Umsetzung bleiben Prüfaufgaben.
+- **W-PHONE:** übergeordnete Technologie-/Markenrichtung und W-Signatur für KREISLAUF, TRAKUNA, SCAN-PROFIT und CHRONOS; keine zusätzliche Parallel-App ohne eigenen Bedarf. Originales W-Symbol und originale Primärfarbe aus dem Logo-Repository unverändert verwenden. Metallisches Waldgrün, Gold, elektrisches Blitzblau und Kupfer sind ergänzende Material-/UI-Akzente.
+- **KRONOS 01:** eigenständiges Projekt; nicht mit CHRONOS-Fotoarchiv verwechseln.
+- **KREISLAUF ReFlex / VacMail:** Produkt- und Verpackungs-/Schutzkonzepte. Konzeptstand, Materialannahmen und offene Machbarkeit von nachgewiesenen Prototypen trennen.
+- **VR-SCENT:** modularer Forschungs-/Produktstrang für VR oder Steuerungs-App; konkrete Speicherung und Umsetzung bleiben Prüfaufgaben.
 - **KREISLAUF AIRLESS:** langfristiger Forschungsstrang; Kosten-Nutzen, Rollwiderstand und Lebensdauer vor Prototypenbau prüfen.
-- **Implosionsmotor:** langfristiger, paralleler Forschungsstrang; zunächst Theorie, technische Plausibilität und wirtschaftliche Bewertung, keine vorschnellen Prototypen.
-- **Weitere Repositories/Projekte:** Pakete, Pakete-neu, Paketescanner, ShopScannerNeu, Pakete-Scanner, book-your-cook, Lara_Quiz und logo-M-glichkeiten- sind im GitHub-Konto vorhanden. Wo die Chat-Zuordnung oder der aktuelle fachliche Auftrag nicht eindeutig belegt ist, keine Projektziele erfinden oder Änderungen vornehmen. Das Logo-Repository ist die verbindliche Quelle der W-Signatur.
+- **Implosionsmotor:** langfristiger Forschungsstrang; zunächst Theorie, technische Plausibilität und wirtschaftliche Bewertung.
+- **Weitere Repositories:** Pakete, Pakete-neu, Paketescanner, ShopScannerNeu, Pakete-Scanner, book-your-cook, Lara_Quiz und logo-M-glichkeiten- bleiben als historische/zugeordnete Quellen erhalten; keine Ziele oder Änderungen ohne klare Zuordnung.
+
 
 ## 3. Gemeinsames Branding
 
 Das Repository [logo-M-glichkeiten-](https://github.com/mouzzlii/logo-M-glichkeiten-) enthält die verbindlichen Originaldateien und Regeln:
 
-- W-Dachmarke: Gold auf Waldgrün.
-- KREISLAUF: Gold/Waldgrün.
-- TRAKUNA und SCAN-PROFIT: blaue Originalvariante für Technologie-/Softwarekontexte.
-- Weiße Variante für geeignete dunkle Kontraste.
-- Originalmarke niemals neu zeichnen, KI-generieren, umfärben, verzerren, beschneiden oder geometrisch verändern. Nur proportionale Skalierung und freigegebene Originaldateien verwenden.
+- Originales W-Symbol und originale Primärfarbe unverändert übernehmen; die Logo-Dateien sind maßgeblich. Keine KI-Neugenerierung, Umfärbung, Verzerrung, Beschneidung oder geometrische Veränderung.
+- W-PHONE ist die übergeordnete Technologie-/Markenrichtung. Metallisches Waldgrün, Gold, elektrisches Blitzblau und Kupfer sind ergänzende Material-/UI-Akzente; sie ersetzen nicht die originale Primärfarbe.
+- KREISLAUF und TRAKUNA/SCAN-PROFIT behalten ihre freigegebenen Projektvarianten aus dem Logo-Repository.
+- Weiße Variante nur für geeignete dunkle Kontraste; ausschließlich proportionale Skalierung und freigegebene Originaldateien verwenden.
+
 
 ## 4. KI-Council und externe Dienste
 
-- Gewünschter Arbeitsablauf: ChatGPT koordiniert; Claude, Gemini, Grok und geeignete weitere Anbieter können nach tatsächlicher Verfügbarkeit, Datenregion, Datenschutz, Sicherheit und Kosten eingesetzt werden. Llama bleibt auf öffentliche, synthetische oder anonymisierte Daten beschränkt, solange eine geeignete EU-Datenverarbeitung nicht nachgewiesen ist.
-- **Aktiver `main`-Stand:** Der auf `main` integrierte GitHub-Actions-Relay verwendet weiterhin direkte OpenAI Responses API, Anthropic Messages API und wahlweise Meta Muse oder einen separaten Llama-HTTPS-Host. Er verwendet noch nicht die Vercel-Gateway-Aliase; Gemini und Grok sind im aktiven `main`-Relay nicht eingebunden.
-- **Gateway-Entwicklung in Draft PR #38:** Der Branch `feature/portfolio-council-routing` enthält den gemeinsamen Vercel-AI-Gateway-Adapter für die fest allowlisteten Aliase `vmc/council-gpt`, `vmc/council-claude`, `vmc/council-gemini` und `vmc/council-grok`, drei unabhängige Erstanalysen und eine GPT-Synthese sowie einen streng read-only Task-Envelope-Adapter.
-- **Aktueller CI-Nachweis:** PR-Head `78f83010f08feb7b7434b9fdec351f0f8772a684` (Dokumentations-Commit nach dem geprüften Parser-Code-Head `290a6ef9073573fcdde2083a00e3d98effe72881`); Relay-CI Run [46032713685](https://github.com/mouzzlii/Kreislauf/actions/runs/46032713685) vollständig erfolgreich: Syntax, Task-Envelope (17 Tests), Ledger (6), Source-Context (12), Gateway-Provider-Verträge (4), Parser/Integration (2) und Projekt-/Tagesbudgetchecks. Insgesamt 42 Node-Tests bestanden, 0 fehlgeschlagen. Beide Workflows pinnen `actions/checkout` v7 und `actions/setup-node` v6 auf verifizierte Commit-SHAs. Dies ist ein synthetischer Vertragstest, kein Live-Provider-Aufruf.
-- **Public-only-Datenschutzkorrektur auf PR-Branch:** Vor dem Lesen von README, Dateibaum oder Quelltext wird `visibility=public` und `private=false` verlangt. Private, interne und unbekannte Repositorys werden fail-closed abgewiesen; der Primärkontext muss selbst öffentlich sein. Task-Envelopes akzeptieren nur `public`, `synthetic` oder `anonymized`; interne/vertrauliche/personenbezogene/Geheimdaten werden abgewiesen. Freie `/ai-team debate`-Aufträge benötigen ebenfalls direkt nach dem Doppelpunkt `[public]`, `[synthetic]` oder `[anonymized]`; fehlende/andere Klassifikationen werden vor Quellkontextzugriff, Budgetreservierung und Provider-Aufruf gestoppt. Die Prüfungen laufen vor Budgetreservierung und Provider-Aufruf. Das private Repository `mouzzlii/KI-Arbeitsplatz` wird nicht gelesen; der strukturierte Task-Eingang ist für dessen aktuellen Quellstand nicht operativ nutzbar. Diese Korrektur ist nicht in `main` integriert.
-- **Harte Aktivierungssperre:** Der PR-Workflow `.github/workflows/ai-team-communication.yml` enthält weiterhin ein explizites `false &&`-Gate. Auch vorhandene Secrets oder `AI_TEAM_BUDGET_CONFIRMED=true` können keinen Modellaufruf auslösen, solange dieses Gate nicht nach Kostenkontrolle und ausdrücklicher Freigabe bewusst entfernt wird.
-- **Noch offene Council-Gates:** Antwortmetadaten für tatsächlichen Provider/Modell/Endpoint/Request-ID, ein serverseitig hartes monetäres Kostenlimit und eine echte Peer-Review-Runde nach den unabhängigen Erstanalysen fehlen. Die derzeitige GPT-Synthese allein ist kein vollständiger Peer-Review-Durchlauf.
-- **Integrationsstatus:** PR #38 bleibt Draft/offen/ungemergt. Branch ist gegenüber `main` deutlich divergiert; GitHub meldet `mergeable=false`. Ahead-/Behind-Zahlen sind volatil und vor einer kontrollierten Konsolidierung neu zu ermitteln. Vercel-Preview-Check scheiterte wegen `build-rate-limit`. Keine Integration in `main` ohne kontrollierte Konsolidierung und erneute vollständige Prüfung.
-- Die fünf Vercel-Aliase `council-claude`, `council-gemini`, `council-gpt`, `council-grok` und `council-llama` sind aktive Konfigurationen; alle fünf wurden mit Zero Data Retention und deaktiviertem Prompt-Training ausgelesen. Nur Claude ist ausdrücklich auf EU-Provider-Routen beschränkt. Für GPT, Gemini und Grok ist keine explizite EU-Inferenzregion festgelegt; Llama hat keine bestätigte EU-Inferenzregion. ZDR/No-Training ist keine EU-Datenresidenz-Garantie.
-- Im Vercel-Projekt `collective-intelligence-council` ist `AI_GATEWAY_API_KEY` als Sensitive-Variable für Preview und Development vorhanden, nicht Production. Dieser Schlüssel wird nicht automatisch in GitHub verfügbar. Kein Secret-Wert wurde ausgelesen oder geändert.
-- Das Vercel-Projektbudget beträgt 5 USD monatlich und der zuletzt gemeldete Verbrauch 0 USD. Dieses Budget ist ein Soft Cap, keine harte Kostenobergrenze. MAINPROMPT 2.0.8 setzt Zusatzbudget auf 0 EUR und Live-Council AUS. Keine kostenpflichtigen Modellaufrufe ohne ausdrückliche Freigabe und belastbare Kostenkontrolle.
-- Ohne echte Provider-Aufrufe keine Claude-/Gemini-/Grok-/Llama-Antworten oder unabhängigen Reviews behaupten. PWA-Mock-/Vertragstests sind keine Council-Inferenz. Keine Secrets oder persönlichen Zugangsdaten im Chat oder in GitHub ablegen.
+- Gewünschter Arbeitsablauf: ChatGPT koordiniert; Claude, Gemini und Grok können nur nach tatsächlicher Verfügbarkeit, Datenregion, Datenschutz, Sicherheit und Kosten eingesetzt werden. Llama bleibt auf öffentliche, synthetische oder anonymisierte Daten beschränkt, solange eine geeignete EU-Datenverarbeitung nicht nachgewiesen ist.
+- **Legacy-main-Status:** Der alte direkte Provider-Relay-Code bleibt auf `main`, aber der GitHub-Actions-Job ist seit Commit `2e550e73134c12053318c462b0f70c0f53bba8ef` durch `false &&` hart deaktiviert. Issue-Kommentare können keine Provider-Aufrufe auslösen. Der alte Runtime-Relay hat noch keine eigene Runtime-Sperre.
+- **Aktueller Kandidat:** Draft PR [#63](https://github.com/mouzzlii/Kreislauf/pull/63), Branch `integration/council-relay-mainline`, aktueller Head `af2b972fc4d443adaa3252d786ca45ce324cea3a`. Der Branch enthält den aktuellen mainline-Stand über Merge-Commit `06719bb`; Vergleich zu aktuellem `main`: 47 Commits voraus, 0 zurück. PR bleibt offen/Draft und ungemergt.
+- PR #63 verwendet vier fest allowlistete Vercel-Aliase (GPT, Claude, Gemini, Grok), Modellidentitätsprüfung, Public-only-Quellprüfung, Secret-Redaktion, feste Quellpfad-Allowlist und vertrauenswürdigen Tagesbudget-Ledger. Die TRAKUNA-Quellzuordnung ist auf das öffentliche Repository `mouzzlii/Pakete-Scanner` korrigiert; historische/private Quellrepos sind ausgeschlossen.
+- **CI-Nachweis:** GitHub Actions [Relay-CI #46230933255](https://github.com/mouzzlii/Kreislauf/actions/runs/46230933255) und [Projekt-Build #46230933257](https://github.com/mouzzlii/Kreislauf/actions/runs/46230933257) vollständig erfolgreich auf Merge-Commit `06719bb`. Die danach hinzugefügten Änderungen sind Dokumentationskorrekturen.
+- **Doppelte Live-Sperre im PR #63:** Workflow-Bedingung `false &&` und Runtime-Konstante `RELAY_LIVE_ENABLED = false`. Kein Provideraufruf, keine Live-Inferenz und keine Kosten. Diese Sperren nicht entfernen, solange das genehmigte Zusatzbudget 0 EUR beträgt.
+- **Doppelte alte Sperr-PRs:** PR #58 dupliziert die inzwischen auf `main` vorhandene Workflow-Sperre. PR #62 ergänzt zusätzlich eine Runtime-Sperre im alten Relay; diese Runtime-Sperre ist noch nicht auf `main`, wird aber im Kandidaten-Relay von PR #63 ebenfalls umgesetzt. Beide alten PRs bleiben offen/Draft und sind keine Aktivierungsfreigabe.
+- Llama und Meta Muse sind nicht Teil des PR-#63-Kandidaten-Relays. Die am 27.11.2026 dokumentierte Vercel-Konfiguration enthielt fünf Aliase einschließlich Llama; das ist kein Nachweis einer aktuellen EU-Inferenzregion. ZDR/No-Training ist keine EU-Datenresidenz-Garantie. Llama bleibt gesperrt.
+- **Task-Route ist eingeschränkt:** Strukturierte Task-Envelopes sind weiterhin nur für `KI-ARBEITSPLATZ` vorgesehen; dieses private Repository wird vom externen Council ausgeschlossen. TRAKUNA-PR #6 kann über die Task-Route derzeit nicht angefordert werden. Der freie Debattenpfad liest nur den Default-Branch; der aktuelle TRAKUNA-App-Quellbaum liegt noch im Draft-PR und erfordert für eine spätere Prüfung einen fest gepinnten öffentlichen Commit.
+- **Kosten-/Credential-Status (letzter dokumentierter Read-back 27.11.2026):** Im Vercel-Projekt `collective-intelligence-council` war `AI_GATEWAY_API_KEY` als Sensitive-Variable für Preview/Development vorhanden, nicht Production. Kein Secret-Wert wurde ausgelesen oder geändert. Das Vercel-Projektbudget war 5 USD monatlich mit zuletzt 0 USD Verbrauch; Soft Cap, keine harte Kostenobergrenze. MAINPROMPT 2.2.2 setzt Zusatzbudget auf 0 EUR und Live-Council AUS.
+- **Weitere offene Gates:** verifizierte Provider-/Modell-/Endpoint-/Request-ID-Metadaten, serverseitig hartes monetäres Kostenlimit und echte Peer-Review-Runde nach unabhängigen Erstanalysen fehlen. Eine GPT-Synthese allein ist kein vollständiger Peer-Review-Durchlauf.
+- Keine Claude-/Gemini-/Grok-/Llama-Antworten oder unabhängigen Reviews behaupten, solange keine echten Provideraufrufe verifiziert wurden. Keine Secrets oder persönlichen Zugangsdaten im Chat oder in GitHub ablegen.
+
 
 ## 5. Priorisierung und Arbeitsmodus
 
