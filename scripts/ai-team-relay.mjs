@@ -1,7 +1,7 @@
 import process from "node:process";
 import { buildSafeProjectContext, buildSourceContext, decodeSourceFile, hasNonEmptySourceExcerpt, hasUsablePrimaryContext, isPublicRepositoryMetadata, redactSensitiveText, resolveProjectBranch, selectSourcePaths } from "./ai-team-source-context.mjs";
 import { hasTrustedRelayMarker, inspectDailyBudgetPage } from "./ai-team-ledger.mjs";
-import { COUNCIL_MODELS, COUNCIL_MODEL_TARGETS, VERCEL_AI_GATEWAY_URL, buildGatewayChatCompletion, extractGatewayText, getMissingProviderConfiguration, validateGatewayResponseModel } from "./ai-team-providers.mjs";
+import { COUNCIL_MODELS, COUNCIL_MODEL_TARGETS, VERCEL_AI_GATEWAY_URL, buildGatewayChatCompletion, extractGatewayResponseMetadata, extractGatewayText, getMissingProviderConfiguration, validateGatewayResponseModel } from "./ai-team-providers.mjs";
 import { createTaskExecutionBudget, isWithinUtf8ByteLimit, parseCouncilTaskComment, parsePublicDebateRequest, resolveCouncilTaskProject } from "./ai-team-interop.mjs";
 
 const {
@@ -36,6 +36,7 @@ const MAX_CONTEXT_CHARS = 18000;
 const MAX_OUTPUT_TOKENS = 1000;
 const MAX_DAILY_DEBATES = 2;
 let taskExecutionBudget = null;
+const modelAudit = [];
 // Independent runtime hard gate: the workflow gate alone is not sufficient.
 // Keep disabled while the authorized additional-spend budget is 0 EUR.
 const RELAY_LIVE_ENABLED = false;
@@ -106,6 +107,10 @@ async function askCouncilModel(model, instructions, input) {
   const expectedModel = Object.entries(COUNCIL_MODELS).find(([, alias]) => alias === model)?.[0];
   if (!expectedModel) throw new Error("Council model alias is not recognized.");
   validateGatewayResponseModel(data, COUNCIL_MODEL_TARGETS[expectedModel]);
+  modelAudit.push({
+    callNumber: modelAudit.length + 1,
+    ...extractGatewayResponseMetadata(data, model),
+  });
   const output = extractGatewayText(data);
   if (!output) throw new Error(`Council model ${model} returned an empty response.`);
   return output;
@@ -598,7 +603,17 @@ async function main() {
     `${safeContext}\n\nGPT-Erstanalyse:\n${initial}\n\nClaude-Gegenprüfung:\n${claude}\n\nGemini-Gegenprüfung:\n${gemini}\n\nGrok-Gegenprüfung:\n${grok}\n\nErstelle die abschließende gemeinsame Empfehlung.`,
   ));
 
-  const body = [
+  const safeAuditCell = (value) => redactSensitiveText(String(value ?? "nicht geliefert"))
+  .replaceAll("|", "¦")
+  .slice(0, 120);
+const auditTable = [
+  "## Verifizierte Gateway-Antwortmetadaten",
+  "| Alias | Antwortmodell (validiert) | Provider laut Gateway-Antwort | Response-ID | Tokens Prompt/Completion/Gesamt |",
+  "|---|---|---|---|---|",
+  ...modelAudit.map((entry) => `| ${safeAuditCell(entry.requestedAlias)} | ${safeAuditCell(entry.returnedModel)} | ${safeAuditCell(entry.providerReported)} | ${safeAuditCell(entry.responseId)} | ${entry.usage.promptTokens ?? "—"}/${entry.usage.completionTokens ?? "—"}/${entry.usage.totalTokens ?? "—"} |`),
+].join("\\n");
+
+const body = [
     marker,
     ...(idempotencyMarker ? [idempotencyMarker] : []),
     taskEnvelope ? `# KI-Team-Task: ${project}` : `# KI-Team-Debatte: ${project}`,
@@ -613,6 +628,7 @@ async function main() {
     grok,
     "## Gemeinsame Synthese",
     synthesis,
+    auditTable,
     "---",
     "_Automatisch erzeugte Analyse. Keine Codeänderung, kein Merge und kein Praxistest wurde durch diesen Relay-Lauf ausgeführt._",
   ].join("\n\n");

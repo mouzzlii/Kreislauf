@@ -141,3 +141,12 @@ test("structured task runtime and byte limits are enforced in the relay", async 
   assert.ok(relaySource.includes("taskExecutionBudget.maxOutputBytes"));
   assert.ok(relaySource.includes("taskBudgeted: Boolean(taskExecutionBudget)"));
 });
+
+
+test("Gateway response identity and usage metadata are retained for audit", async () => {
+  const relaySource = await readFile(new URL("./ai-team-relay.mjs", import.meta.url), "utf8");
+  assert.ok(relaySource.includes("validateGatewayResponseModel(data"));
+  assert.ok(relaySource.includes("modelAudit.push"));
+  assert.ok(relaySource.includes("extractGatewayResponseMetadata(data, model)"));
+  assert.ok(relaySource.includes("Verifizierte Gateway-Antwortmetadaten"));
+});

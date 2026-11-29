@@ -118,3 +118,8 @@ Strukturierte Task-Envelopes werden zusätzlich zu den allgemeinen Zeichen-/Toke
 - Fehlende, ungültige oder unbeschränkte Grenzwerte werden fail-closed abgewiesen.
 
 Diese Grenzen reduzieren Laufzeit und Datenvolumen, sind aber **keine monetäre Kostenobergrenze**. Sie ersetzen weder den erforderlichen anbieterübergreifenden Hard Cap noch eine ausdrückliche Budgetfreigabe. Der Live-Relay bleibt deaktiviert.
+
+
+## Antwort- und Modellnachweis
+
+Jede erfolgreiche Gateway-Antwort wird vor Verwendung gegen das konfigurierte `response.model` geprüft. Der Abschlussbericht protokolliert anschließend nur zurückgelieferte Metadaten: angefragter Alias, validiertes Antwortmodell, vom Gateway gemeldeter Provider, Response-ID sowie numerische Token-Nutzungswerte. Fehlende oder nichtnumerische Werte werden als nicht geliefert markiert. `providerReported` ist eine Angabe der Gateway-Antwort und kein unabhängiger Nachweis der tatsächlichen Inferenzregion oder des Providers.
