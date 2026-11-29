@@ -1,6 +1,6 @@
 # KI-Council – Live- und Integrationsstatus
 
-**Letzte Prüfung:** 27.11.2026, 17:00 Europe/Vienna  
+**Code-Read-back:** 29.11.2026, 06:00 Europe/Vienna · **Gateway-Konfigurations-Read-back:** 27.11.2026  
 **Zweck:** Nachweisbare Übersicht der tatsächlich verfügbaren Council-Instanzen, Modellkonfigurationen, Aufrufwege, Datenschutzgrenzen und Kostenkontrollen. Keine Zugangsdaten, Tokens oder Secrets eintragen.
 
 ## Tatsächlicher Status
@@ -30,14 +30,24 @@ Am 27.11.2026 wurden die fünf Virtual Models einzeln read-only abgerufen:
 
 ## Tatsächliche Relay-Lücke auf `main`
 
-Der aktive Workflow `.github/workflows/ai-team-communication.yml` und `scripts/ai-team-relay.mjs` verwenden aktuell:
+Der historische Workflow `.github/workflows/ai-team-communication.yml` und `scripts/ai-team-relay.mjs` enthalten weiterhin aktuell:
 
 1. OpenAI direkt über die Responses API,
 2. Claude direkt über die Anthropic Messages API,
 3. wahlweise Meta Muse oder Llama als dritten Provider,
 4. OpenAI direkt für die abschließende Synthese.
 
-Der Workflow übergibt **kein** `AI_GATEWAY_API_KEY`; die fünf Vercel-Virtual-Model-Aliase werden vom aktiven `main`-Relay nicht aufgerufen. Gemini und Grok sind dort keine auswählbaren Council-Mitglieder. Der Gateway-Umbau in KREISLAUF PR #38 ist ein separater Draft-Branch und nicht Bestandteil von `main`; er bleibt wegen divergierender Historie und fehlender aktueller Freigaben ungemergt.
+Der Workflow übergibt **kein** `AI_GATEWAY_API_KEY`; der Legacy-Job ist seit Commit `2e550e73134c12053318c462b0f70c0f53bba8ef` auf Job-Ebene durch `false &&` deaktiviert. Die fünf Vercel-Virtual-Model-Aliase werden von `main` nicht aufgerufen. Gemini und Grok sind dort keine auswählbaren Council-Mitglieder. Der aktuelle Gateway-Umbau ist Draft PR #63; er bleibt wegen 42 vorausliegenden Mainline-Commits; der Stand wurde inzwischen auf mainline aktualisiert, fehlender Freigabe und aktiver Live-Sperren ungemergt. Der ältere PR #38 ist nicht die Integrationslinie.
+
+
+## Kandidatenstand im Draft PR #63
+
+- [PR #63](https://github.com/mouzzlii/Kreislauf/pull/63), Branch integration/council-relay-mainline, Head c2149624d208dbd12aef83947fd01e4b13906f0c: vier feste Gateway-Aliase (GPT, Claude, Gemini, Grok), Modellidentitätsprüfung, Public-only-Quellprüfung, Secret-Redaktion, feste Quellpfad-Allowlist und vertrauenswürdiger Tagesbudget-Ledger.
+- **Doppelte Live-Sperre bleibt aktiv:** Workflow-Bedingung false && und Runtime-Konstante RELAY_LIVE_ENABLED = false. Kein Provideraufruf, keine Live-Inferenz und keine Kosten.
+- PR #63 ist offen und Draft, im Branchvergleich 42 Commits voraus und 0 zurück nach Integration des aktuellen mainline-Stands; nicht merge-ready. Kein Merge oder Deployment.
+- Llama und Meta Muse sind in diesem Kandidaten-Relay nicht enthalten. Llama bleibt ausgeschlossen, bis ein geeigneter EU-Datenpfad nachgewiesen ist.
+- TRAKUNA ist auf das öffentliche Repository mouzzlii/Pakete-Scanner korrigiert. Das dortige main enthält derzeit noch keinen Android-App-Quellbaum; der aktuelle App-Stand liegt in Draft PR #6. Eine Quellprüfung dieses Stands benötigt einen fest gepinnten öffentlichen Commit. Die strukturierte Task-Route ist derzeit noch auf KI-ARBEITSPLATZ beschränkt; eine TRAKUNA-Taskroute ist nicht implementiert.
+- Die private KI-Arbeitsplatz-Quelle bleibt ausdrücklich vom externen Council ausgeschlossen.
 
 ## Credential- und Kostenstatus
 
@@ -46,7 +56,7 @@ Der Workflow übergibt **kein** `AI_GATEWAY_API_KEY`; die fünf Vercel-Virtual-M
 - Das Vercel-Projektbudget beträgt **5 USD monatlich**, zuletzt gemeldeter Verbrauch **0 USD**. Das Sieben-Tage-Usage-Fenster vom 20.11. bis 27.11.2026 enthielt **0 Requests** und keine Kosten.
 - **Das 5-USD-Budget ist keine harte Kostenobergrenze:** Laut aktueller Vercel-Dokumentation wird die Budgetprüfung vor jedem Request durchgeführt, aber ein Request, der die Grenze überschreitet, kann noch abgeschlossen werden. Die Gesamtausgaben können daher leicht über dem Budget liegen. Quelle: https://vercel.com/docs/ai-gateway/observability-and-spend/budgets
 - Die Eingabe-/Ausgabelimits und das Tageskontingent des GitHub-Relays sind ebenfalls keine garantierte monetäre Obergrenze.
-- MAINPROMPT 2.0.8 setzt Zusatzbudget standardmäßig auf **0 EUR** und Live-Council auf AUS. Deshalb wurden keine Provider-Aufrufe ausgelöst. Die bestehende 5-USD-Konfiguration ist keine zusätzliche Nutzerfreigabe.
+- MAINPROMPT 2.2.2 setzt Zusatzbudget standardmäßig auf **0 EUR** und Live-Council auf AUS. Die Hard-Disable-Änderung ist bereits auf `main`; offene PRs #58 und #62 sind weiterhin Drafts und damit überlappende historische Vorschläge. Der alte main-Workflow bleibt gesperrt. Deshalb wurden keine Provider-Aufrufe ausgelöst. Die bestehende 5-USD-Konfiguration ist keine zusätzliche Nutzerfreigabe.
 
 ## Sicherheits- und Datenschutzgrenzen
 
@@ -75,7 +85,7 @@ Der Workflow übergibt **kein** `AI_GATEWAY_API_KEY`; die fünf Vercel-Virtual-M
    - Diese Prüfung erfolgt vor Tagesbudgetreservierung und Provider-Aufrufen. Das private Repository `mouzzlii/KI-Arbeitsplatz` wird daher nicht gelesen; der strukturierte Task-Eingang ist für dessen aktuellen privaten Quellstand nicht operativ nutzbar.
    - Die Tests prüfen öffentliche/private/interne/unbekannte Metadaten, fehlende Sichtbarkeit, Datenklassifikation und die Reihenfolge der Metadatenprüfung vor README-/Tree-/Dateizugriff. Relay-CI Run 46031375856 ist auf dem exakten PR-Head grün.
 2. **Modell-/Endpoint-Identität weiterhin offen:** `askCouncilModel` extrahiert nur Antworttext. Provider, tatsächliches Modell, Endpoint/Route und Request-ID werden nicht anhand von Antwortmetadaten gespeichert und geprüft. Ein späterer Live-Status wäre damit noch nicht belastbar nachweisbar.
-3. **Harter monetärer Kostenstopp weiterhin offen:** Das Relay nutzt einen manuellen booleschen Freigabeschalter, maximal zwei Debatten pro UTC-Tag und begrenzte Ausgabetokens. Eine verifizierte Preisobergrenze und atomare monetäre Budgetreservierung fehlen. Das Vercel-Projektbudget von 5 USD ist ein Soft Cap und erfüllt den 0-EUR-Standard des MAINPROMPT 2.0.8 nicht.
+3. **Harter monetärer Kostenstopp weiterhin offen:** Das Relay nutzt einen manuellen booleschen Freigabeschalter, maximal zwei Debatten pro UTC-Tag und begrenzte Ausgabetokens. Eine verifizierte Preisobergrenze und atomare monetäre Budgetreservierung fehlen. Das Vercel-Projektbudget von 5 USD ist ein Soft Cap und erfüllt den 0-EUR-Standard des MAINPROMPT 2.2.2 nicht.
 4. **Council-Peer-Review weiterhin offen:** GPT, Claude, Gemini und Grok erstellen getrennte Erstanalysen; danach erstellt GPT die Synthese. Eine echte unabhängige Peer-Review-Runde, in der die anderen Modelle die Erstanalysen kritisch gegeneinander prüfen, ist noch nicht implementiert.
 5. **Harte Aktivierungssperre:** `.github/workflows/ai-team-communication.yml` enthält ein explizites `false &&`-Gate. Auch vorhandene Secrets oder `AI_TEAM_BUDGET_CONFIRMED=true` können keinen Provider-Aufruf auslösen, solange dieses Gate nicht nach Kostenkontrolle und ausdrücklicher Freigabe bewusst entfernt wird.
 6. **Integrationsrisiko:** PR #38 bleibt Draft. Der Branch liegt 146 Commits vor und 79 hinter `main`; GitHub meldet `mergeable=false`. Kein Merge oder automatisches Update dieses Branches.
@@ -110,3 +120,41 @@ Der Workflow übergibt **kein** `AI_GATEWAY_API_KEY`; die fünf Vercel-Virtual-M
 - Exakte Quellzählung: 22 Orchestrator- und 16 HTTP-Testfälle. Für Head `8498028a621126382e74044d5f586b028f4e18e1` liefert die GitHub-Abfrage keinen Actions-Lauf; der neue Test wurde daher nicht als ausgeführt bestätigt. Commit-Status enthält nur den fehlgeschlagenen Vercel-Check.
 - Vercel-Bot-Kommentare melden ausdrücklich `api-deployments-free-per-day` und mehr als 100 Deployments in 24 Stunden. Das Tageslimit ist damit als aktueller Deployment-Blocker belegt. Keine weiteren Deployments und kein Upgrade ohne ausdrückliche Freigabe.
 - Keine Provideradapter, echte Modellaufrufe, Produktionsroute, echte Auth-/CSRF-/Audit-/Budgetdienste, Browser-/Android-Abnahme oder Live-Council-Synthese. Keine Kosten und keine Secrets.
+
+
+## Council Relay PR #63 – Präzisionshärtung (28.11.2026)
+
+- Aktueller Draft: [PR #63](https://github.com/mouzzlii/Kreislauf/pull/63), Branch `integration/council-relay-mainline`, Head `74cb0230a98a549a622d2aeea2eea8aa01d70044`; 27 Commits, 14 Dateien, offen, Draft, ungemergt. GitHub meldet derzeit `mergeable=true`.
+- Ergänzt wurde eine **zweite, unabhängige Runtime-Sperre**: `RELAY_LIVE_ENABLED = false`. Sie steht am Anfang von `main()` und beendet den Prozess, bevor Event-Daten gelesen, GitHub kontaktiert, das Tageskontingent reserviert oder ein Provider aufgerufen wird. Die bereits vorhandene Workflow-Sperre `false && ...` bleibt zusätzlich bestehen. Ein boolescher Budget-Schalter kann keine der beiden Sperren übersteuern.
+- Ein Regressionstest prüft die Reihenfolge: Runtime-Sperre vor Umgebungsprüfung und Event-Lesen. Die Einrichtungsdokumentation beschreibt beide Sperren.
+- Read-back der drei geänderten Dateien bestätigt die Runtime-Konstante, den frühen Abbruch, die Regressionstest-Assertion und die Dokumentation.
+- Die vorherigen grünen Relay-/Build-Läufe gehören zum älteren Head `398ccfb48b21c5ab385409712620158177fc8591`; sie werden **nicht** auf den neuen Head übertragen. Für `74cb0230a98a549a622d2aeea2eea8aa01d70044` liegt derzeit kein neuer GitHub-Actions-Lauf vor. Der aktuelle Commit-Status enthält einen fehlgeschlagenen Vercel-Check (`build-rate-limit`). Die neuen Tests gelten daher als **nicht ausgeführt / nicht bestätigt**.
+- Die CI-Änderung wurde nicht durch einen Live-Provider-Test ergänzt. Keine Gateway-/Provider-Aufrufe, keine Modellantworten, keine Secrets gelesen oder geändert, keine Kosten, kein Deployment und kein Merge.
+- Weiterhin offen vor jeder späteren Aktivierung: tatsächliche Antwort-/Modell-/Provideridentität verifizieren, unabhängige Peer-Review-Runde implementieren, harten numerischen anbieterübergreifenden Kostenstopp samt atomarer Reservierung und Reconciliation nachweisen sowie Datenschutz-/PII- und EU-Routenfragen klären. Der Council bleibt deshalb deaktiviert.
+
+
+## Council Relay PR #63 – parallele Erstanalysen und abschließende CI (28.11.2026)
+
+- Code- und Teststand: Commit `4542cc9b9cb5caa0115d4b947730fc5f77be3276` auf Draft-PR [#63](https://github.com/mouzzlii/Kreislauf/pull/63).
+- Die vier unabhängigen Erstanalysen (GPT, Claude, Gemini, Grok) werden jetzt parallel mit `Promise.allSettled` gestartet. Jede erhält denselben ursprünglichen Auftrag und denselben begrenzten Quellkontext; keine Erstinstanz erhält die Antworten der anderen. Die Synthese startet erst, wenn alle vier Aufrufe abgeschlossen sind. Fehler werden ausgewertet, bevor eine Synthese erstellt wird. Die Zahl der Modellaufrufe bleibt unverändert; es wurde keine zusätzliche Review-Runde hinzugefügt.
+- Ein Regressionstest prüft die parallele Erstphase und deren Abschluss vor der Synthese. Der erste Lauf deckte eine veraltete Testannahme aus der vorherigen seriellen Implementierung auf; die Testassertion wurde angepasst und anschließend erneut ausgeführt.
+- **Relay CI #379** ([Run 46140477269](https://github.com/mouzzlii/Kreislauf/actions/runs/46140477269)): erfolgreich auf dem Code-/Test-Commit `4542cc9b9cb5caa0115d4b947730fc5f77be3276`. JavaScript-Syntax, Task-Envelope, Ledger, Source-Context, Gateway-Verträge, Parser sowie Projektzuordnung/Tageslimit erfolgreich.
+- **KREISLAUF Build & Tests #1294** ([Run 46140477327](https://github.com/mouzzlii/Kreislauf/actions/runs/46140477327)): erfolgreich auf demselben Commit. Abhängigkeiten, TypeScript-Prüfung, automatisierte Tests, Code-Qualität und Produktions-Build erfolgreich.
+- Der vorherige CI-Fehllauf auf Commit `2b65c1a2649594dd7fd6303c844c06e7e5beebe0` war eine fehlerhafte statische Testannahme nach der Parallelisierung, kein nachgewiesener Produktivfehler. Der Test wurde korrigiert; beide finalen Läufe auf `4542cc9...` sind erfolgreich.
+- Der Vercel-Status bleibt wegen `build-rate-limit` fehlgeschlagen. Kein Deployment, Upgrade oder kostenpflichtiger Retry.
+- Die beiden Live-Sperren bleiben aktiv: Workflow-`false && ...` und `RELAY_LIVE_ENABLED = false` am Programmeinstieg. Keine Gateway-/Provideraufrufe, keine Modellantworten, keine Secrets, keine Kosten und kein Merge.
+- Noch nicht gelöst: echte Provider-/Modell-/Endpoint-Identitätsprüfung anhand tatsächlicher Antwortmetadaten, unabhängige Peer-Review-Runde, harter numerischer anbieterübergreifender Kostenstopp mit atomarer Reservierung/Reconciliation sowie weitergehende PII-/Datenschutz- und EU-Routenprüfung. Daher bleibt der Live-Council aus.
+
+
+## Council Relay PR #63 – Modellidentitätsprüfung und Vercel-Konfigurationsaudit (28.11.2026)
+
+- Draft-PR [#63](https://github.com/mouzzlii/Kreislauf/pull/63), Branch `integration/council-relay-mainline`; Änderungen bleiben ungemergt. Die beiden Live-Sperren (`false && ...` im Workflow und `RELAY_LIVE_ENABLED = false` am Programmeinstieg) wurden nicht verändert.
+- Die vier Vercel Virtual Models wurden erneut direkt read-only aus dem Team `Kreislauf` gelesen. Aktive Ziele: GPT → `openai/gpt-5`, Claude → `anthropic/claude-sonnet-4.6`, Gemini → `google/gemini-3-flash`, Grok → `spacexai/grok-4.7`. Alle vier melden `zeroDataRetention=true` und `disallowPromptTraining=true`.
+- Nur Claude hat eine explizite EU-Inferenzzone und Provider-Allowlist (`bedrock`, `vertexAnthropic`). Bei GPT, Gemini und Grok fehlen in der ausgelesenen Konfiguration explizite EU-Inferenzregionen und Provider-Allowlists. Daraus folgt keine belegte EU-Datenresidenz für diese drei Modelle. Es wurden keine Vercel-Einstellungen verändert.
+- Die Vercel-Dokumentation bestätigt für Chat Completions ein `model`-Antwortfeld, das das tatsächlich verwendete Modell angibt. Der Relay vergleicht dieses Feld jetzt vor der Textannahme fail-closed mit dem aus der VMC-Konfiguration gelesenen kanonischen Zielmodell. Fehlende oder abweichende Modellidentität führt zum Abbruch. Synthetische Tests für alle vier Ziele, fehlende Identität, Alias statt kanonischem Ziel und nicht erlaubtes Ziel wurden ergänzt.
+- Die Modellprüfung bestätigt **nicht** den konkreten Provider-Endpunkt oder die Inferenzregion. Die Struktur und Verfügbarkeit von `providerMetadata.gateway.modelAttempts` im rohen Chat-Completions-JSON ist für diesen Relay noch nicht ausreichend verifiziert; Provideridentität bleibt deshalb ein offenes Abnahme-Gate.
+- Code-/Test-Head: `ad8d57524243644fc296639891cd268acc0b4cd6`; danach nur Statusdokumentation (`ac1b3a67719efaa4f47b3af078828e41a84e5f76`). Die fünf Tests aus `ai-team-providers.test.mjs` wurden lokal mit Node auf Basis der exakt ausgelesenen Dateien ausgeführt: **5/5 bestanden**. Das ist kein vollständiger Relay-/Projekt-CI-Lauf. GitHub meldet weiterhin den Vercel-Check `build-rate-limit` als fehlgeschlagen; für den neuen Code-Head wurde kein GitHub-Actions-Lauf gefunden. Die älteren grünen Läufe auf `4542cc9...` gelten nicht für diesen neuen Code.
+- Keine Provider-/Gateway-Aufrufe, keine Modellantworten, keine Secrets gelesen oder geändert, keine Kosten, kein Deployment und kein Merge. Live-Ausführung bleibt bei 0 EUR gesperrt.
+
+- Separater Sicherheitsstatus: Legacy-PR #62 (`ai/chatgpt-disable-main-relay`) ist weiterhin offen, Draft und ungemergt. Read-back von `main` bestätigt, dass dort weder die Runtime-Sperre noch das Workflow-`false &&`-Gate vorhanden ist. Daher darf Issue #11 weiterhin nicht als Live-Debattenauslöser verwendet werden. Keine Integration oder Produktionsauslösung ohne gesonderte Freigabe.
+- Read-only Budgetaudit: aktives Vercel-Projektbudget 5 USD/Monat, aktueller Verbrauch 0 USD, BYOK wird in die Quote einbezogen; keine Team- oder Defaultbudgets. Das Budget bleibt ein Soft Cap und ist keine Freigabe für Ausgaben.
