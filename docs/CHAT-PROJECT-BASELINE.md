@@ -16,6 +16,15 @@ Für Arbeiten an KREISLAUF gilt:
 - Produktanforderungen, Vorschläge, vorhandene Implementierung, automatisierte Tests, externe Prüfungen und Produktionsfreigaben strikt auseinanderhalten.
 - Keine Projektfunktion, Anbieterintegration, KI-Antwort, Datenbankverbindung oder Geräteprüfung ohne tatsächlichen Nachweis als vorhanden bezeichnen.
 
+## 1.1 KI-Arbeitsplatz und globale Steuerung
+
+- Privates kanonisches Repository: [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz). Der aktuelle `main`-Stand von `docs/MAINPROMPT.md` ist **Version 2.2.2** (Stand 28.11.2026). Diese Fassung bleibt maßgeblich, bis eine neue Fassung ausdrücklich freigegeben und integriert wurde.
+- Draft PR [#24](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/24), MAINPROMPT 3.0.2, Head `7eeb82498304e710353e1c053313939b1848b768`: nicht gemergt und nicht kanonisch. Die PR-Beschreibung verweist noch auf 2.2.1; vor einer späteren Abnahme muss sie den tatsächlich aktuellen 2.2.2-Stand berücksichtigen.
+- Draft PR [#21](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/21), Projekt-Metriken-Ledger, Head `8264324fce8e2564b2b1e3fb8ecb53217f6fa338`: lokaler Collector, Mapping-Beispiel und Validierung; noch nicht integriert.
+- Draft PR [#28](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/28), W-PHONE-Ökosystemarchitektur, Head `6d0b9014f2b7c45e8616eb4c7cab2956face1943`: Architektur-/Dokumentationsstand, keine eigenständige Super-App und keine erzwungene gemeinsame Datenbank.
+- Draft PR [#12](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/12), Offline-Council-Workbench, Head `e78185c6d23d94f4a892fd2044c2c795734f606f`: lokaler Mock-/Vertragstestplatz, ausdrücklich keine echten Provider-Aufrufe oder unabhängigen KI-Antworten.
+- Das private KI-Arbeitsplatz-Repository wird vom externen Council-Relay nicht gelesen. Keine Zugangsdaten, privaten Projektinhalte oder Secrets in öffentliche Council-Kontexte übernehmen. PRs bleiben Draft; keine Änderung an `main` ohne ausdrückliche Freigabe.
+
 ## 2. Projektübersicht – bestätigte Chats und aktueller Repository-Abgleich
 
 ### TRAKUNA – Paketshop und Multi-Carrier (Version 2.0)
