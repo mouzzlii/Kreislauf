@@ -67,6 +67,16 @@ Für Arbeiten an KREISLAUF gilt:
 - Der Scope ist dokumentiert, aber noch keine Implementierung. Partnerfreigaben, echte Datenübergaben und physische Drucktests sind nicht nachgewiesen.
 - Die konkrete Android-Umsetzung ist als [TRAKUNA Issue #37](https://github.com/mouzzlii/Fuck/issues/37) angelegt; bestehender Einzel-Scan-/Ledger-Code ist noch nicht auf V2 umgestellt.
 
+**Vertiefter Code-Audit und erster Implementierungsschritt (29.11.2026)**
+
+- Der bestehende Kamera-Scanner sammelt Kandidaten über 12 Bestätigungsbilder, verwirft danach aber mehrere unterschiedliche Codes statt mehrere Pakete anzulegen.
+- Der bisherige `SecureHandoffCache` speichert nur eine einzelne Sendungsnummer. Der separate `ShipmentStore` enthält verschlüsselte Shopvorgänge und Backup-Schema 2; dieser Bestand muss unangetastet und migrationsfähig bleiben.
+- Die aktuelle Format-Erkennung identifiziert UPS, Österreichische Post und DHL anhand spezifischer Muster. GLS und Hermes bleiben ohne manuelle Zuordnung ungeklärt; keine automatische Zuordnung nach Nummernlänge.
+- Die bestehende Partnerübergabe öffnet zugeordnete Android-Apps mit generischen Intent-Extras. Eine tatsächliche automatische Datenübernahme ist nicht nachgewiesen.
+- Erster isolierter V2-Domainbaustein: [Android Draft PR #38](https://github.com/mouzzlii/Fuck/pull/38), Branch `feature/trakuna-v2-batch-domain-2026-11-29`. Er enthält Sammelsitzungsmodell, Dublettenerkennung, Erhalt des Originalscans, manuelle Carrier-Zuordnung, vollständiges Bestätigungsgate und Gruppierung erst nach Bestätigung.
+- PR #38 ist Draft, nicht gemergt und noch nicht in die Oberfläche oder einen verschlüsselten persistenten Cache integriert. Keine Partneraktion, Druckfunktion, Manifest- oder Berechtigungsänderung.
+- Die Domainlogik wurde in einer lokalen Kotlin-Compiler-Prüfung mit isolierten Test-Stubs ausgeführt. Der vollständige Android-Gradle-Build und die Repository-JUnit-Suite sind **nicht** nachgewiesen. Der aktuelle Android-Workflow reagiert nur auf Pushes nach `main` oder manuellen Dispatch; für den Feature-Branch wurde kein CI-Lauf gefunden.
+
 **Nächste Schritte**
 - Vorhandenen Android-Code und offene PRs gegen die neue Scope-Baseline prüfen.
 - Mehrfachscan-/Cache-/Sammellistenlogik auf Wiederverwendbarkeit und Fehlerfälle prüfen.
