@@ -65,6 +65,7 @@ Für Arbeiten an KREISLAUF gilt:
 - Die verbindliche technische Scope-Baseline liegt im Gateway unter [docs/TRAKUNA-2.0-SCOPE.md](https://github.com/mouzzlii/multi-carrier-gateway/blob/docs/trakuna-v2-scope-2026-11-29/docs/TRAKUNA-2.0-SCOPE.md).
 - Zugehöriger Draft-PR: [Gateway PR #9](https://github.com/mouzzlii/multi-carrier-gateway/pull/9), noch nicht gemergt.
 - Der Scope ist dokumentiert, aber noch keine Implementierung. Partnerfreigaben, echte Datenübergaben und physische Drucktests sind nicht nachgewiesen.
+- Die konkrete Android-Umsetzung ist als [TRAKUNA Issue #37](https://github.com/mouzzlii/Fuck/issues/37) angelegt; bestehender Einzel-Scan-/Ledger-Code ist noch nicht auf V2 umgestellt.
 
 **Nächste Schritte**
 - Vorhandenen Android-Code und offene PRs gegen die neue Scope-Baseline prüfen.
