@@ -5,7 +5,7 @@
 
 ## 1. Rolle dieser Projektbaseline und Abgrenzung zum MAINPROMPT
 
-Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 2.2.1** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
+Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 2.2.2** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
 
 Diese Datei ist dagegen die **KREISLAUF-Projekt- und Portfolio-Baseline**. Sie dokumentiert bestätigte Projektentscheidungen, Repository-Zuordnungen, Abhängigkeiten, Statusnachweise und offene Punkte. Sie ist keine zweite globale Arbeitsverfassung und überschreibt den MAINPROMPT nicht.
 
@@ -20,99 +20,40 @@ Für Arbeiten an KREISLAUF gilt:
 
 ### TRAKUNA – Paketshop und Multi-Carrier (Version 2.0)
 
-**Kanonische Android-App:** [mouzzlii/Pakete-Scanner](https://github.com/mouzzlii/Pakete-Scanner)  
-**Separates Carrier-/Gateway-Projekt:** [mouzzlii/multi-carrier-gateway](https://github.com/mouzzlii/multi-carrier-gateway) (privat; nicht automatisch mit der Android-App verbunden).  
-**Historischer Vorgänger:** [mouzzlii/Fuck](https://github.com/mouzzlii/Fuck); nicht mehr als aktuelle TRAKUNA-2.0-Quelle verwenden.  
-**Legacy-Prototyp:** [mouzzlii/multi-carrier-gateway-neu](https://github.com/mouzzlii/multi-carrier-gateway-neu); Draft-PR #1 markiert dieses Repository als historisch. Keine automatische Übernahme.
+**Kanonisches öffentliches Repository:** [mouzzlii/Pakete-Scanner](https://github.com/mouzzlii/Pakete-Scanner)  
+**Aktueller App-Zweig:** `trakuna-2.0-hardening`, Draft PR [#6](https://github.com/mouzzlii/Pakete-Scanner/pull/6), Head `d095e85420336b8c4d5e96e51ae276b864fa5543`, Base `ac4b0395745ba2681bde07ec97f4a5e383fda060`. PR bleibt offen und Draft; kein Merge in main. Historische Repositories `mouzzlii/Fuck` und das private `multi-carrier-gateway` sind keine aktuelle App-Quelle.
 
-**Verbindlicher Sollablauf (Nutzerentscheidung, 29.11.2026)**
-1. Paketpartner vor jedem einzelnen Paket ausdrücklich auswählen.
-2. Paketbarcode scannen oder manuell eingeben; Partnerwahl wird nach erfolgreicher Erfassung zurückgesetzt, damit das nächste Paket nicht versehentlich falsch zugeordnet wird.
-3. Codes lokal im App-Cache sammeln; Duplikate innerhalb der Sammelliste abweisen.
+**Verbindlicher Ablauf (Nutzerentscheidung, 29.11.2026)**
+1. Mehrere Paketbarcodes nacheinander scannen oder Nummern manuell ergänzen.
+2. Jedes Paket ausdrücklich einem Partner zuordnen; die Auswahl wird nach dem Hinzufügen zurückgesetzt. Partnerzuordnung kann in der Sammelliste korrigiert werden.
+3. Pakete lokal im App-Cache sammeln; Duplikate innerhalb der Sammelliste abweisen.
 4. Gesamtliste prüfen, korrigieren/entfernen und ausdrücklich bestätigen.
-5. Nach Bestätigung die Codes je Partner gruppieren, gemeinsam kopieren und das jeweilige Geschäftskundenportal öffnen. Eine automatische Portalübernahme wird nicht behauptet.
-6. Ein vom Partnerprogramm zurückgegebenes PDF-/Bildetikett über Android Teilen/Öffnen an TRAKUNA übergeben und über das Android Print Framework drucken.
+5. Nach Bestätigung die Pakete nach Partner gruppieren. Die Gruppennummern werden gemeinsam kopiert und das jeweilige Geschäftskundenportal geöffnet. Automatisches Formular-Ausfüllen oder eine direkte API-Übermittlung an Carrier wird nicht behauptet.
+6. Das Partnerprogramm gibt das Etikett zurück; PDF/Bild wird über Android Teilen (ACTION_SEND) an TRAKUNA übergeben und über Android Print Framework an den installierten Druckdienst weitergereicht.
 
-**Ausdrücklich ausgeschlossen**
+**Ausdrücklich nicht Teil von TRAKUNA**
 - Keine Sendungsverfolgung und keine Tracking-Ansicht.
-- Kein Lager, kein „Im Lager“-Modus und keine Lagerverwaltung in TRAKUNA. Das Lagersystem wird separat entwickelt.
-- Keine automatische Buchung, Statusänderung oder automatische Formularbefüllung im Partnerportal.
-- Keine neue universelle Scan-Engine; bestehende Google-ML-Kit-Barcode-Scanlösung weiterverwenden.
+- Kein Lager, kein „Im Lager“-Modus und keine Lagerverwaltung. Das Lagersystem wird separat entwickelt.
+- Keine automatische Buchung, Labelkäufe oder verbindlichen Auftragsänderungen im Partnerportal.
+- Keine automatische Partnererkennung anhand des Codes; die Partnerzuordnung bleibt ausdrücklich manuell.
 
 **Partnerprofile im aktuellen Android-Entwurf**
-Österreichische Post, Hermes, DPD, GLS, UPS, DHL und FedEx. LogoiX ist im separaten Architekturkontext erwähnt, aber nicht Teil der aktuellen Sieben-Partner-Liste im Android-Entwurf. Geschäftskundenkonten, Verträge und konkrete Portalrechte bleiben je Anbieter erforderlich.
+Österreichische Post, Hermes, DPD, GLS, UPS, DHL und FedEx. Es sind Geschäftskunden-Einstiegsseiten, keine verifizierten Carrier-APIs. LogoiX ist nicht Teil der aktuellen Sieben-Partner-Liste.
 
-**Druckweg und Grenzen**
-- Die App nimmt derzeit einzelne PDF-/Bilddateien über Android ACTION_SEND bzw. ACTION_VIEW an. PDF-Dateien werden auf 20 MB begrenzt und anhand der PDF-Signatur geprüft; Bilder werden auf 20 MB und 8 Megapixel begrenzt.
-- Bilder werden ohne Beschnitt und mit beibehaltener Seitenproportion auf eine 4×6-Zoll-PDF-Seite gelegt.
-- TRAKUNA startet anschließend den Android-Druckdialog. Die tatsächliche Druckerauswahl, WLAN-/Bluetooth-Verbindung und Druckprotokolle hängen vom installierten Android-Druckdienst/Treiber ab. Es gibt noch keinen eigenen TRAKUNA-PrintService und keinen direkten universellen IPP-/Bluetooth-Druckclient.
-- Ein gemeinsamer Drucker bleibt das Zielbild; dass alle Mitarbeitergeräte ihn ohne zusätzliche Einrichtung erreichen, ist nicht nachgewiesen. Universelle Druckerkompatibilität und reale Barcode-Lesbarkeit dürfen nicht behauptet werden.
+**Build- und Druckstatus**
+- Android-Paket: `at.trakuna.app`, Version `2.0`, versionCode 2, minSdk 24, targetSdk 34. Google ML Kit Code Scanner ist eingebunden.
+- CI Run [#46230233422](https://github.com/mouzzlii/Pakete-Scanner/actions/runs/46230233422) vollständig erfolgreich: Unit-Tests, Android Lint, APK-Build und APK-Prüfung. Artefakt `TRAKUNA-2.0-Android`, ID `15297314939`, Größe 9.780.907 Bytes als ZIP; enthaltenes APK 9.788.442 Bytes, SHA-256 `6fa860013013c07f416d05a4c6d7c422d7a8042312d79d4cb4caddec43e6810d`.
+- Dies ist ein Debug-Testbuild, kein Release. Kein echter Android-Geräte-, Carrier-Portal- oder Drucker-Ende-zu-Ende-Test nachgewiesen.
+- PDF-/Bildannahme über ACTION_SEND: maximal 20 MB; PDF-Signaturprüfung, Bildmaximum 8 MP. Bilder werden ohne Beschnitt auf eine 4×6-Zoll-PDF-Seite gelegt. Das ist keine vollständige PDF-Sicherheits-/Malwareprüfung.
+- Der PrintDocumentAdapter unterstützt „Alle Seiten“; Teilseiten-Druck wird bewusst abgewiesen. Android Print Framework und installierter Druckdienst übernehmen die eigentliche Druckerverbindung. WLAN/Bluetooth hängt vom vorhandenen Druckdienst/Treiber ab; „jeder Drucker“ ist nicht garantiert. Kein direkter RAW-, IPP- oder Bluetooth-Druckcode in TRAKUNA.
+- Manifest nimmt PDF/Bild derzeit über ACTION_SEND an; ACTION_VIEW ist nicht als Intent-Filter registriert. Der Druckdialog bleibt ein expliziter Nutzerschritt.
 
-**Aktueller GitHub-Stand**
-- [PR #6](https://github.com/mouzzlii/Pakete-Scanner/pull/6), Branch trakuna-2.0-hardening, ist offen, Draft und ungemergt. Aktueller Head: fa62b5ce7a3ad6ca2817d907e35ef8e4bb0191c3.
-- Die Android-Quelldateien liegen nun regulär unter app/; der Build-Workflow enthält keine eingebetteten App-Quelldateien mehr. Unit-Tests, Android Lint und APK-Prüfung laufen über den normalen Gradle-Projektaufbau.
-- Der aktuelle Actions-Lauf [#46229167572](https://github.com/mouzzlii/Pakete-Scanner/actions/runs/46229167572) war beim letzten Read-back noch in Bearbeitung. Für diesen Head wird daher noch kein bestandener Build oder APK-Artefakt behauptet.
-- Der frühere erfolgreiche Lauf [#46220023911](https://github.com/mouzzlii/Pakete-Scanner/actions/runs/46220023911) gehört zum vorherigen Workflow-generierten Stand und ist kein Buildnachweis für den aktuellen Head.
-- PR #9 im selben Repository wurde geschlossen und nicht gemergt; sein alter Feature-Branch ist nicht die kanonische Integrationslinie.
-- Keine echte Anmeldung in Partnerkonten, kein realer Portalimport, kein physischer Android-/Druckertest und keine Druckerhardware-Abnahme sind dokumentiert.
-- main bleibt unangetastet; keine Freigabe zur Veröffentlichung oder zum Merge.
+**W-PHONE-Gestaltung**
+Originales W-Symbol und ursprüngliche Primärfarbe unverändert. Metallisches Waldgrün, Gold, elektrisches Blitzblau und Kupfer sind ergänzende Material-/UI-Akzente, keine neue Primärfarbe.
 
+**Offene Freigaben**
+Echter Geräteinstallations- und Bedienungstest, reale Partnerportal-Übergabe, Druckdienst-/Drucker-Test und Datenschutz-/Speicherprüfung auf dem Zielgerät. PR #6 nicht mergen oder veröffentlichen, bevor diese Abnahmen erfolgt sind.
 
-### KREISLAUF – Menschheitsfamilie (gemeinsames Produkt)
-
-**Kanonisches Repository:** [mouzzlii/Kreislauf](https://github.com/mouzzlii/Kreislauf)  
-**Historische Konzeptquelle:** [mouzzlii/Gemeinwohl](https://github.com/mouzzlii/Gemeinwohl) – bleibt als Archiv/Quellmaterial bestehen, ist kein zweites aktives Plattformprojekt.
-
-Die Zusammenführung wurde vom Nutzer am 28.11.2026 ausdrücklich beschlossen. KREISLAUF ist der technische Produkt- und Repository-Anker; Menschheitsfamilie ist die übergeordnete Gemeinschaftsvision. Yspertal/B36 ist die Pilotregion, nicht die Grenze des späteren Produkts. Die endgültige Markenarchitektur bleibt offen.
-
-Die vollständige konsolidierte Produktbaseline, einschließlich Ziele, Nicht-Ziele, Module, Regionen, Architektur, Roadmap, offene Entscheidungen und Abnahme-Gates, liegt in [docs/KREISLAUF-MENSCHHEITSFAMILIE/PROJECT_BASELINE.md](KREISLAUF-MENSCHHEITSFAMILIE/PROJECT_BASELINE.md).
-
-**Wichtige bestehende Grenzen:** Demo-/Preview-Funktionen nicht als Main-/Produktionsabnahme ausgeben. Der aktuelle App-Code nutzt PGlite oder Neon/Postgres über `DATABASE_URL`; Supabase ist nicht automatisch verbunden. Keine produktiven Nutzerkonten, Punkte-/Treuhandvorgänge oder externen Transaktionen ohne gesonderte Abnahme und Freigabe.
-
-### SCAN-PROFIT – Reseller-Cockpit
-
-**Repository:** [mouzzlii/SCAN-PROFIT](https://github.com/mouzzlii/SCAN-PROFIT)
-
-**Bestätigtes Ziel**
-Eigenständiges, deutschsprachiges und Österreich-fokussiertes mobiles Reseller-Cockpit. SCAN-PROFIT bleibt unabhängig von INSERAT-PROFI AI; keine Laufzeitabhängigkeit und keine gemeinsame Datenbank.
-
-**Dokumentierter Umfang**
-Barcode-/Produkteingabe, Einkaufskalkulation, Bestand, Käufe/Verkäufe, Gewinn-/Lageranalyse, Suchradar, JSON-Backup und CSV-Export. Local-first ohne Benutzerkonto und ohne Cloud-Synchronisierung.
-
-**Nachweisbarer Produktionsstand**
-- Repository-README führt Version 2.0.66.
-- Release-Verifikation vom 25.11.2026 dokumentiert 155/155 Tests, statischen Build und Smoke-Test als bestanden.
-- Production-Deployment wurde für Commit a40045f168289c3a43e13c90935a5150fc41010b als Vercel READY dokumentiert.
-- Die folgenden Draft-PRs verändern weder main noch das bestehende Production-Deployment.
-
-**Aktuelle Preisvergleichsarbeit**
-- Draft-PR [#20](https://github.com/mouzzlii/SCAN-PROFIT/pull/20), Branch feature/product-intelligence-foundation, Head 6100ab4280cbd6dffae9fe2c5cbaeb9a1c6f2623: Architektur und Datenverträge für Produktidentität, GTIN-Prüfung, Angebots-/Versandkosten, Hersteller-Alternativen und quellenbasierte Qualitätsbewertung. Dokumentation, keine Live-Provideranbindung.
-- Draft-PR [#21](https://github.com/mouzzlii/SCAN-PROFIT/pull/21), Branch feature/product-intelligence-core, Head 71534cd8f2a874de57d6fe4b7140475680480695: manuelle Preisvergleichsoberfläche ist mit dem Berechnungskern verbunden. Sie sortiert nach Gesamtpreis inklusive Versand/Pflichtgebühren und berechnet EUR/kg, EUR/L bzw. EUR/Stück. Deutsche Euro-Eingabe, Pflichtfeld für genaue Produktvariante, Anbieter-Suchlinks und Offline-Assets sind ergänzt.
-- Die Preise werden manuell eingegeben; es gibt keine Live-Angebotsabfrage, kein Scraping und keine automatische Prüfung, ob zwei Händler wirklich dieselbe Variante anbieten. Das muss der Nutzer anhand Marke/Modell/Packungsgröße prüfen.
-- Herstellerübergreifende Ähnlichkeits- und Qualitätsbewertung existiert derzeit nur als Berechnungsgrundlage. Sie wird noch nicht als verifizierte Produktbewertung in der Oberfläche ausgegeben.
-- Lokaler Node-Prüflauf auf dem ausgelesenen Kern/UI-Quellstand: 22/22 Tests bestanden. GitHub Actions für den aktuellen PR-#21-Head [#46229987677](https://github.com/mouzzlii/SCAN-PROFIT/actions/runs/46229987677) und [#46229987672](https://github.com/mouzzlii/SCAN-PROFIT/actions/runs/46229987672) endeten vor dem ersten Job-Schritt; vollständiger CI-/Static-Build-Nachweis fehlt weiterhin.
-- Keine Android-Praxisabnahme, keine Live-Schnittstellentests und keine Änderung am Production-Deployment nachgewiesen.
-
-**Separater Next.js-Quellzweig**
-- Draft-PR [#16](https://github.com/mouzzlii/SCAN-PROFIT/pull/16), Branch ai/scan-profit-next-app-2.0.66, Head 6dd11675fced69446eee04ce8d68080e9828a9c6: validierte Next.js-2.0.66-Quellfassung. Noch nicht in den Standard-Produktionspfad integriert oder deployed.
-- Vor einer Zusammenführung zuerst die Zielarchitektur und den bestehenden statischen Hauptpfad vergleichen; keine zweite parallele Produktoberfläche ohne klaren Migrationsgrund aufbauen.
-
-
-### INSERAT-PROFI AI – Inseratsproduktion
-
-**Repository:** [mouzzlii/INSERAT-PROFI-AI](https://github.com/mouzzlii/INSERAT-PROFI-AI)
-
-**Bestätigtes Ziel**
-Eigenständige App zur Erstellung und Verwaltung vieler Produktinserate; eigene Oberfläche, Datenhaltung und Versionierung. SCAN-PROFIT bleibt eigenständig.
-
-**Dokumentierter Umfang und Grenzen**
-- Next.js-PWA, Mehrfachimport von Fotos, IndexedDB, manuelle Produktgruppen, bis zu 100 Inseratsgruppen und 2.000 Fotos im lokalen Arbeitsbereich.
-- Produktentwurf mit Titel, Kategorie, Marke, Modell, Zustand und Beschreibung.
-- Preisrecherche über Vergleichssuchen und manuelle Preiseingabe; keine automatischen Verkaufspreise behaupten.
-- Optionale serverseitige KI-Bildanalyse ist nur bei gesetztem serverseitigem API-Schlüssel aktiv; Fotoübertragung nur nach ausdrücklicher Bestätigung.
-- Gruppierungsvorschläge anhand Dateinamen sind nicht gleichbedeutend mit vollautomatischer KI-Bilderkennung.
-- CSV ist kein bestätigtes willhaben-Importformat. Automatisches willhaben-Veröffentlichen ist nicht implementiert.
-- Lokale Browserdaten sind kein Cloud-Backup. Android-Praxistest und produktive KI-Kostenprüfung bleiben offen.
 
 ### CHRONOS – privates Fotoarchiv
 
@@ -190,18 +131,19 @@ Das Repository [logo-M-glichkeiten-](https://github.com/mouzzlii/logo-M-glichkei
 
 ## 4. KI-Council und externe Dienste
 
-- Gewünschter Arbeitsablauf: ChatGPT koordiniert; Claude, Gemini, Grok und geeignete weitere Anbieter können nach tatsächlicher Verfügbarkeit, Datenregion, Datenschutz, Sicherheit und Kosten eingesetzt werden. Llama bleibt auf öffentliche, synthetische oder anonymisierte Daten beschränkt, solange eine geeignete EU-Datenverarbeitung nicht nachgewiesen ist.
-- **Aktiver `main`-Stand:** Der auf `main` integrierte GitHub-Actions-Relay verwendet weiterhin direkte OpenAI Responses API, Anthropic Messages API und wahlweise Meta Muse oder einen separaten Llama-HTTPS-Host. Er verwendet noch nicht die Vercel-Gateway-Aliase; Gemini und Grok sind im aktiven `main`-Relay nicht eingebunden.
-- **Gateway-Entwicklung in Draft PR #38:** Der Branch `feature/portfolio-council-routing` enthält den gemeinsamen Vercel-AI-Gateway-Adapter für die fest allowlisteten Aliase `vmc/council-gpt`, `vmc/council-claude`, `vmc/council-gemini` und `vmc/council-grok`, drei unabhängige Erstanalysen und eine GPT-Synthese sowie einen streng read-only Task-Envelope-Adapter.
-- **Aktueller CI-Nachweis:** PR-Head `78f83010f08feb7b7434b9fdec351f0f8772a684` (Dokumentations-Commit nach dem geprüften Parser-Code-Head `290a6ef9073573fcdde2083a00e3d98effe72881`); Relay-CI Run [46032713685](https://github.com/mouzzlii/Kreislauf/actions/runs/46032713685) vollständig erfolgreich: Syntax, Task-Envelope (17 Tests), Ledger (6), Source-Context (12), Gateway-Provider-Verträge (4), Parser/Integration (2) und Projekt-/Tagesbudgetchecks. Insgesamt 42 Node-Tests bestanden, 0 fehlgeschlagen. Beide Workflows pinnen `actions/checkout` v7 und `actions/setup-node` v6 auf verifizierte Commit-SHAs. Dies ist ein synthetischer Vertragstest, kein Live-Provider-Aufruf.
-- **Public-only-Datenschutzkorrektur auf PR-Branch:** Vor dem Lesen von README, Dateibaum oder Quelltext wird `visibility=public` und `private=false` verlangt. Private, interne und unbekannte Repositorys werden fail-closed abgewiesen; der Primärkontext muss selbst öffentlich sein. Task-Envelopes akzeptieren nur `public`, `synthetic` oder `anonymized`; interne/vertrauliche/personenbezogene/Geheimdaten werden abgewiesen. Freie `/ai-team debate`-Aufträge benötigen ebenfalls direkt nach dem Doppelpunkt `[public]`, `[synthetic]` oder `[anonymized]`; fehlende/andere Klassifikationen werden vor Quellkontextzugriff, Budgetreservierung und Provider-Aufruf gestoppt. Die Prüfungen laufen vor Budgetreservierung und Provider-Aufruf. Das private Repository `mouzzlii/KI-Arbeitsplatz` wird nicht gelesen; der strukturierte Task-Eingang ist für dessen aktuellen Quellstand nicht operativ nutzbar. Diese Korrektur ist nicht in `main` integriert.
-- **Harte Aktivierungssperre:** Der PR-Workflow `.github/workflows/ai-team-communication.yml` enthält weiterhin ein explizites `false &&`-Gate. Auch vorhandene Secrets oder `AI_TEAM_BUDGET_CONFIRMED=true` können keinen Modellaufruf auslösen, solange dieses Gate nicht nach Kostenkontrolle und ausdrücklicher Freigabe bewusst entfernt wird.
-- **Noch offene Council-Gates:** Antwortmetadaten für tatsächlichen Provider/Modell/Endpoint/Request-ID, ein serverseitig hartes monetäres Kostenlimit und eine echte Peer-Review-Runde nach den unabhängigen Erstanalysen fehlen. Die derzeitige GPT-Synthese allein ist kein vollständiger Peer-Review-Durchlauf.
-- **Integrationsstatus:** PR #38 bleibt Draft/offen/ungemergt. Branch ist gegenüber `main` deutlich divergiert; GitHub meldet `mergeable=false`. Ahead-/Behind-Zahlen sind volatil und vor einer kontrollierten Konsolidierung neu zu ermitteln. Vercel-Preview-Check scheiterte wegen `build-rate-limit`. Keine Integration in `main` ohne kontrollierte Konsolidierung und erneute vollständige Prüfung.
-- Die fünf Vercel-Aliase `council-claude`, `council-gemini`, `council-gpt`, `council-grok` und `council-llama` sind aktive Konfigurationen; alle fünf wurden mit Zero Data Retention und deaktiviertem Prompt-Training ausgelesen. Nur Claude ist ausdrücklich auf EU-Provider-Routen beschränkt. Für GPT, Gemini und Grok ist keine explizite EU-Inferenzregion festgelegt; Llama hat keine bestätigte EU-Inferenzregion. ZDR/No-Training ist keine EU-Datenresidenz-Garantie.
-- Im Vercel-Projekt `collective-intelligence-council` ist `AI_GATEWAY_API_KEY` als Sensitive-Variable für Preview und Development vorhanden, nicht Production. Dieser Schlüssel wird nicht automatisch in GitHub verfügbar. Kein Secret-Wert wurde ausgelesen oder geändert.
-- Das Vercel-Projektbudget beträgt 5 USD monatlich und der zuletzt gemeldete Verbrauch 0 USD. Dieses Budget ist ein Soft Cap, keine harte Kostenobergrenze. MAINPROMPT 2.2.1 setzt Zusatzbudget auf 0 EUR und Live-Council AUS. Keine kostenpflichtigen Modellaufrufe ohne ausdrückliche Freigabe und belastbare Kostenkontrolle.
-- Ohne echte Provider-Aufrufe keine Claude-/Gemini-/Grok-/Llama-Antworten oder unabhängigen Reviews behaupten. PWA-Mock-/Vertragstests sind keine Council-Inferenz. Keine Secrets oder persönlichen Zugangsdaten im Chat oder in GitHub ablegen.
+- Gewünschter Arbeitsablauf: ChatGPT koordiniert; Claude, Gemini und Grok können nur nach tatsächlicher Verfügbarkeit, Datenregion, Datenschutz, Sicherheit und Kosten eingesetzt werden. Llama bleibt auf öffentliche, synthetische oder anonymisierte Daten beschränkt, solange eine geeignete EU-Datenverarbeitung nicht nachgewiesen ist.
+- **Aktiver main-Stand (letzter dokumentierter Read-back 27.11.2026):** Der integrierte Legacy-GitHub-Actions-Relay verwendet direkte OpenAI-/Anthropic-APIs und wahlweise Meta Muse oder einen separaten Llama-HTTPS-Host. Er verwendet noch nicht die neuen Vercel-Gateway-Aliase; Gemini und Grok sind dort nicht eingebunden. Der alte Workflow hat keinen nachgewiesenen harten monetären Kostenstopp. Deshalb auf main keine `/ai-team debate`-Auslösung.
+- **Aktueller Kandidat:** Draft PR [#63](https://github.com/mouzzlii/Kreislauf/pull/63), Branch `integration/council-relay-mainline`, Head `c2149624d208dbd12aef83947fd01e4b13906f0c`, Base `8d90ae2b540c03a316d6b9ae39051c22605f736a`. Der Branch ist 40 Commits voraus und 3 zurück (diverged), bleibt offen/Draft und ist nicht merge-ready.
+- PR #63 verwendet vier fest allowlistete Vercel-Aliase (GPT, Claude, Gemini, Grok), Modellidentitätsprüfung, Public-only-Quellprüfung, Secret-Redaktion, feste Quellpfad-Allowlist und vertrauenswürdigen Tagesbudget-Ledger. Die TRAKUNA-Quellzuordnung ist auf das öffentliche Repository `mouzzlii/Pakete-Scanner` korrigiert; historische/private Quellrepos sind ausgeschlossen. Ein gezielter Quellpfad-Test für die aktuelle Android-Paketstruktur ist ergänzt.
+- **CI-Nachweis:** Run [#46230451690](https://github.com/mouzzlii/Kreislauf/actions/runs/46230451690) vollständig erfolgreich: Syntax, Task-Envelope, Ledger, Source-Context, Gateway-Provider-Verträge, Parser und sichere Projektzuordnung/Tageslimit. Das sind synthetische Vertrags-/Parser-Tests, keine Modellantworten und keine Live-Provider-Aufrufe.
+- **Doppelte Live-Sperre im PR #63:** Workflow-Bedingung `false &&` und Runtime-Konstante `RELAY_LIVE_ENABLED = false`. Kein Provideraufruf, keine Live-Inferenz und keine Kosten. Diese Sperren nicht entfernen, solange das genehmigte Zusatzbudget 0 EUR beträgt.
+- **Task-Route ist eingeschränkt:** Strukturierte Task-Envelopes sind weiterhin nur für `KI-ARBEITSPLATZ` vorgesehen; dieses private Repository wird vom externen Council ausgeschlossen. TRAKUNA-PR #6 kann über die Task-Route derzeit nicht angefordert werden. Der freie Debattenpfad liest nur den Default-Branch; der aktuelle TRAKUNA-App-Quellbaum liegt noch im Draft-PR und erfordert für eine spätere Prüfung einen fest gepinnten öffentlichen Commit.
+- **Llama und Meta Muse:** nicht Teil des PR-#63-Kandidaten-Relays. Die am 27.11.2026 dokumentierte Vercel-Konfiguration enthielt fünf Aliase einschließlich Llama; das ist kein Nachweis einer aktuellen EU-Inferenzregion. ZDR/No-Training ist keine EU-Datenresidenz-Garantie. Llama bleibt gesperrt.
+- **Kosten-/Credential-Status (letzter dokumentierter Read-back 27.11.2026):** Im Vercel-Projekt `collective-intelligence-council` war `AI_GATEWAY_API_KEY` als Sensitive-Variable für Preview/Development vorhanden, nicht Production. Kein Secret-Wert wurde ausgelesen oder geändert. Das Vercel-Projektbudget war 5 USD monatlich mit zuletzt 0 USD Verbrauch; Soft Cap, keine harte Kostenobergrenze. MAINPROMPT 2.2.2 setzt Zusatzbudget auf 0 EUR und Live-Council AUS.
+- **Weitere offene Gates:** verifizierte Provider-/Modell-/Endpoint-/Request-ID-Metadaten, serverseitig hartes monetäres Kostenlimit und echte Peer-Review-Runde nach unabhängigen Erstanalysen fehlen. Eine GPT-Synthese allein ist kein vollständiger Peer-Review-Durchlauf.
+- Ältere PRs #38, #58, #60 und #62 sind keine Freigabe und dürfen nicht parallel als gleichwertige Integrationspfade behandelt werden. PR #62 (Legacy-Relay hart deaktivieren) ist noch nicht in main; vor jeder späteren Aktivierung muss genau eine konsolidierte, getestete und ausdrücklich freigegebene Integrationslinie feststehen.
+- Keine Claude-/Gemini-/Grok-/Llama-Antworten oder unabhängigen Reviews behaupten, solange keine echten Provideraufrufe verifiziert wurden. Keine Secrets oder persönlichen Zugangsdaten im Chat oder in GitHub ablegen.
+
 
 ## 5. Priorisierung und Arbeitsmodus
 
@@ -249,7 +191,7 @@ Dieser Abschnitt hält nur die Herkunft der Nutzerentscheidungen fest. Er ist ke
 
 ## 9. Projektfamilien-Council und Offline-Arbeitsplatz – projektspezifische Zielarchitektur
 
-**Geltungsbereich:** Dieser Abschnitt dokumentiert die Council-Zielarchitektur für die Projektfamilie TRAKUNA, SCAN-PROFIT, CHRONOS und KREISLAUF. Globale Council-Arbeitsweise, Sicherheits-, Kosten- und Nachweisregeln stehen ausschließlich im MAINPROMPT 2.2.1.
+**Geltungsbereich:** Dieser Abschnitt dokumentiert die Council-Zielarchitektur für die Projektfamilie TRAKUNA, SCAN-PROFIT, CHRONOS und KREISLAUF. Globale Council-Arbeitsweise, Sicherheits-, Kosten- und Nachweisregeln stehen ausschließlich im MAINPROMPT 2.2.2.
 
 ### Gewünschte Rollen und Zusammenarbeit
 - **ChatGPT:** Koordination, Aufgabenzerlegung, Projekt-/Abhängigkeitsmanagement, Synthese und Qualitätskontrolle.
@@ -268,11 +210,11 @@ Der Nutzer wünscht, dass Council-Mitglieder einander Fragen und Aufgaben stelle
 `COUNCIL_LIVE_STATUS.md` dokumentiert pro Instanz/Verbindung Anbieter bzw. lokale Komponente, Verbindungsart, letzten erfolgreichen Verbindungstest, Berechtigungsumfang, Kostenstatus, letzten real gesendeten Auftrag, Antwortnachweis, Teststatus und offene Blocker. Keine Secrets oder Tokens eintragen. Veraltete Angaben als historisch kennzeichnen.
 
 ### Statusgrenze
-Eine gewünschte Architektur, ein vorbereiteter Relay, ein Modell-Alias oder eine vorhandene API-Konfiguration beweist keine aktive Modell-Inferenz. Für Live-Status gelten ausschließlich die Nachweiskriterien des MAINPROMPT 2.2.1 § 4.3.
+Eine gewünschte Architektur, ein vorbereiteter Relay, ein Modell-Alias oder eine vorhandene API-Konfiguration beweist keine aktive Modell-Inferenz. Für Live-Status gelten ausschließlich die Nachweiskriterien des MAINPROMPT 2.2.2 § 4.3.
 
 ## 10. TRAKUNA-Pilot – projektbezogene Realbetrieb-Simulation
 
-Für den TRAKUNA-Paketshop-Pilot gelten zusätzlich zu MAINPROMPT 2.2.1 und den TRAKUNA-Projektspezifikationen:
+Für den TRAKUNA-Paketshop-Pilot gelten zusätzlich zu MAINPROMPT 2.2.2 und den TRAKUNA-Projektspezifikationen:
 - Paketshop-Mitarbeiter sollen den vorgesehenen Arbeitsablauf möglichst realitätsnah testen können.
 - Bis zur gesonderten Freigabe bleiben echte Carrier-Buchungen, Labelkäufe, verbindliche Auftragsübermittlungen und kostenpflichtige Schritte technisch gesperrt.
 - Jeder simulierte Buchungsschritt muss sichtbar als Simulation erscheinen und protokollieren, welche Aktion vorbereitet worden wäre.
@@ -280,7 +222,7 @@ Für den TRAKUNA-Paketshop-Pilot gelten zusätzlich zu MAINPROMPT 2.2.1 und den 
 - Vor Weitergabe einer APK: exakten Quell-Commit mit erfolgreichem Build verknüpfen, Instrumentierungsergebnis abwarten, Artefakt-Hash notieren, Installations-/Deinstallationsrisiken prüfen und eine verständliche Mitarbeiteranleitung bereitstellen.
 - Kein Mitarbeiter soll echte Kundendaten, echte Buchungen oder produktive Zugangsdaten für einen nicht freigegebenen Test verwenden. Testdaten und organisatorische Zustimmung des Paketshops müssen vor Ort geklärt sein.
 
-Diese Punkte sind TRAKUNA-spezifische Pilotanforderungen, keine zweite globale Testmethodik. Die allgemeine Testmethodik und die Hard-Gate-Regeln stehen im MAINPROMPT 2.2.1 § 7.2.
+Diese Punkte sind TRAKUNA-spezifische Pilotanforderungen, keine zweite globale Testmethodik. Die allgemeine Testmethodik und die Hard-Gate-Regeln stehen im MAINPROMPT 2.2.2 § 7.2.
 
 ## KI-ARBEITSPLATZ – Arbeitsnachtrag 27.11.2026 (Fortsetzung PR #12)
 
