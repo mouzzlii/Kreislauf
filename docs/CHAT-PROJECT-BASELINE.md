@@ -113,6 +113,7 @@ Bestehendes Projekt „KI-Arbeitsplatz – Meisterwerk Edition v1.0.0“ fortfü
 Die folgenden Projekte wurden in Chats besprochen. Sie werden als eigene Projektstränge geführt, aber nicht mit unbelegten Implementierungs- oder Testständen versehen. Technische Erfindungsdetails bleiben aus öffentlichen Portfolio-Dokumenten heraus.
 
 - **KRONOS 01:** eigenständiges Projekt; nicht mit CHRONOS-Fotoarchiv verwechseln. W-Signatur und Gold/Waldgrün als gewünschte Markenfarbwelt berücksichtigen.
+- **W-PHONE:** übergeordnete Technologie-/Markenrichtung und W-Signatur für KREISLAUF, TRAKUNA, SCAN-PROFIT und CHRONOS; keine zusätzliche Parallel-App ohne eigenen Bedarf. Originales W-Symbol und originale Primärfarbe aus dem Logo-Repository unverändert verwenden. Metallisches Waldgrün, Gold, elektrisches Blitzblau und Kupfer sind ergänzende Material-/UI-Akzente.
 - **KREISLAUF ReFlex / VacMail:** Produkt- und Verpackungs-/Schutzkonzepte. Konzeptstand, Materialannahmen und offene Machbarkeit sind von nachgewiesenen Prototypen zu trennen. Keine technische Produktionsreife behaupten.
 - **VR-SCENT:** eigenständiger Forschungs-/Produktstrang; modulare Erweiterbarkeit und Betrieb mit VR oder Steuerungs-App sind bestätigte Richtungen. Speicherung und konkrete technische Umsetzung bleiben Prüfaufgaben.
 - **KREISLAUF AIRLESS:** langfristiger Forschungsstrang; Kosten-Nutzen, Rollwiderstand und Lebensdauer vor Prototypenbau prüfen.
@@ -123,11 +124,11 @@ Die folgenden Projekte wurden in Chats besprochen. Sie werden als eigene Projekt
 
 Das Repository [logo-M-glichkeiten-](https://github.com/mouzzlii/logo-M-glichkeiten-) enthält die verbindlichen Originaldateien und Regeln:
 
-- W-Dachmarke: Gold auf Waldgrün.
-- KREISLAUF: Gold/Waldgrün.
-- TRAKUNA und SCAN-PROFIT: blaue Originalvariante für Technologie-/Softwarekontexte.
-- Weiße Variante für geeignete dunkle Kontraste.
-- Originalmarke niemals neu zeichnen, KI-generieren, umfärben, verzerren, beschneiden oder geometrisch verändern. Nur proportionale Skalierung und freigegebene Originaldateien verwenden.
+- Originales W-Symbol und originale Primärfarbe unverändert übernehmen; die Logo-Dateien sind maßgeblich. Keine KI-Neugenerierung, Umfärbung, Verzerrung, Beschneidung oder geometrische Veränderung.
+- W-PHONE ist die übergeordnete Technologie-/Markenrichtung. Metallisches Waldgrün, Gold, elektrisches Blitzblau und Kupfer sind ergänzende Material-/UI-Akzente; sie ersetzen nicht die originale Primärfarbe.
+- KREISLAUF und TRAKUNA/SCAN-PROFIT behalten ihre freigegebenen Projektvarianten aus dem Logo-Repository.
+- Weiße Variante nur für geeignete dunkle Kontraste.
+- Nur proportionale Skalierung und freigegebene Originaldateien verwenden.
 
 ## 4. KI-Council und externe Dienste
 
