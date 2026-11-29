@@ -16,6 +16,20 @@ Für Arbeiten an KREISLAUF gilt:
 - Produktanforderungen, Vorschläge, vorhandene Implementierung, automatisierte Tests, externe Prüfungen und Produktionsfreigaben strikt auseinanderhalten.
 - Keine Projektfunktion, Anbieterintegration, KI-Antwort, Datenbankverbindung oder Geräteprüfung ohne tatsächlichen Nachweis als vorhanden bezeichnen.
 
+## 1.1 Hosting-Inventar – verifizierter Stand 29.11.2026
+
+**Vercel / SCAN-PROFIT**
+- Vercel meldet das aktuelle Production-Deployment als **READY**: `dpl_BJpW7oHNZoT3Q5fqAJ3t1LUsgzpW`, Commit `d5e9d15a1492217167136c9cd996a8417e82ade8`, Branch `main`.
+- Der GitHub-Commit enthält ausschließlich eine README-Brandingänderung; daraus folgt kein neuer App-Code-Release. Die dokumentierte App-Version bleibt 2.0.66.
+- Direkte öffentliche HTTP-/Ressourcen-/Header- und Android-Praxistests bleiben offen.
+
+**Netlify – drei Sites im verbundenen Konto**
+1. `taupe-horse-c341f5` (Site-ID `c8df43af-62dc-47d7-9dca-93163a9adee2`): Production-Deploy auf `main` READY (Deploy `6b04a6ff113100e4f72fd7b6`). Ein Deploy-Preview mit Titel „Repair barcode scanner to automatically capture and search recognized barcodes“ ist ebenfalls READY; Branch `agent-6b049e92d172bd49867013`. Das ist ein Hinweis auf Scanner-Arbeit, aber allein kein belastbarer Beweis, welchem kanonischen Repository oder Produkt die Site zugeordnet ist.
+2. `radiant-pastelito-38348b` (Site-ID `1c3016a1-57e0-4408-8d12-1de6e82fe0c4`): Production-Deploy READY (Deploy `6b04956ff4b94b14af30d652`), als „Build from drop deployment“ ohne Branch-/Commit-Zuordnung.
+3. `leafy-rugelach-bb8373` (Site-ID `1ff9c637-3008-4b55-95ef-9932970123de`): letzter sichtbarer Production-Deploy ERROR (Deploy `6ad7a8f526d455ff95e51363`), Build-Skript mit Exit-Code 2; Framework-Metadatum `tanstack-start`, Quell-ZIP vorhanden, aber keine Git-Branch-/Commit-Zuordnung.
+
+**Konsolidierungsentscheidung:** Keine Site wurde umbenannt, gelöscht, neu deployed oder in ihren Zugriffseinstellungen geändert. Die drei Netlify-Sites sind noch nicht eindeutig den kanonischen Repositories/Produkten zugeordnet. Vor einer Zusammenführung müssen Quell-ZIP bzw. Deploy-Artefakte, Projektinhalt, Domain-/Nutzerabhängigkeiten und Git-Herkunft abgeglichen werden. Generische Namen oder ein Scanner-Preview reichen nicht als Zuordnungsnachweis.
+
 ## 2. Projektübersicht – bestätigte Chats und aktueller Repository-Abgleich
 
 ### TRAKUNA 2.0 – Mehrfachscan, Partnerübergabe und Etikettendruck
