@@ -5,7 +5,7 @@
 
 ## 1. Rolle dieser Projektbaseline und Abgrenzung zum MAINPROMPT
 
-Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 2.2.2** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
+Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 2.2.5** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
 
 Diese Datei ist dagegen die **KREISLAUF-Projekt- und Portfolio-Baseline**. Sie dokumentiert bestätigte Projektentscheidungen, Repository-Zuordnungen, Abhängigkeiten, Statusnachweise und offene Punkte. Sie ist keine zweite globale Arbeitsverfassung und überschreibt den MAINPROMPT nicht.
 
@@ -157,7 +157,7 @@ Eigenständige App zur Erstellung und Verwaltung vieler Produktinserate; eigene 
 
 **Repository:** [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), privat. Externe Council-Quellzugriffe auf dieses Repository bleiben ausgeschlossen.
 
-- Aktueller main-Stand von `docs/MAINPROMPT.md`: **Version 2.2.2** (Read-back 28.11.2026). Diese Fassung bleibt maßgeblich, bis eine neue Fassung ausdrücklich freigegeben und integriert ist.
+- Aktueller main-Stand von `docs/MAINPROMPT.md`: **Version 2.2.5** (Read-back 28.11.2026). Diese Fassung bleibt maßgeblich, bis eine neue Fassung ausdrücklich freigegeben und integriert ist.
 - Draft PR [#24](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/24), MAINPROMPT 3.0.2, Head `7eeb82498304e710353e1c053313939b1848b768`: nicht gemergt und nicht kanonisch; die PR-Beschreibung verweist noch auf 2.2.1 und muss vor einer späteren Abnahme aktualisiert werden.
 - Draft PR [#21](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/21), Projekt-Metriken-Ledger, Head `8264324fce8e2564b2b1e3fb8ecb53217f6fa338`: lokaler Collector, Mapping-Beispiel und Validierung; nicht integriert.
 - Draft PR [#28](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/28), W-PHONE-Ökosystemarchitektur, Head `6d0b9014f2b7c45e8616eb4c7cab2956face1943`: Architektur-/Dokumentationsstand, keine eigenständige Super-App und keine erzwungene gemeinsame Datenbank.
@@ -504,3 +504,55 @@ Diese Punkte sind TRAKUNA-spezifische Pilotanforderungen, keine zweite globale T
 - Das Vercel-Projekt collective-intelligence-council ist eine separate Eve-Prototypbereitstellung ohne nachgewiesene GitHub-Quellverknüpfung. Es ist nicht mit dem KREISLAUF-Relay oder der KI-Arbeitsplatz-PWA gleichzusetzen.
 
 **Nächster sicherer Schritt:** Keine der divergierten Draft-Linien mergen. Die bestehende main-Sperre beibehalten; als Nächstes eine kontrollierte Konsolidierung der Council-Architektur auf Basis des aktuellen main vorbereiten und vor jeder späteren Aktivierung eine numerische, anwendungsseitige Kostenobergrenze mit atomarer Reservierung und ausdrücklicher Nutzerfreigabe nachweisen.
+
+
+## 11. Portfolio-Nachtrag – verifizierter Stand 30.11.2026
+
+Dieser Nachtrag ergänzt die Baseline vom 29.11.2026. Er ersetzt keine projektspezifische Spezifikation. Statusangaben beziehen sich auf die unten genannten Branches, PRs und CI-Nachweise.
+
+### DOUBLE-YOU – übergeordnete Plattformentscheidung
+
+- DOUBLE-YOU ist die Dachplattform und das zentrale Membership-/Sharing-System, nicht eine neue monolithische Super-App.
+- Die Fachanwendungen bleiben eigenständige Apps mit eigenen Produkt-, Daten- und Berechtigungsgrenzen.
+- Beschlossenes Zielbild: eine gemeinsame DOUBLE-YOU-ID, Google-Anmeldung als gewünschter Einstieg, ein gemeinsames Abo für den Zugang zu den eigenen Apps, appübergreifendes Sharing, Berechtigungen und Abrechnung.
+- Ergänzende Geschäftssäulen: Partner Network (Provisionen, Reseller-/Lizenzmargen, White-Label/API- und Platzierungsmodelle) sowie Innovation Exchange (Ideen, Wissen, Mitarbeit, Materialien, Kontakte, Nachfrage und Kooperation).
+- Externe Programme nur mit nachgewiesenen Partner-, Lizenz-, API-, White-Label- oder Weiterverkaufsrechten einbinden.
+- Status: strategisch beschlossen, aber noch keine nachgewiesene Implementierung, Google-OAuth-Verbindung, Abrechnung oder gemeinsamer Produktionsbetrieb. Keine bestehende App wird dadurch automatisch technisch gekoppelt.
+
+### TRAKUNA – aktueller Arbeitsstand
+
+- Kanonische Android-Quelle bleibt `mouzzlii/Pakete-Scanner`; historische/private Repositories sind keine aktuelle App-Quelle.
+- PR #20: Alpha-GLS-Korrektur für den bestätigten numerischen Wert `8721335813708`; automatische Zuordnung nur bei tatsächlich gemeldetem `CODE_128`. GitHub Actions meldete für den zugehörigen Commit einen erfolgreichen Build-/Testlauf. PR bleibt Draft und ungemergt.
+- PR #19: getrennte Beta-App `at.trakuna.beta`, Version `3.3.0-beta.1`, Herstellerportal-Übergabe und unveränderte Original-PDF-Übergabe an Android Print Framework. Der erste Beta-CI-Lauf scheiterte bei Android Lint: `AppLinkUrlError` wegen `BROWSABLE` ohne URL im PDF-`VIEW`-Intent-Filter. Unit-Tests waren zuvor erfolgreich. Am 30.11. wurde auf dem PR-Branch der nicht benötigte `BROWSABLE`-Eintrag entfernt (Commit `e11cd07209cc96a3f8e78a3b910e810d576bc9f0`). Dieser Fix ist noch nicht durch einen neuen CI-Lauf bestätigt; APK-Artefakt und physischer Druck bleiben unbestätigt.
+- PR #18: GLS-Primary2D-/ShipIT-Matrix und engere DPD-Erkennung; der aktuelle Head besitzt keinen nachgewiesenen CI-Lauf. Reale GLS-/DPD-Etiketten müssen praktisch geprüft werden.
+- PR #17 bleibt TEST ONLY; keine Live-Portale, Buchungen oder Druckjobs. PR #16 enthält eine dokumentierte Abweichung zwischen der vom Nutzer bestätigten Basis 3.1.2.5 und dem älteren Entwicklungsstand 3.2.1.1/3.2.1.5. Diese Versions-/Quellbasis ist vor Release oder Merge eindeutig abzugleichen.
+- Kein bestätigter Ende-zu-Ende-Test auf dem Zieltelefon, mit echten Geschäftskundenportalen oder einem physischen Drucker. Keine Carrier-API oder automatische Buchung behaupten.
+
+### KREISLAUF – Menschheitsfamilie und Hosting
+
+- PR #65 ist die gemeinsame Dokumentations-/Portfolio-Baseline für KREISLAUF und Menschheitsfamilie; Stand dieses Nachtrags: Draft, offen, ungemergt. Keine Produktionsfreigabe.
+- Council-Kandidat PR #63: Relay-CI und Projekt-Build-CI erfolgreich auf dem dokumentierten Code-Commit; PR bleibt Draft. Live-Aufrufe bleiben doppelt gesperrt. Vercel-Preview/Check war durch `build-rate-limit` blockiert. Keine echte unabhängige Modell-Inferenz oder Peer-Review-Runde nachgewiesen; Zusatzbudget bleibt 0 EUR.
+- PR #68: offizieller Netlify-TanStack-Start-Adapter in isolierter CI erfolgreich geprüft. Kein Nachweis eines produktiven Netlify-Deployments, echter Functions-/Datenbankverbindung oder erfolgreicher OAuth-Callbacks.
+- PR #67: isolierter Netlify-Nitro-Buildpfad mit dokumentierten CI-Checks; kein Produktionswechsel. PR #66 dokumentiert Cloudflare-Workers-Bereitschaft und offene Auth-/Datenbank-Portierung.
+- Vercel bleibt unverändert der bestehende Produktionspfad, bis eine vollständige Alternative einschließlich Auth, Datenbank, PWA, Sicherheit und realem Deployment abgenommen ist.
+
+### Weitere Produkt- und Forschungsstränge
+
+- **RE:SOURCE / BIO-PRINT / BIO-ABSORBER:** drei gleichwertige Säulen: biologische und bio-basierte Stoffe/Materialien herstellen, Recycling verbessern und sämtliche Rest-/Abfallströme in Rohstoffe, Materialien, Energie oder Produkte überführen. Stoffströme vollständig erfassen – fest, flüssig und gasförmig, einschließlich belasteter, gemischter und gefährlicher Ströme – und nach Analyse, sicherer Trennung, Rückgewinnung und Verwertung bewerten. Materialportfolio getrennt führen: 100 % natürliche/biobasierte Primärmaterialien, 100 % recycelte natürliche Materialien, 100 % recycelte Materialien sowie abgestufte Hybrid-/Verbundmaterialien. Österreich ist erster operativer Markt; Forschungshorizont bleibt international. Merinowolle ist ein zu prüfender Rohstoff-/Anwendungsstrang, kein bereits validiertes Produkt.
+- **SCAN-PROFIT:** Version 2.0.66 als dokumentierte Basis; Preisvergleiche bleiben manuell und quellenbasiert. Keine Live-Preise oder Händlergleichheit erfinden. PRs #20/#21 sind Drafts; der lokale Prüflauf 22/22 ist kein Ersatz für den fehlenden aktuellen vollständigen CI-/Static-Build-Nachweis.
+- **CHRONOS:** lokales Fotoarchiv mit getrennten Desktop-/Android-Apps und gemeinsamer späterer Such-/Schnittstellenvision. Originalspeicherorte bleiben geschützt; keine ungeprüfte Verschiebung oder Änderung von Originalen. Windows-Backup/Restore bleibt bis zur DACL-Erstellung und Read-back-Verifikation gesperrt.
+- **BOOK YOUR COOK:** eigenständige Buchungsplattform. Operative Funktionen wie Zahlungsabwicklung, Liefer-/Logistikleistungen, Identitätsprüfung, Messaging und Hosting bevorzugt an geeignete etablierte Anbieter auslagern, wenn Gebühren, Verfügbarkeit, Haftung, Datenkontrolle und Deckungsbeitrag nachweislich passen. PR #2 bleibt Draft; keine Live-Zahlungs-, Supabase- oder E-Mail-Aktion.
+- **JOBPLATTFORM AT:** eigenständiges österreichweites Projekt; Zielgruppen Arbeiter, Angestellte, Freiberufler und Lehrlinge. Priorität A ist beschlossen; aktuelle Implementierung/Produktionsreife ist nicht durch diesen Nachtrag bestätigt.
+- **INSERAT-PROFI AI:** eigenständige Inseratsproduktion; keine automatische willhaben-Veröffentlichung oder Import-API behaupten.
+- **W-/XPHONE:** W-PHONE bleibt Technologie-/Markenrichtung; XPHONE ist eine weiterzuentwickelnde Produktidee. DOUBLE-YOU ist die neue Dachplattformentscheidung. Keine dieser Bezeichnungen belegt bereits eine fertige gemeinsame Geräte-/App-Architektur.
+- **Ideen-/Innovationsbörse:** AIRLESS, Implosionsmotor, VR-SCENT, HOLO-COM, NEURO-LINK, VR-Kugel-Arena, Simulator, Techno-Club und ReFlex zunächst nach Reifegrad, Schutzrechten, Machbarkeit, Kosten und Markt validieren; nicht automatisch zu aktiven Entwicklungsprojekten erklären.
+
+### Arbeitspriorität und Nachweisgrenzen
+
+1. TRAKUNA: Beta-Lint-Fix neu prüfen, GLS-/DPD-Erkennung absichern und Version-/Quellbasis vor einer Freigabe auflösen.
+2. RE:SOURCE/BIO-PRINT: Stoffstrom- und Materialportfolio als belastbare Forschungs-/Wirtschaftlichkeitsbaseline strukturieren.
+3. KREISLAUF/Menschheitsfamilie: PR #65 sauber aktuell halten; Council-Sicherheit und kostengünstige Hosting-Alternative ohne Produktionsrisiko weiterprüfen.
+4. DOUBLE-YOU: Architektur- und Geschäftsmodell präzisieren, ohne die eigenständigen Fach-Apps zu einer monolithischen App zusammenzuziehen.
+5. SCAN-PROFIT, CHRONOS, Jobplattform und BOOK YOUR COOK anschließend nach Risiko, wirtschaftlichem Potenzial und vorhandener Implementierung fortsetzen.
+
+Alle Aussagen zu Tests, CI, Deployments, Providerantworten und Praxisbetrieb sind an den jeweiligen Commit gebunden. Ein Draft, ein erfolgreicher Teiltest oder ein READY-Preview ersetzt keine Ende-zu-Ende-Abnahme.
