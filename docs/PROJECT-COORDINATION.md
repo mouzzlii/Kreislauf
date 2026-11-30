@@ -2,7 +2,7 @@
 
 **Stand:** 29.11.2026
 
-Diese Datei ist die kurze operative Koordinationsseite für die Projektfamilie. Die globale Arbeitsverfassung ist ausschließlich [MAINPROMPT 2.2.2](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/MAINPROMPT.md). Die chatbasierte Projekt- und Entscheidungsreferenz liegt in [CHAT-PROJECT-BASELINE.md](CHAT-PROJECT-BASELINE.md); sie bündelt bestätigte Ziele, Repository-Zuordnungen, Statusgrenzen und offene Punkte. Die folgenden Regeln sind zusätzliche Projektfamilien-Vorgaben, keine zweite globale Arbeitsverfassung.
+Diese Datei ist die kurze operative Koordinationsseite für die Projektfamilie. Die globale Arbeitsverfassung ist ausschließlich [MAINPROMPT 2.2.5](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/MAINPROMPT.md). Die chatbasierte Projekt- und Entscheidungsreferenz liegt in [CHAT-PROJECT-BASELINE.md](CHAT-PROJECT-BASELINE.md); sie bündelt bestätigte Ziele, Repository-Zuordnungen, Statusgrenzen und offene Punkte. Die folgenden Regeln sind zusätzliche Projektfamilien-Vorgaben, keine zweite globale Arbeitsverfassung.
 
 ## Zusätzliche Projektfamilien-Regeln
 
@@ -74,3 +74,14 @@ Nie einen Status aus einem anderen ableiten.
 - Das Live-Gate im Issue-Comment-Workflow bleibt technisch deaktiviert (`false && ...`). Keine Provider-Aufrufe, keine Inferenzkosten, keine echten Council-Antworten. Llama bleibt ausgeschlossen.
 - Vercel-Preview/Deployment bleibt vom Status `build-rate-limit` blockiert. Kein Deployment ausgelöst.
 - PR #63 bleibt Draft und ungemergt. PR #38 bleibt unverändert offen und wird wegen seiner starken Divergenz nicht blind integriert.
+
+
+## Portfolio-Update 30.11.2026
+
+- Die kanonische globale Arbeitsverfassung auf privatem `mouzzlii/KI-Arbeitsplatz/main` ist **MAINPROMPT 2.2.5**. Ältere Versionsangaben in historischen Abschnitten sind als Historie zu lesen.
+- **DOUBLE-YOU** ist als Dachplattform beschlossen: eigenständige Fach-Apps, gemeinsame ID (Google-Anmeldung gewünscht), ein Abo, appübergreifendes Sharing, Berechtigungen und Abrechnung. Noch nicht implementiert.
+- **TRAKUNA:** PR #20 CI erfolgreich; PR #19 Beta-CI scheiterte zunächst an Android Lint. Fix am PR-Branch commit `e11cd07209cc96a3f8e78a3b910e810d576bc9f0`, erneute CI-Abnahme offen. PR #18 GLS-/DPD-Matrix ohne aktuellen Head-CI-Nachweis. Kein physischer Portal-/Druckertest.
+- **KREISLAUF:** PR #65 Portfolio-/Produktbaseline Draft; PR #63 Council-Kandidat Draft, Code-CI erfolgreich, Live-Aufrufe doppelt deaktiviert, Zusatzbudget 0 EUR. PR #68 Netlify-Adapter isoliert CI-geprüft, kein Produktionsdeploy oder OAuth-/DB-Ende-zu-Ende-Nachweis. Vercel bleibt unverändert.
+- **RE:SOURCE/BIO-PRINT/BIO-ABSORBER:** Materialherstellung, Recyclingverbesserung und Verwertung sämtlicher Reststoffströme sind gleichwertige Projektpfeiler; vollständige Material- und Stoffstrominventur ist Forschungsgrundlage.
+- **CHRONOS:** Windows-Backup bleibt bis DACL-/Read-back-Verifikation gesperrt. **SCAN-PROFIT:** Preisvergleich manuell; keine Live-Preise. **BOOK YOUR COOK:** PR #2 Draft, keine Live-Zahlungsänderung. **JOBPLATTFORM AT:** österreichweit, Priorität A.
+- Dieser Stand ist eine Dokumentationsaktualisierung im PR-Branch; `main`, Produktionsdienste, Secrets und Daten wurden nicht verändert.
