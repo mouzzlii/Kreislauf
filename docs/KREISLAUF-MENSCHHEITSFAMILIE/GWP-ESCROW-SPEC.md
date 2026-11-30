@@ -151,7 +151,30 @@ Quellen (offizielle Stellen; Abruf 30.11.2026):
 - BMF, Umsatzsteuerrichtlinien 2000, Rz 671 (Tausch und tauschähnlicher Umsatz): https://findok.bmf.gv.at/findok/volltext?segmentId=9761a44b-696c-4136-b233-c1a92f95f199
 - BMF, Einkommensteuerrichtlinien 2000, Rz 1066 (Tausch): https://findok.bmf.gv.at/findok/volltext?segmentId=f16a4258-d22b-4509-bd51-6dfd116c8553
 
-## 9. Status und nächste Reihenfolge
+## 9. Read-only Code-Audit des bestehenden Hauptzweigs
+
+**Geprüfter Hauptzweig:** `main`, Basis-Commit `8d90ae2b540c03a316d6b9ae39051c22605f736a` (30.11.2026). Die folgenden Befunde stammen aus dem bestehenden Code, nicht aus dieser neuen Spezifikation.
+
+| Bereich | Tatsächlich im geprüften Code | Konsequenz |
+|---|---|---|
+| Kontostand | `profiles.karma_balance` ist ein veränderbarer Integer mit CHECK >= 0. | Kein Überziehungslimit; für gegenseitigen Kredit ist ein eigenes Konten-/Limitmodell nötig. |
+| Ledger | `ledger_entries` kennt mint/transfer/demurrage; UPDATE und DELETE werden durch Trigger verhindert. | Gute Unveränderlichkeitsbasis, aber kein vollständiges doppelseitiges Kontenjournal: Buchungen enthalten Sender/Empfänger und Betrag, nicht ausgeglichene Soll-/Haben-Konten. |
+| Demurrage | `regions.demurrage_bps` steht historisch auf 50 (= 0,5 %); `apply_demurrage()` nutzt volle 30-Tage-Perioden über 2.592.000 Sekunden. | Der aktuelle Code ist ein historischer 0,5-%-Ansatz, nicht die endgültig beschlossene GWP-Regel. Er berechnet bei mehreren verstrichenen Perioden die Abgabe linear auf dem aktuellen Kontostand und setzt danach `last_activity_at` zurück. Periodenbeleg, Regelversion und Rundungsrest werden nicht separat gespeichert. |
+| Tauschreservierung | `trade_requests` speichert `karma_amount`; beim Erstellen wird das Inserat reserviert, aber kein GWP-Betrag auf ein Treuhandkonto gebucht. | Der vorhandene Ablauf ist keine echte GWP-Sperre. |
+| Abschluss | `CONFIRM_TRADE_REQUEST_SQL` prüft das aktuelle Guthaben und belastet es erst, wenn beide Parteien bestätigt haben. | Zwischen Annahme und Abschluss bleibt der Betrag im bisherigen Modell grundsätzlich anderweitig verfügbar; eine konkurrierende Ausgabe kann den späteren Abschluss verhindern. |
+| Streitfall | Die Moderationsfunktion kann bei positivem Entscheid direkt das Guthaben belasten und den Ledger-Eintrag schreiben. | Auch hier ist keine vorgelagerte Treuhandreservierung nachgewiesen. |
+| Gemeinschaftsrat | Das Schema weist sieben Moderatoren zu und verlangt mindestens vier Stimmen sowie zwei Drittel Mehrheit. | Die im Master-Briefing verlangte Wahl und Rotation der Ratsmitglieder ist durch diese Tabellen/Funktionen nicht belegt. |
+| Datenbankschutz | Die Migration 0002 beschreibt ausdrücklich, dass RLS nicht aktiviert ist und die Autorisierung serverseitig über eine vertrauenswürdige App-Rolle erfolgt. Migration 0006 aktiviert RLS gezielt für Streitfall-Zuordnungen und -Stimmen. | Bei einer Supabase-Migration müssen RLS-Policies für sämtliche personenbezogenen und buchungsrelevanten Tabellen systematisch entworfen und getestet werden; ein bloßer Verbindungswechsel reicht nicht. |
+
+Geprüfte Quellpfade:
+- [migrations/0002_kreislauf.sql](https://github.com/mouzzlii/Kreislauf/blob/main/migrations/0002_kreislauf.sql)
+- [migrations/0004_direct_combined_trade.sql](https://github.com/mouzzlii/Kreislauf/blob/main/migrations/0004_direct_combined_trade.sql)
+- [migrations/0006_trade_dispute_moderation_quorum.sql](https://github.com/mouzzlii/Kreislauf/blob/main/migrations/0006_trade_dispute_moderation_quorum.sql)
+- [src/features/kreislauf/trade-queries.ts](https://github.com/mouzzlii/Kreislauf/blob/main/src/features/kreislauf/trade-queries.ts)
+
+**Audit-Grenze:** Dies ist ein gezielter Quellcode-/Schema-Readback, kein vollständiger Penetrationstest, keine echte Mehrbenutzerprüfung und keine Datenbankmigration. Die Befunde rechtfertigen, GWP-Ledger und Treuhand vor einer Live-Punkteökonomie neu zu spezifizieren, aber nicht, bestehende Daten oder Funktionen ungeprüft zu ersetzen.
+
+## 10. Status und nächste Reihenfolge
 
 | Baustein | Status am 30.11.2026 |
 |---|---|
