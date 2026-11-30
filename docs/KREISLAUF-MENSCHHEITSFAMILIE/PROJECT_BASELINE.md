@@ -66,6 +66,8 @@ Austauscharten:
 
 ## 4. Produktmodule
 
+**Ergänzende verbindliche Produktvorgaben zu Gemeinwohl-Punkten (GWP), 30-Tage-Umlaufsicherung, Start-/Überziehungslimits, gemeinschaftlichem Treuhandverfahren, QR-Produkthistorie, what3words und ReFlex:** siehe [GWP- und Treuhand-Spezifikation](GWP-ESCROW-SPEC.md). Dort sind ausdrücklich auch offene Detailentscheidungen, aktuelle Implementierungsgrenzen und die österreichischen Rechts-/Steuergates festgehalten.
+
 ### 4.1 Marktplatz
 - Drei klar erkennbare Ansichten: **In der Nähe**, **Gesuche** („Ich suche“) und **Angebote** („Ich biete“).
 - Kategorien für Waren, Dienstleistungen, Hilfe, Ehrenamt, gemeinsames Nutzen und Projekte.
@@ -203,7 +205,7 @@ Regionen sind Mandanten-/Gebietskonfigurationen innerhalb eines Produkts, keine 
 ## 10. Offene Entscheidungen (nicht vorwegnehmen)
 
 1. Endgültige öffentliche Markenbezeichnung und Logo-/Untermarken-Hierarchie.
-2. Finale Punkteökonomie: Ausgabe, Umlaufmenge, Verfall, Stillstandsmechanik, Fondsanteile und Korrekturen.
+2. Finale GWP-Ökonomie: Der 30-Tage-Demurrage-Zyklus und die nicht auszahlbare interne Verrechnungseinheit sind als Produktvorgabe festgehalten; konkreter Prozentsatz, Berechnungs-/Rundungsregeln, Startguthaben/Kreditlimit, Fondsanteile und Korrekturen bleiben offen.
 3. Ob Punkte regional getrennt, vollständig gemeinsam oder mit begrenzter Umrechnung geführt werden.
 4. Konkrete Regeln und Haftung für Treuhand, Streitfälle, Rückabwicklung und Moderationsentscheidungen.
 5. Rechtliche Einordnung des Punktesystems, B2B-Austauschs, Spenden/Sponsoring und Datenschutz.
