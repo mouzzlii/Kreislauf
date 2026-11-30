@@ -1,0 +1,178 @@
+# Gemeinwohl-Punkte, Umlaufsicherung und Treuhand
+
+**Stand:** 30.11.2026  
+**Quelle:** Nutzer-Master-Briefing „Projekt Menschheitsfamilie & Plattform KREISLAUF“ vom 30.11.2026  
+**Status:** Produktziel / fachliche Spezifikation in Ausarbeitung. Keine dieser Regeln ist dadurch bereits vollständig implementiert oder rechtlich freigegeben.
+
+## 1. Zweck und Begriffe
+
+KREISLAUF ist das digitale und organisatorische Betriebssystem der Menschheitsfamilie. Die Plattform soll regionale Fähigkeiten, Waren, Hilfe und ungenutzte Ressourcen sichtbar und austauschbar machen. Die erste operative Pilotregion bleibt Yspertal / B36; spätere Regionen sind Erweiterungen derselben Plattform.
+
+Die interne Verrechnungseinheit heißt **Gemeinwohl-Punkte (GWP)**. GWP sind nach der Produktvorgabe:
+- eine interne Verrechnungseinheit für bestätigte Beiträge, Waren und Leistungen;
+- nicht gegen Euro auszahlbar oder rücktauschbar;
+- keine Anlage, kein Sparprodukt und kein Instrument zur Kapitalvermehrung;
+- nicht übertragbar außerhalb des KREISLAUF-Ökosystems;
+- kein Ersatz für gesetzliche Buchführungs-, Steuer- oder Nachweispflichten.
+
+Diese Produktbeschreibung ist keine rechtliche Klassifikation. Entscheidend ist die tatsächliche wirtschaftliche und vertragliche Ausgestaltung.
+
+## 2. GWP-Konten, Entstehung und Umlauf
+
+- Jede Buchung benötigt einen nachvollziehbaren Grund, eine Referenz auf den Vorgang, Zeitstempel, Region und ausführenden Berechtigten.
+- GWP entstehen nur aufgrund definierter und bestätigter Beiträge, Aufgaben, Leistungen oder anderer ausdrücklich freigegebener Ausgabegründe.
+- Neue verifizierte Mitglieder können ein begrenztes Startkontingent oder ein Überziehungslimit erhalten, damit Ringtausch auch ohne vorheriges Guthaben möglich wird.
+- Startgutschrift und Kreditlimit sind getrennte Konzepte: Eine Gutschrift erhöht den ausgegebenen GWP-Bestand; ein Kreditlimit erlaubt einen begrenzten negativen Kontostand. Die endgültige Variante, Höhe, Laufzeit, regionale Gültigkeit und Missbrauchsgrenzen sind noch festzulegen.
+- Regionen können eigene Fonds und Regeln haben. Eine regionsübergreifende Verrechnung oder Umrechnung ist nicht automatisch erlaubt und benötigt eine eigene Entscheidung.
+
+### Unveränderliches Buchungsjournal
+
+Das Ledger ist die maßgebliche Historie. Buchungen werden nicht überschrieben oder gelöscht. Korrekturen erfolgen durch nachvollziehbare Gegen- bzw. Stornobuchungen. Kontostände müssen aus dem Ledger reproduzierbar sein oder durch kontrollierte, geprüfte Snapshots beschleunigt werden.
+
+Technische Mindestanforderungen:
+- Ganzzahlige kleinste GWP-Einheiten oder eine andere exakt definierte Festkomma-Darstellung; keine binären Fließkommazahlen.
+- Serverseitige Transaktionen mit konsistenter Kontensperre und deterministischer Reihenfolge.
+- Idempotenzschlüssel und Datenbank-Constraints gegen doppelte Buchungen.
+- Getrennte Konten bzw. Buchungskategorien für Mitglieder, Treuhand, Gemeinschaftsfonds und Umlaufsicherungs-Sammelkonto.
+- Jede Ausgabe, Vergabe, Reservierung, Freigabe, Rückbuchung und Korrektur erhält Auditdaten und einen maschinenprüfbaren Buchungstyp.
+
+## 3. 30-Tage-Umlaufsicherung (Demurrage)
+
+**Produktentscheidung:** Nicht verwendetes GWP-Guthaben soll nach einem 30-Tage-Zyklus anteilig an Wert verlieren bzw. teilweise verfallen, damit GWP im Umlauf bleiben und nicht als Wertanlage gehortet werden.
+
+Noch **nicht entschieden** sind:
+- der konkrete Prozentsatz je 30-Tage-Zyklus;
+- ob der Abzug nur vom frei verfügbaren Guthaben oder auch von bestimmten anderen Guthabenkategorien erfolgt;
+- ob die Berechnung linear oder mit Zinseszinseffekt erfolgt;
+- Rundungsregel, Mindestbetrag und Behandlung sehr kleiner Restbeträge;
+- Verwendung bzw. endgültige Verbuchung der abgezogenen GWP (z. B. Gemeinschaftsfonds oder dauerhaftes Umlaufsicherungskonto).
+
+Die bisherige Codebasis enthält einen historischen Wert von 0,5 % pro vollem ruhendem Monat (demurrage_bps = 50). Dieser Wert ist **kein bestätigter endgültiger GWP-Satz** und darf nicht ungeprüft als Nutzerentscheidung übernommen werden.
+
+Technische Anforderungen für die spätere Implementierung:
+1. Der Startzeitpunkt und die Periodenabgrenzung müssen eindeutig sein (30 × 24 Stunden oder kalendarische Periode – eine Variante festlegen).
+2. Pro Mitglied, Wallet und Periode darf höchstens eine Demurrage-Buchung entstehen.
+3. Wiederholte Jobs müssen idempotent sein; ein fehlgeschlagener Lauf muss sicher fortsetzbar bleiben.
+4. Rundungsreste müssen deterministisch behandelt werden, damit kleine Guthaben nicht dauerhaft von der Berechnung ausgenommen oder mehrfach belastet werden.
+5. Die Demurrage selbst darf nicht ungewollt den Aktivitätszeitpunkt zurücksetzen und dadurch weitere Perioden verfälschen.
+6. Reservierte GWP in einem offenen Treuhandvorgang dürfen nicht während der Sperre unerwartet abgezogen werden. Die endgültige Behandlung reservierter Beträge muss vor Implementierung festgelegt sein.
+7. Jede Berechnung muss mit Regelversion, Bemessungsgrundlage, Satz, Periode, Rundung und Ergebnis auditierbar sein.
+8. Tests müssen Grenzzeitpunkte, parallele Jobs, Null-/Kleinstbeträge, sehr große Guthaben, Rückbuchungen und Regeländerungen abdecken.
+
+## 4. Gemeinschaftliches Treuhandverfahren
+
+Das Treuhandverfahren ist ein interner, vorgangsgebundener **GWP-Halte- und Freigabeprozess**. Es ist nicht als Verwahrung oder Transfer von Euro-Geld zu beschreiben.
+
+Sollablauf:
+1. Ein Tauschangebot wird angenommen und die Parteien bestätigen die vereinbarten Leistungen/Waren sowie den GWP-Anteil.
+2. Die erforderlichen GWP werden serverseitig atomar aus dem frei verfügbaren Guthaben in ein gesperrtes Treuhandkonto umgebucht. Sie sind währenddessen für andere Vorgänge nicht verfügbar.
+3. Die Übergabe bzw. Leistungserbringung wird von den beteiligten Parteien bestätigt.
+4. Bei vollständiger Bestätigung werden die gesperrten GWP idempotent an den Anbieter freigegeben.
+5. Bei Abbruch, Widerruf oder berechtigter Rückabwicklung werden die GWP nach den festgelegten Regeln an das ursprüngliche Mitglied zurückgebucht.
+6. Bei Streit bleibt der Betrag gesperrt, bis eine zulässige Entscheidung oder ein definierter Frist-/Eskalationsprozess greift.
+
+Sicherheitsanforderungen:
+- Kein UI-Schalter und keine clientseitige Kontostandsänderung kann GWP reservieren oder freigeben.
+- Reservierung, Freigabe und Rückbuchung sind atomar, idempotent und gegen parallele Requests geschützt.
+- Es gibt eindeutige Vorgangsstatus und erlaubte Statusübergänge; keine doppelte Freigabe.
+- Anbieter, Käufer und Moderatoren dürfen nicht ihre eigenen Streitfälle entscheiden.
+- Jede Entscheidung benötigt Begründung, Zeitstempel, Rollenprüfung und Auditspur.
+- Fristen, Einspruch, Befangenheit, Enthaltung, Nichterreichbarkeit und Patt müssen geregelt werden.
+
+### Gemeinschaftsrat
+
+Streitfälle werden durch einen gewählten und rotierenden Gemeinschaftsrat mit regionaler Zuständigkeit geprüft. Die bereits dokumentierte Zielmechanik von sieben zugeteilten Moderationspersonen, mindestens vier Stimmen und Zweidrittelmehrheit bleibt ein Ausgangspunkt; Wahl, Rotation, Befangenheit, Quorum, Einspruch und Amtsdauer müssen in einer eigenen Governance-Regel abschließend definiert werden.
+
+## 5. Produktpass und Übergabeorte
+
+### QR-Produkthistorie
+
+Größere Gegenstände und Werkzeuge können einen eindeutigen QR-Code erhalten. Ein Scan soll – abhängig von Berechtigung und Sichtbarkeit – die freigegebene Produktgeschichte zeigen:
+- Herkunft bzw. dokumentierte Vorbesitz- und Übergabeereignisse;
+- Zustand und Zustandsänderungen;
+- Reparaturen, Wartung und verwendete Ersatzteile;
+- Bedienungsanleitungen, Sicherheits- und Pflegehinweise;
+- Datum und Art bestätigter Ereignisse.
+
+Datenschutz- und Sicherheitsgrenzen:
+- Der QR-Code ist ein Finder/Verweis, kein alleiniger Eigentums-, Identitäts- oder Freigabenachweis.
+- Personenbezogene Daten früherer Eigentümer werden nicht standardmäßig öffentlich angezeigt.
+- Einträge benötigen Herkunftskennzeichnung (vom Eigentümer gemeldet, von Fachbetrieb bestätigt, durch Plattformprozess bestätigt).
+- Korrekturen erfolgen nachvollziehbar; sensible Dokumente bleiben zugriffsbeschränkt.
+- Übergabe eines Gegenstands überträgt nicht automatisch persönliche Kontodaten oder private Nachrichten.
+
+### what3words
+
+what3words kann als optionale Präzisionshilfe für Übergaben an Orten ohne brauchbare Adresse dienen. Es ist ein externer Dienst und darf nicht zur einzigen Ortsreferenz werden. Erforderlich sind:
+- eine alternative Karten-/Koordinaten- oder Textbeschreibung;
+- ausdrückliche Freigabe des genauen Übergabepunkts nur an berechtigte Beteiligte;
+- sparsame Speicherung und Lösch-/Aufbewahrungsregeln für präzise Standortdaten;
+- keine öffentliche Veröffentlichung privater Wohn- oder Aufenthaltsorte ohne Einwilligung;
+- Prüfung von Kosten, Nutzungsbedingungen, Verfügbarkeit und Datenschutz vor Integration.
+
+## 6. Physische Synergien
+
+KREISLAUF kann mit physischen Kreislaufmodulen verbunden werden, insbesondere:
+- ReFlex und ReFlex VacMail: langlebige Mehrweg-Versandtaschen und Schutzmatten;
+- lokale Mobilität, Reparatur und Werkzeugverleih;
+- regionale Sammel-, Abhol- und Übergabestationen.
+
+Diese Module sind Produkt-/Forschungsziele. Ihre Existenz, Serienreife, Materialeigenschaften, Lieferfähigkeit oder Wirtschaftlichkeit ist nicht durch diese Spezifikation belegt.
+
+## 7. Technische Zielarchitektur und tatsächlicher Stand
+
+**Zielarchitektur aus dem Nutzer-Master-Briefing:** Next.js App Router, React, TypeScript, Tailwind CSS sowie Supabase mit PostgreSQL, Row Level Security, Auth, Realtime und Edge Functions.
+
+**Tatsächlicher Repository-Stand beim Abgleich am 30.11.2026:** Das bestehende Repository verwendet TypeScript, React, Vite/TanStack Start, Tailwind sowie PGlite bzw. Neon/PostgreSQL über DATABASE_URL. Die vorhandenen Supabase-Projekte sind nicht automatisch mit dem aktuellen App-Code verbunden. Es wurde keine Migration auf Next.js oder Supabase ausgeführt.
+
+Daher gilt:
+- Die Zielarchitektur ist als Nutzer-Vorgabe dokumentiert, aber nicht als bereits implementiert.
+- Vor einer Migration ist eine technische Vergleichsentscheidung nötig: Funktionsparität, Auth, Datenmodell, SQL-Migrationen, RLS, Storage, Realtime, Edge Functions, Kosten, Datenschutz, Export/Restore und Rückfallpfad.
+- Kein bestehender Datenbestand und keine funktionierende Demo darf durch eine ungeprüfte Neuimplementierung verloren gehen.
+- Alle Entwicklungsanleitungen und Freigabeschritte für dieses Projekt müssen ohne Desktop-IDE und ohne lokalen PC ausführbar sein: Android-Smartphone, browserbasierte GitHub-/Hosting-/Datenbankoberflächen und vollständig einfügbare Dateien/SQL-Skripte.
+- Änderungen erfolgen isoliert über Feature-Branches und Pull Requests. Kein ungeprüfter Eingriff in main.
+
+## 8. Rechtliche und steuerliche Freigabegates – Österreich
+
+Die Aussagen „nicht gegen Euro eintauschbar“, „kein Geld“ und „keine Anlage“ sind wichtige Produktgrenzen, ersetzen aber keine rechtliche Einordnung. Die FMA beschreibt Regionalwährungen in ihrem Rundschreiben „Begrenzte Netze“ (Stand 18.11.2019) als je nach konkreter Ausgestaltung möglicherweise Gutschein-/Zahlungsinstrumente und weist auf mögliche Berührungspunkte mit ZaDiG 2018 und BWG hin. Die FMA empfiehlt vor Ausgabe eines Zahlungsinstruments eine Anfrage, ob die Voraussetzungen einer Ausnahme tatsächlich vorliegen. Das Rundschreiben ist ausdrücklich eine Orientierungshilfe und keine Verordnung.
+
+Vor realer Ausgabe oder Nutzung von GWP sind daher mindestens zu prüfen:
+- Zahlungsdienste-/Gutschein-/E-Geld-/BWG-Einordnung anhand des tatsächlichen Ausgabe-, Annahme-, Übertragungs- und Rücktauschmodells;
+- ob ein begrenztes Netzwerk oder eine andere Ausnahme überhaupt einschlägig ist und welche Grenzen ein späterer Ausbau auf weitere Regionen setzt;
+- steuerliche Behandlung von Waren- und Leistungstausch, GWP-Buchungen, Demurrage, Startguthaben, Fondsbeiträgen und B2B-Vorgängen;
+- Umsatzsteuer, Einkommen-/Körperschaftsteuer, Aufzeichnungs-, Beleg- und Rechnungslegungspflichten;
+- Verbraucher-, Vereins-, Gewerbe-, Haftungs- und Datenschutzrecht;
+- schriftliche fachliche Stellungnahme und bei Bedarf Vorabklärung mit der FMA.
+
+Das BMF führt in seinen Umsatzsteuerrichtlinien aus, dass beim Tausch und tauschähnlichen Umsatz der Wert jeder Leistung grundsätzlich als Entgelt für die andere Leistung gilt. Die konkrete Anwendbarkeit auf einzelne Mitglieder und Vorgänge ist gesondert zu beurteilen. Es wird keine Steuerfreiheit oder aufsichtsrechtliche Ausnahme zugesichert.
+
+Quellen (offizielle Stellen; Abruf 30.11.2026):
+- FMA, Rundschreiben Begrenzte Netze, insbesondere Abschnitte 1, 5 und 6.2: https://www.fma.gv.at/wp-content/plugins/dw-fma/download.php?d=4218
+- BMF, Umsatzsteuerrichtlinien 2000, Rz 671 (Tausch und tauschähnlicher Umsatz): https://findok.bmf.gv.at/findok/volltext?segmentId=9761a44b-696c-4136-b233-c1a92f95f199
+- BMF, Einkommensteuerrichtlinien 2000, Rz 1066 (Tausch): https://findok.bmf.gv.at/findok/volltext?segmentId=f16a4258-d22b-4509-bd51-6dfd116c8553
+
+## 9. Status und nächste Reihenfolge
+
+| Baustein | Status am 30.11.2026 |
+|---|---|
+| Gemeinwohl-Punkte als Name und nicht auszahlbare interne Verrechnungseinheit | Als Produktvorgabe beschrieben |
+| 30-Tage-Demurrage | Als Produktvorgabe beschrieben; Prozentsatz und Detailregeln offen |
+| Start-/Überziehungslimit für verifizierte Mitglieder | Ziel beschrieben; Höhe und Ausgestaltung offen |
+| Unveränderliches Ledger | Teilweise im bestehenden Schema vorhanden; fachliche Vollständigkeit nicht abgenommen |
+| GWP-Reservierung / Escrow-Hold | Ziel beschrieben; bestehende Main-Implementierung reserviert die Punkte nicht nachweislich |
+| Rotierender Gemeinschaftsrat | Ziel beschrieben; Governance-Regeln noch zu spezifizieren |
+| QR-Produkthistorie | Ziel beschrieben; Sichtbarkeit und Datenmodell offen |
+| what3words | Optionale Zielintegration; nicht implementiert |
+| ReFlex / ReFlex VacMail | Physisches Entwicklungsziel; nicht durch diese Plattform-Spezifikation umgesetzt |
+| Next.js / Supabase | Zielarchitektur aus dem Briefing; im aktuellen Repository nicht umgesetzt |
+| Österreichische Rechts-/Steuerfreigabe | Offen; vor Realbetrieb erforderlich |
+
+Empfohlene Reihenfolge:
+1. GWP-Regelwerk und österreichische Rechts-/Steuerprüfung vor Live-Ausgabe.
+2. Fachliches Ledger-/Kontenmodell einschließlich Fonds, Startguthaben und Kreditlimits.
+3. Exakte Demurrage-Regeln mit deterministischen Rundungs- und Periodentests.
+4. Escrow-Statusmaschine und atomare GWP-Reservierung/Freigabe/Rückbuchung.
+5. Mehrbenutzer-, Rollen-, Missbrauchs- und Wiederherstellungstests.
+6. Erst danach QR-Produktpass, what3words und physische Integrationsmodule.
+
+**Wichtig:** Dieses Dokument ergänzt die gemeinsame Produktbaseline. Es ändert keine Datenbank, keine produktiven Systeme, keine Zugangsdaten, keine Hosting-Einstellungen und keinen Hauptzweig.
