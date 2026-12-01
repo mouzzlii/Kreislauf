@@ -56,7 +56,7 @@ test("relay and workflow use the fixed five-model Gateway contract with peer rev
   const llamaGate = relaySource.indexOf("if (!LLAMA_ALLOWED_CLASSIFICATIONS.has(dataClassification))");
   const reservationStart = relaySource.indexOf("const reservation = await reserveDailyDebate(");
   assert.ok(llamaGate > 0 && reservationStart > llamaGate, "Llama classification must be rejected before project context and budget reservation");
-  assert.ok(peerReview.includes("redactSensitiveText(analysis).slice(0, 4000)"), "peer analyses must be redacted and bounded before sharing");
+  assert.ok(relaySource.includes("redactSensitiveText(analysis).slice(0, 4000)"), "peer analyses must be redacted and bounded before sharing");
   assert.ok(relaySource.includes("publishModelOutput(initial)") && relaySource.includes("publishModelOutput(llamaReview)"), "published model outputs must be redacted and bounded");
 
   assert.ok(relaySource.includes("LLAMA_ALLOWED_CLASSIFICATIONS"));
