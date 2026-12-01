@@ -664,7 +664,8 @@ async function main() {
       "\n\nErstelle die abschließende gemeinsame Empfehlung.",
   ));
 
-  const safeAuditCell = (value) => redactSensitiveText(String(value ?? "nicht geliefert"))
+  const publishModelOutput = (value) => redactSensitiveText(String(value ?? "")).slice(0, 3000);
+const safeAuditCell = (value) => redactSensitiveText(String(value ?? "nicht geliefert"))
   .replaceAll("|", "¦")
   .slice(0, 120);
 const auditTable = [
