@@ -5,6 +5,7 @@ export const COUNCIL_MODELS = Object.freeze({
   claude: "vmc/council-claude",
   gemini: "vmc/council-gemini",
   grok: "vmc/council-grok",
+  llama: "vmc/council-llama",
 });
 
 // Canonical targets read from the active Vercel Gateway virtual-model configs.
@@ -14,6 +15,7 @@ export const COUNCIL_MODEL_TARGETS = Object.freeze({
   claude: "anthropic/claude-sonnet-4.6",
   gemini: "google/gemini-3-flash",
   grok: "spacexai/grok-4.7",
+  llama: "meta/llama-4-maverick",
 });
 
 export function validateGatewayResponseModel(response, expectedModel) {
