@@ -75,3 +75,15 @@ Nie einen Status aus einem anderen ableiten.
 - Das Live-Gate im Issue-Comment-Workflow bleibt technisch deaktiviert (`false && ...`). Keine Provider-Aufrufe, keine Inferenzkosten, keine echten Council-Antworten. Llama bleibt ausgeschlossen.
 - Vercel-Preview/Deployment bleibt vom Status `build-rate-limit` blockiert. Kein Deployment ausgelöst.
 - PR #63 bleibt Draft und ungemergt. PR #38 bleibt unverändert offen und wird wegen seiner starken Divergenz nicht blind integriert.
+
+
+## Portfolio checkpoint – 01.12.2026
+
+| Projekt | Verifizierter Stand | Freigabeblocker / nächster sicherer Schritt |
+|---|---|---|
+| INSERAT-PROFI AI | [PR #6](https://github.com/mouzzlii/INSERAT-PROFI-AI/pull/6), Draft. Vollständige CI: 14/14 Tests, ESLint und Produktionsbuild bestanden; Vercel-Preview für den geprüften Code-Stand READY. | Manueller Android-/Browser-End-to-End-Test mit echten Vergleichsdaten fehlt; kein Merge/Production-Promotion. |
+| TRAKUNA 2.0 | [PR #36](https://github.com/mouzzlii/Fuck/pull/36), Draft. `versionCode 57`, Originalscan getrennt verschlüsselt, alter Vier-Feld-Batch-Codec lesbar; 8 isolierte Kotlin-Prüfungen bestanden. [PR #40](https://github.com/mouzzlii/Fuck/pull/40) ergänzt den PR-CI-Trigger. | Kein Android-/Gradle-Build auf PR #36. v1.x-`ShipmentStore` wird nicht migriert; keine Installation über wichtige Bestandsdaten. PR #40 ist nicht in `main` übernommen. |
+| KI-Council | [PR #63](https://github.com/mouzzlii/Kreislauf/pull/63), Draft. Fünf Aliase (GPT, Claude, Gemini, Grok, Llama), fünf unabhängige Analysen, fünf Peer-Reviews und GPT-Synthese; Relay-CI #443 und allgemeiner Build/Test #1448 erfolgreich für den geprüften Code-Stand. | Live-Gates bleiben aus; keine Provider-Aufrufe. Llama nur public/synthetic/anonymized. Keine monetäre Hard-Cap und keine EU-Inferenzregion für GPT/Gemini/Grok/Llama nachgewiesen. |
+| KI-Arbeitsplatz | [PR #1](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/1), Draft. Lokale Outbox ohne Netzwerktransport oder API-Aufrufe. | Head 355 Commits voraus / 187 hinter `main`; aktuelle CI #411/#291 ohne ausgeführte Schritte; kein Windows-/PowerShell-Laufzeitnachweis. Private Workspace-Inhalte bleiben lokal. |
+
+**Portfolio-Regel:** Keine dieser Draft-Änderungen wurde in `main` übernommen. Kein Live-Modellaufruf, keine echte Paketaktion und keine Produktionseinführung wurde behauptet. Andere Projekte aus dem Portfolio sind in diesem Checkpoint nicht neu auditiert; ihr früherer Status bleibt unverändert, bis er erneut technisch geprüft wurde.
