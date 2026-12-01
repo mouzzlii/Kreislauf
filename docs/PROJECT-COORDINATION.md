@@ -32,7 +32,7 @@ Weitere Konzept- und Forschungsstränge (KRONOS 01, KREISLAUF ReFlex/VacMail, VR
 
 ## KI-Team und externe Provider
 
-- **Ziel:** ChatGPT koordiniert; Claude, Gemini und Grok können nur nach tatsächlicher Verfügbarkeit, Datenregion, Datenschutz, Sicherheit und Kosten eingesetzt werden. Llama bleibt bis zum Nachweis einer geeigneten EU-Datenverarbeitung ausgeschlossen.
+- **Ziel:** ChatGPT koordiniert; Claude, Gemini und Grok können nur nach tatsächlicher Verfügbarkeit, Datenregion, Datenschutz, Sicherheit und Kosten eingesetzt werden. Llama darf bis zum Nachweis einer geeigneten EU-Datenverarbeitung ausschließlich `public`, `synthetic` oder `anonymized` verarbeiten.
 - **Legacy-main-Status:** Der direkte Provider-Relay-Code bleibt auf `main`, aber der GitHub-Actions-Job ist seit Commit `2e550e7` durch `false &&` hart deaktiviert. Issue-Kommentare können keine Provider-Aufrufe auslösen.
 - **Kandidat:** Draft PR [#63](https://github.com/mouzzlii/Kreislauf/pull/63), Branch `integration/council-relay-mainline`, Mainline über Merge-Commit `06719bb` integriert. Der Kandidat nutzt fünf Vercel-Aliase (GPT, Claude, Gemini, Grok, Llama), Public-only-Quellprüfung, Secret-Redaktion, Modellidentitätsprüfung, feste Pfad-Allowlist und Tagesbudget-Ledger. Llama ist technisch auf `public`, `synthetic` oder `anonymized` begrenzt; eine EU-Inferenzregion ist für Llama nicht bestätigt.
 - Strukturierte Tasks erzwingen maximal 420 Sekunden Laufzeit sowie UTF-8-`maxInputBytes` und `maxOutputBytes`; API-Aufrufe nutzen die verbleibende Zeit. Erfolgreiche Antworten werden anhand von `response.model` validiert und mit zurückgeliefertem Providerfeld, Response-ID und numerischen Tokenwerten protokolliert. Das Providerfeld ist kein unabhängiger Regionsnachweis.
@@ -41,7 +41,7 @@ Weitere Konzept- und Forschungsstränge (KRONOS 01, KREISLAUF ReFlex/VacMail, VR
 - PR #58 und PR #60 wurden nach Übernahme ihrer Sicherheitsinhalte in main/PR #63 geschlossen. PR #62 bleibt Draft und enthält noch eine zusätzliche Runtime-Sperre für den alten main-Relay.
 - Die private KI-Arbeitsplatz-Quelle bleibt vom externen Council ausgeschlossen. Die strukturierte Task-Route unterstützt derzeit nur KI-ARBEITSPLATZ und kann TRAKUNA-PR #6 noch nicht anfordern. Der Kandidat enthält jetzt fünf unabhängige Erstanalysen, fünf gegenseitige Gegenprüfungen und eine GPT-Synthese (bis zu elf Aufrufe je Debatte); alle Live-Sperren bleiben aktiv.
 - Der Vercel-Check war in einem früheren Lauf wegen des Free-Tier-Limits fehlgeschlagen. Kein Deployment und kein Upgrade.
-- Zusatzbudget bleibt 0 EUR; eine anbieterübergreifende monetäre Hard-Cap, belegte EU-Routen für GPT/Gemini/Grok und eine unabhängige Peer-Review-Runde fehlen weiterhin. Details: [COUNCIL_LIVE_STATUS.md](COUNCIL_LIVE_STATUS.md).
+- Zusatzbudget bleibt 0 EUR; eine anbieterübergreifende monetäre Hard-Cap und belegte EU-Routen für GPT/Gemini/Grok/Llama fehlen weiterhin. Die gegenseitige Peer-Review-Runde ist im Draft implementiert, aber nicht live getestet. Details: [COUNCIL_LIVE_STATUS.md](COUNCIL_LIVE_STATUS.md).
 
 ## Abnahme-Gates
 
