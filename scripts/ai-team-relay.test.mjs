@@ -27,7 +27,7 @@ test("debate command parser accepts supported projects and rejects malformed com
   assert.equal(parseDebateCommand("/ai-team debate TRAKUNA:   "), null);
 });
 
-test("relay and workflow use the same fixed four-model Gateway contract", async () => {
+test("relay and workflow use the fixed five-model Gateway contract with peer review", async () => {
   const relaySource = await readFile(new URL("./ai-team-relay.mjs", import.meta.url), "utf8");
   const providerSource = await readFile(new URL("./ai-team-providers.mjs", import.meta.url), "utf8");
   const sourceContextSource = await readFile(new URL("./ai-team-source-context.mjs", import.meta.url), "utf8");
@@ -38,13 +38,24 @@ test("relay and workflow use the same fixed four-model Gateway contract", async 
 
   assert.ok(relaySource.includes("const RELAY_LIVE_ENABLED = false;"));
   const firstRoundStart = relaySource.indexOf("const independentAnalyses = await Promise.allSettled([");
-  const synthesisStart = relaySource.indexOf("const synthesis = await runPhase", firstRoundStart);
-  const firstRound = relaySource.slice(firstRoundStart, synthesisStart);
-  assert.ok(firstRoundStart >= 0 && synthesisStart > firstRoundStart);
-  for (const phase of ["GPT-Erstanalyse", "Claude-unabhängige Analyse", "Gemini-unabhängige Analyse", "Grok-unabhängige Analyse"]) {
+  const peerReviewStart = relaySource.indexOf("const peerReviews = await Promise.allSettled(", firstRoundStart);
+  const synthesisStart = relaySource.indexOf("const synthesis = await runPhase", peerReviewStart);
+  const firstRound = relaySource.slice(firstRoundStart, peerReviewStart);
+  const peerReview = relaySource.slice(peerReviewStart, synthesisStart);
+  assert.ok(firstRoundStart >= 0 && peerReviewStart > firstRoundStart && synthesisStart > peerReviewStart);
+  for (const phase of ["GPT-Erstanalyse", "Claude-unabhängige Analyse", "Gemini-unabhängige Analyse", "Grok-unabhängige Analyse", "Llama-unabhängige Analyse"]) {
     assert.ok(firstRound.includes(phase), `missing independent first-round phase: ${phase}`);
   }
-  assert.ok(firstRound.includes("Promise.allSettled"), "independent first analyses must run concurrently and settle before synthesis");
+  assert.ok(firstRound.includes("Promise.allSettled"), "independent first analyses must run concurrently and settle before peer review");
+  for (const phase of ["GPT-Gegenprüfung Claude", "Claude-Gegenprüfung Gemini", "Gemini-Gegenprüfung Grok", "Grok-Gegenprüfung Llama", "Llama-Gegenprüfung GPT"]) {
+    assert.ok(peerReview.includes(phase), `missing independent peer-review phase: ${phase}`);
+  }
+  assert.ok(peerReview.includes("Promise.allSettled"), "peer reviews must settle before final synthesis");
+  assert.ok(peerReview.includes("redactSensitiveText(analysis).slice(0, 4000)"), "peer analyses must be redacted and bounded before sharing");
+  assert.ok(relaySource.includes("const LLAMA_ALLOWED_CLASSIFICATIONS = new Set([\\"public\\", \\"synthetic\\", \\"anonymized\\"])"));
+  assert.ok(relaySource.includes("if (!LLAMA_ALLOWED_CLASSIFICATIONS.has(dataClassification))"));
+  assert.ok(relaySource.includes("publishModelOutput") && relaySource.includes("redactSensitiveText(String(value ?? \\"\\"))"));
+
   const mainStart = relaySource.indexOf("async function main()");
   const runtimeGate = relaySource.indexOf("if (!RELAY_LIVE_ENABLED)", mainStart);
   const envValidation = relaySource.indexOf("if (!GITHUB_TOKEN", mainStart);
@@ -52,7 +63,7 @@ test("relay and workflow use the same fixed four-model Gateway contract", async 
   assert.ok(mainStart >= 0 && runtimeGate > mainStart && envValidation > runtimeGate && eventRead > runtimeGate,
     "runtime hard gate must stop execution before environment processing and event reads");
 
-  for (const model of ["gpt", "claude", "gemini", "grok"]) {
+  for (const model of ["gpt", "claude", "gemini", "grok", "llama"]) {
     assert.ok(providerSource.includes(`${model}: "vmc/council-${model}"`), `missing fixed ${model} alias`);
     assert.ok(relaySource.includes(`COUNCIL_MODELS.${model}`), `relay does not call ${model}`);
   }
@@ -72,6 +83,8 @@ test("relay and workflow use the same fixed four-model Gateway contract", async 
   assert.ok(setup.includes("Vercel AI Gateway"));
   assert.ok(setup.includes("Gemini"));
   assert.ok(setup.includes("Grok"));
+  assert.ok(setup.includes("Llama"));
+  assert.ok(setup.includes("public, synthetic oder anonymized"));
   assert.ok(setup.includes("Vercel AI Gateway"));
   assert.ok(setup.includes("AI_GATEWAY_API_KEY"));
   assert.ok(setup.includes("AI_TEAM_REPO_READ_TOKEN"));
