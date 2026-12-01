@@ -64,7 +64,7 @@ jobs:
         run: node --test scripts/ai-team-ledger.test.mjs
       - name: Test bounded source context
         run: node --test scripts/ai-team-source-context.test.mjs
-      - name: Test GPT, Claude, Gemini and Grok Gateway contracts
+      - name: Test five-model Council Gateway contracts
         run: node --test scripts/ai-team-providers.test.mjs
       - name: Test command parser
         run: node scripts/ai-team-relay.test.mjs
