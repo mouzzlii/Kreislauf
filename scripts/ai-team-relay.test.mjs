@@ -51,8 +51,8 @@ test("relay and workflow use the fixed five-model Gateway contract with peer rev
     assert.ok(peerReview.includes(phase), `missing independent peer-review phase: ${phase}`);
   }
   assert.ok(peerReview.includes("Promise.allSettled"), "peer reviews must settle before final synthesis");
-  assert.equal((firstRound.split("runPhase(").length - 1, 5, "exactly five independent first analyses");
-  assert.equal((peerReview.split("runPhase(").length - 1, 5, "exactly five independent peer reviews");
+  assert.equal(firstRound.split("runPhase(").length - 1, 5, "exactly five independent first analyses");
+  assert.equal(peerReview.split("runPhase(").length - 1, 5, "exactly five independent peer reviews");
   const llamaGate = relaySource.indexOf("if (!LLAMA_ALLOWED_CLASSIFICATIONS.has(dataClassification))");
   assert.ok(llamaGate > 0 && llamaGate < reserve, "Llama classification must be rejected before project context and budget reservation");
   assert.ok(peerReview.includes("redactSensitiveText(analysis).slice(0, 4000)"), "peer analyses must be redacted and bounded before sharing");
