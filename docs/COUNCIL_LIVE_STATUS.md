@@ -159,3 +159,15 @@ Der Workflow übergibt **kein** `AI_GATEWAY_API_KEY`; der Legacy-Job ist seit Co
 
 - Separater Sicherheitsstatus: Legacy-PR #62 (`ai/chatgpt-disable-main-relay`) ist weiterhin offen, Draft und ungemergt. Read-back von `main` bestätigt, dass dort weder die Runtime-Sperre noch das Workflow-`false &&`-Gate vorhanden ist. Daher darf Issue #11 weiterhin nicht als Live-Debattenauslöser verwendet werden. Keine Integration oder Produktionsauslösung ohne gesonderte Freigabe.
 - Read-only Budgetaudit: aktives Vercel-Projektbudget 5 USD/Monat, aktueller Verbrauch 0 USD, BYOK wird in die Quote einbezogen; keine Team- oder Defaultbudgets. Das Budget bleibt ein Soft Cap und ist keine Freigabe für Ausgaben.
+
+
+## Aktueller read-only Audit und Council-Erweiterung (01.12.2026)
+
+- Vercel-Teamkonfiguration wurde read-only direkt geprüft. Fünf aktive Aliase vorhanden: `council-gpt` → `openai/gpt-5`; `council-claude` → `anthropic/claude-sonnet-4.6`; `council-gemini` → `google/gemini-3-flash`; `council-grok` → `spacexai/grok-4.7`; `council-llama` → `meta/llama-4-maverick`.
+- Alle fünf Konfigurationen melden `zeroDataRetention=true` und `disallowPromptTraining=true`. Nur Claude hat eine explizite EU-Inferenzzone mit Bedrock und Vertex Anthropic. GPT, Gemini und Grok haben keine explizite EU-Inferenzregion in der gespeicherten Konfiguration. Llama ist auf Bedrock beschränkt, aber eine EU-Inferenzregion ist nicht bestätigt.
+- Der Vercel-Projektbudget-Eintrag beträgt 5 USD monatlich, zählt BYOK mit und meldet aktuell 0 USD Verbrauch. Es ist ein Soft Cap, keine harte Ausgabenbegrenzung und keine Freigabe. Die aggregierte AI-Gateway-Nutzung der letzten sieben Tage lieferte keine Requests/Usage-Zeilen.
+- Der Nutzerstandard bleibt 0 EUR Zusatzbudget. Workflow-Gate und unabhängige Runtime-Sperre im Council-Kandidaten bleiben beide deaktiviert. Es wurden keine Gateway-/Provider-Aufrufe ausgelöst, keine Modellantworten erzeugt und keine Kosten verursacht.
+- Der Kandidat PR #63 verwendet jetzt alle fünf konfigurierten Aliase. Llama darf ausschließlich bei Klassifikation `public`, `synthetic` oder `anonymized` teilnehmen; private Projektquellen, personenbezogene Daten, Zugangsdaten und vertrauliche Inhalte bleiben ausgeschlossen. Die Datenklassifikation wird vor Kontextabruf und Tagesbudgetreservierung fail-closed geprüft.
+- Council-Ablauf: fünf unabhängige Erstanalysen parallel; danach fünf getrennte Peer-Reviews im Ring (GPT prüft Claude, Claude prüft Gemini, Gemini prüft Grok, Grok prüft Llama, Llama prüft GPT); abschließend GPT-Synthese. Peer-Analysen werden vor Weitergabe redigiert und auf 4.000 Zeichen begrenzt; veröffentlichte Modellantworten werden redigiert und auf 3.000 Zeichen begrenzt.
+- Ein erfolgreicher Lauf benötigt bis zu elf Modellaufrufe; bei zwei Debatten pro Tag wären bis zu 22 Aufrufe möglich. Da keine monetäre Hard-Cap mit atomarer Reservierung und Reconciliation vorhanden ist, bleibt der Live-Council zwingend deaktiviert.
+- PR #63 bleibt Draft und ungemergt. Diese Implementierung und ihre Tests belegen keine echte Modell-Inferenz oder unabhängige Live-Prüfung.
