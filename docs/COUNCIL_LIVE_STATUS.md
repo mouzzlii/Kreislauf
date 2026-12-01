@@ -1,5 +1,7 @@
 # KI-Council – Live- und Integrationsstatus
 
+> Die datierten Einträge sind ein Verlauf. Der neueste Abschnitt am Dokumentende (01.12.2026) ist der maßgebliche aktuelle Stand und ersetzt ältere Kandidatenbeschreibungen, soweit sie widersprechen.
+
 **Code-Read-back:** 29.11.2026, 06:00 Europe/Vienna · **Gateway-Konfigurations-Read-back:** 27.11.2026  
 **Zweck:** Nachweisbare Übersicht der tatsächlich verfügbaren Council-Instanzen, Modellkonfigurationen, Aufrufwege, Datenschutzgrenzen und Kostenkontrollen. Keine Zugangsdaten, Tokens oder Secrets eintragen.
 
