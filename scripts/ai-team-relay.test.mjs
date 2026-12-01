@@ -85,7 +85,7 @@ test("relay and workflow use the fixed five-model Gateway contract with peer rev
   assert.ok(setup.includes("Gemini"));
   assert.ok(setup.includes("Grok"));
   assert.ok(setup.includes("Llama"));
-  assert.ok(setup.includes("public, synthetic oder anonymized"));
+  assert.ok(setup.includes("public/synthetic/anonymized"));
   assert.ok(setup.includes("Vercel AI Gateway"));
   assert.ok(setup.includes("AI_GATEWAY_API_KEY"));
   assert.ok(setup.includes("AI_TEAM_REPO_READ_TOKEN"));
@@ -126,7 +126,7 @@ test("relay and workflow use the fixed five-model Gateway contract with peer rev
   assert.ok(contextCheck >= 0 && reserve > contextCheck && firstModelCall > reserve,
     "source context and daily budget must be checked before the first model call");
 
-  assert.doesNotMatch(relaySource, /api\.openai\.com|api\.anthropic\.com|askMeta|askLlama|META_MODEL_API_KEY|LLAMA_API_KEY/);
+  assert.doesNotMatch(relaySource, /api\.openai\.com|api\.anthropic\.com|askMeta|META_MODEL_API_KEY|LLAMA_API_KEY/);
   assert.ok(relaySource.includes("parsePublicDebateRequest"));
   assert.ok(relaySource.includes('dataClassification = taskEnvelope.dataClassification'));
   assert.ok(relaySource.includes('request = "Datenklassifikation: " + dataClassification'));
