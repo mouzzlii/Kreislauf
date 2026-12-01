@@ -1,46 +1,47 @@
 # Gemeinsame Projektsteuerung
 
-**Stand:** 27.11.2026
+**Stand:** 29.11.2026
 
-Diese Datei ist die kurze operative Koordinationsseite für die Projektfamilie. Die globale Arbeitsverfassung ist ausschließlich [MAINPROMPT 2.0.8](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/MAINPROMPT.md). Die chatbasierte Projekt- und Entscheidungsreferenz liegt in [CHAT-PROJECT-BASELINE.md](CHAT-PROJECT-BASELINE.md); sie bündelt bestätigte Ziele, Repository-Zuordnungen, Statusgrenzen und offene Punkte. Die folgenden Regeln sind zusätzliche Projektfamilien-Vorgaben, keine zweite globale Arbeitsverfassung.
+Diese Datei ist die kurze operative Koordinationsseite für die Projektfamilie. Die globale Arbeitsverfassung ist ausschließlich [MAINPROMPT 2.2.2](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/MAINPROMPT.md). Die chatbasierte Projekt- und Entscheidungsreferenz liegt in [CHAT-PROJECT-BASELINE.md](CHAT-PROJECT-BASELINE.md); sie bündelt bestätigte Ziele, Repository-Zuordnungen, Statusgrenzen und offene Punkte. Die folgenden Regeln sind zusätzliche Projektfamilien-Vorgaben, keine zweite globale Arbeitsverfassung.
 
 ## Zusätzliche Projektfamilien-Regeln
 
-Die globale Arbeitsweise, GitHub-Schutzregeln, Kosten-/Freigabegrenzen, Sicherheits- und Teststatussprache stehen im MAINPROMPT 2.0.8. Für diese Projektfamilie gelten ergänzend:
+Die globale Arbeitsweise, GitHub-Schutzregeln, Kosten-/Freigabegrenzen, Sicherheits- und Teststatussprache stehen im MAINPROMPT 2.2.2. Für diese Projektfamilie gelten ergänzend:
 - Keine parallelen Änderungen an denselben Dateien ohne Abstimmung; TRAKUNA bearbeitet genau ein priorisiertes Ticket gleichzeitig.
 - KREISLAUF, Menschheitsfamilie, TRAKUNA, SCAN-PROFIT, INSERAT-PROFI AI und CHRONOS behalten getrennte Daten-, Berechtigungs- und Produktgrenzen.
 - Projektübergreifende Module erst nach eigenständigen Tests, Sicherheitsprüfung und belegtem Wiederverwendungsnutzen übernehmen.
 - Für TRAKUNA bleiben echte Carrier-Buchungen, Labelkäufe und verbindliche Auftragsübermittlungen bis zur jeweiligen Betreiber-/Carrier-Freigabe gesperrt.
 - Für KREISLAUF bleiben echte Nutzerkonten, produktive Punkte-/Treuhandvorgänge und externe Transaktionen bis zur gesonderten Abnahme und Freigabe gesperrt.
 
+## KI-Council-Sicherheit
+
+Der Legacy-Relay auf `main` ist seit Commit `2e550e73134c12053318c462b0f70c0f53bba8ef` durch `false &&` hart deaktiviert. Der Gateway-Kandidat bleibt zusätzlich durch Workflow- und Runtime-Sperre deaktiviert. Keine Live-Provider-Aufrufe oder Kosten.
+
 ## Operative Projektübersicht
 
 | Projekt | Kanonische Quelle | Aktueller bestätigter Fokus / Grenze |
 |---|---|---|
-| TRAKUNA | [Android-App](https://github.com/mouzzlii/Fuck) · [Gateway](https://github.com/mouzzlii/multi-carrier-gateway) | Smartphone, ein Drucker, WLAN + Bluetooth, alle acht Carrier-Profile. Gateway PR #4 und App PR #25/#33 sind offen; keine reale Drucker-/Carrier-Abnahme. Gateway PR #5 aktualisierte am 26.11.2026 die Gateway-main-Dokumentation. |
-| KREISLAUF | [mouzzlii/Kreislauf](https://github.com/mouzzlii/Kreislauf) | Demo-/Entwicklungsbasis. Marktplatz, Tausch, Punkte, inseratgebundene Nachrichten, Moderation und Treuhand-Zielbild. Preview-Funktionen nicht als Main-/Produktionsabnahme ausgeben; Supabase ist nicht automatisch angebunden. |
+| TRAKUNA | [mouzzlii/Pakete-Scanner](https://github.com/mouzzlii/Pakete-Scanner) | Aktuelle öffentliche Android-Quelle. Draft PR #6 enthält den neuen App-Quellbaum; main enthält derzeit noch keinen App-Quellbaum. Mehrfachscan, lokale Sammelliste, Bestätigung und partnerweise Geschäftskunden-Übergabe; keine Sendungsverfolgung und kein Lager. Labels kommen per Android ACTION_SEND zurück und werden über Android Print Framework weitergereicht. Keine reale Drucker-/Carrier-Abnahme. Historisches Repository mouzzlii/Fuck und privates multi-carrier-gateway sind keine Council-Quellziele. |
+| KREISLAUF – Menschheitsfamilie | [mouzzlii/Kreislauf](https://github.com/mouzzlii/Kreislauf) | Ein gemeinsames Produkt/eine Plattform: KREISLAUF ist der technische Produktanker, Menschheitsfamilie die Community-Vision („Der Tausch verbindet uns“). Yspertal/B36 bleibt die regionale Pilotphase; spätere Regionen nutzen dieselbe Plattform. Details siehe [konsolidierte Cross-Project-Baseline PR #65](https://github.com/mouzzlii/Kreislauf/pull/65) (Draft, noch nicht gemergt). Preview-Funktionen nicht als Main-/Produktionsabnahme ausgeben; Supabase ist nicht automatisch angebunden. |
 | SCAN-PROFIT | [mouzzlii/SCAN-PROFIT](https://github.com/mouzzlii/SCAN-PROFIT) | Version 2.0.66; Release-Dokumentation belegt 155/155 Tests und Vercel READY für den dokumentierten Commit. Direkte aktuelle HTTP-Prüfung und Android-Praxistest bleiben offen. |
 | INSERAT-PROFI AI | [mouzzlii/INSERAT-PROFI-AI](https://github.com/mouzzlii/INSERAT-PROFI-AI) | Eigenständige Next.js-PWA; lokale Foto-/Entwurfsverwaltung und optionale serverseitige KI. Keine automatische willhaben-Veröffentlichung oder bestätigte Import-API. |
 | CHRONOS | [mouzzlii/CHRONOS](https://github.com/mouzzlii/CHRONOS) | Privates lokales Fotoarchiv, Milestone 0.5. Desktop und Android getrennt; keine Sync-/Produktionsfreigabe. Nicht mit KRONOS 01 verwechseln. |
 | KI-Arbeitsplatz | [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz) | Zentrales Agent-/Koordinationsziel. GitHub-main enthält beim Audit nur das v1.0.0-ZIP und .github; kein editierbarer Quellbaum oder funktionierender Android-Agent nachgewiesen. |
-| Menschheitsfamilie | [mouzzlii/Gemeinwohl](https://github.com/mouzzlii/Gemeinwohl) | Eigenständige Community-Konzeption; Repo enthält derzeit ZIP-Artefakt, kein verifizierter vollständiger Quellbaum. Daten-/Berechtigungsgrenzen zu KREISLAUF bleiben getrennt. |
 
 Weitere Konzept- und Forschungsstränge (KRONOS 01, KREISLAUF ReFlex/VacMail, VR-SCENT, KREISLAUF AIRLESS und Implosionsmotor) sind in der Projektbaseline aufgeführt. Vertrauliche technische Erfindungsdetails gehören nicht in dieses öffentliche Repository.
 
 ## KI-Team und externe Provider
 
-- **Ziel:** ChatGPT koordiniert; Claude, Gemini, OpenAI/GPT und Grok sollen nachweislich unabhängig arbeiten und einander prüfen. Llama bleibt bis zu einer gesonderten EU-Datenschutzprüfung ausgeschlossen.
-- **Aktiver KREISLAUF-`main`-Relay:** Issue #11 startet derzeit GPT (direkt), Claude (direkt), wahlweise Meta Muse oder Llama (direkt) und anschließend GPT-Synthese. Gemini und Grok sind im aktiven Relay nicht eingebunden.
-- **Gateway-Entwicklung in Draft PR #38:** Exakter CI-Head `1e7abcc03021d6276a8ed947a1877646a367e808`; Relay-CI Run [46030025648](https://github.com/mouzzlii/Kreislauf/actions/runs/46030025648) erfolgreich, zehn Job-Schritte grün. Nur synthetische Vertragstests, keine Live-Inferenz.
-- **Sicherheitsblocker PR #38:** Der frühere Entwurf erlaubte private `internal`-Quelltexte an GPT, Claude, Gemini und Grok. Im aktuellen Draft-Branch wurde dies technisch korrigiert: nur öffentliches Repository und `public`/`synthetic`/`anonymized` sind zulässig; private, interne und unbekannte Sichtbarkeit wird vor Quelltextzugriff fail-closed abgewiesen. Diese Korrektur ist nicht in `main` gemergt. Der strukturierte Eingang bleibt bis zur kontrollierten Integration und erneuten Prüfung deaktiviert; keine privaten Projektquellen an unbestätigte Provider-/Region-Routen senden.
-- **Weitere Lücken:** Das Relay speichert nur Antworttexte, nicht die tatsächliche Provider-/Modell-/Endpoint-/Request-Identität; es gibt keine harte monetäre Kostenobergrenze oder atomare Budgetreservierung. Erstanalysen laufen nacheinander; eine eigenständige Peer-Review-Runde fehlt.
-- **Integrationsstatus:** PR #38 bleibt Draft/ungemergt; gegenüber `main` divergiert (Merge-Base `71fb0e07740150be13d40b1aef10ba269fe264b8`); Ahead-/Behind-Zahlen ändern sich mit jedem Main-Commit und sind unmittelbar vor einer Konsolidierung neu zu prüfen. GitHub meldete zuletzt `mergeable=false`. Vercel-Preview wegen `build-rate-limit` fehlgeschlagen. Keine Integration ohne kontrollierte Konsolidierung und erneute Prüfung.
-- **Gateway-Konfiguration:** Fünf aktive Vercel-Aliase für GPT-5, Claude Sonnet 4.6, Gemini 3 Flash, Grok 4.7 und Llama 4 Maverick sind read-only bestätigt. Alle führen ZDR und No-Prompt-Training. Nur Claude ist explizit auf EU-Bedrock/Vertex-Routen beschränkt; Llama bleibt auf öffentliche, synthetische oder anonymisierte Daten begrenzt.
-- **Credentials:** `AI_GATEWAY_API_KEY` liegt im Vercel-Projekt nur für Preview/Development und wird nicht automatisch an GitHub Actions weitergereicht. Keine Secrets ausgelesen oder verändert.
-- **Kosten:** Gateway-Projektbudget 5 USD/Monat, zuletzt 0 USD Verbrauch und 0 Requests im Sieben-Tage-Fenster. Dieses Budget ist ein Soft Cap. MAINPROMPT 2.0.8 setzt Zusatzbudget weiterhin auf 0 EUR; keine kostenpflichtigen Inferenzaufrufe ohne ausdrückliche Freigabe und harte anwendungsseitige Kostenkontrolle.
-- **KI-Arbeitsplatz PR #12:** Lokale PWA-Mock-Workbench und isolierte serverseitige Orchestrierungs-/HTTP-Bausteine sind im Draft-Branch vorhanden. Aktueller Head `8498028a621126382e74044d5f586b028f4e18e1`, 18 geänderte Dateien; 106 Commits voraus und 38 zurück, `mergeable=false`. Quellstand: 22 Orchestrator- und 16 HTTP-Fälle, für den exakten Head ohne nachgewiesenen Actions-Lauf. `budget_settlement_failed` wird neu mit HTTP 503 behandelt. Vercel meldet `api-deployments-free-per-day` (>100 Deployments/24 h). Es fehlen persistente transaktionale Budget-/Recovery-/Usage-Dienste, eine deploybare Route, echte Auth-/CSRF-/Freigabe-/Audit-Dienste, Provideradapter und ChatGPT-Synthese.
-- **Status:** Keine echten Provider-Aufrufe, keine unabhängigen externen Modellantworten und kein nachgewiesener Council-Durchlauf. Keine Inferenzkosten, keine Budgetänderung.
-- **Nachweise:** [Council Live Status](COUNCIL_LIVE_STATUS.md), [Council Setup](../AI_TEAM_SETUP.md), [Projektbaseline](CHAT-PROJECT-BASELINE.md) und [MAINPROMPT 2.0.8](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/MAINPROMPT.md).
+- **Ziel:** ChatGPT koordiniert; Claude, Gemini und Grok können nur nach tatsächlicher Verfügbarkeit, Datenregion, Datenschutz, Sicherheit und Kosten eingesetzt werden. Llama darf bis zum Nachweis einer geeigneten EU-Datenverarbeitung ausschließlich `public`, `synthetic` oder `anonymized` verarbeiten.
+- **Legacy-main-Status:** Der direkte Provider-Relay-Code bleibt auf `main`, aber der GitHub-Actions-Job ist seit Commit `2e550e7` durch `false &&` hart deaktiviert. Issue-Kommentare können keine Provider-Aufrufe auslösen.
+- **Kandidat:** Draft PR [#63](https://github.com/mouzzlii/Kreislauf/pull/63), Branch `integration/council-relay-mainline`, Mainline über Merge-Commit `06719bb` integriert. Der Kandidat nutzt fünf Vercel-Aliase (GPT, Claude, Gemini, Grok, Llama), Public-only-Quellprüfung, Secret-Redaktion, Modellidentitätsprüfung, feste Pfad-Allowlist und Tagesbudget-Ledger. Llama ist technisch auf `public`, `synthetic` oder `anonymized` begrenzt; eine EU-Inferenzregion ist für Llama nicht bestätigt.
+- Strukturierte Tasks erzwingen maximal 420 Sekunden Laufzeit sowie UTF-8-`maxInputBytes` und `maxOutputBytes`; API-Aufrufe nutzen die verbleibende Zeit. Erfolgreiche Antworten werden anhand von `response.model` validiert und mit zurückgeliefertem Providerfeld, Response-ID und numerischen Tokenwerten protokolliert. Das Providerfeld ist kein unabhängiger Regionsnachweis.
+- Workflow-`false &&` und Runtime-`RELAY_LIVE_ENABLED = false` (vor Event-Dateizugriff) halten Live-Aufrufe doppelt gesperrt. Keine Provideraufrufe, keine Live-Inferenz und keine Kosten.
+- Relay-CI [#46231644742](https://github.com/mouzzlii/Kreislauf/actions/runs/46231644742) und Projekt-Build [#46231644747](https://github.com/mouzzlii/Kreislauf/actions/runs/46231644747) vollständig erfolgreich; synthetische Vertragstests, keine Live-Inferenz.
+- PR #58 und PR #60 wurden nach Übernahme ihrer Sicherheitsinhalte in main/PR #63 geschlossen. PR #62 bleibt Draft und enthält noch eine zusätzliche Runtime-Sperre für den alten main-Relay.
+- Die private KI-Arbeitsplatz-Quelle bleibt vom externen Council ausgeschlossen. Die strukturierte Task-Route unterstützt derzeit nur KI-ARBEITSPLATZ und kann TRAKUNA-PR #6 noch nicht anfordern. Der Kandidat enthält jetzt fünf unabhängige Erstanalysen, fünf gegenseitige Gegenprüfungen und eine GPT-Synthese (bis zu elf Aufrufe je Debatte); alle Live-Sperren bleiben aktiv.
+- Der Vercel-Check war in einem früheren Lauf wegen des Free-Tier-Limits fehlgeschlagen. Kein Deployment und kein Upgrade.
+- Zusatzbudget bleibt 0 EUR; eine anbieterübergreifende monetäre Hard-Cap und belegte EU-Routen für GPT/Gemini/Grok/Llama fehlen weiterhin. Die gegenseitige Peer-Review-Runde ist im Draft implementiert, aber nicht live getestet. Details: [COUNCIL_LIVE_STATUS.md](COUNCIL_LIVE_STATUS.md).
 
 ## Abnahme-Gates
 
@@ -64,3 +65,25 @@ Weitere Konzept- und Forschungsstränge (KRONOS 01, KREISLAUF ReFlex/VacMail, VR
 - **Produktionsbereit:** alle erforderlichen Abnahme-Gates erfüllt.
 
 Nie einen Status aus einem anderen ableiten.
+
+
+## Council Relay – Integrationszweig PR #63 (27.11.2026)
+
+- Draft PR [#63](https://github.com/mouzzlii/Kreislauf/pull/63) portiert die Gateway-Relay-Module und Vertragstests auf einen sauberen Integrationszweig. Der Branch wurde jetzt mit dem aktuellen `main`-Stand `8d90ae2b540c03a316d6b9ae39051c22605f736a` als zweitem Merge-Elternteil abgeglichen; die vier neueren Mainline-Dokumentationsänderungen bleiben erhalten.
+- Enthalten sind feste Gateway-Aliase für GPT, Claude, Gemini und Grok, Interop-Envelope, Ledger, Provider-Adapter, Public-only-Quellkontext, Secret-Redaktion und Parser samt Tests.
+- Die CI-Läufe #369 (Relay CI) und #1273 (KREISLAUF Build/Test) waren auf dem vorherigen Branch-Head `50dc729c3e9de06a201548df76d502c1be948e47` erfolgreich. Für den neuen Merge-Commit ist eine erneute CI-Prüfung erforderlich; die alten Ergebnisse gelten nicht automatisch für ihn.
+- Das Live-Gate im Issue-Comment-Workflow bleibt technisch deaktiviert (`false && ...`). Keine Provider-Aufrufe, keine Inferenzkosten, keine echten Council-Antworten. Llama bleibt ausgeschlossen.
+- Vercel-Preview/Deployment bleibt vom Status `build-rate-limit` blockiert. Kein Deployment ausgelöst.
+- PR #63 bleibt Draft und ungemergt. PR #38 bleibt unverändert offen und wird wegen seiner starken Divergenz nicht blind integriert.
+
+
+## Portfolio checkpoint – 01.12.2026
+
+| Projekt | Verifizierter Stand | Freigabeblocker / nächster sicherer Schritt |
+|---|---|---|
+| INSERAT-PROFI AI | [PR #6](https://github.com/mouzzlii/INSERAT-PROFI-AI/pull/6), Draft. Vollständige CI: 14/14 Tests, ESLint und Produktionsbuild bestanden; Vercel-Preview für den geprüften Code-Stand READY. | Manueller Android-/Browser-End-to-End-Test mit echten Vergleichsdaten fehlt; kein Merge/Production-Promotion. |
+| TRAKUNA 2.0 | [PR #36](https://github.com/mouzzlii/Fuck/pull/36), Draft. `versionCode 57`, Originalscan getrennt verschlüsselt, alter Vier-Feld-Batch-Codec lesbar; 8/8 isolierte Parser-Smokechecks bestanden und Regressionstest für die vier gemeldeten Codes ergänzt. [PR #40](https://github.com/mouzzlii/Fuck/pull/40) wurde in `main` übernommen (Commit `b6c7227`), PR-CI-Trigger ist jetzt vorhanden. | Noch kein Android-/Gradle-Build auf PR #36; trotz aktivem PR-Trigger wurde für den aktuellen Head noch kein Actions-Lauf geliefert. Automatische Carrier-Zuordnung bleibt bewusst außerhalb dieses Minimal-PR; Partnerwahl ist ausdrücklich manuell. v1.x-`ShipmentStore` wird nicht migriert; keine Installation über wichtige Bestandsdaten. |
+| KI-Council | [PR #63](https://github.com/mouzzlii/Kreislauf/pull/63), Draft. Fünf Aliase (GPT, Claude, Gemini, Grok, Llama), fünf unabhängige Analysen, fünf Peer-Reviews und GPT-Synthese; Relay-CI #443 und allgemeiner Build/Test #1448 erfolgreich für den geprüften Code-Stand. | Live-Gates bleiben aus; keine Provider-Aufrufe. Llama nur public/synthetic/anonymized. Keine monetäre Hard-Cap und keine EU-Inferenzregion für GPT/Gemini/Grok/Llama nachgewiesen. |
+| KI-Arbeitsplatz | [PR #1](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/1), Draft. Lokale Outbox ohne Netzwerktransport oder API-Aufrufe. | Head 355 Commits voraus / 187 hinter `main`; aktuelle CI #411/#291 ohne ausgeführte Schritte; kein Windows-/PowerShell-Laufzeitnachweis. Private Workspace-Inhalte bleiben lokal. |
+
+**Portfolio-Regel:** Keine dieser Draft-Änderungen wurde in `main` übernommen. Kein Live-Modellaufruf, keine echte Paketaktion und keine Produktionseinführung wurde behauptet. Andere Projekte aus dem Portfolio sind in diesem Checkpoint nicht neu auditiert; ihr früherer Status bleibt unverändert, bis er erneut technisch geprüft wurde.
