@@ -11,13 +11,14 @@ import {
   extractGatewayResponseMetadata,
 } from "./ai-team-providers.mjs";
 
-test("Council uses four fixed Vercel virtual-model aliases", () => {
+test("Council uses five fixed Vercel virtual-model aliases", () => {
   assert.equal(VERCEL_AI_GATEWAY_URL, "https://ai-gateway.vercel.sh/v1/chat/completions");
   assert.deepEqual(COUNCIL_MODELS, {
     gpt: "vmc/council-gpt",
     claude: "vmc/council-claude",
     gemini: "vmc/council-gemini",
     grok: "vmc/council-grok",
+    llama: "vmc/council-llama",
   });
 });
 
