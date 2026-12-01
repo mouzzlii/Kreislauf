@@ -107,7 +107,7 @@ Unter der geltenden Zusatzbudgetgrenze von **0 EUR** bleibt der Gateway-Relay te
 - Das Repository main enthält beim letzten Read-back noch keinen Android-App-Quellbaum; dieser liegt im offenen Draft PR #6. Eine Prüfung dieses Implementierungsstands muss daher einen konkreten öffentlichen Commit-SHA und die freigegebenen Pfade verwenden.
 - Das historische Repository mouzzlii/Fuck und das private multi-carrier-gateway werden nicht als externe Council-Quellen verwendet.
 - Die strukturierte Task-Route ist weiterhin ausschließlich für KI-ARBEITSPLATZ vorgesehen; sie kann TRAKUNA-PR #6 derzeit nicht anfordern. Freie Debatten lesen nur den Default-Branch und sind ebenfalls durch die globale Live-Sperre blockiert.
-- Keine Modellaufrufe, keine Aktivierung und keine Kosten. Llama bleibt bis zum Nachweis einer geeigneten EU-Datenverarbeitung ausgeschlossen.
+- Keine Modellaufrufe, keine Aktivierung und keine Kosten. Llama ist im Kandidaten ausschließlich für `public`, `synthetic` oder `anonymized` vorgesehen; ohne bestätigte EU-Datenverarbeitung bleiben private und vertrauliche Inhalte ausgeschlossen.
 
 
 ## Strukturierte Task-Ausführungsgrenzen
