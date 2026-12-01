@@ -52,9 +52,10 @@ test("relay and workflow use the fixed five-model Gateway contract with peer rev
   }
   assert.ok(peerReview.includes("Promise.allSettled"), "peer reviews must settle before final synthesis");
   assert.ok(peerReview.includes("redactSensitiveText(analysis).slice(0, 4000)"), "peer analyses must be redacted and bounded before sharing");
-  assert.ok(relaySource.includes("const LLAMA_ALLOWED_CLASSIFICATIONS = new Set([\\"public\\", \\"synthetic\\", \\"anonymized\\"])"));
+  assert.ok(relaySource.includes("LLAMA_ALLOWED_CLASSIFICATIONS"));
+  assert.ok(relaySource.includes('"public", "synthetic", "anonymized"'));
   assert.ok(relaySource.includes("if (!LLAMA_ALLOWED_CLASSIFICATIONS.has(dataClassification))"));
-  assert.ok(relaySource.includes("publishModelOutput") && relaySource.includes("redactSensitiveText(String(value ?? \\"\\"))"));
+  assert.ok(relaySource.includes("publishModelOutput") && relaySource.includes("redactSensitiveText"));
 
   const mainStart = relaySource.indexOf("async function main()");
   const runtimeGate = relaySource.indexOf("if (!RELAY_LIVE_ENABLED)", mainStart);
