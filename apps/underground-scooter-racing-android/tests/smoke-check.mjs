@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const root=resolve(import.meta.dirname,'..');
 const html=await readFile(resolve(root,'source/index.html'),'utf8');
@@ -13,6 +14,21 @@ const story=JSON.parse(await readFile(resolve(root,'source/story.json'),'utf8'))
 const world=JSON.parse(await readFile(resolve(root,'source/world.json'),'utf8'));
 const cityWorld=await readFile(resolve(root,'source/city-world.js'),'utf8');
 const prices=[...game.matchAll(/price:(\d+)/g)].map(m=>Number(m[1]));
+
+function assertJavaScriptParses(source,label,module=false){
+ const args=module?['--input-type=module','--check']:['--check'];
+ try{
+  execFileSync(process.execPath,args,{input:source,encoding:'utf8',stdio:['pipe','pipe','pipe']});
+ }catch(error){
+  const detail=error.stderr||error.message;
+  throw new Error(label+' syntax check failed: '+detail);
+ }
+}
+assertJavaScriptParses(game,'source/game.js',true);
+assertJavaScriptParses(cityWorld,'source/city-world.js',true);
+assertJavaScriptParses(boot,'source/boot.js');
+assertJavaScriptParses(mobileBoot,'source/mobile-boot.js');
+
 
 assert.equal(story.schemaVersion,1,'editable story schema version must be 1');
 assert.ok(story.paths.length>=2,'there must be at least two selectable life paths');
@@ -150,9 +166,9 @@ assert.match(html,/Rennen:.*Mobil wischen/,'race events must retain swipe-only m
 assert.match(html,/Am Handy halten und ziehen/,'open world must advertise touch drag driving');
 assert.doesNotMatch(html,/data-action=|touchControls|class="ctrl"/,'no on-screen mobile movement pads may remain');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
-assert.ok(html.includes('boot.js?v=20261203b'),'HTML must load the refreshed boot script');
-assert.ok(boot.includes("import('./game.js?v=20261203b')"),'modern browser boot must load the versioned ESM game source');
-assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203b"),'Android must use the single bundled compatibility script');
+assert.ok(html.includes('boot.js?v=20261203c'),'HTML must load the refreshed boot script');
+assert.ok(boot.includes("import('./game.js?v=20261203c')"),'modern browser boot must load the versioned ESM game source');
+assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203c"),'Android must use the single bundled compatibility script');
 assert.ok(mobileBoot.includes('window.__USR_SHOW_START_ERROR__'),'Android startup must expose actionable error details');
 assert.ok(packager.includes("format: 'iife'"),'Android packager must emit a classic IIFE rather than runtime ES modules');
 assert.ok(packager.includes("target: ['chrome58']"),'Android bundle must be transpiled for older WebViews');
@@ -188,6 +204,10 @@ console.log('PASS: open-world city, 5 race hotspots, editable stories, euro econ
 assert.doesNotMatch(html,/ENERGIE|boostbar|boostbox/,'the distracting unused energy meter must be removed');
 assert.match(game,/const brakeDeceleration=28/,'open-world brake must have strong deceleration');
 assert.match(game,/function performBackflip\(\)/,'double upward gesture must trigger a backflip');
+assert.match(game,/playerParts\.neonFrameKit=neonFrameKit/,'neon scooter kit must be constructed before cosmetic initialization');
+assert.match(game,/playerParts\.chromeFrameKit=chromeFrameKit/,'chrome scooter kit must be constructed before cosmetic initialization');
+assert.match(game,/playerParts\.rallyFrameKit=rallyFrameKit/,'rally scooter kit must be constructed before cosmetic initialization');
+assert.match(game,/playerParts\.underGlow=underGlow/,'scooter underglow must exist before cosmetic initialization');
 assert.match(game,/function performScooterSpin\(\)/,'double downward gesture must spin the scooter');
 assert.match(game,/function activateEnergyBoost\(\)/,'full energy cans must activate a temporary boost');
 assert.match(game,/boostTime>0&&o\.userData\.kind==='hazard'/,'boost must make every road hazard breakable');

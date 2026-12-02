@@ -1,6 +1,6 @@
 # UNDERGROUND SCOOTER RACING – Android
 
-**Android test build: 0.7.5** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades).
+**Android test build: 0.7.6** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades).
 
 This folder builds a native Android APK around the existing 3D endless-runner game.
 
@@ -75,3 +75,10 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 - Removed the extra closing brace after the open-world update loop; it caused the reported `Unexpected token 'function'` at `startOpenWorld()`.
 - Mobile bundling now runs only through the explicit `npm run build:mobile` command, not during `npm install`.
 - The Android CI runs source checks, builds the single-file Chrome 58-compatible bundle, parses that exact bundle with `node --check`, and only then builds the APK.
+
+
+## Scooter cosmetic initialization and source parsing (0.7.6)
+
+- Added the missing neon, chrome and rally frame-kit meshes plus the scooter underglow light before the first cosmetic application. Selecting any of the three scooter body kits no longer dereferences missing scene objects.
+- Source checks now run the JavaScript parser on the browser game module, city module and both startup scripts. This catches browser-side syntax errors independently of the Android bundle check.
+- The standalone browser preview and Android build use fresh startup cache keys.

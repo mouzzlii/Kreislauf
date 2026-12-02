@@ -545,6 +545,39 @@ const kneePads=new THREE.Group();
 for(const x of [-.14,.14])addBox(kneePads,new THREE.SphereGeometry(.105,10,8),mat(0x303a44,.2),x,.12,-.02,kneePads);
 kneePads.visible=false;rider.add(kneePads);playerParts.kneePads=kneePads;
 const frontLamp=new THREE.SpotLight(0x7deaff,3.0,30,.38);frontLamp.position.set(0,.85,-.85);frontLamp.target.position.set(0,.1,-12);player.add(frontLamp,frontLamp.target);
+
+const neonFrameKit=new THREE.Group();
+const neonFrameMaterial=mat(0x20dfff,.85,.24);
+const neonFrameEdge=mat(0x8cf5ff,.95,.2);
+for(const side of [-1,1]){
+ addBox(neonFrameKit,new THREE.BoxGeometry(.055,.16,.82),neonFrameMaterial,side*.275,.62,.02);
+ addStrut(neonFrameKit,[side*.275,.48,.48],[side*.275,.70,-.47],.025,neonFrameEdge);
+ addBox(neonFrameKit,new THREE.BoxGeometry(.065,.06,.22),neonFrameEdge,side*.285,.68,-.47);
+}
+neonFrameKit.visible=false;player.add(neonFrameKit);playerParts.neonFrameKit=neonFrameKit;
+
+const chromeFrameKit=new THREE.Group();
+const chromeFrameMaterial=mat(0xc5d5e2,.12,.19);
+for(const side of [-1,1]){
+ addStrut(chromeFrameKit,[side*.29,.49,.52],[side*.29,.72,-.48],.035,chromeFrameMaterial);
+ addBox(chromeFrameKit,new THREE.BoxGeometry(.04,.055,.78),chromeFrameMaterial,side*.29,.54,.02);
+}
+chromeFrameKit.visible=false;player.add(chromeFrameKit);playerParts.chromeFrameKit=chromeFrameKit;
+
+const rallyFrameKit=new THREE.Group();
+const rallyPaint=mat(0xff6a45,.62,.28);
+const rallyTrim=mat(0x222c39,.08,.42);
+for(const side of [-1,1]){
+ addBox(rallyFrameKit,new THREE.BoxGeometry(.075,.23,.66),rallyPaint,side*.285,.70,-.12);
+ addBox(rallyFrameKit,new THREE.BoxGeometry(.018,.19,.47),rallyTrim,side*.326,.73,-.13);
+ addStrut(rallyFrameKit,[side*.28,.56,.52],[side*.28,.82,-.38],.022,rallyPaint);
+}
+addBox(rallyFrameKit,new THREE.BoxGeometry(.42,.12,.18),rallyPaint,0,.79,-.56);
+rallyFrameKit.visible=false;player.add(rallyFrameKit);playerParts.rallyFrameKit=rallyFrameKit;
+
+const underGlow=new THREE.PointLight(0x20dfff,.35,4.4,2);
+underGlow.position.set(0,.28,0);player.add(underGlow);playerParts.underGlow=underGlow;
+
 function applyCosmetics(){
  const get=id=>catalog.find(x=>x.id===id);
  const h=get(save.equipped.helmet),j=get(save.equipped.jacket),d=get(save.equipped.deck);

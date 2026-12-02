@@ -13,7 +13,7 @@
   }
   window.__USR_SHOW_START_ERROR__ = showStartError;
   var script = document.createElement('script');
-  script.src = './game.bundle.js?v=20261203b';
+  script.src = './game.bundle.js?v=20261203c';
   script.async = true;
   script.onerror = function(){
     showStartError(new Error('Das lokale Spielpaket konnte nicht geladen oder geparst werden.'));
