@@ -1,0 +1,17 @@
+{
+  "currentRelease": {
+    "free": true,
+    "realMoneyPurchasesEnabled": false,
+    "weeklyPromotionsEnabled": false,
+    "virtualCurrency": "SP",
+    "currencyHasCashValue": false,
+    "saveLocation": "device-local"
+  },
+  "laterRelease": {
+    "requiresExtendedFreeRelease": true,
+    "realMoneyCurrencyPurchases": true,
+    "weeklyPromotionDiscountPercent": 50,
+    "enabled": false,
+    "requiresPaymentVerification": true
+  }
+}
