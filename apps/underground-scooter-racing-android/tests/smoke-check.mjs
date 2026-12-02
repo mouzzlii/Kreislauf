@@ -55,6 +55,9 @@ assert.match(game,/function startOpenWorld\(\)/,'open world must be playable fro
 assert.match(game,/function updateOpenWorld\(dt\)/,'open world movement update is missing');
 assert.match(game,/openWorldSpeed=THREE\.MathUtils\.clamp[\s\S]*24\+getSpeedUpgrade\(\)/,'scooter motor upgrades must affect free-roam top speed');
 assert.match(game,/fromOpenWorld=gameMode==='openworld'\|\|fromOpenWorld/,'replayed hotspot races must retain their city return state');
+assert.match(game,/returnWorldPosition=\{x:player\.position\.x,z:player\.position\.z,heading:openWorldHeading\}/,'hotspot races must remember the exact city return location');
+assert.match(game,/camera\.position\.set\(0,4\.35,innerWidth<innerHeight\?10\.7:9\.6\)/,'starting a race must reset the runner camera');
+assert.match(game,/resume\?\.x\?\?spawn\.x/,'returning from a hotspot must resume the same city coordinates');
 assert.match(game,/function renderWorldMap\(\)/,'open world minimap is missing');
 assert.match(game,/hotspotStartBtn/,'race hotspot action is missing');
 assert.match(game,/cityWorld\.colliders/,'city driving must avoid building collisions');
