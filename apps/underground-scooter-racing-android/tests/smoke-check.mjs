@@ -181,3 +181,10 @@ assert.match(game,/openWorldSteer=THREE\.MathUtils\.lerp/,'cornering input must 
 assert.match(game,/rider\.rotation\.z=THREE\.MathUtils\.lerp/,'rider must lean into open-world turns');
 assert.match(game,/new THREE\.CapsuleGeometry/,'rider and scooter must use smoother 3D forms');
 assert.match(game,/const playerWheels=\[\]/,'scooter wheel assemblies must be present');
+
+assert.match(game,/Math\.exp\(-dt\*\(Math\.abs\(steerTarget\)>\.02\?30:24\)\)/,'open-world steering must react quickly');
+assert.match(game,/laneCooldown=Math\.max\(\.045,\.085-getHandlingBonus\(\)\*\.35\)/,'race lane changes must have a short lockout');
+assert.match(game,/Math\.exp\(-dt\*25\)/,'race rider must move rapidly into a new lane');
+assert.match(game,/openWorldTouch\.steer=THREE\.MathUtils\.clamp\(dx\/62,-1,1\)/,'touch steering must be sensitive');
+assert.match(game,/const threshold=Math\.max\(16,Math\.min\(28,innerHeight\*\.022\)\)/,'swipe controls must activate with a shorter gesture');
+assert.match(game,/swipeOrigin=null;\s*if\(Math\.abs\(dx\)>Math\.abs\(dy\)\*\.95\)/,'swipe actions must trigger before the finger is released');
