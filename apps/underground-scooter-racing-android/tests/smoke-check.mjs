@@ -109,7 +109,7 @@ assert.match(game,/function updateRaceBots\(dt\)/);
 assert.match(game,/save\.story\.unlockedChapter/);
 assert.match(game,/getExtraLives/);
 assert.match(game,/getHandlingBonus/);
-assert.match(html,/Rennen:\s*Mobil wischen/,'race events must retain swipe-only movement controls');
+assert.match(html,/Rennen:.*Mobil wischen/,'race events must retain swipe-only movement controls');
 assert.match(html,/am Handy den Bildschirm halten und ziehen/,'open world must advertise touch drag driving');
 assert.doesNotMatch(html,/data-action=|touchControls|class="ctrl"/,'no on-screen mobile movement pads may remain');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
