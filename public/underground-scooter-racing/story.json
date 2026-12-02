@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "title": "Mikas Weg durch die Nacht",
+  "intro": "Du beginnst mit einem alten Scooter und sammelst Pfandflaschen. Entscheide selbst, wohin dein Weg führt: Bleibst du mit wenig Geld zufrieden oder baust du aus jeder Flasche ein wachsendes Geschäft?",
+  "currencyNote": "Alle Euro-Beträge sind fiktives Spielgeld. Sie haben keinen realen Geldwert und können nicht ausgezahlt werden.",
+  "paths": [
+    {
+      "id": "simple",
+      "title": "Einfach leben",
+      "description": "Du bleibst ohne großen Besitz. Du sammelst genug für den Alltag, hältst deinen Scooter am Laufen und findest Freiheit in einem einfachen Leben.",
+      "chapters": {
+        "1": {
+          "title": "Pfand & Asphalt",
+          "place": "Bahnhofs-Unterführung",
+          "story": "Du bist Mika. Du hast wenig Geld und einen alten E-Scooter. Tagsüber sammelst du Pfandflaschen und Dosen. Nachts hörst du von einem kleinen Rennen. Du willst nicht reich werden – du willst selbst bestimmen, wie du lebst.",
+          "goal": "Lerne die Strecke kennen und schlage deinen ersten Rivalen.",
+          "tip": "Fahre sauber, sammle Pfand und gib dein erstes Geld nicht sofort aus.",
+          "reward": 400
+        },
+        "2": {
+          "title": "Ein kleines Auskommen",
+          "place": "Alter U-Bahn-Tunnel",
+          "story": "Du könntest mehr arbeiten und größer werden. Doch du entscheidest dich für einen überschaubaren Alltag. Ein paar Stammplätze, ein reparierter Scooter und Zeit für Freunde sind dir wichtiger als ein großes Konto.",
+          "goal": "Besiege zwei Rivalen, ohne deinen einfachen Weg aufzugeben.",
+          "tip": "Kaufe nur das, was dir wirklich hilft. Rennrollen erleichtern die Spurwechsel.",
+          "reward": 550
+        },
+        "3": {
+          "title": "Die Nachbarschaft hält zusammen",
+          "place": "Güterbahnhof & Rangiergleise",
+          "story": "Am Güterbahnhof lernst du andere Sammler kennen. Ihr teilt sichere Sammelstellen und helft einander bei Reparaturen. Du besitzt nicht viel, aber du bist nicht allein.",
+          "goal": "Komme gegen drei Bots als Erster ins Ziel.",
+          "tip": "Ein robuster Akku hilft dir, Fehler zu überstehen. Spare auf sinnvolle Verbesserungen.",
+          "reward": 700
+        },
+        "4": {
+          "title": "Genug ist genug",
+          "place": "Hafenring im Regen",
+          "story": "Die Preise steigen und der Regen macht die Arbeit schwer. Du könntest einen Kredit aufnehmen und wachsen. Du lässt es bleiben. Stattdessen organisierst du deine Touren besser und schützt das, was du schon hast.",
+          "goal": "Schlage das eingespielte Dreier-Team auf der längsten Strecke bisher.",
+          "tip": "Kombiniere Kontrolle und Sicherheit. Ein reiner Topspeed-Aufbau ist riskant.",
+          "reward": 900
+        },
+        "5": {
+          "title": "Reich an Freiheit",
+          "place": "Neonviertel – Stadtring",
+          "story": "Du gewinnst das Finale. Dein Konto ist nicht riesig und du besitzt kein Imperium. Aber dein Scooter ist zuverlässig, deine Freunde stehen hinter dir und du kannst deinen Tag selbst gestalten. Für dich ist das ein gutes Leben.",
+          "goal": "Gewinne das Finale und entscheide selbst, was Erfolg bedeutet.",
+          "tip": "Ein ausgewogener Scooter bringt dich am sichersten ins Ziel.",
+          "reward": 1400
+        }
+      }
+    },
+    {
+      "id": "wealth",
+      "title": "Mit Pfand reich werden",
+      "description": "Du organisierst Sammelrouten, baust ein kleines Recycling-Unternehmen auf, stellst Leute ein und machst aus Pfandflaschen ein wachsendes Geschäft.",
+      "chapters": {
+        "1": {
+          "title": "Pfand & Asphalt",
+          "place": "Bahnhofs-Unterführung",
+          "story": "Du bist Mika. Du hast kaum Geld und einen alten E-Scooter. Doch du siehst in jeder weggeworfenen Flasche eine Chance. Du willst nicht nur sammeln – du willst ein System aufbauen, das größer ist als du selbst.",
+          "goal": "Lerne die Strecke kennen und schlage deinen ersten Rivalen.",
+          "tip": "Sammle jeden Pfand, den du sicher erreichen kannst. Dein erstes Kapital ist klein.",
+          "reward": 400
+        },
+        "2": {
+          "title": "Die erste Sammelroute",
+          "place": "Alter U-Bahn-Tunnel",
+          "story": "Du markierst Sammelstellen und planst feste Routen. Ein Café gibt dir regelmäßig seine Flaschen. Zum ersten Mal verdienst du nicht nur zufällig, sondern weil du organisiert arbeitest.",
+          "goal": "Besiege zwei Rivalen und sichere dir den ersten regelmäßigen Auftrag.",
+          "tip": "Ein schnellerer Motor hilft auf längeren Sammelrouten. Investiere zuerst in Zuverlässigkeit.",
+          "reward": 800
+        },
+        "3": {
+          "title": "Vom Sack zum Lager",
+          "place": "Güterbahnhof & Rangiergleise",
+          "story": "Du mietest eine kleine Lagerfläche und kaufst einen gebrauchten Transportanhänger. Zwei weitere Sammler schließen sich dir an. Du zahlst fair und teilst den Gewinn – das Geschäft wächst langsamer, aber stabiler.",
+          "goal": "Komme gegen drei Bots als Erster ins Ziel und sichere den nächsten Auftrag.",
+          "tip": "Der Power-Akku schützt dich bei langen Fahrten. Rennrollen machen dich wendiger.",
+          "reward": 1500
+        },
+        "4": {
+          "title": "Das Pfand-Netzwerk",
+          "place": "Hafenring im Regen",
+          "story": "Restaurants, Veranstaltungen und kleine Geschäfte liefern dir jetzt große Mengen. Du organisierst Abholzeiten, Sortierung und Transport. Die Konkurrenz wird härter, aber deine Routen bringen regelmäßige Einnahmen.",
+          "goal": "Schlage das eingespielte Dreier-Team und halte dein wachsendes Netzwerk zusammen.",
+          "tip": "Baue Tempo und Kontrolle gemeinsam aus. Gute Planung ist genauso wichtig wie Leistung.",
+          "reward": 3000
+        },
+        "5": {
+          "title": "Vom Pfandsammler zum Unternehmer",
+          "place": "Neonviertel – Stadtring",
+          "story": "Du gewinnst das Finale. Aus einer einzigen Flasche ist ein Unternehmen geworden: Sammelrouten, Lager, Partner und ein Team. Du bist wohlhabend geworden, weil du lange gearbeitet, klug investiert und andere beteiligt hast. Jetzt kannst du entscheiden, wie groß du noch werden willst.",
+          "goal": "Gewinne das Finale und bringe dein Pfand-Unternehmen auf die nächste Stufe.",
+          "tip": "Für das Finale brauchst du einen ausgewogenen Aufbau aus Motor, Reifen und Akku.",
+          "reward": 6000
+        }
+      }
+    }
+  ]
+}
