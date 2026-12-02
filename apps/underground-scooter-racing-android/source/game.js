@@ -5,15 +5,19 @@ const $=id=>document.getElementById(id);
 const SAVE_KEY='usr-social-run-save-v2';
 const LEGACY_SAVE_KEY='usr-social-run-save-v1';
 const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+function migrateSave(old){
+ const migrated={...DEFAULT_SAVE,...old};
+ migrated.gameCoins=Math.max(0,Math.floor(Number(old.gameCoins??old.pfandCents??((Number(old.points)||0)*5))||0));
+ migrated.best=Math.max(0,Math.floor(Number(old.best)||0));
+ migrated.equipped={...DEFAULT_SAVE.equipped,...(migrated.equipped||{})};
+ migrated.owned=Array.isArray(migrated.owned)?migrated.owned:[];
+ delete migrated.pfandCents;delete migrated.points;
+ return migrated;
+}
 let save;
 try{
  const old=JSON.parse(localStorage.getItem(SAVE_KEY)||localStorage.getItem(LEGACY_SAVE_KEY)||'{}');
- save={...DEFAULT_SAVE,...old};
- save.gameCoins=Math.max(0,Math.floor(Number(old.gameCoins??old.pfandCents??((Number(old.points)||0)*5))||0));
- save.best=Math.max(0,Math.floor(Number(old.best)||0));
- save.equipped={...DEFAULT_SAVE.equipped,...(save.equipped||{})};
- save.owned=Array.isArray(save.owned)?save.owned:[];
- delete save.gameCoins;delete save.points;
+ save=migrateSave(old);
 }catch{save={...DEFAULT_SAVE,owned:[],equipped:{...DEFAULT_SAVE.equipped}}}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch{}}
 const catalog=[
