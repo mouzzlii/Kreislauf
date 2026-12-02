@@ -202,9 +202,9 @@ assert.match(html,/Rennen:.*Mobil wischen/,'race events must retain swipe-only m
 assert.match(html,/Am Handy halten und ziehen/,'open world must advertise touch drag driving');
 assert.doesNotMatch(html,/data-action=|touchControls|class="ctrl"/,'no on-screen mobile movement pads may remain');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
-assert.ok(html.includes('boot.js?v=20261203d'),'HTML must load the refreshed boot script');
-assert.ok(boot.includes("import('./game.js?v=20261203d')"),'modern browser boot must load the versioned ESM game source');
-assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203d"),'Android must use the single bundled compatibility script');
+assert.ok(html.includes('boot.js?v=20261203e'),'HTML must load the refreshed boot script');
+assert.ok(boot.includes("import('./game.js?v=20261203e')"),'modern browser boot must load the versioned ESM game source');
+assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203e"),'Android must use the single bundled compatibility script');
 assert.ok(mobileBoot.includes('window.__USR_SHOW_START_ERROR__'),'Android startup must expose actionable error details');
 assert.ok(mobileBoot.includes("addEventListener('error'"),'Android startup must catch runtime JavaScript errors');
 assert.ok(mobileBoot.includes("addEventListener('unhandledrejection'"),'Android startup must catch rejected startup promises');
