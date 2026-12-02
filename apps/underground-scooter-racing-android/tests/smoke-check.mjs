@@ -58,6 +58,7 @@ assert.match(game,/fromOpenWorld=gameMode==='openworld'\|\|fromOpenWorld/,'repla
 assert.match(game,/returnWorldPosition=\{x:player\.position\.x,z:player\.position\.z,heading:openWorldHeading\}/,'hotspot races must remember the exact city return location');
 assert.match(game,/camera\.position\.set\(0,4\.35,innerWidth<innerHeight\?10\.7:9\.6\)/,'starting a race must reset the runner camera');
 assert.match(game,/resume\?\.x\?\?spawn\.x/,'returning from a hotspot must resume the same city coordinates');
+assert.ok(game.indexOf('const resume=fromOpenWorld?returnWorldPosition:null;')<game.indexOf("gameMode='openworld'"),'city return coordinates must be captured before the game mode is reset');
 assert.match(game,/function renderWorldMap\(\)/,'open world minimap is missing');
 assert.match(game,/hotspotStartBtn/,'race hotspot action is missing');
 assert.match(game,/cityWorld\.colliders/,'city driving must avoid building collisions');
