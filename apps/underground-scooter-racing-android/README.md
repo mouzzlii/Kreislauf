@@ -52,3 +52,10 @@ The APK is at `android/app/build/outputs/apk/debug/app-debug.apk`.
 ## Release policy
 
 See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test release. Do not treat this debug APK as a Google Play production release.
+
+
+## Neue Fahrmanöver und Boosts (0.7.3)
+
+- Zwei schnelle Aufwärts-Wischgesten nacheinander: Backflip.
+- Zwei schnelle Abwärts-Wischgesten nacheinander: Scooter-Drehung.
+- Seltene volle Energy-Dosen: sechs Sekunden Durchbruch-Boost; Straßenhindernisse zerbrechen sichtbar in fliegende Fragmente mit Stoßwellen-Effekt. Auch in Neonstadt sind spezielle Energy-Dosen platziert.
