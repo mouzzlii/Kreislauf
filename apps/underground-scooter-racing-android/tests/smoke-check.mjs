@@ -55,4 +55,15 @@ assert.match(game,/getHandlingBonus/);
 assert.match(html,/ausschließlich wischen/);
 assert.doesNotMatch(html,/data-action=|touchControls|class="ctrl"/,'no on-screen mobile movement pads may remain');
 assert.doesNotMatch(html,/€0,00|25 Cent/,'virtual balance must not be presented as euros');
-console.log('PASS: story campaign, 5 chapters, AI rivals, chapter rewards/unlocks, local-save migration, upgrade strategy and swipe-only mobile controls.');
+
+const appIcon=await readFile(resolve(root,'assets/app-icon.jpg'));
+assert.equal(appIcon[0],0xff,'app icon must be a JPEG');
+assert.equal(appIcon[1],0xd8,'app icon JPEG header must be complete');
+assert.equal(appIcon.at(-2),0xff,'app icon must have a complete JPEG end marker');
+assert.equal(appIcon.at(-1),0xd9,'app icon must have a complete JPEG end marker');
+assert.match(html,/src="\\/app-icon\\.jpg"/,'start screen must display the app logo');
+assert.match(html,/border-radius:50%/,'start-screen logo must render circularly');
+const iconInstaller=await readFile(resolve(root,'apply-app-icon.mjs'),'utf8');
+assert.match(iconInstaller,/ic_launcher_round\\.jpg/,'Android round launcher icon must be generated');
+assert.match(iconInstaller,/assets\\/app-icon\\.jpg/,'Android launcher must use the shared logo file');
+console.log('PASS: story campaign, 5 chapters, AI rivals, chapter rewards/unlocks, local-save migration, upgrade strategy, swipe-only mobile controls and verified round app icon.');
