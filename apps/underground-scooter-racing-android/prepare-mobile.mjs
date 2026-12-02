@@ -9,6 +9,7 @@ await mkdir(web,{recursive:true});
 for (const name of ['index.html','boot.js','game.js']) {
   await copyFile(resolve(source,name),resolve(web,name));
 }
+await copyFile(resolve(here,'assets/app-icon.jpg'),resolve(web,'app-icon.jpg'));
 const gamePath=resolve(web,'game.js');
 const game=await readFile(gamePath,'utf8');
 const cdn="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";

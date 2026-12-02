@@ -53,6 +53,10 @@ jobs:
         working-directory: apps/underground-scooter-racing-android
         run: npx cap add android
 
+      - name: Apply custom launcher icon
+        working-directory: apps/underground-scooter-racing-android
+        run: node apply-app-icon.mjs
+
       - name: Sync Capacitor assets
         working-directory: apps/underground-scooter-racing-android
         run: npx cap sync android
