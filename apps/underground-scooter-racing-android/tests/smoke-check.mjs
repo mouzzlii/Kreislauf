@@ -40,7 +40,7 @@ const cosmeticParts=[...new Set([...cosmeticFunction.matchAll(/playerParts\.([A-
 for(const part of cosmeticParts){
  assert.match(
   cosmeticSetup,
-  new RegExp('playerParts\\.'+part+'\\s*='),
+  new RegExp('playerParts\.'+part+'\s*='),
   'playerParts.'+part+' must be constructed before applyCosmetics() runs'
  );
 }
@@ -104,24 +104,24 @@ assert.ok(world.districts.length>=4,'open world must include several city distri
 assert.ok(world.pickups.length>=10,'open world must include collectible deposit containers');
 assert.match(game,/function startOpenWorld\(\)/,'open world must be playable from the main menu');
 assert.match(game,/function updateOpenWorld\(dt\)/,'open world movement update is missing');
-assert.match(game,/function stepOpenWorldSpeed\\(/,'signed forward/reverse speed controller is missing');
-assert.match(game,/openWorldTouch\\.reverse=dy>20\\?1:0/,'touch gesture must request reverse after braking');
+assert.match(game,/function stepOpenWorldSpeed\(/,'signed forward/reverse speed controller is missing');
+assert.match(game,/openWorldTouch\.reverse=dy>20\?1:0/,'touch gesture must request reverse after braking');
 assert.match(game,/const travelDirection=openWorldSpeed<-.15/,'steering must reverse direction when backing up');
-assert.match(game,/function resolveOpenWorldMotion\\(/,'collision sliding helper is missing');
-const movementSource=game.match(/function resolveOpenWorldMotion\\([\\s\\S]*?\\n\\}/)?.[0];
+assert.match(game,/function resolveOpenWorldMotion\(/,'collision sliding helper is missing');
+const movementSource=game.match(/function resolveOpenWorldMotion\([\s\S]*?\n\}/)?.[0];
 assert.ok(movementSource,'collision helper source must be extractable for tests');
 const resolveOpenWorldMotion=new Function(movementSource+'; return resolveOpenWorldMotion;')();
 const wallSlide=resolveOpenWorldMotion(3,0,-.8,1.2,[{x:0,z:0,halfWidth:2,halfDepth:2}],20);
 assert.ok(wallSlide.x>2.3&&wallSlide.z>1.0,'scooter must slide along a building wall instead of sticking');
-const speedSource=game.match(/function stepOpenWorldSpeed\\([\\s\\S]*?\\n\\}/)?.[0];
+const speedSource=game.match(/function stepOpenWorldSpeed\([\s\S]*?\n\}/)?.[0];
 assert.ok(speedSource,'reverse speed controller must be extractable for tests');
 const stepOpenWorldSpeed=new Function(speedSource+'; return stepOpenWorldSpeed;')();
 assert.equal(stepOpenWorldSpeed(4,0,true,.2,24,12.5),0,'reverse input must first brake a moving scooter');
 assert.ok(stepOpenWorldSpeed(0,0,true,.5,24,12.5)<0,'reverse input must move the scooter backward from rest');
 assert.equal(stepOpenWorldSpeed(-3,1,false,.5,24,12.5),0,'forward input must first cancel reverse speed');
 assert.ok(stepOpenWorldSpeed(0,1,false,.5,24,12.5)>0,'forward input must accelerate after reversing');
-assert.match(game,/playerParts\\.jacket\\.color\\.setHex\\(j\\?j\\.color:0xff6a24\\)/,'default rider jacket must be high contrast');
-assert.match(game,/playerParts\\.helmet\\.color\\.setHex\\(h\\?h\\.color:0x22dfff\\)/,'default rider helmet must be high contrast');
+assert.match(game,/playerParts\.jacket\.color\.setHex\(j\?j\.color:0xff6a24\)/,'default rider jacket must be high contrast');
+assert.match(game,/playerParts\.helmet\.color\.setHex\(h\?h\.color:0x22dfff\)/,'default rider helmet must be high contrast');
 assert.match(game,/deckHighlightMat/,'scooter deck must have bright visual highlights');
 assert.match(game,/stepOpenWorldSpeed\(openWorldSpeed,throttle,reverseInput,dt/,'motor upgrades and boost must affect forward speed');
 assert.match(game,/fromOpenWorld=gameMode==='openworld'\|\|fromOpenWorld/,'replayed hotspot races must retain their city return state');
