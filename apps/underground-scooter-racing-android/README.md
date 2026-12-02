@@ -1,6 +1,6 @@
 # UNDERGROUND SCOOTER RACING – Android
 
-**Android test build: 0.7.7** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades).
+**Android test build: 0.7.8** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades).
 
 This folder builds a native Android APK around the existing 3D endless-runner game.
 
@@ -19,6 +19,12 @@ This folder builds a native Android APK around the existing 3D endless-runner ga
 - In open world, PC controls use WASD/arrows; on mobile, hold and drag to steer and accelerate. In race events, mobile controls remain swipe-only. No movement pads are shown.
 - Rider and scooter appearance can be upgraded with helmets, protective clothing, body kits and lighting. Some cosmetic upgrades unlock only after story progress.
 - Real-money purchases and promotions are not implemented or enabled.
+
+## Test-install isolation (0.7.8)
+
+- This diagnostic APK uses the separate Android application ID `at.doubleyou.undergroundscooterracing.test078`.
+- It installs alongside the existing app instead of replacing it. The existing installation and its local save remain untouched.
+- The isolated test app starts with its own local save; it does not automatically import progress from the existing app.
 
 ## Open source and story contributions
 
@@ -53,22 +59,19 @@ The APK is at `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test release. Do not treat this debug APK as a Google Play production release.
 
-
 ## Neue Fahrmanöver und Boosts (0.7.3)
 
 - Zwei schnelle Aufwärts-Wischgesten nacheinander: Backflip.
 - Zwei schnelle Abwärts-Wischgesten nacheinander: Scooter-Drehung.
 - Seltene volle Energy-Dosen: sechs Sekunden Durchbruch-Boost; Straßenhindernisse zerbrechen sichtbar in fliegende Fragmente mit Stoßwellen-Effekt. Auch in Neonstadt sind spezielle Energy-Dosen platziert.
 
-
 ## Android startup hardening (0.7.4)
 
 - The Android package now loads one local classic JavaScript bundle instead of resolving a chain of ES modules at runtime.
-- The bundler moves asynchronous data loading into an explicit startup function and targets Chrome 58 syntax to avoid newer WebView parser failures.
+- The bundler moves asynchronous data loading into an explicit startup function and targets Chrome 58 syntax to avoid newer Android WebView parser failures.
 - CI checks the generated bundle with Node's JavaScript parser and validates that it contains no imports, exports or CDN dependency.
 - Startup/load errors are surfaced on screen with the underlying message instead of a generic failure notice.
 - This is a build- and syntax-verified compatibility improvement; a successful CI build still does not replace a real-device launch test.
-
 
 ## Syntax error fix and build lifecycle (0.7.5)
 
@@ -76,17 +79,20 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 - Mobile bundling now runs only through the explicit `npm run build:mobile` command, not during `npm install`.
 - The Android CI runs source checks, builds the single-file Chrome 58-compatible bundle, parses that exact bundle with `node --check`, and only then builds the APK.
 
-
 ## Scooter cosmetic initialization and source parsing (0.7.6)
 
 - Added the missing neon, chrome and rally frame-kit meshes plus the scooter underglow light before the first cosmetic application. Selecting any of the three scooter body kits no longer dereferences missing scene objects.
 - Source checks now run the JavaScript parser on the browser game module, city module and both startup scripts. This catches browser-side syntax errors independently of the Android bundle check.
 - The standalone browser preview and Android build use fresh startup cache keys.
 
-
 ## Android runtime diagnostics (0.7.7)
 
-- The game is marked ready only after the first successful WebGL render, not before renderer initialization.
+- The game is marked ready only after the first successful WebGL render, not before.
 - Android now captures global JavaScript errors, rejected promises, failed local resource loads and a first-frame startup timeout.
 - The diagnostic panel includes the failing startup phase and stack details, so a device-only failure can be traced without clearing local save data.
 - This is diagnostic hardening; the build still requires a real-device launch confirmation.
+
+## Safe side-by-side diagnostic build (0.7.8)
+
+- The test package ID is isolated from the existing installation to avoid debug-signature update conflicts and protect the existing local save.
+- The new test app has separate local progress. Do not uninstall the existing app when installing this diagnostic build.
