@@ -2,8 +2,10 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const $=id=>document.getElementById(id);
-const SAVE_KEY='usr-social-run-save-v2';
-const LEGACY_SAVE_KEY='usr-social-run-save-v1';
+const SAVE_KEY='usr-social-run-save-v3';
+const LEGACY_SAVE_KEY='usr-social-run-save-v2';
+const OLDER_SAVE_KEY='usr-social-run-save-v1';
+// All balances, chapter rewards and shop prices are integer euro cents; each legacy SP unit maps 1:1 to one cent.
 const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[]},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 function migrateSave(old){
  const migrated={...DEFAULT_SAVE,...old};
@@ -19,7 +21,7 @@ function migrateSave(old){
 }
 let save;
 try{
- const old=JSON.parse(localStorage.getItem(SAVE_KEY)||localStorage.getItem(LEGACY_SAVE_KEY)||'{}');
+ const old=JSON.parse(localStorage.getItem(SAVE_KEY)||localStorage.getItem(LEGACY_SAVE_KEY)||localStorage.getItem(OLDER_SAVE_KEY)||'{}');
  save=migrateSave(old);
 }catch{save={...DEFAULT_SAVE,owned:[],equipped:{...DEFAULT_SAVE.equipped}}}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch{}}
@@ -40,22 +42,22 @@ function applyChapterWin(save,chapter){
 let gameMode='free',activeChapter=null,selectedChapterId=1,botRacers=[];
 
 const catalog=[
- {id:'helmet_neon',slot:'helmet',name:'Neon-Helm',icon:'🪖',price:250,desc:'Leuchtender Cyan-Helm',color:0x20dcff},
- {id:'jacket_orange',slot:'jacket',name:'Überwurf-Hoodie',icon:'🧥',price:350,desc:'Orangefarbener Street-Hoodie',color:0xff7b28},
- {id:'deck_pink',slot:'deck',name:'Pink Lightning Deck',icon:'🛴',price:450,desc:'Neon-pinkes Scooter-Deck',color:0xff42bd},
- {id:'helmet_gold',slot:'helmet',name:'Gold-Edition',icon:'🏆',price:500,desc:'Goldener Premium-Helm',color:0xffc64a},
- {id:'jacket_violet',slot:'jacket',name:'Violet Rider',icon:'💜',price:450,desc:'Violette Street-Jacke',color:0x9b69ff},
- {id:'deck_ice',slot:'deck',name:'Ice Racer Deck',icon:'💠',price:550,desc:'Eisblaues Scooter-Deck',color:0x8beeff},
- {id:'scooter_neon',slot:'scooter',name:'Neon-Schlitten',icon:'🛴',price:800,desc:'Neuer auffälliger Scooter-Rahmen',color:0x2ce6df,speedBonus:0.8},
- {id:'scooter_chrome',slot:'scooter',name:'Chrom-Rakete',icon:'⚡',price:1300,desc:'Leichter Rahmen mit Rennoptik',color:0xd9e6f4,speedBonus:2.0},
- {id:'motor_stage1',slot:'motor',name:'Tuningmotor Stage 1',icon:'⚙️',price:900,desc:'Mehr Durchzug und +2 km/h Spitze',color:0xff9a32,speedBonus:2.0},
- {id:'motor_stage2',slot:'motor',name:'Tuningmotor Stage 2',icon:'🔥',price:1600,desc:'Starker Motor und +3,5 km/h Spitze',color:0xff4a59,speedBonus:3.5},
- {id:'battery_boost',slot:'battery',name:'Power-Akku',icon:'🔋',price:800,desc:'Mehr Leistung, +1,8 km/h Spitze und ein Zusatzleben',color:0x4eff9b,speedBonus:1.8,extraLives:1},
- {id:'wheels_race',slot:'wheels',name:'Rennrollen',icon:'🛞',price:550,desc:'Leichte Rollen, +1,2 km/h und schnellere Spurwechsel',color:0x52dfff,speedBonus:1.2,handlingBonus:0.045},
- {id:'pants_patch',slot:'pants',name:'Flicken-Jogger',icon:'👖',price:250,desc:'Abgetragene Hose mit bunten Flicken',color:0x6a7280},
- {id:'pants_red',slot:'pants',name:'Rote Trainingshose',icon:'👖',price:350,desc:'Knallige Trainingshose',color:0xb83f50},
- {id:'helmet_beanie',slot:'helmet',name:'Schlabber-Beanie',icon:'🧢',price:150,desc:'Schiefe, dunkle Wollmütze',color:0x514139},
- {id:'helmet_bucket',slot:'helmet',name:'Eimer-Helm',icon:'🪣',price:300,desc:'Improvisierter Blech-Look',color:0x8b9b9b}
+ {id:'helmet_neon',slot:'helmet',name:'Neon-Helm',icon:'🪖',price:1000,desc:'Leuchtender Cyan-Helm',color:0x20dcff},
+ {id:'jacket_orange',slot:'jacket',name:'Überwurf-Hoodie',icon:'🧥',price:1400,desc:'Orangefarbener Street-Hoodie',color:0xff7b28},
+ {id:'deck_pink',slot:'deck',name:'Pink Lightning Deck',icon:'🛴',price:1800,desc:'Neon-pinkes Scooter-Deck',color:0xff42bd},
+ {id:'helmet_gold',slot:'helmet',name:'Gold-Edition',icon:'🏆',price:2000,desc:'Goldener Premium-Helm',color:0xffc64a},
+ {id:'jacket_violet',slot:'jacket',name:'Violet Rider',icon:'💜',price:1800,desc:'Violette Street-Jacke',color:0x9b69ff},
+ {id:'deck_ice',slot:'deck',name:'Ice Racer Deck',icon:'💠',price:2200,desc:'Eisblaues Scooter-Deck',color:0x8beeff},
+ {id:'scooter_neon',slot:'scooter',name:'Neon-Schlitten',icon:'🛴',price:3200,desc:'Neuer auffälliger Scooter-Rahmen',color:0x2ce6df,speedBonus:0.8},
+ {id:'scooter_chrome',slot:'scooter',name:'Chrom-Rakete',icon:'⚡',price:5200,desc:'Leichter Rahmen mit Rennoptik',color:0xd9e6f4,speedBonus:2.0},
+ {id:'motor_stage1',slot:'motor',name:'Tuningmotor Stage 1',icon:'⚙️',price:3600,desc:'Mehr Durchzug und +2 km/h Spitze',color:0xff9a32,speedBonus:2.0},
+ {id:'motor_stage2',slot:'motor',name:'Tuningmotor Stage 2',icon:'🔥',price:6400,desc:'Starker Motor und +3,5 km/h Spitze',color:0xff4a59,speedBonus:3.5},
+ {id:'battery_boost',slot:'battery',name:'Power-Akku',icon:'🔋',price:3200,desc:'Mehr Leistung, +1,8 km/h Spitze und ein Zusatzleben',color:0x4eff9b,speedBonus:1.8,extraLives:1},
+ {id:'wheels_race',slot:'wheels',name:'Rennrollen',icon:'🛞',price:2200,desc:'Leichte Rollen, +1,2 km/h und schnellere Spurwechsel',color:0x52dfff,speedBonus:1.2,handlingBonus:0.045},
+ {id:'pants_patch',slot:'pants',name:'Flicken-Jogger',icon:'👖',price:1000,desc:'Abgetragene Hose mit bunten Flicken',color:0x6a7280},
+ {id:'pants_red',slot:'pants',name:'Rote Trainingshose',icon:'👖',price:1400,desc:'Knallige Trainingshose',color:0xb83f50},
+ {id:'helmet_beanie',slot:'helmet',name:'Schlabber-Beanie',icon:'🧢',price:600,desc:'Schiefe, dunkle Wollmütze',color:0x514139},
+ {id:'helmet_bucket',slot:'helmet',name:'Eimer-Helm',icon:'🪣',price:1200,desc:'Improvisierter Blech-Look',color:0x8b9b9b}
 ];
 
 const scene=new THREE.Scene();
@@ -566,7 +568,7 @@ const clock=new THREE.Clock();
 function showToast(message){
  $('toast').textContent=message;$('toast').style.display='block';toastTimer=1.15;
 }
-function formatGameCoins(coins){return Math.max(0,Math.floor(Number(coins)||0)).toLocaleString('de-AT')+' SP'}
+function formatGameCoins(cents){return new Intl.NumberFormat('de-AT',{style:'currency',currency:'EUR'}).format(Math.max(0,Math.floor(Number(cents)||0))/100)}
 function updateHUD(){
  $('speed').textContent=Math.round(speed*3.6)+'';
  $('distance').textContent=Math.floor(scoreDistance)+' m';
@@ -605,7 +607,7 @@ function finishRun(reason='failed'){
   won=reason==='race-end'&&rank===1;
   if(won){
    const reward=applyChapterWin(save,activeChapter);runEarnedCoins+=reward;
-   resultText='Kapitel '+activeChapter.id+' geschafft! '+activeChapter.story+' Dein Sieg bringt '+reward+' SP Preisgeld.';
+   resultText='Kapitel '+activeChapter.id+' geschafft! '+activeChapter.story+' Dein Sieg bringt '+formatGameCoins(reward)+' Preisgeld.';
   }else if(reason==='race-end')resultText='Platz '+rank+'. Die Rivalen waren diesmal schneller. Rüste deinen Scooter gezielt auf und versuche es erneut.';
   else resultText='Das Rennen ist noch nicht gewonnen. Du kannst dein Setup im Sozialmarkt verbessern und erneut antreten.';
   $('resultHeading').textContent=won?'KAPITEL GESCHAFFT':reason==='race-end'?'KNAPP VERPASST':'RENNEN BEENDET';
@@ -667,7 +669,7 @@ function renderStory(){
  }
  const chapter=chapters.find(c=>c.id===selectedChapterId)||chapters[0];
  $('chapterStory').textContent=chapter.story;$('chapterGoal').textContent=chapter.goal;
- $('chapterStats').textContent=chapter.distance+' m · '+chapter.bots.length+' Rivalen · '+chapter.reward+' SP Siegesprämie';
+ $('chapterStats').textContent=chapter.distance+' m · '+chapter.bots.length+' Rivalen · '+formatGameCoins(chapter.reward)+' Siegesprämie';
  $('chapterTip').textContent='Taktik: '+chapter.tip;
  $('chapterStartBtn').disabled=chapter.id>unlocked;
  $('chapterStartBtn').textContent=chapter.id>unlocked?'NOCH GESPERRT':'RENNEN IN KAPITEL '+chapter.id+' STARTEN';
@@ -678,7 +680,7 @@ function openStory(){selectedChapterId=Math.min(save.story.unlockedChapter,5);$(
 function renderMarket(){
  $('marketPoints').textContent=formatGameCoins(save.gameCoins);
  const upgrade=getSpeedUpgrade();
- $('marketFoot').textContent='Aktuelles Tuning: +'+upgrade.toFixed(1)+' km/h Höchsttempo. Flasche oder Dose bringen 25 SP. Das Guthaben ist rein virtuell. Spielstand und Käufe werden ausschließlich lokal auf diesem Gerät gespeichert. Keine Konten und keine Cloud-Synchronisierung. Echtgeldkäufe sind in der kostenlosen Testphase deaktiviert; die spätere Echtgeldfunktion mit wöchentlichen 50%-Aktionen bleibt bis nach einer längeren kostenlosen Release-Phase gesperrt.';
+ $('marketFoot').textContent='Aktuelles Tuning: +'+upgrade.toFixed(1)+' km/h Höchsttempo. Flasche oder Dose bringen 0,25 € Spielgeld. Alle €-Beträge sind nur fiktive Spielwerte ohne realen Geldwert und können nicht ausgezahlt werden. Spielstand und Käufe werden ausschließlich lokal auf diesem Gerät gespeichert. Keine Konten, keine Cloud-Synchronisierung und keine Echtgeldkäufe in dieser Testversion.';
  $('shopItems').innerHTML='';
  const slotNames={helmet:'Kopfbedeckung',jacket:'Oberteil',pants:'Hose',deck:'Scooter-Deck',scooter:'Scooter',motor:'Motor',battery:'Akku',wheels:'Rennrollen'};
  for(const item of catalog){
@@ -767,7 +769,7 @@ function handleObjects(dt){
    if(o.userData.kind==='pickup'){
     o.userData.collected=true;
     addGameCoins(25);
-    showToast(o.userData.type==='sandwich'?'🥪 BONUS +25 SP':'♻ +25 SPIELGELD');
+    showToast(o.userData.type==='sandwich'?'🥪 BONUS +0,25 €':'♻ +0,25 € SPIELGELD');
     scene.remove(o);objects.splice(i,1);continue;
    }else{
     o.userData.passed=true;
