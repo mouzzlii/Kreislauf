@@ -75,6 +75,22 @@ button{font:inherit;cursor:pointer}
 @media(min-width:700px){.card{padding:30px}.shopgrid{grid-template-columns:1fr 1fr}.shopitem{min-height:110px}}
 @media(max-width:430px){.statbox{gap:6px;padding:6px 7px}.statbox b{font-size:14px}.statbox span{font-size:8px}.brandbox{padding:7px 8px}.brand{font-size:11px}.brand small{font-size:8px}.bottomHud{left:7px;right:7px}.boostbox{left:8px;top:calc(76px + env(safe-area-inset-top));min-width:92px;padding:6px;font-size:9px}.ctrl{border-radius:18px}}
 @media(max-height:700px) and (orientation:portrait){.bottomHud{bottom:calc(8px + env(safe-area-inset-bottom))}.boostbox{bottom:auto}.ctrl{height:62px}}
+
+.pathChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.pathCard{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;padding:14px;border:1px solid #456780;border-radius:15px;background:linear-gradient(145deg,#10253b,#091525);color:#eaf8ff;min-height:145px}
+.pathCard strong{font-size:14px;color:#fff}.pathCard small{font-size:11px;line-height:1.45;color:#bfd0de}.pathCard span{font-size:9px;font-weight:950;letter-spacing:1px;color:#86f5ff;margin-top:auto}
+.pathCard.selected{border-color:#65f0b0;box-shadow:0 0 0 2px #65f0b044}.pathCard:disabled{opacity:.68}
+.storyTools{display:flex;justify-content:center;margin-top:12px}
+#storyEditorCard{text-align:left}
+.editorGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.editorField{display:flex;flex-direction:column;gap:5px;min-width:0}
+.editorField.full{grid-column:1/-1}
+.editorField label{font-size:11px;font-weight:900;color:#a8eaff}
+.editorField input,.editorField textarea,.editorField select{width:100%;min-width:0;border:1px solid #456780;border-radius:10px;background:#061426;color:#edfaff;padding:10px;font:inherit;font-size:13px}
+.editorField textarea{resize:vertical;min-height:82px;line-height:1.45}
+.editorActions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.editorNote{font-size:11px;line-height:1.5;color:#a6bdcf}
+@media(max-width:520px){.pathChoices{grid-template-columns:1fr}.pathCard{min-height:unset}.editorGrid{grid-template-columns:1fr}.editorField.full{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -117,13 +133,46 @@ button{font:inherit;cursor:pointer}
 
 <section id="story" class="overlay">
  <div class="card" id="storyCard">
-  <div class="eyebrow">MIKAS WEG DURCH DIE NACHT</div>
-  <h2>Deine Geschichte · 5 Kapitel</h2>
-  <p class="lead">Aus einem alten Scooter wird Schritt für Schritt eine Rennmaschine. Jeder Sieg öffnet das nächste Kapitel. Besiege die Bots, sammle Pfand und investiere dein Spielgeld klug.</p>
+  <div class="eyebrow">DEIN SPIEL · DEINE ENTSCHEIDUNGEN</div>
+  <h2 id="storyTitleText">Deine Geschichte · 5 Kapitel</h2>
+  <p class="lead" id="storyIntroText">Du bestimmst deinen eigenen Lebensweg.</p>
+  <p class="editorNote">Wähle deinen Weg: einfach und genügsam leben oder mit Pfandflaschen ein eigenes Unternehmen aufbauen. Deine Entscheidung prägt die Kapitel.</p>
+  <div id="pathChoices" class="pathChoices"></div>
   <div id="storyProgress">Freigeschaltet: 1 / 5 Kapitel</div>
   <div id="chapterList" class="chapterList"></div>
   <div class="storyDetail"><h3 id="chapterStats">360 m · 1 Rivale · 4,00 € Siegesprämie</h3><p id="chapterStory"></p><p id="chapterGoal"></p><p id="chapterTip" class="tip"></p></div>
+  <div class="storyTools"><button id="storyEditOpenBtn" class="secondary">GESCHICHTE SELBST ÄNDERN</button></div>
   <div class="rowbuttons"><button id="chapterStartBtn" class="primary">RENNEN STARTEN</button><button id="storyMarketBtn" class="secondary">SOZIALMARKT</button><button id="storyBackBtn" class="secondary">ZURÜCK</button></div>
+ </div>
+</section>
+
+<section id="storyEditor" class="overlay">
+ <div class="card" id="storyEditorCard">
+  <div class="eyebrow">OPEN STORY STUDIO · DEINE WELT</div>
+  <h2>Geschichte bearbeiten</h2>
+  <p class="editorNote">Ändere Figuren, Orte, Kapiteltexte, Ziele, Tipps und Preisgelder. Deine Änderungen werden nur auf diesem Gerät gespeichert. Mit Export und Import kannst du Geschichten teilen.</p>
+  <div class="editorGrid">
+   <div class="editorField"><label for="storyPathSelect">Lebensweg</label><select id="storyPathSelect"></select></div>
+   <div class="editorField"><label for="storyChapterSelect">Kapitel</label><select id="storyChapterSelect"></select></div>
+   <div class="editorField full"><label for="storyPathTitle">Name des Lebenswegs</label><input id="storyPathTitle" maxlength="80"></div>
+   <div class="editorField full"><label for="storyPathDescription">Beschreibung des Lebenswegs</label><textarea id="storyPathDescription" rows="2"></textarea></div>
+   <div class="editorField"><label for="storyChapterTitle">Kapitelüberschrift</label><input id="storyChapterTitle" maxlength="100"></div>
+   <div class="editorField"><label for="storyChapterPlace">Ort</label><input id="storyChapterPlace" maxlength="100"></div>
+   <div class="editorField"><label for="storyChapterReward">Preisgeld in €</label><input id="storyChapterReward" type="number" min="0" max="10000" step="0.01"></div>
+   <div class="editorField full"><label for="storyChapterText">Deine Geschichte</label><textarea id="storyChapterText" rows="5"></textarea></div>
+   <div class="editorField full"><label for="storyChapterGoal">Kapitelziel</label><textarea id="storyChapterGoal" rows="2"></textarea></div>
+   <div class="editorField full"><label for="storyChapterTip">Taktik / Tipp</label><textarea id="storyChapterTip" rows="2"></textarea></div>
+  </div>
+  <div class="editorActions">
+   <button id="storySaveChapter" class="primary">KAPITEL SPEICHERN</button>
+   <button id="storyAddPath" class="secondary">NEUEN LEBENSWEG KOPIEREN</button>
+   <button id="storyExport" class="secondary">GESCHICHTE EXPORTIEREN</button>
+   <button id="storyImport" class="secondary">GESCHICHTE IMPORTIEREN</button>
+   <input id="storyImportFile" type="file" accept=".json,application/json" style="display:none">
+   <button id="storyResetDefault" class="secondary">STANDARD WIEDERHERSTELLEN</button>
+   <button id="storyEditorClose" class="secondary">ZUR GESCHICHTE</button>
+  </div>
+  <p class="editorNote">Für größere Änderungen kannst du die Datei <code>source/story.json</code> im offenen GitHub-Quellcode bearbeiten. Die Spielmechanik liegt getrennt davon in <code>source/game.js</code>.</p>
  </div>
 </section>
 
@@ -148,6 +197,6 @@ button{font:inherit;cursor:pointer}
  </div>
 </section>
 
-<script src="/boot.js?v=20261202l"></script>
+<script src="/boot.js?v=20261202m"></script>
 </body>
 </html>
