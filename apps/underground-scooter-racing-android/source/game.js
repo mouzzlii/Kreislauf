@@ -6,7 +6,8 @@ const SAVE_KEY='usr-social-run-save-v3';
 const LEGACY_SAVE_KEY='usr-social-run-save-v2';
 const OLDER_SAVE_KEY='usr-social-run-save-v1';
 // All balances, chapter rewards and shop prices are integer euro cents; each legacy SP unit maps 1:1 to one cent.
-const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[]},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const STORY_CONFIG_KEY='usr-social-run-story-config-v1';
+const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 function migrateSave(old){
  const migrated={...DEFAULT_SAVE,...old};
  migrated.gameCoins=Math.max(0,Math.floor(Number(old.gameCoins??old.pfandCents??((Number(old.points)||0)*5))||0));
@@ -16,6 +17,7 @@ function migrateSave(old){
  migrated.story={...DEFAULT_SAVE.story,...(migrated.story||{})};
  migrated.story.unlockedChapter=Math.max(1,Math.min(5,Math.floor(Number(migrated.story.unlockedChapter)||1)));
  migrated.story.wonChapters=Array.isArray(migrated.story.wonChapters)?[...new Set(migrated.story.wonChapters.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=5))]:[];
+ migrated.story.path=typeof migrated.story.path==='string'?migrated.story.path:(migrated.story.unlockedChapter>1?'simple':null);
  delete migrated.pfandCents;delete migrated.points;
  return migrated;
 }
@@ -25,6 +27,52 @@ try{
  save=migrateSave(old);
 }catch{save={...DEFAULT_SAVE,owned:[],equipped:{...DEFAULT_SAVE.equipped}}}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch{}}
+
+function validateStoryData(value){
+ if(!value||value.schemaVersion!==1||!Array.isArray(value.paths)||value.paths.length<2||value.paths.length>6)throw new Error('Die Geschichte braucht 2 bis 6 Lebenswege.');
+ const ids=new Set();
+ for(const path of value.paths){
+  if(!path||typeof path.id!=='string'||!/^[a-z0-9_-]{2,40}$/i.test(path.id)||ids.has(path.id))throw new Error('Lebenswege benötigen eindeutige IDs.');
+  ids.add(path.id);
+  if(typeof path.title!=='string'||!path.title.trim()||typeof path.description!=='string')throw new Error('Jeder Lebensweg braucht Titel und Beschreibung.');
+  if(!path.chapters||typeof path.chapters!=='object')throw new Error('Kapitel fehlen in einem Lebensweg.');
+  for(let id=1;id<=5;id++){
+   const chapter=path.chapters[String(id)];
+   if(!chapter||['title','place','story','goal','tip'].some(key=>typeof chapter[key]!=='string'))throw new Error('Lebensweg '+path.title+': Kapitel '+id+' ist unvollständig.');
+   if(!Number.isInteger(chapter.reward)||chapter.reward<0||chapter.reward>1000000)throw new Error('Kapitel '+id+': Preisgeld muss in Cent zwischen 0 und 10.000 € liegen.');
+  }
+ }
+ if(typeof value.title!=='string'||typeof value.intro!=='string')throw new Error('Geschichtentitel oder Einleitung fehlen.');
+ return value;
+}
+async function loadDefaultStoryData(){
+ const response=await fetch('./story.json',{cache:'no-store'});
+ if(!response.ok)throw new Error('story.json konnte nicht geladen werden: '+response.status);
+ return validateStoryData(await response.json());
+}
+const DEFAULT_STORY_DATA=await loadDefaultStoryData();
+function cloneStoryData(value){return JSON.parse(JSON.stringify(value))}
+let storyData=cloneStoryData(DEFAULT_STORY_DATA);
+try{
+ const stored=localStorage.getItem(STORY_CONFIG_KEY);
+ if(stored)storyData=validateStoryData(JSON.parse(stored));
+}catch{storyData=cloneStoryData(DEFAULT_STORY_DATA)}
+if(save.story.path&&!storyData.paths.some(path=>path.id===save.story.path)){
+ save.story.path=save.story.wonChapters.length?storyData.paths[0].id:null;
+ persist();
+}
+function getSelectedStoryPath(){return storyData.paths.find(path=>path.id===save.story.path)||null}
+function getStoryChapter(chapter){
+ const path=getSelectedStoryPath();
+ const authored=path?.chapters?.[String(chapter.id)]||{};
+ return {...chapter,...authored,bots:chapter.bots};
+}
+function storeStoryData(){
+ validateStoryData(storyData);
+ localStorage.setItem(STORY_CONFIG_KEY,JSON.stringify(storyData));
+ if(save.story.path&&!storyData.paths.some(path=>path.id===save.story.path))save.story.path=null;
+ persist();renderStory();
+}
 
 const chapters=[
  {id:1,title:'Pfand & Asphalt',place:'Bahnhofs-Unterführung',distance:360,reward:400,difficulty:0.00,story:'Du bist Mika. Du hast keine feste Wohnung, aber dein alter E-Scooter bringt dich durch die Stadt. Tagsüber sammelst du Pfandflaschen und Dosen. Nachts hörst du unter der Bahnhof-Unterführung von einem kleinen Rennen: Dein erster Sieg könnte dir endlich Geld für einen sicheren Akku und bessere Reifen bringen.',goal:'Lerne die Strecke kennen und schlage deinen ersten Rivalen.',tip:'Fahre sauber: Wechsle vor Hindernissen die Spur und sammle Pfand auf freien Bahnen.',bots:[{name:'Raffi',speed:21.7,lane:0,color:0x26d9ff}]},
@@ -584,7 +632,7 @@ function addGameCoins(coins){
 function startStoryRace(chapterId){
  const chapter=chapters.find(c=>c.id===chapterId);
  if(!chapter||chapter.id>save.story.unlockedChapter)return;
- gameMode='story';activeChapter=chapter;setupRaceBots(chapter);resetRun();
+ gameMode='story';activeChapter=getStoryChapter(chapter);setupRaceBots(activeChapter);resetRun();
  $('raceHud').style.display='block';$('raceLabel').textContent='KAPITEL '+chapter.id+' · '+chapter.title;
  updateRaceHUD();
 }
@@ -653,30 +701,114 @@ function closeMarket(){
 
 function renderStory(){
  const list=$('chapterList');list.innerHTML='';
+ const pathList=$('pathChoices');pathList.innerHTML='';
  const unlocked=save.story.unlockedChapter;
+ const lockedPath=save.story.wonChapters.length>0||unlocked>1;
+ for(const path of storyData.paths){
+  const button=document.createElement('button');button.type='button';button.className='pathCard';
+  if(path.id===save.story.path)button.classList.add('selected');
+  button.disabled=lockedPath&&path.id!==save.story.path;
+  const title=document.createElement('strong');title.textContent=path.title;
+  const description=document.createElement('small');description.textContent=path.description;
+  const state=document.createElement('span');state.textContent=path.id===save.story.path?'✓ DEIN WEG':'LEBENSWEG WÄHLEN';
+  button.append(title,description,state);
+  button.addEventListener('click',()=>{
+   if(lockedPath&&path.id!==save.story.path){showToast('Dein Lebensweg ist bereits festgelegt.');return}
+   save.story.path=path.id;persist();renderStory();
+  });
+  pathList.append(button);
+ }
  for(const chapter of chapters){
+  const narrative=getStoryChapter(chapter);
+  const isLocked=chapter.id>unlocked||!save.story.path,won=save.story.wonChapters.includes(chapter.id);
   const button=document.createElement('button');button.type='button';button.className='chapterCard';
   if(chapter.id===selectedChapterId)button.classList.add('selected');
-  const isLocked=chapter.id>unlocked,won=save.story.wonChapters.includes(chapter.id);
   if(isLocked)button.disabled=true;
   const badge=document.createElement('span');badge.className='chapterBadge';badge.textContent=isLocked?'🔒 GESPERRT':won?'✓ GESCHAFFT':'KAPITEL '+chapter.id;
-  const title=document.createElement('strong');title.textContent=chapter.title;
-  const place=document.createElement('small');place.textContent=chapter.place+' · '+chapter.bots.length+' '+(chapter.bots.length===1?'BOT':'BOTS');
-  const summary=document.createElement('p');summary.textContent=chapter.goal;
+  const title=document.createElement('strong');title.textContent=narrative.title;
+  const place=document.createElement('small');place.textContent=narrative.place+' · '+chapter.bots.length+' '+(chapter.bots.length===1?'BOT':'BOTS');
+  const summary=document.createElement('p');summary.textContent=narrative.goal;
   button.append(badge,title,place,summary);
   button.addEventListener('click',()=>{selectedChapterId=chapter.id;renderStory()});
   list.append(button);
  }
  const chapter=chapters.find(c=>c.id===selectedChapterId)||chapters[0];
- $('chapterStory').textContent=chapter.story;$('chapterGoal').textContent=chapter.goal;
- $('chapterStats').textContent=chapter.distance+' m · '+chapter.bots.length+' Rivalen · '+formatGameCoins(chapter.reward)+' Siegesprämie';
- $('chapterTip').textContent='Taktik: '+chapter.tip;
- $('chapterStartBtn').disabled=chapter.id>unlocked;
- $('chapterStartBtn').textContent=chapter.id>unlocked?'NOCH GESPERRT':'RENNEN IN KAPITEL '+chapter.id+' STARTEN';
- $('storyProgress').textContent='Freigeschaltet: '+unlocked+' / 5 Kapitel · Siege: '+save.story.wonChapters.length+' / 5';
+ const narrative=getStoryChapter(chapter);
+ $('storyTitleText').textContent=storyData.title;
+ $('storyIntroText').textContent=storyData.intro;
+ $('chapterStory').textContent=narrative.story;$('chapterGoal').textContent=narrative.goal;
+ $('chapterStats').textContent=narrative.title+' · '+chapter.distance+' m · '+chapter.bots.length+' Rivalen · '+formatGameCoins(narrative.reward)+' Siegesprämie';
+ $('chapterTip').textContent='Taktik: '+narrative.tip;
+ $('chapterStartBtn').disabled=chapter.id>unlocked||!save.story.path;
+ $('chapterStartBtn').textContent=!save.story.path?'ZUERST LEBENSWEG WÄHLEN':chapter.id>unlocked?'NOCH GESPERRT':'RENNEN IN KAPITEL '+chapter.id+' STARTEN';
+ const selectedPath=getSelectedStoryPath();
+ $('storyProgress').textContent='Freigeschaltet: '+unlocked+' / 5 Kapitel · Siege: '+save.story.wonChapters.length+' / 5 · Weg: '+(selectedPath?.title||'noch offen');
 }
 function openStory(){selectedChapterId=Math.min(save.story.unlockedChapter,5);$('menu').classList.remove('show');$('story').classList.add('show');renderStory()}
 
+function renderStoryEditor(){
+ const pathSelect=$('storyPathSelect'),chapterSelect=$('storyChapterSelect');
+ pathSelect.innerHTML='';
+ for(const path of storyData.paths){const option=document.createElement('option');option.value=path.id;option.textContent=path.title;pathSelect.append(option)}
+ const activePath=storyData.paths.find(path=>path.id===pathSelect.dataset.selected)||getSelectedStoryPath()||storyData.paths[0];
+ pathSelect.value=activePath.id;pathSelect.dataset.selected=activePath.id;
+ chapterSelect.innerHTML='';
+ for(let id=1;id<=5;id++){const option=document.createElement('option');option.value=String(id);option.textContent='Kapitel '+id;chapterSelect.append(option)}
+ const chapterId=chapterSelect.dataset.selected||'1';chapterSelect.value=chapterId;chapterSelect.dataset.selected=chapterId;
+ const chapter=activePath.chapters[chapterId];
+ $('storyPathTitle').value=activePath.title;$('storyPathDescription').value=activePath.description;
+ $('storyChapterTitle').value=chapter.title;$('storyChapterPlace').value=chapter.place;
+ $('storyChapterText').value=chapter.story;$('storyChapterGoal').value=chapter.goal;$('storyChapterTip').value=chapter.tip;
+ $('storyChapterReward').value=(chapter.reward/100).toFixed(2);
+}
+function openStoryEditor(){
+ $('story').classList.remove('show');$('storyEditor').classList.add('show');
+ $('storyPathSelect').dataset.selected=getSelectedStoryPath()?.id||storyData.paths[0].id;
+ $('storyChapterSelect').dataset.selected=String(selectedChapterId);renderStoryEditor();
+}
+function closeStoryEditor(){$('storyEditor').classList.remove('show');$('story').classList.add('show');renderStory()}
+function saveStoryEditorChapter(){
+ const path=storyData.paths.find(item=>item.id===$('storyPathSelect').value);if(!path)return;
+ const chapter=path.chapters[$('storyChapterSelect').value];if(!chapter)return;
+ const reward=Number($('storyChapterReward').value);
+ if(!Number.isFinite(reward)||reward<0||reward>10000){showToast('Preisgeld muss zwischen 0 und 10.000 € liegen.');return}
+ path.title=$('storyPathTitle').value.trim()||path.title;path.description=$('storyPathDescription').value.trim();
+ chapter.title=$('storyChapterTitle').value.trim()||chapter.title;chapter.place=$('storyChapterPlace').value.trim()||chapter.place;
+ chapter.story=$('storyChapterText').value;chapter.goal=$('storyChapterGoal').value;chapter.tip=$('storyChapterTip').value;chapter.reward=Math.round(reward*100);
+ try{storeStoryData();$('storyPathSelect').dataset.selected=path.id;renderStoryEditor();showToast('Kapitel gespeichert. Deine Geschichte bleibt auf diesem Gerät.')}
+ catch(error){showToast('Fehler: '+error.message)}
+}
+function addStoryPath(){
+ if(storyData.paths.length>=6){showToast('Maximal sechs Lebenswege pro Geschichte.');return}
+ const source=storyData.paths.find(path=>path.id===$('storyPathSelect').value)||storyData.paths[0];
+ const copy=cloneStoryData(source);copy.id='custom_'+Date.now().toString(36);copy.title='Mein eigener Lebensweg';copy.description='Schreibe hier deinen eigenen Weg.';
+ storyData.paths.push(copy);
+ try{storeStoryData();$('storyPathSelect').dataset.selected=copy.id;renderStoryEditor();showToast('Neuer Lebensweg angelegt.')}
+ catch(error){showToast('Fehler: '+error.message)}
+}
+function exportStory(){
+ const blob=new Blob([JSON.stringify(storyData,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const link=document.createElement('a');
+ link.href=url;link.download='underground-scooter-story.json';link.click();URL.revokeObjectURL(url);
+ showToast('Geschichte exportiert.');
+}
+async function importStoryFile(file){
+ if(!file)return;
+ try{
+  const imported=validateStoryData(JSON.parse(await file.text()));
+  storyData=cloneStoryData(imported);localStorage.setItem(STORY_CONFIG_KEY,JSON.stringify(storyData));
+  if(!storyData.paths.some(path=>path.id===save.story.path))save.story.path=null;
+  persist();renderStory();$('storyPathSelect').dataset.selected=storyData.paths[0].id;
+  renderStoryEditor();showToast('Geschichte importiert.');
+ }catch(error){showToast('Import fehlgeschlagen: '+error.message)}
+}
+function resetStoryData(){
+ if(!confirm('Eigene Geschichten durch die Standardgeschichte ersetzen?'))return;
+ storyData=cloneStoryData(DEFAULT_STORY_DATA);localStorage.removeItem(STORY_CONFIG_KEY);
+ if(!storyData.paths.some(path=>path.id===save.story.path))save.story.path=null;
+ persist();$('storyPathSelect').dataset.selected=storyData.paths[0].id;
+ renderStory();renderStoryEditor();showToast('Standardgeschichte wiederhergestellt.');
+}
 function renderMarket(){
  $('marketPoints').textContent=formatGameCoins(save.gameCoins);
  const upgrade=getSpeedUpgrade();
@@ -710,6 +842,17 @@ function renderMarket(){
  }
 }
 $('storyBtn').addEventListener('click',openStory);
+$('storyEditOpenBtn').addEventListener('click',openStoryEditor);
+$('storyEditorClose').addEventListener('click',closeStoryEditor);
+$('storyPathSelect').addEventListener('change',()=>{$('storyPathSelect').dataset.selected=$('storyPathSelect').value;renderStoryEditor()});
+$('storyChapterSelect').addEventListener('change',()=>{$('storyChapterSelect').dataset.selected=$('storyChapterSelect').value;renderStoryEditor()});
+$('storySaveChapter').addEventListener('click',saveStoryEditorChapter);
+$('storyAddPath').addEventListener('click',addStoryPath);
+$('storyExport').addEventListener('click',exportStory);
+$('storyImport').addEventListener('click',()=>$('storyImportFile').click());
+$('storyImportFile').addEventListener('change',async event=>{await importStoryFile(event.target.files?.[0]);event.target.value=''});
+$('storyResetDefault').addEventListener('click',resetStoryData);
+
 $('startBtn').addEventListener('click',startFreeRun);
 $('againBtn').addEventListener('click',()=>gameMode==='story'&&activeChapter?startStoryRace(activeChapter.id):startFreeRun());
 $('chapterStartBtn').addEventListener('click',()=>startStoryRace(selectedChapterId));
