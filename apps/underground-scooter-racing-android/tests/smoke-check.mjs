@@ -29,6 +29,23 @@ assertJavaScriptParses(cityWorld,'source/city-world.js',true);
 assertJavaScriptParses(boot,'source/boot.js');
 assertJavaScriptParses(mobileBoot,'source/mobile-boot.js');
 
+const cosmeticFunction=game.match(/function applyCosmetics\\(\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
+assert.ok(cosmeticFunction,'cosmetic initialization function must exist');
+const cosmeticStart=game.indexOf(cosmeticFunction);
+const cosmeticEnd=cosmeticStart+cosmeticFunction.length;
+const cosmeticApplyCall=game.indexOf('\\napplyCosmetics();',cosmeticEnd);
+assert.ok(cosmeticApplyCall>cosmeticEnd,'cosmetics must be applied after all rider/scooter parts are constructed');
+const cosmeticSetup=game.slice(0,cosmeticApplyCall).replace(cosmeticFunction,'');
+const cosmeticParts=[...new Set([...cosmeticFunction.matchAll(/playerParts\\.([A-Za-z_$][\\w$]*)/g)].map(match=>match[1]))];
+for(const part of cosmeticParts){
+ assert.match(
+  cosmeticSetup,
+  new RegExp('playerParts\\\\.'+part+'\\\\s*='),
+  'playerParts.'+part+' must be constructed before applyCosmetics() runs'
+ );
+}
+
+
 
 assert.equal(story.schemaVersion,1,'editable story schema version must be 1');
 assert.ok(story.paths.length>=2,'there must be at least two selectable life paths');
