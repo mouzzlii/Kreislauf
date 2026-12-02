@@ -56,12 +56,13 @@ Für Arbeiten an KREISLAUF gilt:
 **V4 TEST ONLY – technische Sperren**
 - Keine echten Geschäftskundenportale, keine Paketdienst-API-Aufrufe, Buchungen oder Labelkäufe; keine beabsichtigte Übertragung von Sendungsdaten an Paketdienste.
 - Etiketten können lokal importiert und geprüft werden; Druckabläufe sind reine Simulation mit PASS/FAIL/UNKNOWN.
-- Keine Druckersuche, keine IPP/IPPS-Abfrage, keine Bluetooth-Verbindung und kein echter Druckauftrag. Das Manifest enthält für diesen Testbuild keine Netzwerk- oder Bluetooth-Berechtigungen.
+- Keine Druckersuche, keine IPP/IPPS-Abfrage, keine Bluetooth-Verbindung und kein echter Druckauftrag. Das Quellmanifest deklariert keine eigenen Netzwerk-/Bluetooth-Rechte; die zusammengeführte APK enthält jedoch `INTERNET` und `ACCESS_NETWORK_STATE` aus der Google-Code-Scanner-Bibliothek und ist daher nicht garantiert offline. Keine Kamera-, Bluetooth- oder WLAN-Scan-Berechtigung.
+- Unreferenzierte IPP-/Drucker-Klassen aus dem Draft-Basiszweig PR #29 verbleiben im Quellbaum, sind aber nicht in den V4-Testfluss eingebunden. Vor einem späteren Produktiv-Merge müssen sie separat geprüft und ausdrücklich freigegeben oder entfernt werden.
 - Testbuild-Kennung und Berechtigungs-/Druckersperre werden im GitHub-Workflow automatisch geprüft.
 - Keine echten Kundendaten oder produktiven Zugangsdaten für den Paketshop-Test verwenden; bis zur Freigabe nur synthetische bzw. ausdrücklich anonymisierte Testdaten.
 
 **Status und nächste Abnahmen**
-- CI-Lauf #89 für aktuellen Head `752e43522ada3ccf4353227e900b8dadafe9cd07` läuft; der vorherige Head #88 baute bereits eine APK, wurde aber vor der ergänzten Prüfung der zusammengeführten Berechtigungen abgeschlossen.
+- [CI-Lauf #89](https://github.com/mouzzlii/Pakete-Scanner/actions/runs/46815289751) für Head `752e43522ada3ccf4353227e900b8dadafe9cd07` erfolgreich: 101 definierte Unit-Tests, Android-Lint, APK-Build und Prüfung der tatsächlich zusammengeführten APK-Berechtigungen bestanden. Artefakt `TRAKUNA-2.0-APK` verfügbar; Ablauf 02.03.2027.
 - Echte GLS-, Hermes- und DPD-Beispiele, Android-/Pixel-Praxistest, Offlineverhalten und Bedienbarkeit bleiben offen.
 - WLAN-/Bluetooth-Druckarchitektur, ein aktiver Drucker, korrekte Labelgrößen und physischer Ausdruck bleiben Produktivabnahmen; PR #29s direkte IPP/IPPS-Lösung ist ein nicht gemergter technischer Vorschlag und kein bestätigter Nutzerentscheid.
 - Vor einer späteren Produktivfreigabe PR-Kette auflösen, echte Partnerwege verifizieren und alle Testmodus-Sperren bewusst und separat freigeben.
