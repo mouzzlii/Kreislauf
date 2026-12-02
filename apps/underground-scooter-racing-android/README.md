@@ -12,7 +12,7 @@ This folder builds a native Android APK around the existing 3D endless-runner ga
 - Story mode follows Mika, who has no fixed home and relies on an old e-scooter while collecting deposit bottles and cans. Five chapters lead through increasingly demanding bot races.
 - Winning a chapter unlocks the next one and pays a chapter reward. Rivals accelerate, obstacles become denser and race distance grows with each chapter.
 - Scooter tuning choices matter: motors and frames improve speed, racing wheels shorten lane-change cooldown and the power battery adds one life.
-- The in-game balance is displayed in **€**, but remains fictional game currency with no real-world value. Each bottle/can gives **€0.25**; shop items cost **€6–€64** after a fourfold increase. Balances, chapter rewards and shop prices are stored as integer euro cents. Legacy local saves are migrated without losing progress.
+- The in-game balance is displayed in **€**, but remains fictional game currency with no real-world value. Each bottle/can gives **€0.25**; shop items cost **€6–€64** after a fourfold increase. Balances, chapter rewards and shop prices are stored as integer euro cents. Legacy balances convert at **100 old SP = €1.00**; saved progress, unlocked items and equipment are retained.
 - Mobile controls are swipe-only: swipe left/right to change lane, up to jump and down to duck. No movement buttons are shown.
 - Real-money purchases and promotions are not implemented or enabled.
 
