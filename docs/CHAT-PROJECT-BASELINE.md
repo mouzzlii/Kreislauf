@@ -38,7 +38,7 @@ Für Arbeiten an KREISLAUF gilt:
 
 **Aktiver Android-Testbuild**
 - Aktuelles Android-Testbuild-Repository: [mouzzlii/Pakete-Scanner](https://github.com/mouzzlii/Pakete-Scanner).
-- [PR #30 – Google Code Scanner und sichere Paketdienst-Erkennung](https://github.com/mouzzlii/Pakete-Scanner/pull/30), Branch `feat/trakuna-camerax-multi-scan-2026-12-01`, aktueller Head `752e43522ada3ccf4353227e900b8dadafe9cd07`; Draft, offen, nicht gemergt.
+- [PR #30 – Google Code Scanner und sichere Paketdienst-Erkennung](https://github.com/mouzzlii/Pakete-Scanner/pull/30), Branch `feat/trakuna-camerax-multi-scan-2026-12-01`, aktueller Head `6147616ea51cce2de821429d02313685c094730d`; Draft, offen, nicht gemergt.
 - PR #30 basiert auf [PR #29 – Druckereinrichtung](https://github.com/mouzzlii/Pakete-Scanner/pull/29), Branch `feat/trakuna-printer-setup-integration-2026-12-01`; auch PR #29 ist Draft und nicht gemergt. Die PR-Kette darf nicht ungeprüft direkt nach `main` übernommen werden.
 - Die ältere Android-Codebasis [mouzzlii/Fuck](https://github.com/mouzzlii/Fuck) mit PR #38 und das [multi-carrier-gateway](https://github.com/mouzzlii/multi-carrier-gateway) mit PR #9 bleiben getrennte Vorarbeiten/Architekturkandidaten. Sie sind nicht automatisch die aktive Testbuild-Quelle und dürfen erst nach geprüftem Code-/Datenabgleich zusammengeführt oder abgelöst werden.
 - `main` ist unverändert; keine Produktionsfreigabe und kein Live-Portalbetrieb.
@@ -46,6 +46,7 @@ Für Arbeiten an KREISLAUF gilt:
 **Produkt- und Bedienentscheidungen**
 - Sichtbare Produktlinie: **TRAKUNA 2.0**. Der Android-Testbuild trägt zusätzlich die Kennzeichnung **V4 TEST ONLY**; `versionName=2.0`, `versionCode=39`, Debug-Paketkennung `at.trakuna.app.test` (Produktiv-Basis `at.trakuna.app`).
 - Google Code Scanner aus Google Play-Diensten; manuelle Eingabe bleibt Fallback. Jeder Scan wird zuerst geprüft; im V4-Testbuild wird erst nach ausdrücklicher Bestätigung lokal übernommen.
+- Optionales Etikettenfoto: ML Kit erkennt mehrere Barcodes lokal; alle erkannten Codes werden nacheinander einzeln geprüft. Bestätigung speichert nur den gerade geprüften Code; Duplikate werden übersprungen. Abbruch/ungültige Kandidaten verwerfen die restliche Warteschlange; Foto- und Kamerascan können nicht parallel gestartet werden.
 - Carrier-Erkennung darf nur bei eindeutig belegtem Muster automatisch vorgeschlagen werden. Mehrdeutige Kennungen bleiben offen und müssen manuell bestätigt werden. GLS-ShipIT-IDs können alphanumerisch sein; GLS-TrackID und ParcelNumber sind getrennte Kennungen.
 - Produktionsziel: ausschließlich die passenden **Geschäftskundenportale** der Paketdienste verwenden, niemals private Endkundenseiten. Eine automatische Übergabe darf erst erfolgen, wenn der Paketdienst zu 100 % zugeordnet ist. Der V4-Testbuild öffnet keine echten Portale und übermittelt keine Sendungsdaten.
 - Keine eigene Versandbuchung, kein Labelkauf, keine Labelerstellung und keine nicht dokumentierte Portalautomatisierung durch TRAKUNA.
@@ -62,7 +63,7 @@ Für Arbeiten an KREISLAUF gilt:
 - Keine echten Kundendaten oder produktiven Zugangsdaten für den Paketshop-Test verwenden; bis zur Freigabe nur synthetische bzw. ausdrücklich anonymisierte Testdaten.
 
 **Status und nächste Abnahmen**
-- [CI-Lauf #89](https://github.com/mouzzlii/Pakete-Scanner/actions/runs/46815289751) für Head `752e43522ada3ccf4353227e900b8dadafe9cd07` erfolgreich: 101 definierte Unit-Tests, Android-Lint, APK-Build und Prüfung der tatsächlich zusammengeführten APK-Berechtigungen bestanden. Artefakt `TRAKUNA-2.0-APK` verfügbar; Ablauf 02.03.2027.
+- [CI-Lauf](https://github.com/mouzzlii/Pakete-Scanner/actions/runs/46840906832) für Head `6147616ea51cce2de821429d02313685c094730d` erfolgreich: `testDebugUnitTest`, `lintDebug`, `assembleDebug`, effektive APK-Berechtigungsprüfung und Artefakt-Upload bestanden. Artefakt `TRAKUNA-2.0-APK` (20.154.214 Bytes ZIP; APK 32.465.458 Bytes) verfügbar bis 02.03.2027; APK-SHA-256 `f1d45325cb6073c4ebde18df604ed56dfc3146a92bd8115b4ae73e2f475bd8da`.
 - Echte GLS-, Hermes- und DPD-Beispiele, Android-/Pixel-Praxistest, Offlineverhalten und Bedienbarkeit bleiben offen.
 - WLAN-/Bluetooth-Druckarchitektur, ein aktiver Drucker, korrekte Labelgrößen und physischer Ausdruck bleiben Produktivabnahmen; PR #29s direkte IPP/IPPS-Lösung ist ein nicht gemergter technischer Vorschlag und kein bestätigter Nutzerentscheid.
 - Vor einer späteren Produktivfreigabe PR-Kette auflösen, echte Partnerwege verifizieren und alle Testmodus-Sperren bewusst und separat freigeben.
