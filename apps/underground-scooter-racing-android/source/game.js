@@ -99,8 +99,6 @@ function applyChapterWin(save,chapter){
 let gameMode='free',activeChapter=null,selectedChapterId=1,botRacers=[];
 let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0;
 const openWorldKeys=new Set(),cityWorldPickups=[];
-let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0;
-const openWorldKeys=new Set(),cityWorldPickups=[];
 
 const catalog=[
  {id:'helmet_neon',slot:'helmet',name:'Neon-Helm',icon:'🪖',price:1000,desc:'Leuchtender Cyan-Helm',color:0x20dcff},
