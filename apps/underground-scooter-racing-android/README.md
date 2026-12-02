@@ -1,6 +1,6 @@
 # UNDERGROUND SCOOTER RACING – Android
 
-**Android test build: 0.7.6** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades).
+**Android test build: 0.7.7** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades).
 
 This folder builds a native Android APK around the existing 3D endless-runner game.
 
@@ -82,3 +82,11 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 - Added the missing neon, chrome and rally frame-kit meshes plus the scooter underglow light before the first cosmetic application. Selecting any of the three scooter body kits no longer dereferences missing scene objects.
 - Source checks now run the JavaScript parser on the browser game module, city module and both startup scripts. This catches browser-side syntax errors independently of the Android bundle check.
 - The standalone browser preview and Android build use fresh startup cache keys.
+
+
+## Android runtime diagnostics (0.7.7)
+
+- The game is marked ready only after the first successful WebGL render, not before renderer initialization.
+- Android now captures global JavaScript errors, rejected promises, failed local resource loads and a first-frame startup timeout.
+- The diagnostic panel includes the failing startup phase and stack details, so a device-only failure can be traced without clearing local save data.
+- This is diagnostic hardening; the build still requires a real-device launch confirmation.

@@ -1512,10 +1512,11 @@ function animate(){
  updateSmashEffects(dt);
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none'}
  renderer.render(scene,camera);
+ if(!window.__USR_GAME_BOOTED__){window.__USR_GAME_BOOTED__=true;window.__USR_BOOT_STAGE__='ready';}
 }
 addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?65:58;camera.position.y=4.35;camera.position.z=innerWidth<innerHeight?10.7:9.6;camera.updateProjectionMatrix();
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));renderer.setSize(innerWidth,innerHeight);
 });
-window.__USR_GAME_BOOTED__=true;
-renderMenuRaces();updateHUD();animate();
+window.__USR_BOOT_STAGE__='building-menu';
+renderMenuRaces();updateHUD();window.__USR_BOOT_STAGE__='first-render';animate();

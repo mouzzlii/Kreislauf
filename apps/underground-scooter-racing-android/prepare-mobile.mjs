@@ -27,10 +27,12 @@ if (!imports[0].includes(threeCdn) || !imports[1].includes('./city-world.js')) {
 }
 imports[0] = imports[0].replace(threeCdn,'three');
 
-const wrappedEntry = imports.join('\n') + '\n\nasync function startGame(){\n' +
+const wrappedEntry = imports.join('\n') + '\n\nwindow.__USR_BOOT_STAGE__='initializing-game';
+async function startGame(){\n' +
   lines.join('\n') + '\n}\n' +
   "startGame().catch(function(error){\n" +
-  "  window.__USR_BOOT_ERROR__ = error && error.stack ? error.stack : String(error);\n" +
+  "  window.__USR_BOOT_ERROR__ = error && error.stack ? error.stack : String(error);
+  window.__USR_BOOT_STAGE__ = 'startup-error';\n" +
   "  console.error('UNDERGROUND SCOOTER RACING failed during startup:',error);\n" +
   "  if (typeof window.__USR_SHOW_START_ERROR__ === 'function') window.__USR_SHOW_START_ERROR__(error);\n" +
   '});\n';

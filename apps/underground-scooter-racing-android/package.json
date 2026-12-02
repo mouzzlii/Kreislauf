@@ -1,6 +1,6 @@
 {
   "name": "underground-scooter-racing-android",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "private": true,
   "description": "Local-first Android wrapper for UNDERGROUND SCOOTER RACING",
   "scripts": {
