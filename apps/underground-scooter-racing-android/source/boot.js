@@ -1,6 +1,6 @@
 (function(){
   if(window.__USR_BOOT_PROMISE__) return;
-  window.__USR_BOOT_PROMISE__ = import('/game.js?v=20261202o').then(function(){
+  window.__USR_BOOT_PROMISE__ = import('/game.js?v=20261202p').then(function(){
     if(!window.__USR_GAME_BOOTED__) throw new Error('Game module loaded but did not finish initialization.');
   }).catch(function(error){
     window.__USR_BOOT_ERROR__ = error && error.stack ? error.stack : String(error);
