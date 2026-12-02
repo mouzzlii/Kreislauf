@@ -876,8 +876,8 @@ function updateOpenWorld(dt){
  const brakeDeceleration=28;
  const rollingResistance=brakeInput>0?0:(throttle>0?.65:1.55);
  openWorldSpeed=THREE.MathUtils.clamp(openWorldSpeed+throttle*12.5*dt-(brakeDeceleration*brakeInput+rollingResistance)*dt,0,24+getSpeedUpgrade());
- openWorldSteer=THREE.MathUtils.lerp(openWorldSteer,steerTarget,1-Math.exp(-dt*(Math.abs(steerTarget)>.02?11:8)));
- const turnRate=.12+Math.min(openWorldSpeed,32)*.064;
+ openWorldSteer=THREE.MathUtils.lerp(openWorldSteer,steerTarget,1-Math.exp(-dt*(Math.abs(steerTarget)>.02?30:24)));
+ const turnRate=.16+Math.min(openWorldSpeed,32)*.081;
  openWorldHeading+=openWorldSteer*dt*turnRate;
  const distance=openWorldSpeed*dt;
  const nextX=player.position.x+Math.sin(openWorldHeading)*distance;
@@ -891,15 +891,15 @@ function updateOpenWorld(dt){
  const speedFactor=THREE.MathUtils.clamp(openWorldSpeed/24,0,1.25);
  const lean=openWorldSteer*(.045+speedFactor*.19);
  player.rotation.y=-openWorldHeading;
- player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,-lean,1-Math.exp(-dt*8));
+ player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,-lean,1-Math.exp(-dt*19));
  player.rotation.x=THREE.MathUtils.lerp(player.rotation.x,openWorldBrake>0?-.045:throttle>.5?.018:0,1-Math.exp(-dt*5));
- rider.rotation.z=THREE.MathUtils.lerp(rider.rotation.z,-openWorldSteer*(.025+speedFactor*.13),1-Math.exp(-dt*6));
+ rider.rotation.z=THREE.MathUtils.lerp(rider.rotation.z,-openWorldSteer*(.025+speedFactor*.15),1-Math.exp(-dt*17));
  rider.rotation.x=THREE.MathUtils.lerp(rider.rotation.x,openWorldBrake*.045,1-Math.exp(-dt*6));
  player.position.y=Math.sin(clock.elapsedTime*7)*.018*(openWorldSpeed/24);
  for(const wheel of playerWheels)wheel.rotation.x-=distance/.32;
  playerParts.brakeLampMat.emissiveIntensity=openWorldBrake>0?.2+openWorldBrake*2.2:.42;
  playerParts.brakeLight.intensity=openWorldBrake>0?3.4:.35;
- const cameraEase=1-Math.exp(-dt*4.2);
+ const cameraEase=1-Math.exp(-dt*8.5);
  camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x-Math.sin(openWorldHeading)*10+openWorldSteer*openWorldSpeed*.12,cameraEase);
  camera.position.z=THREE.MathUtils.lerp(camera.position.z,player.position.z+Math.cos(openWorldHeading)*10,cameraEase);
  camera.position.y=THREE.MathUtils.lerp(camera.position.y,6.1,cameraEase);
@@ -1044,7 +1044,7 @@ function hitHazard(label='⚠ AUSGEBREMST'){
 }
 function changeLane(dir){
  if(!running||paused||laneCooldown>0)return;
- lane=Math.max(0,Math.min(2,lane+dir));laneCooldown=Math.max(.095,.18-getHandlingBonus());
+ lane=Math.max(0,Math.min(2,lane+dir));laneCooldown=Math.max(.045,.085-getHandlingBonus()*.35);
 }
 function beginJump(){if(running&&!paused&&jumpTime<=0&&slideTime<=0)jumpTime=.78}
 function beginSlide(){if(running&&!paused&&slideTime<=0&&jumpTime<=0)slideTime=.78}
@@ -1256,18 +1256,27 @@ renderer.domElement.addEventListener('pointerdown',e=>{
  try{renderer.domElement.setPointerCapture(e.pointerId)}catch{}
 });
 renderer.domElement.addEventListener('pointermove',e=>{
- if(!openWorldTouch||openWorldTouch.pointerId!==e.pointerId||gameMode!=='openworld')return;
- const dx=e.clientX-openWorldTouch.x,dy=e.clientY-openWorldTouch.y;
- openWorldTouch.steer=THREE.MathUtils.clamp(dx/105,-1,1);
- openWorldTouch.throttle=dy<-35?1:0;
- openWorldTouch.brake=dy>35?1:0;
+ if(openWorldTouch&&openWorldTouch.pointerId===e.pointerId&&gameMode==='openworld'){
+  const dx=e.clientX-openWorldTouch.x,dy=e.clientY-openWorldTouch.y;
+  openWorldTouch.steer=THREE.MathUtils.clamp(dx/62,-1,1);
+  openWorldTouch.throttle=dy<-20?1:0;
+  openWorldTouch.brake=dy>20?1:0;
+  return;
+ }
+ if(!swipeOrigin||swipeOrigin.pointerId!==e.pointerId||gameMode==='openworld'||!running||paused)return;
+ const dx=e.clientX-swipeOrigin.x,dy=e.clientY-swipeOrigin.y;
+ const threshold=Math.max(16,Math.min(28,innerHeight*.022));
+ if(Math.max(Math.abs(dx),Math.abs(dy))<threshold)return;
+ swipeOrigin=null;
+ if(Math.abs(dx)>Math.abs(dy)*.95)changeLane(dx<0?-1:1);
+ else if(dy<0)beginJump();else beginSlide();
 });
 renderer.domElement.addEventListener('pointerup',e=>{
  if(openWorldTouch&&openWorldTouch.pointerId===e.pointerId){openWorldTouch=null;return}
  if(!swipeOrigin||swipeOrigin.pointerId!==e.pointerId)return;
  const dx=e.clientX-swipeOrigin.x,dy=e.clientY-swipeOrigin.y;
  swipeOrigin=null;if(!running||paused)return;
- const threshold=Math.max(28,Math.min(42,innerHeight*.035));
+ const threshold=Math.max(16,Math.min(28,innerHeight*.022));
  if(Math.max(Math.abs(dx),Math.abs(dy))<threshold)return;
  if(Math.abs(dx)>Math.abs(dy)*1.05)changeLane(dx<0?-1:1);
  else if(dy<0)beginJump();else beginSlide();
@@ -1321,10 +1330,10 @@ function animate(){
   if(slideTime>0)slideTime=Math.max(0,slideTime-dt);
   const jumpProgress=jumpTime>0?1-jumpTime/.78:0;
   player.position.y=jumpTime>0?Math.sin(jumpProgress*Math.PI)*1.42:0;
-  player.position.x=THREE.MathUtils.lerp(player.position.x,laneX[lane],1-Math.exp(-dt*13));
+  player.position.x=THREE.MathUtils.lerp(player.position.x,laneX[lane],1-Math.exp(-dt*25));
   rider.position.y=slideTime>0?.34:.8;
   rider.rotation.x=slideTime>0?-.95:0;
-  player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,(laneX[lane]-player.position.x)*-.055,1-Math.exp(-dt*10));
+  player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,(laneX[lane]-player.position.x)*-.09,1-Math.exp(-dt*19));
   if(hitCooldown>0)player.visible=Math.floor(hitCooldown*12)%2===0;else player.visible=true;
   const scroll=speed*dt;
   for(const wheel of playerWheels)wheel.rotation.x-=scroll/.32;
