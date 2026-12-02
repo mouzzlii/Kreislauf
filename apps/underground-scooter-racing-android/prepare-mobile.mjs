@@ -6,7 +6,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const source = resolve(here,'source');
 const web = resolve(here,'www');
 await mkdir(web,{recursive:true});
-for (const name of ['index.html','boot.js','game.js','story.json']) {
+for (const name of ['index.html','boot.js','game.js','story.json','city-world.js','world.json']) {
   await copyFile(resolve(source,name),resolve(web,name));
 }
 await copyFile(resolve(here,'assets/app-icon.jpg'),resolve(web,'app-icon.jpg'));
@@ -18,5 +18,5 @@ await writeFile(gamePath,game.replace(cdn,'./three.module.js'),'utf8');
 await copyFile(resolve(here,'node_modules/three/build/three.module.js'),resolve(web,'three.module.js'));
 const bootPath=resolve(web,'boot.js');
 const boot=await readFile(bootPath,'utf8');
-if(!boot.includes("import('/game.js?v=20261202m')")) throw new Error('Unexpected game boot target.');
+if(!boot.includes("import('/game.js?v=20261202n')")) throw new Error('Unexpected game boot target.');
 console.log('Android web bundle prepared: local index.html, boot.js, game.js and three.module.js.');
