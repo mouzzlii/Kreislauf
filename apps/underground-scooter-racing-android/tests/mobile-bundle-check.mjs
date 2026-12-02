@@ -18,8 +18,8 @@ const world = JSON.parse(await readFile(resolve(root,'world.json'),'utf8'));
 
 assert.ok(html.includes('src="./boot.js?v=20261203b"'),'Android HTML must load boot.js by relative path');
 assert.ok(boot.includes('./game.bundle.js?v=20261203b'),'Android boot loader must resolve one local compatibility bundle');
-assert.ok(!/\\bimport\\s*\\(/.test(boot),'Android boot loader must not depend on dynamic module import');
-assert.ok(!/^\\s*(?:import|export)\\s/m.test(bundle),'Android runtime bundle must not contain ES module declarations');
+assert.ok(!/\bimport\s*\(/.test(boot),'Android boot loader must not depend on dynamic module import');
+assert.ok(!/^\s*(?:import|export)\s/m.test(bundle),'Android runtime bundle must not contain ES module declarations');
 assert.ok(!bundle.includes('cdn.jsdelivr.net'),'Android bundle must not depend on a runtime CDN request');
 assert.ok(story.schemaVersion === 1 && Array.isArray(story.paths),'bundled story data must remain valid');
 assert.ok(world.schemaVersion === 1 && Array.isArray(world.hotspots),'bundled city data must remain valid');
