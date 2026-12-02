@@ -27,8 +27,7 @@ if (!imports[0].includes(threeCdn) || !imports[1].includes('./city-world.js')) {
 }
 imports[0] = imports[0].replace(threeCdn,'three');
 
-const wrappedEntry = imports.join('\n') + '\n\nwindow.__USR_BOOT_STAGE__='initializing-game';
-async function startGame(){\n' +
+const wrappedEntry = imports.join('\n') + '\n\nwindow.__USR_BOOT_STAGE__ = "initializing-game";\nasync function startGame(){\n' +
   lines.join('\n') + '\n}\n' +
   "startGame().catch(function(error){\n" +
   "  window.__USR_BOOT_ERROR__ = error && error.stack ? error.stack : String(error);
