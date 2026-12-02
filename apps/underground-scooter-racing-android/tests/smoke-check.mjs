@@ -53,6 +53,8 @@ assert.ok(world.districts.length>=4,'open world must include several city distri
 assert.ok(world.pickups.length>=10,'open world must include collectible deposit containers');
 assert.match(game,/function startOpenWorld\(\)/,'open world must be playable from the main menu');
 assert.match(game,/function updateOpenWorld\(dt\)/,'open world movement update is missing');
+assert.match(game,/openWorldSpeed=THREE\.MathUtils\.clamp[\s\S]*24\+getSpeedUpgrade\(\)/,'scooter motor upgrades must affect free-roam top speed');
+assert.match(game,/fromOpenWorld=gameMode==='openworld'\|\|fromOpenWorld/,'replayed hotspot races must retain their city return state');
 assert.match(game,/function renderWorldMap\(\)/,'open world minimap is missing');
 assert.match(game,/hotspotStartBtn/,'race hotspot action is missing');
 assert.match(game,/cityWorld\.colliders/,'city driving must avoid building collisions');
