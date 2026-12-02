@@ -730,8 +730,9 @@ function updateOpenWorld(dt){
  }
  for(const pickup of cityWorldPickups){
   if(!pickup.visible&&clock.elapsedTime>=pickup.userData.respawnAt){
-   const spec=WORLD_CONFIG.pickups[Math.floor(Math.random()*WORLD_CONFIG.pickups.length)];
-   pickup.position.set(spec.x,.75,spec.z);pickup.userData.type=spec.type;pickup.visible=true;
+   const candidates=WORLD_CONFIG.pickups.filter(spec=>spec.type===pickup.userData.type);
+   const spec=candidates[Math.floor(Math.random()*candidates.length)]||WORLD_CONFIG.pickups[0];
+   pickup.position.set(spec.x,.75,spec.z);pickup.visible=true;
   }
   if(!pickup.visible)continue;
   pickup.rotation.y+=dt*2.2;pickup.position.y=.75+Math.sin(clock.elapsedTime*3+pickup.userData.spawnIndex)*.10;
@@ -815,6 +816,7 @@ function resetRun(){
  running=true;paused=false;gameTime=0;spawnTimer=.5;pedestrianTimer=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?2:0);hitCooldown=0;boost=100;
  player.position.set(0,0,playerZ);player.rotation.y=0;rider.position.y=.8;rider.rotation.x=0;applyCosmetics();
  $('menu').classList.remove('show');$('story').classList.remove('show');$('gameover').classList.remove('show');$('market').classList.remove('show');
+ $('gestureHint').textContent=gameMode==='openworld'?'HALTEN & ZIEHEN · LINKS/RECHTS LENKEN · NACH OBEN BESCHLEUNIGEN':'← / → SPURWECHSEL · ↑ SPRINGEN · ↓ DUCKEN';
  $('gestureHint').style.display='block';updateHUD();showToast(gameMode==='story'?'KAPITEL '+activeChapter.id+' · ÜBERHOL DIE RIVALEN!':'LOS GEHT’S · SAMMLE SPIELGELD!');
 }
 function finishRun(reason='failed'){
