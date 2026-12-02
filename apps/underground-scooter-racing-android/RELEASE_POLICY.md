@@ -3,7 +3,7 @@
 ## Current phase – free test release
 
 - Game is free to install and play.
-- The in-game balance is virtual **SP (Spielgeld)** and has no real-world monetary value.
+- The in-game balance is displayed in **€** but is fictional game currency only. It has no real-world monetary value, cannot be withdrawn or transferred, and does not represent actual euros. Balances, rewards and item prices are stored as integer euro cents. Each collected bottle/can grants €0.25 in-game.
 - No payment screen, checkout, in-app billing SDK, payment endpoint or real-money purchase is active.
 - No weekly promotion is active.
 - Progress, balance, equipment and best distance are stored locally on the device; there is no game account or cloud synchronization.
@@ -12,7 +12,7 @@
 
 The following are planned, not implemented:
 
-- Optional purchases of virtual game currency with real money.
+- Optional purchases of virtual game currency with real money (not active in this test phase). The in-game € display must remain clearly separated from actual payment prices and must never imply that the fictional balance is real money.
 - A recurring weekly promotion with a 50% discount.
 - Clear display of base price, discounted price, validity period and regional currency.
 - Native store billing, purchase verification, idempotent crediting, restore/refund handling and purchase support before production activation.
