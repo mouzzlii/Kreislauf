@@ -1,6 +1,6 @@
 # UNDERGROUND SCOOTER RACING – Android
 
-**Android test build: 0.5.0** (procedural open-world city preview, five race hotspots, two life paths, editable stories and visible rider/scooter upgrades).
+**Android test build: 0.6.0** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades).
 
 This folder builds a native Android APK around the existing 3D endless-runner game.
 
@@ -11,6 +11,7 @@ This folder builds a native Android APK around the existing 3D endless-runner ga
 - Game data (balance, unlocked items, selected equipment and best distance) is stored in the app's local WebView storage. There is no account, cloud save or game-data upload.
 - Story mode includes two different life paths: stay modest with little money, or grow from a bottle collector into a recycling entrepreneur. Both paths have five chapters, different narratives and different chapter rewards.
 - The first **Neonstadt open-world preview** includes a procedural city grid, 64 instanced building shells, illuminated windows, crosswalks, street furniture, a minimap, collectible deposit pickups and five racing hotspots. Events reuse the existing chapter race engine. This is a playable district prototype, not yet a seamless AAA-scale city.
+- Race hotspots are discovered by approaching them and saved locally. The main-menu race directory lists every discovered event with **Start now** and **Navigate** actions. Navigation draws a route over the street grid and shows a turn arrow plus remaining distance; it does not drive automatically.
 - Winning a chapter unlocks the next one and pays a chapter reward. Rivals accelerate, obstacles become denser and race distance grows with each chapter.
 - Scooter tuning choices matter: motors and frames improve speed, racing wheels shorten lane-change cooldown and the power battery adds one life.
 - The in-game balance is displayed in **€**, but remains fictional game currency with no real-world value. Each bottle/can gives **€0.25**; shop items cost **€6–€64**. Balances, chapter rewards and shop prices are stored as integer euro cents. Legacy balances convert at **100 old SP = €1.00**; progress, unlocked items and equipment are retained.
