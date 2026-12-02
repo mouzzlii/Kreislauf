@@ -38,6 +38,21 @@ assert.equal(Math.min(...prices),600,'lowest shop item should cost €6.00');
 assert.equal(Math.max(...prices),7600,'top upgrade should cost €76.00');
 assert.deepEqual(prices,[1000,1400,1800,2000,1800,2200,3200,5200,3600,6400,3200,2200,1000,1400,600,1200,2800,2600,2200,7600],'catalogue must include visible rider and scooter upgrade tiers');
 
+
+assert.match(game,/discoveredHotspots:\[\]/,'save format must include discovered hotspot ids');
+assert.match(game,/function discoverHotspot\(hotspot\)/,'approaching a hotspot must unlock it in the menu directory');
+assert.match(game,/function renderMenuRaces\(\)/,'the main menu must list discovered races');
+assert.match(game,/function launchDiscoveredRace\(chapterId\)/,'discovered races must be startable directly');
+assert.match(game,/function startNavigation\(hotspotId\)/,'discovered races must support navigation');
+assert.match(game,/function getNavigationWaypoints\(hotspotId\)/,'navigation must calculate a street-grid route');
+assert.match(game,/function updateNavigationGuide\(\)/,'navigation guide must display direction and distance');
+assert.match(game,/cancelNavigation/,'navigation must be cancellable');
+assert.match(html,/id="menuRaceList"/,'the menu race directory is missing');
+assert.match(html,/id="menuRaceCount"/,'the menu discovery counter is missing');
+assert.match(html,/id="navigationGuide"/,'navigation HUD is missing');
+assert.match(html,/id="navigationArrow"/,'navigation arrow is missing');
+assert.match(html,/SOFORT STARTEN/,'menu race list must offer immediate start');
+assert.match(html,/NAVIGIEREN/,'menu race list must offer route navigation');
 assert.equal(world.schemaVersion,1,'world config schema must be version 1');
 for(const spot of world.hotspots){
  assert.ok(Math.abs(spot.x)<world.bounds&&Math.abs(spot.z)<world.bounds,'hotspots must stay inside city bounds');
@@ -56,6 +71,7 @@ assert.match(game,/function updateOpenWorld\(dt\)/,'open world movement update i
 assert.match(game,/openWorldSpeed=THREE\.MathUtils\.clamp[\s\S]*24\+getSpeedUpgrade\(\)/,'scooter motor upgrades must affect free-roam top speed');
 assert.match(game,/fromOpenWorld=gameMode==='openworld'\|\|fromOpenWorld/,'replayed hotspot races must retain their city return state');
 assert.match(game,/returnWorldPosition=\{x:player\.position\.x,z:player\.position\.z,heading:openWorldHeading\}/,'hotspot races must remember the exact city return location');
+assert.match(game,/discoveredHotspots\.includes\(hotspot\.data\.id\)/,'discovery status must be stored for each race hotspot');
 assert.match(game,/camera\.position\.set\(0,4\.35,innerWidth<innerHeight\?10\.7:9\.6\)/,'starting a race must reset the runner camera');
 assert.match(game,/resume\?\.x\?\?spawn\.x/,'returning from a hotspot must resume the same city coordinates');
 assert.ok(game.indexOf('const resume=fromOpenWorld?returnWorldPosition:null;')<game.indexOf("gameMode='openworld'"),'city return coordinates must be captured before the game mode is reset');
@@ -128,12 +144,12 @@ assert.match(html,/Rennen:.*Mobil wischen/,'race events must retain swipe-only m
 assert.match(html,/am Handy den Bildschirm halten und ziehen/,'open world must advertise touch drag driving');
 assert.doesNotMatch(html,/data-action=|touchControls|class="ctrl"/,'no on-screen mobile movement pads may remain');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
-assert.ok(html.includes('boot.js?v=20261202n'),'HTML must load the refreshed boot script');
-assert.ok(boot.includes("import('/game.js?v=20261202n')"),'boot script must load the refreshed game module');
-assert.ok(packager.includes('20261202n'),'offline packager must validate the current game module version');
+assert.ok(html.includes('boot.js?v=20261202o'),'HTML must load the refreshed boot script');
+assert.ok(boot.includes("import('/game.js?v=20261202o')"),'boot script must load the refreshed game module');
+assert.ok(packager.includes('20261202o'),'offline packager must validate the current game module version');
 assert.ok(packager.includes("'city-world.js','world.json'"),'offline build must package open-world resources');
 assert.ok(packager.includes("'index.html','boot.js','game.js','story.json','city-world.js','world.json'"),'offline APK bundle must include story and open-world modules');
-assert.ok(boot.includes("import('/game.js?v=20261202n')"),'boot script must load the current game version');
+assert.ok(boot.includes("import('/game.js?v=20261202o')"),'boot script must load the current game version');
 assert.match(html,/fiktive Spielwerte ohne realen Geldwert/,'euro display must be clearly identified as fictional game currency');
 assert.match(html,/Wähle deinen Weg/,'the player must see the life-path choice');
 assert.doesNotMatch(html,/\bSP\b|25 SP/,'old SP labels must be removed from the UI');
