@@ -3,7 +3,7 @@
 **Stand:** 02.12.2026  
 **Zweck:** Diese Übersicht bündelt bestätigte Projektentscheidungen, kanonische Repositories, Abhängigkeiten, Statusnachweise und offene Aufgaben. Sie ist ein Navigations- und Koordinationsdokument, keine globale Arbeitsverfassung und kein Ersatz für projektspezifische Spezifikationen, Quellcode, Tests oder Freigaben.
 
-**Aktualitätsregel:** Am 02.12.2026 wurden die MAINPROMPT-Referenz und der TRAKUNA-Status anhand der tatsächlichen Repository-/PR-Stände aktualisiert. Andere Projektabschnitte behalten ihren zuletzt dokumentierten Stand und gelten nicht automatisch als erneut geprüft.
+**Aktualitätsregel:** Am 02.12.2026 wurden die MAINPROMPT-Referenz sowie TRAKUNA- und JOBPLATTFORM-Status anhand der tatsächlichen Repository-/PR-Stände aktualisiert. Andere Projektabschnitte behalten ihren zuletzt dokumentierten Stand und gelten nicht automatisch als erneut geprüft.
 
 ## 1. Rolle dieser Projektbaseline und Abgrenzung zum MAINPROMPT
 
@@ -435,15 +435,17 @@ Diese Punkte sind TRAKUNA-spezifische Pilotanforderungen, keine zweite globale T
 - Detailquellen und Abgrenzungen stehen in mouzzlii/book-your-cook/docs/PROJECT-BASELINE.md (Readback-Commit cb7c12fbb7ab71e6318eb5e17f0f85fb2017e1dc). Keine behördliche Einzelfallfreigabe oder Betriebsaufnahme belegt.
 
 
-### JOBPLATTFORM AT – eigenständiges Jobplattform-Projekt (27.11.2026)
+### JOBPLATTFORM AT – eigenständiges Jobplattform-Projekt (aktualisiert 02.12.2026)
 
 **Repository:** [mouzzlii/jobplattform-at](https://github.com/mouzzlii/jobplattform-at)
 
-- Das Repository ist vorhanden und privat; der tatsächliche Quellumfang wurde bislang nur teilweise inventarisiert.
-- Aktueller Readback: Das README bezeichnet das Projekt als „Android-Debug-APK build pipeline“ und verweist auf `INSTALLATION-ANDROID.md`; genau diese Datei ist auf `main` nicht abrufbar (404). `package.json` ist ebenfalls nicht abrufbar (404). Damit sind weder eine vollständige App-Struktur noch ein reproduzierbarer APK-Build oder ein APK-Artefakt nachgewiesen; das README allein ist kein Implementierungsnachweis.
-- Keine funktionsfähige Plattform, Android-App, Datenbankanbindung oder produktive Bereitstellung behaupten, solange diese Artefakte nicht im aktuellen Repository-Stand verifiziert sind.
-- Nächster sinnvoller Schritt: vollständiges Repository-Inventar, Architektur-/Sicherheitsprüfung und klare Abgrenzung zwischen vorhandenem Code, Konzept und noch fehlender Implementierung. Keine Neuentwicklung parallel zu einem eventuell vorhandenen, noch nicht geprüften Quellstand beginnen.
-
+- `main` ist weiterhin eine sehr knappe Ausgangsbasis; das Root-README beschreibt noch eine Android-Debug-APK-Pipeline. Die tatsächliche Web-/PWA-Demo befindet sich in offenen Feature-Branches und ist nicht in `main` integriert.
+- **PR #2 – Login-Einstieg:** Draft, offen, ungemergt; Branch `feature/login-entry-screen`, Base `main`, Head `3ef3a4975d11e90e129c47e2b83199d03aa168e4`.
+- **PR #4 – MEIN BERUFSKOMPASS:** Draft, offen, ungemergt; Branch `feature/berufskompass-prototype-2026-12-01`, Base `feature/login-entry-screen` (bewusst gestapelt auf PR #2), aktueller Head nach Readback `4da88d2b056dbb45ef5d036f5e5931ade63ad6dd`. Keine direkte Integration in `main`, bevor PR #2 und die Branch-Abhängigkeit kontrolliert aufgelöst sind.
+- MEIN BERUFSKOMPASS ist als lokale, deterministische Gesprächsdemo implementiert: freie Texteingabe, adaptive Folgefragen, getrennte Hinweise zu Interessen, Lernzielen, Berufswünschen, berichteter Erfahrung, Selbsteinschätzungen und Arbeitsbedingungen, Korrekturmöglichkeit sowie vorsichtige Konfliktklärung. Es ist ausdrücklich **noch keine KI-Beratung**, kein validierter psychologischer Test und kein belastbares Berufsprofil. Antworten werden im Prototyp nicht an einen KI-Dienst übertragen und nicht dauerhaft als Nutzerprofil gespeichert.
+- Native Node.js-22-Regressionstests für den aktuellen PR-Head: **176/176 bestanden** über GitHub Actions (Push- und Pull-Request-Lauf). Das umfasst Engine-, Validator-, synthetische Szenario- und Plattform-/PWA-Tests. Browser-/Smartphone-/Accessibility-Abnahme, echte KI-Modell-Evaluation, externe Fachvalidierung, Datenschutz-/Rechtsfreigabe und Produktionsbereitstellung bleiben offen.
+- `main` bleibt unverändert; kein produktiver Deployment- oder Nutzertestnachweis. Kein unabhängiger externer KI-Council-Review wurde durchgeführt.
+- Nächster sicherer Schritt: adversariale Sprachtests und Browser-/Mobilabnahme fortsetzen; anschließend PR #2/#4 als zusammenhängende Integrationslinie kontrolliert prüfen. Keine Vermischung mit KREISLAUF-Daten oder anderen Projektkonten.
 
 ### KI-ARBEITSPLATZ – zusätzliche HTTP-/Audit-Härtung (27.11.2026)
 - Draft-PR #12 auf mouzzlii/KI-Arbeitsplatz, Branch feat/offline-council-workbench, Head nach Readback: f3e3eb5becdf7d0d5f4c482bcc4270c6fad7e8c3; offen, Draft, ungemergt.
