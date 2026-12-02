@@ -98,6 +98,7 @@ function applyChapterWin(save,chapter){
 }
 let gameMode='free',activeChapter=null,selectedChapterId=1,botRacers=[];
 let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0;
+let returnWorldPosition=null;
 const openWorldKeys=new Set(),cityWorldPickups=[];
 
 const catalog=[
@@ -762,7 +763,9 @@ function startOpenWorld(){
  $('raceHud').style.display='none';resetRun();
  setRunnerRoadVisible(false);cityWorld.group.visible=true;setupCityPickups();
  const spawn=WORLD_CONFIG.spawn||{x:0,z:100,heading:0};
- player.position.set(spawn.x||0,0,spawn.z||100);openWorldHeading=Number(spawn.heading)||0;openWorldSpeed=0;openWorldTouch=null;openWorldKeys.clear();
+ const resume=fromOpenWorld?returnWorldPosition:null;
+ player.position.set(resume?.x??spawn.x??0,0,resume?.z??spawn.z??100);openWorldHeading=Number(resume?.heading??spawn.heading)||0;openWorldSpeed=0;openWorldTouch=null;openWorldKeys.clear();
+ returnWorldPosition=null;fromOpenWorld=false;
  player.rotation.y=-openWorldHeading;player.rotation.z=0;
  $('worldMap').style.display='block';$('hotspotPrompt').style.display='none';
  $('gestureHint').textContent='HALTEN & ZIEHEN · LINKS/RECHTS LENKEN · NACH OBEN BESCHLEUNIGEN';
@@ -801,6 +804,7 @@ function startStoryRace(chapterId){
  const chapter=chapters.find(c=>c.id===chapterId);
  if(!chapter||chapter.id>save.story.unlockedChapter||!save.story.path)return;
  fromOpenWorld=gameMode==='openworld'||fromOpenWorld;
+ if(gameMode==='openworld')returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
  cityWorld.group.visible=false;setRunnerRoadVisible(true);
  $('worldMap').style.display='none';$('hotspotPrompt').style.display='none';openWorldTouch=null;openWorldKeys.clear();
  gameMode='story';activeChapter=getStoryChapter(chapter);setupRaceBots(activeChapter);resetRun();
@@ -814,7 +818,9 @@ function startFreeRun(){
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;
  running=true;paused=false;gameTime=0;spawnTimer=.5;pedestrianTimer=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?2:0);hitCooldown=0;boost=100;
- player.position.set(0,0,playerZ);player.rotation.y=0;rider.position.y=.8;rider.rotation.x=0;applyCosmetics();
+ player.position.set(0,0,playerZ);player.rotation.y=0;player.rotation.z=0;
+ camera.position.set(0,4.35,innerWidth<innerHeight?10.7:9.6);camera.lookAt(0,1.65,-4.8);
+ rider.position.y=.8;rider.rotation.x=0;applyCosmetics();
  $('menu').classList.remove('show');$('story').classList.remove('show');$('gameover').classList.remove('show');$('market').classList.remove('show');
  $('gestureHint').textContent=gameMode==='openworld'?'HALTEN & ZIEHEN · LINKS/RECHTS LENKEN · NACH OBEN BESCHLEUNIGEN':'← / → SPURWECHSEL · ↑ SPRINGEN · ↓ DUCKEN';
  $('gestureHint').style.display='block';updateHUD();showToast(gameMode==='story'?'KAPITEL '+activeChapter.id+' · ÜBERHOL DIE RIVALEN!':'LOS GEHT’S · SAMMLE SPIELGELD!');
