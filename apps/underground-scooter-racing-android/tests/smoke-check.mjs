@@ -41,6 +41,7 @@ assert.deepEqual(prices,[1000,1400,1800,2000,1800,2200,3200,5200,3600,6400,3200,
 
 assert.match(game,/discoveredHotspots:\[\]/,'save format must include discovered hotspot ids');
 assert.match(game,/function discoverHotspot\(hotspot\)/,'approaching a hotspot must unlock it in the menu directory');
+assert.match(game,/if\(nearbyHotspot&&nearest<28\)discoverHotspot\(nearbyHotspot\)/,'race discovery must happen when driving close to a hotspot');
 assert.match(game,/function renderMenuRaces\(\)/,'the main menu must list discovered races');
 assert.match(game,/function launchDiscoveredRace\(chapterId\)/,'discovered races must be startable directly');
 assert.match(game,/function startNavigation\(hotspotId\)/,'discovered races must support navigation');
@@ -51,8 +52,8 @@ assert.match(html,/id="menuRaceList"/,'the menu race directory is missing');
 assert.match(html,/id="menuRaceCount"/,'the menu discovery counter is missing');
 assert.match(html,/id="navigationGuide"/,'navigation HUD is missing');
 assert.match(html,/id="navigationArrow"/,'navigation arrow is missing');
-assert.match(html,/SOFORT STARTEN/,'menu race list must offer immediate start');
-assert.match(html,/NAVIGIEREN/,'menu race list must offer route navigation');
+assert.match(game,/start\.textContent='SOFORT STARTEN'/,'menu race list must offer immediate start');
+assert.match(game,/navigate\.textContent='NAVIGIEREN'/,'menu race list must offer route navigation');
 assert.equal(world.schemaVersion,1,'world config schema must be version 1');
 for(const spot of world.hotspots){
  assert.ok(Math.abs(spot.x)<world.bounds&&Math.abs(spot.z)<world.bounds,'hotspots must stay inside city bounds');
@@ -113,6 +114,9 @@ const v2=migrateSave({gameCoins:325,pfandCents:500,best:25,story:{unlockedChapte
 assert.equal(v2.gameCoins,325,'legacy 325 SP must migrate as 325 euro cents (3.25 €)');
 assert.equal(v2.story.unlockedChapter,4,'story unlock must persist');
 assert.deepEqual(v2.story.wonChapters,[1,2,3]);
+const discovered=migrateSave({story:{unlockedChapter:2,wonChapters:[1],discoveredHotspots:['underpass','underpass','oldtown-drift','INVALID ID!']}});
+assert.deepEqual(discovered.story.discoveredHotspots,['underpass','oldtown-drift'],'discovered race ids must be sanitized and de-duplicated during save migration');
+
 const winSource=game.match(/function applyChapterWin\(save,chapter\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(winSource,'chapter victory helper must be present');
 const applyChapterWin=new Function(winSource+'; return applyChapterWin;')();
