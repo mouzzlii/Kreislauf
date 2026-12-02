@@ -7,7 +7,30 @@ const html=await readFile(resolve(root,'source/index.html'),'utf8');
 const boot=await readFile(resolve(root,'source/boot.js'),'utf8');
 const packager=await readFile(resolve(root,'prepare-mobile.mjs'),'utf8');
 const game=await readFile(resolve(root,'source/game.js'),'utf8');
+const story=JSON.parse(await readFile(resolve(root,'source/story.json'),'utf8'));
 const prices=[...game.matchAll(/price:(\d+)/g)].map(m=>Number(m[1]));
+
+assert.equal(story.schemaVersion,1,'editable story schema version must be 1');
+assert.ok(story.paths.length>=2,'there must be at least two selectable life paths');
+assert.ok(story.paths.some(path=>path.id==='simple'),'simple life path must be available');
+assert.ok(story.paths.some(path=>path.id==='wealth'),'wealth path must be available');
+for(const path of story.paths){
+ assert.ok(path.title&&path.description,'each story path needs a title and description');
+ for(let chapter=1;chapter<=5;chapter++){
+  const entry=path.chapters[String(chapter)];
+  assert.ok(entry,'each path must provide all five chapters');
+  assert.ok(entry.title&&entry.story&&entry.goal&&entry.tip,'each chapter needs editable story, goal and tip');
+  assert.ok(Number.isInteger(entry.reward)&&entry.reward>=0,'chapter rewards must be integer cents');
+ }
+}
+assert.match(game,/function validateStoryData/,'story JSON must be validated before use');
+assert.match(game,/function addStoryPath\(\)/,'players must be able to create a custom life path');
+assert.match(game,/function exportStory\(\)/,'players must be able to export stories');
+assert.match(game,/function importStoryFile\(file\)/,'players must be able to import shared stories');
+assert.match(game,/getStoryChapter\(chapter\)/,'selected life path must change chapter narrative');
+assert.match(html,/id="storyEditor"/,'in-game story editor is missing');
+assert.match(html,/id="storyImportFile"/,'story import control is missing');
+assert.match(html,/id="storyExport"/,'story export control is missing');
 assert.equal(prices.length,16,'expected 16 shop catalogue items');
 assert.equal(Math.min(...prices),600,'lowest shop item should cost €6.00');
 assert.equal(Math.max(...prices),6400,'top upgrade should cost €64.00');
@@ -70,8 +93,11 @@ assert.doesNotMatch(html,/data-action=|touchControls|class="ctrl"/,'no on-screen
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
 assert.ok(html.includes('boot.js?v=20261202l'),'HTML must load the refreshed boot script');
 assert.ok(boot.includes("import('/game.js?v=20261202l')"),'boot script must load the refreshed game module');
-assert.ok(packager.includes('20261202l'),'offline packager must validate the current game module version');
+assert.ok(packager.includes('20261202m'),'offline packager must validate the current game module version');
+assert.ok(packager.includes("'index.html','boot.js','game.js','story.json'"),'offline APK bundle must include editable default story data');
+assert.ok(boot.includes("import('/game.js?v=20261202m')"),'boot script must load the current game version');
 assert.match(html,/fiktive Spielwerte ohne realen Geldwert/,'euro display must be clearly identified as fictional game currency');
+assert.match(html,/Wähle deinen Weg/,'the player must see the life-path choice');
 assert.doesNotMatch(html,/\bSP\b|25 SP/,'old SP labels must be removed from the UI');
 
 const appIcon=await readFile(resolve(root,'assets/app-icon.jpg'));
