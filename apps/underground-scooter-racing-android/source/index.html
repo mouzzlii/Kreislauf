@@ -86,7 +86,7 @@ button{font:inherit;cursor:pointer}
    <div><span>TEMPO</span><b id="speed">0</b></div>
    <div><span>STRECKE</span><b id="distance">0 m</b></div>
    <div><span>LEBEN</span><b id="lives">♥ ♥ ♥</b></div>
-   <div class="currency"><span>SPIELGELD</span><b id="points">0 SP</b></div>
+   <div class="currency"><span>GUTHABEN (€)</span><b id="points">0,00 €</b></div>
    <button id="marketHud">SOZIALMARKT</button>
   </div>
  </div>
@@ -101,7 +101,7 @@ button{font:inherit;cursor:pointer}
   <img class="appLogo" src="/app-icon.jpg" alt="UNDERGROUND SCOOTER RACING Logo"><div class="eyebrow">EIN UNDERGROUND-STORY-ABENTEUER</div>
   <h1>UNDERGROUND<br>SCOOTER RACING</h1>
   <p class="lead">Du spielst Mika: Ohne feste Wohnung, mit einem alten E-Scooter und einem klaren Ziel. Sammle tagsüber Pfand, baue deinen Scooter auf und gewinne nachts Rennen gegen immer stärkere Rivalen.</p>
-  <div class="pointpill">♻ <span id="menuPoints">0 SP</span> Spielgeld · lokal gespeichert</div>
+  <div class="pointpill">♻ <span id="menuPoints">0,00 €</span> Euro-Spielgeld · lokal gespeichert</div>
   <div class="rowbuttons menuActions">
    <button id="storyBtn" class="primary">STORYMODUS · KAPITEL STARTEN</button>
    <button id="startBtn" class="secondary">FREIE NACHTFAHRT</button>
@@ -109,7 +109,7 @@ button{font:inherit;cursor:pointer}
   </div>
   <div class="howto">
    <b>Mobil:</b> ausschließlich wischen – ← / → Spur wechseln, ↑ springen, ↓ ducken.<br>
-   <b>PC:</b> Pfeiltasten oder WASD. &nbsp; 🧴 Flasche / 🥫 Dose = <b>25 SP</b> · 🥪 Sandwich = <b>25 SP Bonus</b><br>
+   <b>PC:</b> Pfeiltasten oder WASD. &nbsp; 🧴 Flasche / 🥫 Dose = <b>0,25 €</b> · 🥪 Sandwich = <b>0,25 € Bonus</b><br>
    <b>Dein Ziel:</b> Gewinne Kapitelrennen, verdiene Preisgeld und entscheide, ob du zuerst Tempo, Kontrolle oder ein zusätzliches Leben aufrüstest.
   </div>
  </div>
@@ -122,15 +122,15 @@ button{font:inherit;cursor:pointer}
   <p class="lead">Aus einem alten Scooter wird Schritt für Schritt eine Rennmaschine. Jeder Sieg öffnet das nächste Kapitel. Besiege die Bots, sammle Pfand und investiere dein Spielgeld klug.</p>
   <div id="storyProgress">Freigeschaltet: 1 / 5 Kapitel</div>
   <div id="chapterList" class="chapterList"></div>
-  <div class="storyDetail"><h3 id="chapterStats">360 m · 1 Rivale · 400 SP Siegesprämie</h3><p id="chapterStory"></p><p id="chapterGoal"></p><p id="chapterTip" class="tip"></p></div>
+  <div class="storyDetail"><h3 id="chapterStats">360 m · 1 Rivale · 4,00 € Siegesprämie</h3><p id="chapterStory"></p><p id="chapterGoal"></p><p id="chapterTip" class="tip"></p></div>
   <div class="rowbuttons"><button id="chapterStartBtn" class="primary">RENNEN STARTEN</button><button id="storyMarketBtn" class="secondary">SOZIALMARKT</button><button id="storyBackBtn" class="secondary">ZURÜCK</button></div>
  </div>
 </section>
 
 <section id="market" class="overlay">
  <div class="card" id="marketCard">
-  <div class="marketTop"><div><div class="eyebrow">SPIELGELD SAMMELN · STYLE FREISCHALTEN</div><h2>♻ Sozialmarkt</h2></div><div class="marketPoints">♻ <span id="marketPoints">0 SP</span></div></div>
-  <p class="lead" style="text-align:left;margin-top:0">Jede Flasche und jede Dose bringt dir 25 SP Spielgeld. Damit kaufst du Scooter, Tuningteile und Kleidung. Spielgeld hat keinen realen Geldwert und kann nicht ausgezahlt werden.</p>
+  <div class="marketTop"><div><div class="eyebrow">EURO-SPIELGELD SAMMELN · STYLE FREISCHALTEN</div><h2>♻ Sozialmarkt</h2></div><div class="marketPoints">♻ <span id="marketPoints">0,00 €</span></div></div>
+  <p class="lead" style="text-align:left;margin-top:0">Jede Flasche und jede Dose bringt dir 0,25 € Spielgeld. Damit kaufst du Scooter, Tuningteile und Kleidung. Die €-Beträge sind nur fiktive Spielwerte ohne realen Geldwert und können nicht ausgezahlt werden.</p>
   <div id="shopItems" class="shopgrid"></div>
   <div class="marketFoot" id="marketFoot">Scooter-Tuning verändert dein Tempo; Kleidung verändert deinen Look. Spielstände und Käufe bleiben ausschließlich lokal auf diesem Gerät. Kein Konto, keine Cloud und keine Echtgeldkäufe in dieser Testversion.</div>
   <div class="rowbuttons"><button id="closeMarket" class="primary">ZURÜCK</button></div>
@@ -142,12 +142,12 @@ button{font:inherit;cursor:pointer}
   <div class="eyebrow">DEIN RENNBERICHT</div>
   <h1 id="resultHeading">GUTE FAHRT!</h1>
   <p class="lead" id="resultStory">Du hast die Stadt ein Stück sauberer gemacht.</p>
-  <div class="resultbox">Strecke / Platz<br><strong id="finalDistance">0 m</strong><br><br>Spielgeld in diesem Lauf<br><strong id="earnedPoints">0 SP</strong></div>
-  <div class="pointpill">Guthaben: <span id="endTotal">0 SP</span></div>
+  <div class="resultbox">Strecke / Platz<br><strong id="finalDistance">0 m</strong><br><br>Spielgeld in diesem Lauf<br><strong id="earnedPoints">0,00 €</strong></div>
+  <div class="pointpill">Guthaben: <span id="endTotal">0,00 €</span></div>
   <div class="rowbuttons"><button id="nextChapterBtn" class="primary" style="display:none">NÄCHSTES KAPITEL</button><button id="againBtn" class="secondary">NOCH EINE RUNDE</button><button id="storyMenuBtn" class="secondary" style="display:none">KAPITELAUSWAHL</button><button id="endMarket" class="secondary">SOZIALMARKT</button></div>
  </div>
 </section>
 
-<script src="/boot.js?v=20261202k"></script>
+<script src="/boot.js?v=20261202l"></script>
 </body>
 </html>
