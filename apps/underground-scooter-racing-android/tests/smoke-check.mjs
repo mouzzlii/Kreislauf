@@ -66,4 +66,9 @@ assert.match(html,/border-radius:50%/,'start-screen logo must render circularly'
 const iconInstaller=await readFile(resolve(root,'apply-app-icon.mjs'),'utf8');
 assert.match(iconInstaller,/ic_launcher_round\\.jpg/,'Android round launcher icon must be generated');
 assert.match(iconInstaller,/assets\\/app-icon\\.jpg/,'Android launcher must use the shared logo file');
+const sof=appIcon.findIndex((byte,index)=>byte===0xff&&[0xc0,0xc1,0xc2].includes(appIcon[index+1]));
+assert.ok(sof>=0,'app icon must contain a valid JPEG frame');
+assert.equal(appIcon.readUInt16BE(sof+5),144,'launcher logo must be 144 pixels high');
+assert.equal(appIcon.readUInt16BE(sof+7),144,'launcher logo must be 144 pixels wide');
+assert.ok(appIcon.length>=4000,'launcher logo must retain enough visual detail');
 console.log('PASS: story campaign, 5 chapters, AI rivals, chapter rewards/unlocks, local-save migration, upgrade strategy, swipe-only mobile controls and verified round app icon.');
