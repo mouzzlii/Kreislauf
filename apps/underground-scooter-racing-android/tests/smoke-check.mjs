@@ -131,8 +131,8 @@ assert.equal(progress.gameCoins,900,'replaying a won chapter must still grant th
 assert.match(game,/localStorage\.setItem/,'save data must stay local');
 assert.match(game,/formatGameCoins\(item\.price\)/);
 assert.match(game,/Math\.abs\(dx\)>Math\.abs\(dy\)\*1\.05/,'horizontal swipe lane changes missing');
-assert.match(game,/dy<0\)beginJump\(\)/);
-assert.match(game,/else beginSlide\(\)/);
+assert.match(game,/if\(direction==='up'\)beginJump\(\);else beginSlide\(\)/,'single vertical swipe must still jump or duck');
+assert.match(game,/if\(direction==='up'\)performBackflip\(\);else performScooterSpin\(\)/,'double vertical swipes must trigger scooter tricks');
 assert.doesNotMatch(game,/querySelectorAll\('\[data-action\]'\)/,'mobile movement buttons must be removed');
 assert.match(game,/setPointerCapture\(e\.pointerId\)/,'swipes should capture the pointer');
 assert.match(html,/gestureHint/);
@@ -197,4 +197,4 @@ assert.match(game,/laneCooldown=Math\.max\(\.045,\.085-getHandlingBonus\(\)\*\.3
 assert.match(game,/Math\.exp\(-dt\*25\)/,'race rider must move rapidly into a new lane');
 assert.match(game,/openWorldTouch\.steer=THREE\.MathUtils\.clamp\(dx\/62,-1,1\)/,'touch steering must be sensitive');
 assert.match(game,/const threshold=Math\.max\(16,Math\.min\(28,innerHeight\*\.022\)\)/,'swipe controls must activate with a shorter gesture');
-assert.match(game,/swipeOrigin=null;\s*if\(Math\.abs\(dx\)>Math\.abs\(dy\)\*\.95\)/,'swipe actions must trigger before the finger is released');
+assert.match(game,/swipeOrigin=null;\s*registerRaceSwipe\(dx,dy\)/,'swipe actions must trigger before the finger is released');
