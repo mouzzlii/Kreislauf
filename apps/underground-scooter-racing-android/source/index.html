@@ -97,6 +97,21 @@ button{font:inherit;cursor:pointer}
 #hotspotPrompt strong{display:block;color:#9ef5ff;font-size:12px}#hotspotPrompt small{display:block;color:#c0d0df;font-size:10px;margin-top:3px}
 #hotspotStartBtn{font-size:10px;padding:10px 12px;white-space:nowrap}#hotspotStartBtn:disabled{opacity:.55}
 @media(max-width:480px){#worldMap{width:112px;height:112px;right:8px;top:calc(92px + env(safe-area-inset-top))}#hotspotPrompt{bottom:calc(55px + env(safe-area-inset-bottom));width:92vw;min-width:0;gap:8px;padding:9px}#hotspotPrompt strong{font-size:10px}#hotspotPrompt small{font-size:9px}#hotspotStartBtn{padding:9px 8px;font-size:9px}}
+
+.menuRaceDirectory{margin:18px auto 0;padding:13px;border:1px solid #42627b;border-radius:16px;background:#061426;text-align:left;max-width:480px}
+.menuRaceHeading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.menuRaceHeading strong{font-size:10px;letter-spacing:1px;color:#9cefff}.menuRaceHeading span{font-size:10px;color:#9fffc9;font-weight:900;white-space:nowrap}
+.menuRaceList{display:grid;gap:8px;max-height:210px;overflow:auto}
+.raceDirectoryEmpty{font-size:11px;color:#a6bdcf;line-height:1.55;margin:5px 0}
+.menuRaceCard{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px;border:1px solid #314d68;border-radius:12px;background:linear-gradient(120deg,#0d2034,#101b30)}
+.menuRaceInfo{display:flex;flex-direction:column;gap:3px;min-width:0}.menuRaceInfo strong{font-size:12px;color:#fff}.menuRaceInfo small{font-size:10px;color:#a8bed0}
+.menuRaceState{font-size:8px;font-weight:950;letter-spacing:.8px}.menuRaceState.ready{color:#8dffc4}.menuRaceState.locked{color:#ffd47c}
+.menuRaceActions{display:flex;gap:5px;flex-shrink:0}.menuRaceActions button{font-size:8px;padding:8px 9px;border-radius:9px;white-space:nowrap}.menuRaceActions button:disabled{opacity:.42}
+#navigationGuide{display:none;position:fixed;z-index:5;left:50%;top:calc(88px + env(safe-area-inset-top));transform:translateX(-50%);align-items:center;gap:10px;padding:9px 13px;border:1px solid #68ffd0aa;border-radius:16px;background:#061b1aed;box-shadow:0 6px 24px #000b;min-width:min(86vw,320px);pointer-events:auto}
+#navigationArrow{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#0d493b;color:#8effd0;font-size:25px;font-weight:1000;line-height:1;transition:transform .12s}
+.navigationMeta{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}.navigationMeta strong{color:#a7ffdc;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.navigationMeta small{color:#c1d9d4;font-size:10px}
+#cancelNavigation{border:1px solid #7dddc0;background:#143d34;color:#d5fff0;border-radius:9px;width:28px;height:28px;font-size:19px;line-height:1}
+@media(max-width:480px){.menuRaceCard{align-items:flex-start;flex-direction:column}.menuRaceActions{width:100%}.menuRaceActions button{flex:1}#navigationGuide{top:calc(96px + env(safe-area-inset-top));min-width:0;width:calc(100vw - 130px);left:calc(50% - 54px);padding:7px 8px;gap:7px}#navigationArrow{width:29px;height:29px;font-size:22px}.navigationMeta strong{font-size:10px}.navigationMeta small{font-size:9px}}
 </style>
 </head>
 <body>
@@ -116,6 +131,7 @@ button{font:inherit;cursor:pointer}
  <div class="boostbox">ENERGIE<div class="meter"><span id="boostbar"></span></div><div style="font-size:9px;margin-top:4px">Boost lädt sich wieder auf</div></div>
  <div id="gestureHint">← / → SPURWECHSEL · ↑ SPRINGEN · ↓ DUCKEN</div>
  <canvas id="worldMap" width="160" height="160" aria-label="Minikarte der Neonstadt"></canvas>
+ <div id="navigationGuide"><span id="navigationArrow">↑</span><div class="navigationMeta"><strong id="navigationTitle">Renn-Hotspot</strong><small id="navigationDistance">0 m</small></div><button id="cancelNavigation" type="button" aria-label="Navigation beenden">×</button></div>
  <div id="hotspotPrompt"><div><strong id="hotspotTitle"></strong><small id="hotspotSubtitle"></small></div><button id="hotspotStartBtn" class="primary">RENNEN STARTEN</button></div>
  <div id="raceHud" class="raceHud"><strong id="raceLabel">KAPITELRENNEN</strong><div class="raceNumbers"><span id="raceRank">1. PLATZ / 2</span><span id="raceProgressText">0 / 0 m</span></div><div class="raceMeter"><span id="raceProgressFill"></span></div><div class="raceNumbers"><span id="raceLeader">Du liegst vorne</span></div></div>
 </div>
@@ -131,6 +147,10 @@ button{font:inherit;cursor:pointer}
    <button id="startBtn" class="secondary">NEONSTADT · OPEN WORLD ERKUNDEN</button>
    <button id="menuMarket" class="secondary">♻ SOZIALMARKT ÖFFNEN</button>
   </div>
+  <section class="menuRaceDirectory" aria-label="Entdeckte Rennen">
+   <div class="menuRaceHeading"><strong>DEINE ENTDECKTEN RENNEN</strong><span id="menuRaceCount">0 / 5 entdeckt</span></div>
+   <div id="menuRaceList" class="menuRaceList"><p class="raceDirectoryEmpty">Fahre durch Neonstadt und entdecke die leuchtenden Renn-Hotspots.</p></div>
+  </section>
   <div class="howto">
    <b>Open World:</b> am PC mit WASD/Pfeiltasten fahren; am Handy den Bildschirm halten und ziehen. In der Nähe eines Hotspots kannst du das Rennen starten.<br>
    <b>Rennen:</b> Mobil wischen – ← / → Spur wechseln, ↑ springen, ↓ ducken. Pfandflasche/Dose = <b>0,25 €</b> Spielgeld.<br>
@@ -205,6 +225,6 @@ button{font:inherit;cursor:pointer}
  </div>
 </section>
 
-<script src="/boot.js?v=20261202n"></script>
+<script src="/boot.js?v=20261202o"></script>
 </body>
 </html>
