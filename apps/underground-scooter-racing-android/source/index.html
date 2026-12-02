@@ -43,6 +43,7 @@ canvas{display:block;touch-action:none}button{touch-action:manipulation}
 .overlay{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 32%,#173452eb,#030711f7 76%);backdrop-filter:blur(12px)}
 .overlay.show{display:flex}
 .card{width:min(94vw,560px);max-height:92dvh;overflow:auto;padding:clamp(25px,4vw,38px);border:1px solid #54dfff99;border-radius:27px;background:linear-gradient(155deg,#102b45f8,#07111ffb 68%);box-shadow:0 26px 90px #000c,0 0 60px #00cfff20,inset 0 1px #baf5ff22;text-align:center}
+.appLogo{display:block;width:clamp(104px,30vw,142px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;margin:0 auto 15px;border:2px solid #ff303d;box-shadow:0 0 0 5px #ff303d20,0 0 32px #ff202055}
 h1{font-size:clamp(28px,7vw,43px);line-height:.98;margin:0 0 10px;color:var(--cyan);letter-spacing:-1px;text-shadow:0 0 24px #00cfff77}
 h2{margin:0 0 8px;color:#fff}
 .lead{color:#c1d3e2;line-height:1.5;font-size:14px}
@@ -97,7 +98,7 @@ button{font:inherit;cursor:pointer}
 
 <section id="menu" class="overlay show">
  <div class="card">
-  <div class="eyebrow">EIN UNDERGROUND-STORY-ABENTEUER</div>
+  <img class="appLogo" src="/app-icon.jpg" alt="UNDERGROUND SCOOTER RACING Logo"><div class="eyebrow">EIN UNDERGROUND-STORY-ABENTEUER</div>
   <h1>UNDERGROUND<br>SCOOTER RACING</h1>
   <p class="lead">Du spielst Mika: Ohne feste Wohnung, mit einem alten E-Scooter und einem klaren Ziel. Sammle tagsüber Pfand, baue deinen Scooter auf und gewinne nachts Rennen gegen immer stärkere Rivalen.</p>
   <div class="pointpill">♻ <span id="menuPoints">0 SP</span> Spielgeld · lokal gespeichert</div>
