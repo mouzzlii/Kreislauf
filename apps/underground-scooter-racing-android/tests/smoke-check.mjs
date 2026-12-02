@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+
+const root=resolve(import.meta.dirname,'..');
+const html=await readFile(resolve(root,'source/index.html'),'utf8');
+const game=await readFile(resolve(root,'source/game.js'),'utf8');
+const prices=[...game.matchAll(/price:(\d+)/g)].map(m=>Number(m[1]));
+assert.equal(prices.length,16,'expected 16 shop catalogue items');
+assert.ok(Math.min(...prices)>=150,'shop minimum price should be doubled');
+assert.ok(Math.max(...prices)>=1600,'top upgrade should be priced above 1,600 SP');
+assert.match(game,/usr-social-run-save-v2/);
+assert.match(game,/usr-social-run-save-v1/,'legacy browser saves must be migrated');
+assert.match(game,/localStorage\.setItem/,'save data must stay local');
+assert.match(game,/formatGameCoins\(item\.price\)/);
+assert.match(game,/Math\.abs\(dx\)>Math\.abs\(dy\)\*1\.05/,'horizontal swipe lane changes missing');
+assert.match(game,/dy<0\)beginJump\(\)/);
+assert.match(game,/else beginSlide\(\)/);
+assert.match(html,/gestureHint/);
+assert.match(html,/25 SP/);
+assert.doesNotMatch(html,/€0,00|25 Cent/,'virtual balance must not be presented as euros');
+console.log('PASS: 16 shop prices increased; virtual currency; local save migration; left/right and vertical mobile gestures.');
