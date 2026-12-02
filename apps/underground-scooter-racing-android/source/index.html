@@ -91,6 +91,12 @@ button{font:inherit;cursor:pointer}
 .editorActions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
 .editorNote{font-size:11px;line-height:1.5;color:#a6bdcf}
 @media(max-width:520px){.pathChoices{grid-template-columns:1fr}.pathCard{min-height:unset}.editorGrid{grid-template-columns:1fr}.editorField.full{grid-column:auto}}
+
+#worldMap{display:none;position:fixed;right:14px;top:calc(86px + env(safe-area-inset-top));width:136px;height:136px;border:1px solid #6beaff99;border-radius:16px;background:#061426e8;box-shadow:0 6px 24px #000b;z-index:4;pointer-events:none}
+#hotspotPrompt{display:none;position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;align-items:center;gap:14px;padding:12px 14px;border:1px solid #62eaffaa;border-radius:16px;background:#061426ef;box-shadow:0 10px 32px #000b;min-width:min(90vw,340px);pointer-events:auto}
+#hotspotPrompt strong{display:block;color:#9ef5ff;font-size:12px}#hotspotPrompt small{display:block;color:#c0d0df;font-size:10px;margin-top:3px}
+#hotspotStartBtn{font-size:10px;padding:10px 12px;white-space:nowrap}#hotspotStartBtn:disabled{opacity:.55}
+@media(max-width:480px){#worldMap{width:112px;height:112px;right:8px;top:calc(92px + env(safe-area-inset-top))}#hotspotPrompt{bottom:calc(55px + env(safe-area-inset-bottom));width:92vw;min-width:0;gap:8px;padding:9px}#hotspotPrompt strong{font-size:10px}#hotspotPrompt small{font-size:9px}#hotspotStartBtn{padding:9px 8px;font-size:9px}}
 </style>
 </head>
 <body>
@@ -109,6 +115,8 @@ button{font:inherit;cursor:pointer}
  <div id="toast"></div>
  <div class="boostbox">ENERGIE<div class="meter"><span id="boostbar"></span></div><div style="font-size:9px;margin-top:4px">Boost lädt sich wieder auf</div></div>
  <div id="gestureHint">← / → SPURWECHSEL · ↑ SPRINGEN · ↓ DUCKEN</div>
+ <canvas id="worldMap" width="160" height="160" aria-label="Minikarte der Neonstadt"></canvas>
+ <div id="hotspotPrompt"><div><strong id="hotspotTitle"></strong><small id="hotspotSubtitle"></small></div><button id="hotspotStartBtn" class="primary">RENNEN STARTEN</button></div>
  <div id="raceHud" class="raceHud"><strong id="raceLabel">KAPITELRENNEN</strong><div class="raceNumbers"><span id="raceRank">1. PLATZ / 2</span><span id="raceProgressText">0 / 0 m</span></div><div class="raceMeter"><span id="raceProgressFill"></span></div><div class="raceNumbers"><span id="raceLeader">Du liegst vorne</span></div></div>
 </div>
 
@@ -116,16 +124,16 @@ button{font:inherit;cursor:pointer}
  <div class="card">
   <img class="appLogo" src="/app-icon.jpg" alt="UNDERGROUND SCOOTER RACING Logo"><div class="eyebrow">EIN UNDERGROUND-STORY-ABENTEUER</div>
   <h1>UNDERGROUND<br>SCOOTER RACING</h1>
-  <p class="lead">Du spielst Mika: Ohne feste Wohnung, mit einem alten E-Scooter und einem klaren Ziel. Sammle tagsüber Pfand, baue deinen Scooter auf und gewinne nachts Rennen gegen immer stärkere Rivalen.</p>
+  <p class="lead">Fahre frei durch eine nächtliche Neonstadt. Sammle Pfandflaschen, entdecke Renn-Hotspots, gewinne Straßenrennen und verändere mit der Zeit deinen Scooter und deinen Rider.</p>
   <div class="pointpill">♻ <span id="menuPoints">0,00 €</span> Euro-Spielgeld · lokal gespeichert</div>
   <div class="rowbuttons menuActions">
    <button id="storyBtn" class="primary">STORYMODUS · KAPITEL STARTEN</button>
-   <button id="startBtn" class="secondary">FREIE NACHTFAHRT</button>
+   <button id="startBtn" class="secondary">NEONSTADT · OPEN WORLD ERKUNDEN</button>
    <button id="menuMarket" class="secondary">♻ SOZIALMARKT ÖFFNEN</button>
   </div>
   <div class="howto">
-   <b>Mobil:</b> ausschließlich wischen – ← / → Spur wechseln, ↑ springen, ↓ ducken.<br>
-   <b>PC:</b> Pfeiltasten oder WASD. &nbsp; 🧴 Flasche / 🥫 Dose = <b>0,25 €</b> · 🥪 Sandwich = <b>0,25 € Bonus</b><br>
+   <b>Open World:</b> am PC mit WASD/Pfeiltasten fahren; am Handy den Bildschirm halten und ziehen. In der Nähe eines Hotspots kannst du das Rennen starten.<br>
+   <b>Rennen:</b> Mobil wischen – ← / → Spur wechseln, ↑ springen, ↓ ducken. Pfandflasche/Dose = <b>0,25 €</b> Spielgeld.<br>
    <b>Dein Ziel:</b> Gewinne Kapitelrennen, verdiene Preisgeld und entscheide, ob du zuerst Tempo, Kontrolle oder ein zusätzliches Leben aufrüstest.
   </div>
  </div>
@@ -193,10 +201,10 @@ button{font:inherit;cursor:pointer}
   <p class="lead" id="resultStory">Du hast die Stadt ein Stück sauberer gemacht.</p>
   <div class="resultbox">Strecke / Platz<br><strong id="finalDistance">0 m</strong><br><br>Spielgeld in diesem Lauf<br><strong id="earnedPoints">0,00 €</strong></div>
   <div class="pointpill">Guthaben: <span id="endTotal">0,00 €</span></div>
-  <div class="rowbuttons"><button id="nextChapterBtn" class="primary" style="display:none">NÄCHSTES KAPITEL</button><button id="againBtn" class="secondary">NOCH EINE RUNDE</button><button id="storyMenuBtn" class="secondary" style="display:none">KAPITELAUSWAHL</button><button id="endMarket" class="secondary">SOZIALMARKT</button></div>
+  <div class="rowbuttons"><button id="nextChapterBtn" class="primary" style="display:none">NÄCHSTES KAPITEL</button><button id="againBtn" class="secondary">NOCH EINE RUNDE</button><button id="storyMenuBtn" class="secondary" style="display:none">KAPITELAUSWAHL</button><button id="endMarket" class="secondary">SOZIALMARKT</button><button id="returnCityBtn" class="primary" style="display:none">ZURÜCK IN DIE STADT</button></div>
  </div>
 </section>
 
-<script src="/boot.js?v=20261202m"></script>
+<script src="/boot.js?v=20261202n"></script>
 </body>
 </html>
