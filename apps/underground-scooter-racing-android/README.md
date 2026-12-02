@@ -7,8 +7,11 @@ This folder builds a native Android APK around the existing 3D endless-runner ga
 - Android debug/test APK, built by GitHub Actions.
 - The HTML, game code and Three.js runtime are bundled inside the APK; the game does not need a CDN at runtime.
 - Game data (balance, unlocked items, selected equipment and best distance) is stored in the app's local WebView storage. There is no account, cloud save or game-data upload.
+- Story mode follows Mika, who has no fixed home and relies on an old e-scooter while collecting deposit bottles and cans. Five chapters lead through increasingly demanding bot races.
+- Winning a chapter unlocks the next one and pays a chapter reward. Rivals accelerate, obstacles become denser and race distance grows with each chapter.
+- Scooter tuning choices matter: motors and frames improve speed, racing wheels shorten lane-change cooldown and the power battery adds one life.
 - The shop uses **SP (Spielgeld)**, not euros. Bottles/cans award 25 SP. All 16 current shop prices have been doubled.
-- Mobile controls: large left/right thumb pads, horizontal swipes to change lane, swipe up to jump and swipe down to duck.
+- Mobile controls are swipe-only: swipe left/right to change lane, up to jump and down to duck. No movement buttons are shown.
 - Real-money purchases and promotions are not implemented or enabled.
 
 ## Build locally

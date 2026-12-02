@@ -4,13 +4,16 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const $=id=>document.getElementById(id);
 const SAVE_KEY='usr-social-run-save-v2';
 const LEGACY_SAVE_KEY='usr-social-run-save-v1';
-const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[]},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 function migrateSave(old){
  const migrated={...DEFAULT_SAVE,...old};
  migrated.gameCoins=Math.max(0,Math.floor(Number(old.gameCoins??old.pfandCents??((Number(old.points)||0)*5))||0));
  migrated.best=Math.max(0,Math.floor(Number(old.best)||0));
  migrated.equipped={...DEFAULT_SAVE.equipped,...(migrated.equipped||{})};
  migrated.owned=Array.isArray(migrated.owned)?migrated.owned:[];
+ migrated.story={...DEFAULT_SAVE.story,...(migrated.story||{})};
+ migrated.story.unlockedChapter=Math.max(1,Math.min(5,Math.floor(Number(migrated.story.unlockedChapter)||1)));
+ migrated.story.wonChapters=Array.isArray(migrated.story.wonChapters)?[...new Set(migrated.story.wonChapters.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=5))]:[];
  delete migrated.pfandCents;delete migrated.points;
  return migrated;
 }
@@ -20,6 +23,16 @@ try{
  save=migrateSave(old);
 }catch{save={...DEFAULT_SAVE,owned:[],equipped:{...DEFAULT_SAVE.equipped}}}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch{}}
+
+const chapters=[
+ {id:1,title:'Pfand & Asphalt',place:'Bahnhofs-Unterführung',distance:360,reward:400,difficulty:0.00,story:'Du bist Mika. Du hast keine feste Wohnung, aber dein alter E-Scooter bringt dich durch die Stadt. Tagsüber sammelst du Pfandflaschen und Dosen. Nachts hörst du unter der Bahnhof-Unterführung von einem kleinen Rennen: Dein erster Sieg könnte dir endlich Geld für einen sicheren Akku und bessere Reifen bringen.',goal:'Lerne die Strecke kennen und schlage deinen ersten Rivalen.',tip:'Fahre sauber: Wechsle vor Hindernissen die Spur und sammle Pfand auf freien Bahnen.',bots:[{name:'Raffi',speed:21.7,lane:0,color:0x26d9ff}]},
+ {id:2,title:'Die Neon-Unterführung',place:'Alter U-Bahn-Tunnel',distance:460,reward:550,difficulty:0.12,story:'Der erste Sieg spricht sich herum. Zora und Tekk nehmen dich nicht mehr als Zufallstreffer wahr. Der Tunnel ist enger, die Hindernisse dichter. Du merkst: Ein schneller Motor hilft – aber ohne gute Rollen kommst du nicht sauber durch die Kurven.',goal:'Besiege zwei Rivalen und beweise, dass dein erster Sieg kein Glück war.',tip:'Rennrollen verkürzen die Spurwechsel-Pause. Ein stärkerer Motor hilft auf den langen Geraden.',bots:[{name:'Zora',speed:23.4,lane:0,color:0xff4bbf},{name:'Tekk',speed:24.0,lane:2,color:0xffc64a}]},
+ {id:3,title:'Güterbahnhof bei Nacht',place:'Güterbahnhof & Rangiergleise',distance:540,reward:700,difficulty:0.24,story:'Am Güterbahnhof wartet ein ganzes Team. Die Strecke ist unübersichtlich, und die Fahrer wechseln ständig ihre Linie. Ein robuster Akku kann dir einen zusätzlichen Fehler verzeihen. Du musst entscheiden, ob du zuerst Tempo oder Sicherheit kaufst.',goal:'Komme gegen drei Bots als Erster ins Ziel.',tip:'Der Power-Akku gibt dir ein zusätzliches Leben. Für dieses Kapitel ist das eine echte Sicherheitsreserve.',bots:[{name:'Bolt',speed:24.9,lane:0,color:0x7dff9d},{name:'Mox',speed:25.5,lane:1,color:0xb78cff},{name:'Vex',speed:25.9,lane:2,color:0xff824c}]},
+ {id:4,title:'Der nasse Hafenring',place:'Hafenring im Regen',distance:640,reward:900,difficulty:0.38,story:'Ein Unwetter zieht über die Stadt. Auf dem Hafenring wird es schneller und rutschiger. Deine Gegner fahren inzwischen abgestimmte Scooter. Ein guter Mix aus Motor, Reifen und Akku entscheidet, ob du mithalten kannst.',goal:'Schlage das eingespielte Dreier-Team auf der längsten Strecke bisher.',tip:'Kombiniere Tempo-Upgrades mit dem Power-Akku. Ein reiner Topspeed-Build ist riskant.',bots:[{name:'Komet',speed:26.8,lane:0,color:0x31dcff},{name:'Juno',speed:27.4,lane:1,color:0xff53aa},{name:'Raze',speed:27.9,lane:2,color:0xffc44c}]},
+ {id:5,title:'Das Neon-Finale',place:'Neonviertel – Stadtring',distance:760,reward:1400,difficulty:0.52,story:'Das Finale ist erreicht. Du startest nicht mehr mit einem klapprigen Scooter, sondern mit einer Maschine, die du dir selbst aufgebaut hast. Dein letzter Gegner fährt den schnellsten Aufbau der Szene. Der Sieg steht für mehr als einen Pokal: Du hast dir Respekt, Kontakte und neue Möglichkeiten erarbeitet.',goal:'Gewinne das Finale gegen drei erfahrene Underground-Racer.',tip:'Für das Finale brauchst du einen ausgewogenen Aufbau. Motor und Rahmen liefern Tempo, Reifen Kontrolle, Akku einen zusätzlichen Fehler.',bots:[{name:'Phantom',speed:29.0,lane:0,color:0x9b7aff},{name:'Vanta',speed:29.6,lane:2,color:0x42ffbc},{name:'Kobra',speed:30.2,lane:1,color:0xff4b55}]}
+];
+let gameMode='free',activeChapter=null,selectedChapterId=1,botRacers=[];
+
 const catalog=[
  {id:'helmet_neon',slot:'helmet',name:'Neon-Helm',icon:'🪖',price:250,desc:'Leuchtender Cyan-Helm',color:0x20dcff},
  {id:'jacket_orange',slot:'jacket',name:'Überwurf-Hoodie',icon:'🧥',price:350,desc:'Orangefarbener Street-Hoodie',color:0xff7b28},
@@ -31,8 +44,8 @@ const catalog=[
  {id:'scooter_chrome',slot:'scooter',name:'Chrom-Rakete',icon:'⚡',price:1300,desc:'Leichter Rahmen mit Rennoptik',color:0xd9e6f4,speedBonus:2.0},
  {id:'motor_stage1',slot:'motor',name:'Tuningmotor Stage 1',icon:'⚙️',price:900,desc:'Mehr Durchzug und +2 km/h Spitze',color:0xff9a32,speedBonus:2.0},
  {id:'motor_stage2',slot:'motor',name:'Tuningmotor Stage 2',icon:'🔥',price:1600,desc:'Starker Motor und +3,5 km/h Spitze',color:0xff4a59,speedBonus:3.5},
- {id:'battery_boost',slot:'battery',name:'Power-Akku',icon:'🔋',price:800,desc:'Mehr Leistung und +1,8 km/h Spitze',color:0x4eff9b,speedBonus:1.8},
- {id:'wheels_race',slot:'wheels',name:'Rennrollen',icon:'🛞',price:550,desc:'Leichte Rollen und +1,2 km/h Spitze',color:0x52dfff,speedBonus:1.2},
+ {id:'battery_boost',slot:'battery',name:'Power-Akku',icon:'🔋',price:800,desc:'Mehr Leistung, +1,8 km/h Spitze und ein Zusatzleben',color:0x4eff9b,speedBonus:1.8,extraLives:1},
+ {id:'wheels_race',slot:'wheels',name:'Rennrollen',icon:'🛞',price:550,desc:'Leichte Rollen, +1,2 km/h und schnellere Spurwechsel',color:0x52dfff,speedBonus:1.2,handlingBonus:0.045},
  {id:'pants_patch',slot:'pants',name:'Flicken-Jogger',icon:'👖',price:250,desc:'Abgetragene Hose mit bunten Flicken',color:0x6a7280},
  {id:'pants_red',slot:'pants',name:'Rote Trainingshose',icon:'👖',price:350,desc:'Knallige Trainingshose',color:0xb83f50},
  {id:'helmet_beanie',slot:'helmet',name:'Schlabber-Beanie',icon:'🧢',price:150,desc:'Schiefe, dunkle Wollmütze',color:0x514139},
@@ -369,7 +382,66 @@ function getSpeedUpgrade(){
   return sum+(item?.speedBonus||0);
  },0);
 }
+function getExtraLives(){const item=catalog.find(x=>x.id===save.equipped.battery);return item?.extraLives||0}
+function getHandlingBonus(){const item=catalog.find(x=>x.id===save.equipped.wheels);return item?.handlingBonus||0}
 applyCosmetics();
+
+
+function makeBotRider(name,color){
+ const root=new THREE.Group(),paint=mat(color,.26,.42),darkMetal=mat(0x252b35,.1),rubberBot=mat(0x080a0e);
+ addBox(root,new THREE.BoxGeometry(.46,.13,1.48),paint,0,.60,0);
+ addBox(root,new THREE.BoxGeometry(.12,.78,.11),darkMetal,0,1.03,-.52);
+ addBox(root,new THREE.BoxGeometry(.86,.07,.12),paint,0,1.42,-.52);
+ for(const z of [-.60,.60]){
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.26,.075,8,18),rubberBot);wheel.rotation.y=Math.PI/2;wheel.position.set(0,.29,z);root.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.13,10),paint);hub.rotation.z=Math.PI/2;hub.position.set(0,.29,z);root.add(hub);
+ }
+ addBox(root,new THREE.BoxGeometry(.42,.56,.28),paint,0,1.17,.10);
+ addBox(root,new THREE.SphereGeometry(.18,12,10),mat(0xb98768),0,1.61,.04);
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.21,14,10),paint);helmet.scale.set(1,.62,.94);helmet.position.set(0,1.78,.04);root.add(helmet);
+ for(const x of [-.25,.25])addBox(root,new THREE.BoxGeometry(.12,.43,.12),paint,x,1.17,.06).rotation.z=x<0?-.3:.3;
+ const tag=makeNeonSign(name,color);tag.position.set(0,2.28,0);tag.scale.set(1.25,.39,1);root.add(tag);
+ return root;
+}
+function clearRaceBots(){for(const bot of botRacers)scene.remove(bot.mesh);botRacers=[]}
+function setupRaceBots(chapter){
+ clearRaceBots();
+ chapter.bots.forEach((spec,index)=>{
+  const mesh=makeBotRider(spec.name,spec.color);
+  mesh.position.set(laneX[spec.lane],0,-5-index*4.8);
+  scene.add(mesh);
+  botRacers.push({...spec,mesh,lane:spec.lane,progress:0,nextMove:1.5+index*.8,phase:index*.93});
+ });
+}
+function updateRaceHUD(){
+ const panel=$('raceHud');if(!panel)return;
+ if(gameMode!=='story'||!activeChapter){panel.style.display='none';return}
+ panel.style.display='block';
+ const rank=1+botRacers.filter(bot=>bot.progress>scoreDistance).length;
+ $('raceRank').textContent=rank+'. PLATZ / '+(botRacers.length+1);
+ $('raceProgressText').textContent=Math.min(Math.floor(scoreDistance),activeChapter.distance)+' / '+activeChapter.distance+' m';
+ $('raceProgressFill').style.width=Math.min(100,scoreDistance/activeChapter.distance*100)+'%';
+ const leader=botRacers.slice().sort((a,b)=>b.progress-a.progress)[0];
+ $('raceLeader').textContent=rank===1?'Du liegst vorne':leader?leader.name+' liegt vorne':'Du führst';
+}
+function updateRaceBots(dt){
+ if(gameMode!=='story'||!activeChapter)return;
+ for(const bot of botRacers){
+  bot.progress+=bot.speed*.55*dt;
+  bot.nextMove-=dt;
+  if(bot.nextMove<=0){
+   const choices=[0,1,2].filter(l=>l!==bot.lane);
+   bot.lane=choices[Math.floor(Math.random()*choices.length)];
+   bot.nextMove=Math.max(.9,2.5-activeChapter.difficulty*1.6)+Math.random()*1.4;
+  }
+  bot.mesh.position.x=THREE.MathUtils.lerp(bot.mesh.position.x,laneX[bot.lane],1-Math.exp(-dt*3.3));
+  bot.mesh.position.z+=(speed-bot.speed)*dt*.55;
+  bot.mesh.position.y=Math.sin(gameTime*5+bot.phase)*.035;
+  bot.mesh.rotation.z=Math.sin(gameTime*2.7+bot.phase)*.035;
+  bot.mesh.visible=bot.mesh.position.z<playerZ+1.4&&bot.mesh.position.z>-100;
+ }
+ updateRaceHUD();
+}
 
 const objects=[];
 function obstacleMesh(type){
@@ -495,39 +567,70 @@ function updateHUD(){
  $('points').textContent=formatGameCoins(save.gameCoins);
  $('boostbar').style.width=boost+'%';
  $('menuPoints').textContent=formatGameCoins(save.gameCoins);
+ $('lives').textContent='♥ '.repeat(Math.max(0,lives)).trim()||'0';
+ updateRaceHUD();
 }
 function addGameCoins(coins){
  save.gameCoins=Math.max(0,save.gameCoins+Math.floor(coins));runEarnedCoins+=Math.floor(coins);persist();updateHUD();
 }
+function startStoryRace(chapterId){
+ const chapter=chapters.find(c=>c.id===chapterId);
+ if(!chapter||chapter.id>save.story.unlockedChapter)return;
+ gameMode='story';activeChapter=chapter;setupRaceBots(chapter);resetRun();
+ $('raceHud').style.display='block';$('raceLabel').textContent='KAPITEL '+chapter.id+' · '+chapter.title;
+ updateRaceHUD();
+}
+function startFreeRun(){gameMode='free';activeChapter=null;clearRaceBots();$('raceHud').style.display='none';resetRun()}
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;
- running=true;paused=false;gameTime=0;spawnTimer=.5;pedestrianTimer=3.8;scoreDistance=0;runEarnedCoins=0;speed=22;lane=1;laneCooldown=0;jumpTime=0;slideTime=0;lives=3;hitCooldown=0;boost=100;
+ running=true;paused=false;gameTime=0;spawnTimer=.5;pedestrianTimer=3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;lives=3+getExtraLives();hitCooldown=0;boost=100;
  player.position.set(0,0,playerZ);rider.position.y=.8;rider.rotation.x=0;applyCosmetics();
- $('menu').classList.remove('show');$('gameover').classList.remove('show');$('market').classList.remove('show');
- updateHUD();showToast('LOS GEHT’S · SAMMLE SPIELGELD!');
+ $('menu').classList.remove('show');$('story').classList.remove('show');$('gameover').classList.remove('show');$('market').classList.remove('show');
+ $('gestureHint').style.display='block';updateHUD();showToast(gameMode==='story'?'KAPITEL '+activeChapter.id+' · ÜBERHOL DIE RIVALEN!':'LOS GEHT’S · SAMMLE SPIELGELD!');
 }
-function finishRun(){
- running=false;paused=false;
- save.best=Math.max(save.best,Math.floor(scoreDistance));persist();
- $('finalDistance').textContent=Math.floor(scoreDistance)+' m';
- $('earnedPoints').textContent=formatGameCoins(runEarnedCoins);
- $('endTotal').textContent=formatGameCoins(save.gameCoins);
- $('gameover').classList.add('show');
+function finishRun(reason='failed'){
+ if(!running)return;
+ running=false;paused=false;$('gestureHint').style.display='none';
+ save.best=Math.max(save.best,Math.floor(scoreDistance));
+ let resultText='Du hast die Stadt ein Stück sauberer gemacht.';
+ let won=false,rank=0;
+ if(gameMode==='story'&&activeChapter){
+  rank=1+botRacers.filter(bot=>bot.progress>scoreDistance).length;
+  won=reason==='race-end'&&rank===1;
+  if(won){
+   if(!save.story.wonChapters.includes(activeChapter.id))save.story.wonChapters.push(activeChapter.id);
+   save.story.unlockedChapter=Math.max(save.story.unlockedChapter,Math.min(5,activeChapter.id+1));
+   save.gameCoins+=activeChapter.reward;runEarnedCoins+=activeChapter.reward;
+   resultText='Kapitel '+activeChapter.id+' geschafft! '+activeChapter.story+' Dein Sieg bringt '+activeChapter.reward+' SP Preisgeld.';
+  }else if(reason==='race-end')resultText='Platz '+rank+'. Die Rivalen waren diesmal schneller. Rüste deinen Scooter gezielt auf und versuche es erneut.';
+  else resultText='Das Rennen ist noch nicht gewonnen. Du kannst dein Setup im Sozialmarkt verbessern und erneut antreten.';
+  $('resultHeading').textContent=won?'KAPITEL GESCHAFFT':reason==='race-end'?'KNAPP VERPASST':'RENNEN BEENDET';
+  $('finalDistance').textContent=Math.floor(scoreDistance)+' m · '+rank+'. PLATZ';
+  $('nextChapterBtn').style.display=won&&activeChapter.id<5?'inline-flex':'none';
+  $('nextChapterBtn').textContent=activeChapter.id<5?'KAPITEL '+(activeChapter.id+1)+' STARTEN':'STORY ABSCHLIESSEN';
+  $('storyMenuBtn').style.display='inline-flex';$('againBtn').textContent='RENNEN WIEDERHOLEN';
+ }else{
+  $('resultHeading').textContent='GUTE FAHRT!';$('finalDistance').textContent=Math.floor(scoreDistance)+' m';
+  $('nextChapterBtn').style.display='none';$('storyMenuBtn').style.display='none';$('againBtn').textContent='NOCH EINE RUNDE';
+ }
+ persist();$('resultStory').textContent=resultText;
+ $('earnedPoints').textContent=formatGameCoins(runEarnedCoins);$('endTotal').textContent=formatGameCoins(save.gameCoins);
+ $('gameover').classList.add('show');updateHUD();
 }
 function hitHazard(label='⚠ AUSGEBREMST'){
  if(hitCooldown>0)return;
  lives--;hitCooldown=1.55;speed=Math.max(15,speed*.62);boost=Math.max(0,boost-18);
  showToast(label+' · NOCH '+lives+' LEBEN');
- if(lives<=0)finishRun();
+ if(lives<=0)finishRun('knocked-out');
 }
 function changeLane(dir){
  if(!running||paused||laneCooldown>0)return;
- lane=Math.max(0,Math.min(2,lane+dir));laneCooldown=.18;
+ lane=Math.max(0,Math.min(2,lane+dir));laneCooldown=Math.max(.095,.18-getHandlingBonus());
 }
 function beginJump(){if(running&&!paused&&jumpTime<=0&&slideTime<=0)jumpTime=.78}
 function beginSlide(){if(running&&!paused&&slideTime<=0&&jumpTime<=0)slideTime=.78}
 function openMarket(){
- marketReturn=running?'game':($('gameover').classList.contains('show')?'gameover':'menu');
+ marketReturn=running?'game':($('gameover').classList.contains('show')?'gameover':$('story').classList.contains('show')?'story':'menu');
  paused=true;
  $('menu').classList.remove('show');
  $('gameover').classList.remove('show');
@@ -538,8 +641,36 @@ function closeMarket(){
  $('market').classList.remove('show');
  if(marketReturn==='game'&&running){paused=false;return}
  if(marketReturn==='gameover'){$('gameover').classList.add('show');return}
+ if(marketReturn==='story'){$('story').classList.add('show');return}
  $('menu').classList.add('show');
 }
+
+function renderStory(){
+ const list=$('chapterList');list.innerHTML='';
+ const unlocked=save.story.unlockedChapter;
+ for(const chapter of chapters){
+  const button=document.createElement('button');button.type='button';button.className='chapterCard';
+  if(chapter.id===selectedChapterId)button.classList.add('selected');
+  const isLocked=chapter.id>unlocked,won=save.story.wonChapters.includes(chapter.id);
+  if(isLocked)button.disabled=true;
+  const badge=document.createElement('span');badge.className='chapterBadge';badge.textContent=isLocked?'🔒 GESPERRT':won?'✓ GESCHAFFT':'KAPITEL '+chapter.id;
+  const title=document.createElement('strong');title.textContent=chapter.title;
+  const place=document.createElement('small');place.textContent=chapter.place+' · '+chapter.bots.length+' '+(chapter.bots.length===1?'BOT':'BOTS');
+  const summary=document.createElement('p');summary.textContent=chapter.goal;
+  button.append(badge,title,place,summary);
+  button.addEventListener('click',()=>{selectedChapterId=chapter.id;renderStory()});
+  list.append(button);
+ }
+ const chapter=chapters.find(c=>c.id===selectedChapterId)||chapters[0];
+ $('chapterStory').textContent=chapter.story;$('chapterGoal').textContent=chapter.goal;
+ $('chapterStats').textContent=chapter.distance+' m · '+chapter.bots.length+' Rivalen · '+chapter.reward+' SP Siegesprämie';
+ $('chapterTip').textContent='Taktik: '+chapter.tip;
+ $('chapterStartBtn').disabled=chapter.id>unlocked;
+ $('chapterStartBtn').textContent=chapter.id>unlocked?'NOCH GESPERRT':'RENNEN IN KAPITEL '+chapter.id+' STARTEN';
+ $('storyProgress').textContent='Freigeschaltet: '+unlocked+' / 5 Kapitel · Siege: '+save.story.wonChapters.length+' / 5';
+}
+function openStory(){selectedChapterId=Math.min(save.story.unlockedChapter,5);$('menu').classList.remove('show');$('story').classList.add('show');renderStory()}
+
 function renderMarket(){
  $('marketPoints').textContent=formatGameCoins(save.gameCoins);
  const upgrade=getSpeedUpgrade();
@@ -572,8 +703,14 @@ function renderMarket(){
   row.append(icon,meta,btn);$('shopItems').append(row);
  }
 }
-$('startBtn').addEventListener('click',resetRun);
-$('againBtn').addEventListener('click',resetRun);
+$('storyBtn').addEventListener('click',openStory);
+$('startBtn').addEventListener('click',startFreeRun);
+$('againBtn').addEventListener('click',()=>gameMode==='story'&&activeChapter?startStoryRace(activeChapter.id):startFreeRun());
+$('chapterStartBtn').addEventListener('click',()=>startStoryRace(selectedChapterId));
+$('storyBackBtn').addEventListener('click',()=>{$('story').classList.remove('show');$('menu').classList.add('show')});
+$('storyMarketBtn').addEventListener('click',openMarket);
+$('storyMenuBtn').addEventListener('click',()=>{$('gameover').classList.remove('show');openStory()});
+$('nextChapterBtn').addEventListener('click',()=>{if(activeChapter&&activeChapter.id<5)startStoryRace(activeChapter.id+1);else openStory()});
 const enterMarket=e=>{e.preventDefault();e.stopPropagation();openMarket()};
 $('menuMarket').addEventListener('click',enterMarket);
 $('marketHud').addEventListener('click',enterMarket);
@@ -585,29 +722,6 @@ const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Arrow
 addEventListener('keydown',e=>{
  const action=keyMap[e.code];if(!action||e.repeat)return;e.preventDefault();
  if(action==='left')changeLane(-1);else if(action==='right')changeLane(1);else if(action==='jump')beginJump();else if(action==='slide')beginSlide();
-});
-document.querySelectorAll('[data-action]').forEach(btn=>{
- const action=btn.dataset.action;
- let repeatDelay=null,repeatTimer=null,heldPointer=null;
- const run=()=>{if(action==='left')changeLane(-1);else if(action==='right')changeLane(1)};
- const release=()=>{
-  heldPointer=null;btn.classList.remove('on');
-  clearTimeout(repeatDelay);clearInterval(repeatTimer);
-  repeatDelay=null;repeatTimer=null;
- };
- const press=e=>{
-  if(e.pointerType==='mouse'&&e.button!==0)return;
-  e.preventDefault();e.stopPropagation();
-  if(heldPointer!==null)return;
-  heldPointer=e.pointerId;btn.classList.add('on');run();
-  try{btn.setPointerCapture(e.pointerId)}catch{}
-  repeatDelay=setTimeout(()=>{repeatTimer=setInterval(run,230)},280);
- };
- btn.addEventListener('pointerdown',press);
- btn.addEventListener('pointerup',release);
- btn.addEventListener('pointercancel',release);
- btn.addEventListener('lostpointercapture',release);
- btn.addEventListener('contextmenu',e=>e.preventDefault());
 });
 let swipeOrigin=null;
 renderer.domElement.style.touchAction='none';
@@ -680,10 +794,11 @@ function animate(){
   const scroll=speed*dt;
   for(const seg of roadObjects){seg.position.z+=scroll;if(seg.position.z>24)seg.position.z-=240;}
   handleObjects(dt);
+  if(gameMode==='story'&&activeChapter){updateRaceBots(dt);if(scoreDistance>=activeChapter.distance)finishRun('race-end');}
   spawnTimer-=dt;
-  if(spawnTimer<=0){spawnRow();spawnTimer=Math.max(.92,1.32-(speed-22)*.012);}
+  if(spawnTimer<=0){spawnRow();spawnTimer=Math.max(.68,1.32-(speed-22)*.012-(gameMode==='story'?(activeChapter?.difficulty||0):0));}
   pedestrianTimer-=dt;
-  if(pedestrianTimer<=0){spawnPedestrian(Math.floor(Math.random()*3),-122-Math.random()*12);pedestrianTimer=5.0+Math.random()*3.2;}
+  if(pedestrianTimer<=0){spawnPedestrian(Math.floor(Math.random()*3),-122-Math.random()*12);pedestrianTimer=Math.max(2.6,5.0+Math.random()*3.2-(gameMode==='story'?(activeChapter?.difficulty||0)*2.1:0));}
   camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x*.22,.045);
   camera.lookAt(player.position.x*.12,1.65,-4.8);
   updateHUD();
