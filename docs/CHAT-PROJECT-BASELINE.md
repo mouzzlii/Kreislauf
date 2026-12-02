@@ -531,3 +531,12 @@ Diese Punkte sind TRAKUNA-spezifische Pilotanforderungen, keine zweite globale T
 - Das Vercel-Projekt collective-intelligence-council ist eine separate Eve-Prototypbereitstellung ohne nachgewiesene GitHub-Quellverknüpfung. Es ist nicht mit dem KREISLAUF-Relay oder der KI-Arbeitsplatz-PWA gleichzusetzen.
 
 **Nächster sicherer Schritt:** Keine der divergierten Draft-Linien mergen. Die bestehende main-Sperre beibehalten; als Nächstes eine kontrollierte Konsolidierung der Council-Architektur auf Basis des aktuellen main vorbereiten und vor jeder späteren Aktivierung eine numerische, anwendungsseitige Kostenobergrenze mit atomarer Reservierung und ausdrücklicher Nutzerfreigabe nachweisen.
+
+
+## JOBPLATTFORM AT – MEIN BERUFSKOMPASS (2026-12-02, weiterer Prüfschritt)
+
+- Neuer Draft-PR [#7](https://github.com/mouzzlii/jobplattform-at/pull/7), Branch `feature/berufskompass-evidence-negation-safety-2026-12-02`, gestapelt auf PR #6. Verhindert, dass eine verneinte Fähigkeitsüberzeugung wie „Ich bin überzeugt, dass ich nicht gut organisieren kann“ als positive Selbsteinschätzung klassifiziert wird.
+- Negationsprüfung bleibt satz-/kontextbezogen: Kommas leiten häufig Nebensätze ein und dürfen die Negationsreichweite nicht ungewollt abschneiden. „Nicht nur“ und doppelte Verneinung werden durch Regressionstests ausdrücklich gegen Fehlklassifikation abgesichert.
+- Exakter PR-Head: `b89c8feb1258c25cf646c8cef45fa868025aaf94`. GitHub Actions Lauf [46865559793](https://github.com/mouzzlii/jobplattform-at/actions/runs/46865559793): **190/190 Tests bestanden, 0 fehlgeschlagen**, Node.js 22. Ein vorheriger Lauf schlug zunächst bei einem Komma-/Nebensatzfall fehl; die Ursache wurde korrigiert und der vollständige Lauf am aktualisierten Head war erfolgreich.
+- PR #7 ist offen, Draft und ungemergt. PR #6 bleibt offen/Draft. Kein Merge nach `jobplattform-at/main`, kein Deployment, keine externe KI-/Council-Abfrage.
+- Weiterhin keine Browser-/Android-Abnahme, keine echte KI-Beratung, keine unabhängige fachliche Validierung und keine rechtliche/DSGVO-Freigabe. Die 190 Tests belegen ausschließlich die deterministische Regression-Suite, nicht die Qualität einer späteren KI-Beratung.
