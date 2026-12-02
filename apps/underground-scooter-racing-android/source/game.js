@@ -1,5 +1,6 @@
 
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { buildCityWorld } from './city-world.js';
 
 const $=id=>document.getElementById(id);
 const SAVE_KEY='usr-social-run-save-v3';
@@ -51,6 +52,14 @@ async function loadDefaultStoryData(){
  return validateStoryData(await response.json());
 }
 const DEFAULT_STORY_DATA=await loadDefaultStoryData();
+async function loadWorldConfig(){
+ const response=await fetch('./world.json',{cache:'no-store'});
+ if(!response.ok)throw new Error('world.json konnte nicht geladen werden: '+response.status);
+ const value=await response.json();
+ if(value.schemaVersion!==1||!Array.isArray(value.hotspots)||value.hotspots.length<5||!Array.isArray(value.pickups))throw new Error('Ungültige Open-World-Karte.');
+ return value;
+}
+const WORLD_CONFIG=await loadWorldConfig();
 function cloneStoryData(value){return JSON.parse(JSON.stringify(value))}
 let storyData=cloneStoryData(DEFAULT_STORY_DATA);
 try{
@@ -88,6 +97,10 @@ function applyChapterWin(save,chapter){
  return chapter.reward;
 }
 let gameMode='free',activeChapter=null,selectedChapterId=1,botRacers=[];
+let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0;
+const openWorldKeys=new Set(),cityWorldPickups=[];
+let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0;
+const openWorldKeys=new Set(),cityWorldPickups=[];
 
 const catalog=[
  {id:'helmet_neon',slot:'helmet',name:'Neon-Helm',icon:'🪖',price:1000,desc:'Leuchtender Cyan-Helm',color:0x20dcff},
@@ -105,7 +118,11 @@ const catalog=[
  {id:'pants_patch',slot:'pants',name:'Flicken-Jogger',icon:'👖',price:1000,desc:'Abgetragene Hose mit bunten Flicken',color:0x6a7280},
  {id:'pants_red',slot:'pants',name:'Rote Trainingshose',icon:'👖',price:1400,desc:'Knallige Trainingshose',color:0xb83f50},
  {id:'helmet_beanie',slot:'helmet',name:'Schlabber-Beanie',icon:'🧢',price:600,desc:'Schiefe, dunkle Wollmütze',color:0x514139},
- {id:'helmet_bucket',slot:'helmet',name:'Eimer-Helm',icon:'🪣',price:1200,desc:'Improvisierter Blech-Look',color:0x8b9b9b}
+ {id:'helmet_bucket',slot:'helmet',name:'Eimer-Helm',icon:'🪣',price:1200,desc:'Improvisierter Blech-Look',color:0x8b9b9b},
+ {id:'helmet_fullface',slot:'helmet',name:'Fullface-Rennhelm',icon:'🏁',price:2800,desc:'Vollvisier mit dunklem Visier · ab Kapitel 2',color:0x27dff1,unlockChapter:2},
+ {id:'jacket_racing',slot:'jacket',name:'Racing-Protektoren',icon:'🦺',price:2600,desc:'Schulterprotektoren und Neonstreifen · ab Kapitel 3',color:0x36b7d2,unlockChapter:3},
+ {id:'pants_armored',slot:'pants',name:'Armored Rider Pants',icon:'🥋',price:2200,desc:'Sichtbare Knieschoner · ab Kapitel 3',color:0x394756,unlockChapter:3},
+ {id:'scooter_rally',slot:'scooter',name:'Neon Rally Edition',icon:'🏎️',price:7600,desc:'Rallye-Verkleidung und Unterbodenlicht · ab Kapitel 5',color:0xff6a45,unlockChapter:5}
 ];
 
 const scene=new THREE.Scene();
@@ -350,6 +367,9 @@ function addRoad(){
   }
  }
 }addRoad();
+const cityWorld=buildCityWorld(THREE,WORLD_CONFIG);
+scene.add(cityWorld.group);cityWorld.group.visible=false;
+function setRunnerRoadVisible(visible){for(const object of roadObjects)object.visible=visible}
 function scrollWorld(amount){
  if(amount<=0)return;
  for(const o of roadObjects){o.position.z+=amount;if(o.position.z>19)o.position.z-=240;}
@@ -385,8 +405,19 @@ const moustache=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),mat(0x282321)
 for(const [x,y,z] of [[-.12,1.06,-.02],[.10,1.10,0],[-.17,.98,.03],[.15,1.0,.03]]){
  const tuft=new THREE.Mesh(new THREE.ConeGeometry(.055,.18,6),mat(0x342820));tuft.position.set(x,y,z);tuft.rotation.z=(x<0?-.5:.5);rider.add(tuft);
 }
-const cap=new THREE.Mesh(new THREE.SphereGeometry(.215,16,10),helmetMat);cap.scale.set(1,.54,.9);cap.position.set(0,1.075,-.02);rider.add(cap);
-addBox(rider,new THREE.BoxGeometry(.39,.045,.22),helmetMat,0,1.01,-.16);
+const cap=new THREE.Mesh(new THREE.SphereGeometry(.215,16,10),helmetMat);cap.scale.set(1,.54,.9);cap.position.set(0,1.075,-.02);rider.add(cap);playerParts.helmetShell=cap;
+const helmetBrim=addBox(rider,new THREE.BoxGeometry(.39,.045,.22),helmetMat,0,1.01,-.16);playerParts.helmetBrim=helmetBrim;
+const beanie=new THREE.Mesh(new THREE.SphereGeometry(.225,16,10),shirtMat);beanie.scale.set(1,.72,.92);beanie.position.set(0,1.07,-.02);beanie.visible=false;rider.add(beanie);playerParts.beanie=beanie;
+const bucketHelmet=new THREE.Group();
+const bucketShell=new THREE.Mesh(new THREE.CylinderGeometry(.22,.25,.23,14,1,true),helmetMat);bucketShell.position.y=1.07;bucketHelmet.add(bucketShell);
+const bucketTop=new THREE.Mesh(new THREE.CircleGeometry(.22,14),helmetMat);bucketTop.position.set(0,1.185,0);bucketTop.rotation.x=-Math.PI/2;bucketHelmet.add(bucketTop);
+const bucketRim=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,8,18),helmetMat);bucketRim.rotation.x=Math.PI/2;bucketRim.position.y=.96;bucketHelmet.add(bucketRim);
+bucketHelmet.visible=false;rider.add(bucketHelmet);playerParts.bucketHelmet=bucketHelmet;
+const fullFaceHelmet=new THREE.Group();
+const fullFaceShell=new THREE.Mesh(new THREE.SphereGeometry(.225,16,12),helmetMat);fullFaceShell.scale.set(1,1.02,.92);fullFaceShell.position.set(0,1.075,-.03);fullFaceHelmet.add(fullFaceShell);
+const fullFaceVisor=new THREE.Mesh(new THREE.SphereGeometry(.17,16,10),new THREE.MeshStandardMaterial({color:0x101b2a,metalness:.8,roughness:.16,transparent:true,opacity:.88,emissive:0x0c3f5a,emissiveIntensity:.6}));fullFaceVisor.scale.set(1,.52,.45);fullFaceVisor.position.set(0,1.09,-.19);fullFaceHelmet.add(fullFaceVisor);
+const chinBar=new THREE.Mesh(new THREE.BoxGeometry(.28,.11,.14),helmetMat);chinBar.position.set(0,.91,-.16);fullFaceHelmet.add(chinBar);
+fullFaceHelmet.visible=false;rider.add(fullFaceHelmet);playerParts.fullFaceHelmet=fullFaceHelmet;
 const armL=addBox(rider,new THREE.BoxGeometry(.14,.49,.15),shirtMat,-.30,.48,-.04);armL.rotation.z=-.42;
 const armR=addBox(rider,new THREE.BoxGeometry(.14,.49,.15),shirtMat,.30,.48,-.04);armR.rotation.z=.42;
 addBox(rider,new THREE.BoxGeometry(.13,.13,.13),mat(0x9d7155),-.40,.23,-.19);
@@ -401,6 +432,20 @@ for(const z of [-.65,.65]){
  const disc=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.025,20),mat(0x687d8e,.22,.38));disc.rotation.z=Math.PI/2;disc.position.set(0,.32,z);player.add(disc);
 }
 addBox(player,new THREE.BoxGeometry(.54,.045,1.28),cyan,0,.70,0);
+const neonFrameKit=new THREE.Group();
+addBox(neonFrameKit,new THREE.BoxGeometry(.38,.22,.88),deckMat,0,.55,-.03,neonFrameKit);
+for(const x of [-.22,.22])addBox(neonFrameKit,new THREE.BoxGeometry(.055,.19,.82),mat(0x21e5ed,.45),x,.60,-.03,neonFrameKit);
+addBox(neonFrameKit,new THREE.BoxGeometry(.25,.16,.3),mat(0x31f4dd,.7),0,.73,-.42,neonFrameKit);
+neonFrameKit.visible=false;player.add(neonFrameKit);playerParts.neonFrameKit=neonFrameKit;
+const chromeFrameKit=new THREE.Group();
+addBox(chromeFrameKit,new THREE.BoxGeometry(.42,.17,.98),new THREE.MeshStandardMaterial({color:0xcad7e5,metalness:.9,roughness:.18}),0,.56,-.02,chromeFrameKit);
+for(const x of [-.25,.25])addBox(chromeFrameKit,new THREE.BoxGeometry(.055,.14,.88),mat(0x9ab5cc,.25),x,.57,-.03,chromeFrameKit);
+chromeFrameKit.visible=false;player.add(chromeFrameKit);playerParts.chromeFrameKit=chromeFrameKit;
+const rallyFrameKit=new THREE.Group();
+addBox(rallyFrameKit,new THREE.BoxGeometry(.44,.23,.95),mat(0xe14b39,.2),0,.55,-.04,rallyFrameKit);
+for(const x of [-.26,.26])addBox(rallyFrameKit,new THREE.BoxGeometry(.055,.21,.9),mat(0xffd35b,.25),x,.6,-.04,rallyFrameKit);
+rallyFrameKit.visible=false;player.add(rallyFrameKit);playerParts.rallyFrameKit=rallyFrameKit;
+const underGlow=new THREE.PointLight(0x20dfff,.35,5,2);underGlow.position.set(0,.32,0);player.add(underGlow);playerParts.underGlow=underGlow;
 addBox(player,new THREE.BoxGeometry(.34,.06,.10),mat(0xff4b64,.65),0,.60,.82);
 addBox(player,new THREE.BoxGeometry(.13,.24,.14),mat(0x36485b,.22),0,.96,-.55);
 addBox(player,new THREE.BoxGeometry(.90,.065,.09),mat(0xc3d1df,.25),0,1.38,-.55);
@@ -417,11 +462,24 @@ addBox(rider,new THREE.BoxGeometry(.16,.12,.035),mat(0x697b87,.12),-.10,.39,.17)
 addBox(rider,new THREE.BoxGeometry(.16,.12,.035),mat(0x697b87,.12),.10,.39,.17);
 addBox(rider,new THREE.BoxGeometry(.38,.47,.23),mat(0x212e36,.06),0,.54,.24);
 addBox(rider,new THREE.BoxGeometry(.19,.12,.04),mat(0xffc24a,.22),0,.70,.37);
+const jacketStripeMat=mat(0xffc64a,.22);
+const jacketStripe=addBox(rider,new THREE.BoxGeometry(.06,.42,.025),jacketStripeMat,-.16,.5,.18);playerParts.jacketStripe=jacketStripe;
+const backpack=new THREE.Group();
+addBox(backpack,new THREE.BoxGeometry(.34,.38,.2),mat(0x273b4d,.12),0,.48,.22,backpack);
+addBox(backpack,new THREE.BoxGeometry(.38,.07,.22),mat(0xff8a30,.24),0,.57,.34,backpack);
+backpack.visible=false;rider.add(backpack);playerParts.backpack=backpack;
+const shoulderPads=new THREE.Group();
+for(const x of [-.3,.3])addBox(shoulderPads,new THREE.SphereGeometry(.14,10,8),mat(0x304b60,.2),x,.72,.02,shoulderPads);
+shoulderPads.visible=false;rider.add(shoulderPads);playerParts.shoulderPads=shoulderPads;
+const kneePads=new THREE.Group();
+for(const x of [-.14,.14])addBox(kneePads,new THREE.SphereGeometry(.105,10,8),mat(0x303a44,.2),x,.12,-.02,kneePads);
+kneePads.visible=false;rider.add(kneePads);playerParts.kneePads=kneePads;
 const frontLamp=new THREE.SpotLight(0x7deaff,3.0,30,.38);frontLamp.position.set(0,.85,-.85);frontLamp.target.position.set(0,.1,-12);player.add(frontLamp,frontLamp.target);
 function applyCosmetics(){
  const get=id=>catalog.find(x=>x.id===id);
  const h=get(save.equipped.helmet),j=get(save.equipped.jacket),d=get(save.equipped.deck);
  const scooter=get(save.equipped.scooter),p=get(save.equipped.pants),w=get(save.equipped.wheels),motor=get(save.equipped.motor),battery=get(save.equipped.battery);
+ const helmetId=h?.id||'basic',jacketId=j?.id||'basic',scooterId=scooter?.id||'basic',pantsId=p?.id||'basic';
  playerParts.helmet.color.setHex(h?h.color:0x443329);
  playerParts.jacket.color.setHex(j?j.color:0x4b463d);
  playerParts.deck.color.setHex((scooter&&scooter.color)||(d&&d.color)||0x5b5549);
@@ -429,6 +487,20 @@ function applyCosmetics(){
  playerParts.wheels.color.setHex(w?w.color:0x68717d);
  playerParts.motor.color.setHex(motor?motor.color:0x56616b);
  playerParts.battery.color.setHex(battery?battery.color:0x536d58);
+ playerParts.helmetShell.visible=!['helmet_beanie','helmet_bucket','helmet_fullface'].includes(helmetId);
+ playerParts.helmetBrim.visible=!['helmet_beanie','helmet_bucket','helmet_fullface'].includes(helmetId);
+ playerParts.beanie.visible=helmetId==='helmet_beanie';
+ playerParts.bucketHelmet.visible=helmetId==='helmet_bucket';
+ playerParts.fullFaceHelmet.visible=helmetId==='helmet_fullface';
+ playerParts.backpack.visible=jacketId==='jacket_orange';
+ playerParts.shoulderPads.visible=jacketId==='jacket_racing';
+ playerParts.jacketStripe.visible=jacketId==='jacket_racing'||jacketId==='jacket_violet';
+ playerParts.kneePads.visible=pantsId==='pants_armored';
+ playerParts.neonFrameKit.visible=scooterId==='scooter_neon';
+ playerParts.chromeFrameKit.visible=scooterId==='scooter_chrome';
+ playerParts.rallyFrameKit.visible=scooterId==='scooter_rally';
+ playerParts.underGlow.intensity=scooterId==='scooter_neon'?1.5:scooterId==='scooter_rally'?1.1:.35;
+ playerParts.underGlow.color.setHex(scooter?scooter.color:0x20dfff);
  motorGlow.color.setHex(motor?motor.color:0xff9b43);
  motorGlow.intensity=motor?1.1:.55;
 }
@@ -600,6 +672,103 @@ function spawnHazard(lane,type,z){
 function spawnPickup(lane,type,z){
  const m=makePickup(type);m.position.set(laneX[lane],type==='sandwich'?.48:.78,z);m.userData={...m.userData,kind:'pickup',lane,collected:false};scene.add(m);objects.push(m);
 }
+function setupCityPickups(){
+ if(cityWorldPickups.length)return;
+ (WORLD_CONFIG.pickups||[]).forEach((spec,index)=>{
+  const pickup=makePickup(spec.type);pickup.position.set(spec.x,.75,spec.z);
+  pickup.userData={...pickup.userData,worldPickup:true,spawnIndex:index,respawnAt:0};
+  cityWorld.group.add(pickup);cityWorldPickups.push(pickup);
+ });
+}
+function renderWorldMap(){
+ const canvas=$('worldMap');if(!canvas||!canvas.getContext)return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ const w=canvas.width,h=canvas.height,b=WORLD_CONFIG.bounds;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#071321';ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='#506174';ctx.lineWidth=7;
+ for(let n=-2;n<=2;n++){
+  const p=(n*WORLD_CONFIG.roadSpacing+b)/(2*b)*w;
+  ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,h);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(w,p);ctx.stroke();
+ }
+ for(const spot of cityWorld.hotspots){
+  const x=(spot.data.x+b)/(2*b)*w,y=(spot.data.z+b)/(2*b)*h;
+  const unlocked=spot.data.chapter<=save.story.unlockedChapter;
+  ctx.fillStyle=unlocked?'#ff4bb8':'#657488';ctx.beginPath();ctx.arc(x,y,unlocked?4.5:3.2,0,Math.PI*2);ctx.fill();
+ }
+ const px=(player.position.x+b)/(2*b)*w,py=(player.position.z+b)/(2*b)*h;
+ ctx.save();ctx.translate(px,py);ctx.rotate(-openWorldHeading);
+ ctx.fillStyle='#5bffcf';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
+}
+function updateOpenWorld(dt){
+ const keyLeft=openWorldKeys.has('ArrowLeft')||openWorldKeys.has('KeyA');
+ const keyRight=openWorldKeys.has('ArrowRight')||openWorldKeys.has('KeyD');
+ const keyForward=openWorldKeys.has('ArrowUp')||openWorldKeys.has('KeyW');
+ const keyBack=openWorldKeys.has('ArrowDown')||openWorldKeys.has('KeyS');
+ const steer=openWorldTouch?openWorldTouch.steer:(keyLeft?-1:keyRight?1:0);
+ const throttle=openWorldTouch?openWorldTouch.throttle:(keyForward?1:keyBack?-.5:.28);
+ openWorldSpeed=THREE.MathUtils.clamp(openWorldSpeed+throttle*8*dt-(throttle===0?2.2*dt:0),0,24);
+ openWorldHeading+=steer*dt*(.75+openWorldSpeed*.055);
+ const distance=openWorldSpeed*dt;
+ const nextX=player.position.x+Math.sin(openWorldHeading)*distance;
+ const nextZ=player.position.z-Math.cos(openWorldHeading)*distance;
+ const hitBuilding=cityWorld.colliders.some(b=>Math.abs(nextX-b.x)<b.halfWidth&&Math.abs(nextZ-b.z)<b.halfDepth);
+ if(!hitBuilding&&Math.abs(nextX)<WORLD_CONFIG.bounds-4&&Math.abs(nextZ)<WORLD_CONFIG.bounds-4){
+  player.position.x=nextX;player.position.z=nextZ;
+ }else openWorldSpeed*=.36;
+ scoreDistance+=distance;
+ speed=openWorldSpeed;
+ player.rotation.y=-openWorldHeading;
+ player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,-steer*.13,1-Math.exp(-dt*5));
+ rider.rotation.x=THREE.MathUtils.lerp(rider.rotation.x,0,1-Math.exp(-dt*5));
+ player.position.y=Math.sin(clock.elapsedTime*7)*.018*(openWorldSpeed/24);
+ camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x-Math.sin(openWorldHeading)*10,.09);
+ camera.position.z=THREE.MathUtils.lerp(camera.position.z,player.position.z+Math.cos(openWorldHeading)*10,.09);
+ camera.position.y=THREE.MathUtils.lerp(camera.position.y,6.1,.08);
+ camera.lookAt(player.position.x+Math.sin(openWorldHeading)*6,1.25,player.position.z-Math.cos(openWorldHeading)*6);
+ for(const spot of cityWorld.hotspots){
+  spot.ring.rotation.z+=dt*.55;spot.beacon.intensity=2.0+Math.sin(clock.elapsedTime*2.7+spot.data.chapter)*.65;
+  spot.beam.material.opacity=.12+Math.sin(clock.elapsedTime*2+spot.data.chapter)*.045;
+ }
+ for(const pickup of cityWorldPickups){
+  if(!pickup.visible&&clock.elapsedTime>=pickup.userData.respawnAt){
+   const spec=WORLD_CONFIG.pickups[Math.floor(Math.random()*WORLD_CONFIG.pickups.length)];
+   pickup.position.set(spec.x,.75,spec.z);pickup.userData.type=spec.type;pickup.visible=true;
+  }
+  if(!pickup.visible)continue;
+  pickup.rotation.y+=dt*2.2;pickup.position.y=.75+Math.sin(clock.elapsedTime*3+pickup.userData.spawnIndex)*.10;
+  if(Math.hypot(player.position.x-pickup.position.x,player.position.z-pickup.position.z)<2.15){
+   addGameCoins(25);showToast('♻ +0,25 € PFAND GESAMMELT');
+   pickup.visible=false;pickup.userData.respawnAt=clock.elapsedTime+18;
+  }
+ }
+ nearbyHotspot=null;let nearest=Infinity;
+ for(const hotspot of cityWorld.hotspots){
+  const distanceToSpot=Math.hypot(player.position.x-hotspot.data.x,player.position.z-hotspot.data.z);
+  if(distanceToSpot<nearest){nearest=distanceToSpot;nearbyHotspot=hotspot}
+ }
+ if(nearbyHotspot&&nearest<14){
+  $('hotspotPrompt').style.display='flex';
+  const unlocked=nearbyHotspot.data.chapter<=save.story.unlockedChapter;
+  $('hotspotTitle').textContent=nearbyHotspot.data.title+' · '+nearbyHotspot.data.district;
+  $('hotspotSubtitle').textContent=unlocked?nearbyHotspot.data.subtitle:'Schließe zuerst Kapitel '+(nearbyHotspot.data.chapter-1)+' ab.';
+  $('hotspotStartBtn').disabled=!unlocked;
+  $('hotspotStartBtn').textContent=unlocked?'RENNEN STARTEN':'GESPERRT';
+ }else $('hotspotPrompt').style.display='none';
+ worldMapTimer-=dt;if(worldMapTimer<=0){renderWorldMap();worldMapTimer=.22}
+}
+function startOpenWorld(){
+ if(!save.story.path)save.story.path=storyData.paths[0]?.id||'simple';
+ persist();gameMode='openworld';activeChapter=null;fromOpenWorld=false;clearRaceBots();
+ $('raceHud').style.display='none';resetRun();
+ setRunnerRoadVisible(false);cityWorld.group.visible=true;setupCityPickups();
+ const spawn=WORLD_CONFIG.spawn||{x:0,z:100,heading:0};
+ player.position.set(spawn.x||0,0,spawn.z||100);openWorldHeading=Number(spawn.heading)||0;openWorldSpeed=0;openWorldTouch=null;openWorldKeys.clear();
+ player.rotation.y=-openWorldHeading;player.rotation.z=0;
+ $('worldMap').style.display='block';$('hotspotPrompt').style.display='none';
+ $('gestureHint').textContent='HALTEN & ZIEHEN · LINKS/RECHTS LENKEN · NACH OBEN BESCHLEUNIGEN';
+ updateOpenWorld(0);showToast('NEONSTADT · FINDE EINEN RENN-HOTSPOT');
+}
 function spawnRow(){
  const hazardLane=Math.floor(Math.random()*3);
  const types=['jump','slide','block'];const htype=types[Math.floor(Math.random()*types.length)];
@@ -631,16 +800,22 @@ function addGameCoins(coins){
 }
 function startStoryRace(chapterId){
  const chapter=chapters.find(c=>c.id===chapterId);
- if(!chapter||chapter.id>save.story.unlockedChapter)return;
+ if(!chapter||chapter.id>save.story.unlockedChapter||!save.story.path)return;
+ fromOpenWorld=gameMode==='openworld';
+ cityWorld.group.visible=false;setRunnerRoadVisible(true);
+ $('worldMap').style.display='none';$('hotspotPrompt').style.display='none';openWorldTouch=null;openWorldKeys.clear();
  gameMode='story';activeChapter=getStoryChapter(chapter);setupRaceBots(activeChapter);resetRun();
- $('raceHud').style.display='block';$('raceLabel').textContent='KAPITEL '+chapter.id+' · '+chapter.title;
+ $('raceHud').style.display='block';$('raceLabel').textContent='KAPITEL '+chapter.id+' · '+activeChapter.title;
  updateRaceHUD();
 }
-function startFreeRun(){gameMode='free';activeChapter=null;clearRaceBots();$('raceHud').style.display='none';resetRun()}
+function startFreeRun(){
+ fromOpenWorld=false;gameMode='free';activeChapter=null;clearRaceBots();cityWorld.group.visible=false;setRunnerRoadVisible(true);
+ $('worldMap').style.display='none';$('hotspotPrompt').style.display='none';$('raceHud').style.display='none';resetRun();
+}
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;
  running=true;paused=false;gameTime=0;spawnTimer=.5;pedestrianTimer=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?2:0);hitCooldown=0;boost=100;
- player.position.set(0,0,playerZ);rider.position.y=.8;rider.rotation.x=0;applyCosmetics();
+ player.position.set(0,0,playerZ);player.rotation.y=0;rider.position.y=.8;rider.rotation.x=0;applyCosmetics();
  $('menu').classList.remove('show');$('story').classList.remove('show');$('gameover').classList.remove('show');$('market').classList.remove('show');
  $('gestureHint').style.display='block';updateHUD();showToast(gameMode==='story'?'KAPITEL '+activeChapter.id+' · ÜBERHOL DIE RIVALEN!':'LOS GEHT’S · SAMMLE SPIELGELD!');
 }
@@ -669,6 +844,7 @@ function finishRun(reason='failed'){
  }
  persist();$('resultStory').textContent=resultText;
  $('earnedPoints').textContent=formatGameCoins(runEarnedCoins);$('endTotal').textContent=formatGameCoins(save.gameCoins);
+ $('returnCityBtn').style.display=fromOpenWorld?'inline-flex':'none';
  $('gameover').classList.add('show');updateHUD();
 }
 function hitHazard(label='⚠ AUSGEBREMST'){
@@ -816,17 +992,17 @@ function renderMarket(){
  $('shopItems').innerHTML='';
  const slotNames={helmet:'Kopfbedeckung',jacket:'Oberteil',pants:'Hose',deck:'Scooter-Deck',scooter:'Scooter',motor:'Motor',battery:'Akku',wheels:'Rennrollen'};
  for(const item of catalog){
-  const owned=save.owned.includes(item.id),equipped=save.equipped[item.slot]===item.id;
+  const owned=save.owned.includes(item.id),equipped=save.equipped[item.slot]===item.id,unlocked=(item.unlockChapter||1)<=save.story.unlockedChapter;
   const row=document.createElement('div');row.className='shopitem';
   const icon=document.createElement('div');icon.className='shopicon';icon.textContent=item.icon;
   const meta=document.createElement('div');meta.className='shopmeta';
   const title=document.createElement('strong');title.textContent=item.name;
   const desc=document.createElement('small');desc.textContent=slotNames[item.slot]+' · '+item.desc;
-  const price=document.createElement('div');price.className='shopprice';price.textContent=owned?'In deiner Sammlung':formatGameCoins(item.price);
+  const price=document.createElement('div');price.className='shopprice';price.textContent=owned?'In deiner Sammlung':unlocked?formatGameCoins(item.price):'Ab Kapitel '+item.unlockChapter;
   meta.append(title,desc,price);
   const btn=document.createElement('button');btn.className='shopbtn';
   btn.textContent=equipped?'AUSGERÜSTET':owned?'AUSWÄHLEN':'KAUFEN';
-  btn.disabled=equipped||(!owned&&save.gameCoins<item.price);
+  btn.disabled=equipped||(!owned&&(!unlocked||save.gameCoins<item.price));
   if(equipped)btn.classList.add('equipped');
   btn.addEventListener('click',()=>{
    if(!owned){
@@ -842,6 +1018,9 @@ function renderMarket(){
  }
 }
 $('storyBtn').addEventListener('click',openStory);
+$('hotspotStartBtn').addEventListener('click',()=>{if(nearbyHotspot&&nearbyHotspot.data.chapter<=save.story.unlockedChapter)startStoryRace(nearbyHotspot.data.chapter)});
+$('returnCityBtn').addEventListener('click',startOpenWorld);
+
 $('storyEditOpenBtn').addEventListener('click',openStoryEditor);
 $('storyEditorClose').addEventListener('click',closeStoryEditor);
 $('storyPathSelect').addEventListener('change',()=>{$('storyPathSelect').dataset.selected=$('storyPathSelect').value;renderStoryEditor()});
@@ -853,7 +1032,7 @@ $('storyImport').addEventListener('click',()=>$('storyImportFile').click());
 $('storyImportFile').addEventListener('change',async event=>{await importStoryFile(event.target.files?.[0]);event.target.value=''});
 $('storyResetDefault').addEventListener('click',resetStoryData);
 
-$('startBtn').addEventListener('click',startFreeRun);
+$('startBtn').addEventListener('click',startOpenWorld);
 $('againBtn').addEventListener('click',()=>gameMode==='story'&&activeChapter?startStoryRace(activeChapter.id):startFreeRun());
 $('chapterStartBtn').addEventListener('click',()=>startStoryRace(selectedChapterId));
 $('storyBackBtn').addEventListener('click',()=>{$('story').classList.remove('show');$('menu').classList.add('show')});
@@ -866,33 +1045,47 @@ $('marketHud').addEventListener('click',enterMarket);
 $('endMarket').addEventListener('click',enterMarket);
 $('closeMarket').addEventListener('click',e=>{e.preventDefault();closeMarket()});
 
-const keys={};
+const keys={},openWorldCodes=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS']);
 const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'};
 addEventListener('keydown',e=>{
+ if(gameMode==='openworld'&&openWorldCodes.has(e.code)){openWorldKeys.add(e.code);e.preventDefault();return}
  const action=keyMap[e.code];if(!action||e.repeat)return;e.preventDefault();
  if(action==='left')changeLane(-1);else if(action==='right')changeLane(1);else if(action==='jump')beginJump();else if(action==='slide')beginSlide();
 });
+addEventListener('keyup',e=>openWorldKeys.delete(e.code));
 let swipeOrigin=null;
 renderer.domElement.style.touchAction='none';
 renderer.domElement.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'||!running||paused)return;
+ if(gameMode==='openworld'){
+  openWorldTouch={pointerId:e.pointerId,x:e.clientX,y:e.clientY,steer:0,throttle:.28};
+  try{renderer.domElement.setPointerCapture(e.pointerId)}catch{}
+  return;
+ }
  swipeOrigin={x:e.clientX,y:e.clientY,pointerId:e.pointerId};
  try{renderer.domElement.setPointerCapture(e.pointerId)}catch{}
 });
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(!openWorldTouch||openWorldTouch.pointerId!==e.pointerId||gameMode!=='openworld')return;
+ const dx=e.clientX-openWorldTouch.x,dy=e.clientY-openWorldTouch.y;
+ openWorldTouch.steer=THREE.MathUtils.clamp(dx/105,-1,1);
+ openWorldTouch.throttle=dy<-35?1:dy>35?-.5:.28;
+});
 renderer.domElement.addEventListener('pointerup',e=>{
+ if(openWorldTouch&&openWorldTouch.pointerId===e.pointerId){openWorldTouch=null;return}
  if(!swipeOrigin||swipeOrigin.pointerId!==e.pointerId)return;
  const dx=e.clientX-swipeOrigin.x,dy=e.clientY-swipeOrigin.y;
- swipeOrigin=null;
- if(!running||paused)return;
+ swipeOrigin=null;if(!running||paused)return;
  const threshold=Math.max(28,Math.min(42,innerHeight*.035));
  if(Math.max(Math.abs(dx),Math.abs(dy))<threshold)return;
  if(Math.abs(dx)>Math.abs(dy)*1.05)changeLane(dx<0?-1:1);
- else if(dy<0)beginJump();
- else beginSlide();
+ else if(dy<0)beginJump();else beginSlide();
 });
 renderer.domElement.addEventListener('pointercancel',e=>{
+ if(openWorldTouch&&openWorldTouch.pointerId===e.pointerId)openWorldTouch=null;
  if(swipeOrigin&&swipeOrigin.pointerId===e.pointerId)swipeOrigin=null;
 });
+
 function handleObjects(dt){
  for(let i=objects.length-1;i>=0;i--){
   const o=objects[i];o.position.z+=speed*dt;
@@ -927,6 +1120,9 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.035);
  if(running&&!paused){
+  if(gameMode==='openworld'){
+   gameTime+=dt;updateOpenWorld(dt);updateHUD();
+  }else{
   gameTime+=dt;laneCooldown=Math.max(0,laneCooldown-dt);hitCooldown=Math.max(0,hitCooldown-dt);
   speed=Math.min(34+getSpeedUpgrade(),22+gameTime*.10+getSpeedUpgrade());
   scoreDistance+=speed*dt*.55;
@@ -951,6 +1147,7 @@ function animate(){
   camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x*.22,.045);
   camera.lookAt(player.position.x*.12,1.65,-4.8);
   updateHUD();
+  }
  }
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none'}
  renderer.render(scene,camera);
