@@ -38,13 +38,13 @@ Für Arbeiten an KREISLAUF gilt:
 
 **Aktiver Android-Testbuild**
 - Aktuelles Android-Testbuild-Repository: [mouzzlii/Pakete-Scanner](https://github.com/mouzzlii/Pakete-Scanner).
-- [PR #30 – Google Code Scanner und sichere Paketdienst-Erkennung](https://github.com/mouzzlii/Pakete-Scanner/pull/30), Branch `feat/trakuna-camerax-multi-scan-2026-12-01`, aktueller Head `64e75dc1ba438386e00c3d739a7fcfafc6f47807`; Draft, offen, nicht gemergt.
+- [PR #30 – Google Code Scanner und sichere Paketdienst-Erkennung](https://github.com/mouzzlii/Pakete-Scanner/pull/30), Branch `feat/trakuna-camerax-multi-scan-2026-12-01`, aktueller Head `752e43522ada3ccf4353227e900b8dadafe9cd07`; Draft, offen, nicht gemergt.
 - PR #30 basiert auf [PR #29 – Druckereinrichtung](https://github.com/mouzzlii/Pakete-Scanner/pull/29), Branch `feat/trakuna-printer-setup-integration-2026-12-01`; auch PR #29 ist Draft und nicht gemergt. Die PR-Kette darf nicht ungeprüft direkt nach `main` übernommen werden.
 - Die ältere Android-Codebasis [mouzzlii/Fuck](https://github.com/mouzzlii/Fuck) mit PR #38 und das [multi-carrier-gateway](https://github.com/mouzzlii/multi-carrier-gateway) mit PR #9 bleiben getrennte Vorarbeiten/Architekturkandidaten. Sie sind nicht automatisch die aktive Testbuild-Quelle und dürfen erst nach geprüftem Code-/Datenabgleich zusammengeführt oder abgelöst werden.
 - `main` ist unverändert; keine Produktionsfreigabe und kein Live-Portalbetrieb.
 
 **Produkt- und Bedienentscheidungen**
-- Sichtbare Produktlinie: **TRAKUNA 2.0**. Der Android-Testbuild trägt zusätzlich die Kennzeichnung **V4 TEST ONLY**; `versionName=2.0`, `versionCode=39`.
+- Sichtbare Produktlinie: **TRAKUNA 2.0**. Der Android-Testbuild trägt zusätzlich die Kennzeichnung **V4 TEST ONLY**; `versionName=2.0`, `versionCode=39`, Debug-Paketkennung `at.trakuna.app.test` (Produktiv-Basis `at.trakuna.app`).
 - Google Code Scanner aus Google Play-Diensten; manuelle Eingabe bleibt Fallback. Jeder Scan wird zuerst geprüft; im V4-Testbuild wird erst nach ausdrücklicher Bestätigung lokal übernommen.
 - Carrier-Erkennung darf nur bei eindeutig belegtem Muster automatisch vorgeschlagen werden. Mehrdeutige Kennungen bleiben offen und müssen manuell bestätigt werden. GLS-ShipIT-IDs können alphanumerisch sein; GLS-TrackID und ParcelNumber sind getrennte Kennungen.
 - Produktionsziel: ausschließlich die passenden **Geschäftskundenportale** der Paketdienste verwenden, niemals private Endkundenseiten. Eine automatische Übergabe darf erst erfolgen, wenn der Paketdienst zu 100 % zugeordnet ist. Der V4-Testbuild öffnet keine echten Portale und übermittelt keine Sendungsdaten.
@@ -54,14 +54,14 @@ Für Arbeiten an KREISLAUF gilt:
 - Druckziel: genau ein ausgewählter, modellunabhängiger Drucker; WLAN und Bluetooth sind gefordert, kein bestimmtes Modell. Die konkrete Druckarchitektur ist noch nicht durch den Nutzer festgelegt und muss reale Geräte-/Treiberkompatibilität nachweisen.
 
 **V4 TEST ONLY – technische Sperren**
-- Keine echten Geschäftskundenportale, Carrier-APIs, Buchungen, Labelkäufe oder Datenübertragungen.
+- Keine echten Geschäftskundenportale, keine Paketdienst-API-Aufrufe, Buchungen oder Labelkäufe; keine beabsichtigte Übertragung von Sendungsdaten an Paketdienste.
 - Etiketten können lokal importiert und geprüft werden; Druckabläufe sind reine Simulation mit PASS/FAIL/UNKNOWN.
 - Keine Druckersuche, keine IPP/IPPS-Abfrage, keine Bluetooth-Verbindung und kein echter Druckauftrag. Das Manifest enthält für diesen Testbuild keine Netzwerk- oder Bluetooth-Berechtigungen.
 - Testbuild-Kennung und Berechtigungs-/Druckersperre werden im GitHub-Workflow automatisch geprüft.
 - Keine echten Kundendaten oder produktiven Zugangsdaten für den Paketshop-Test verwenden; bis zur Freigabe nur synthetische bzw. ausdrücklich anonymisierte Testdaten.
 
 **Status und nächste Abnahmen**
-- CI-Lauf für aktuellen Head `64e75dc1ba438386e00c3d739a7fcfafc6f47807` war bei der Aktualisierung noch in Ausführung; daher noch kein bestätigter APK-Nachweis für genau diesen Head.
+- CI-Lauf #89 für aktuellen Head `752e43522ada3ccf4353227e900b8dadafe9cd07` läuft; der vorherige Head #88 baute bereits eine APK, wurde aber vor der ergänzten Prüfung der zusammengeführten Berechtigungen abgeschlossen.
 - Echte GLS-, Hermes- und DPD-Beispiele, Android-/Pixel-Praxistest, Offlineverhalten und Bedienbarkeit bleiben offen.
 - WLAN-/Bluetooth-Druckarchitektur, ein aktiver Drucker, korrekte Labelgrößen und physischer Ausdruck bleiben Produktivabnahmen; PR #29s direkte IPP/IPPS-Lösung ist ein nicht gemergter technischer Vorschlag und kein bestätigter Nutzerentscheid.
 - Vor einer späteren Produktivfreigabe PR-Kette auflösen, echte Partnerwege verifizieren und alle Testmodus-Sperren bewusst und separat freigeben.
