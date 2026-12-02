@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 
 const root=resolve(import.meta.dirname,'..');
 const html=await readFile(resolve(root,'source/index.html'),'utf8');
+const boot=await readFile(resolve(root,'source/boot.js'),'utf8');
+const packager=await readFile(resolve(root,'prepare-mobile.mjs'),'utf8');
 const game=await readFile(resolve(root,'source/game.js'),'utf8');
 const prices=[...game.matchAll(/price:(\d+)/g)].map(m=>Number(m[1]));
 assert.equal(prices.length,16,'expected 16 shop catalogue items');
@@ -66,6 +68,9 @@ assert.match(game,/getHandlingBonus/);
 assert.match(html,/ausschließlich wischen/);
 assert.doesNotMatch(html,/data-action=|touchControls|class="ctrl"/,'no on-screen mobile movement pads may remain');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
+assert.match(html,/boot\\.js\\?v=20261202l/,'HTML must load the refreshed boot script');
+assert.match(boot,/game\\.js\\?v=20261202l/,'boot script must load the refreshed game module');
+assert.match(packager,/20261202l/,'offline packager must validate the current game module version');
 assert.match(html,/fiktive Spielwerte ohne realen Geldwert/,'euro display must be clearly identified as fictional game currency');
 assert.doesNotMatch(html,/\bSP\b|25 SP/,'old SP labels must be removed from the UI');
 
