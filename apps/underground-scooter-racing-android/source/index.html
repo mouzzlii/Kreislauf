@@ -33,7 +33,7 @@ canvas{display:block;touch-action:none}button{touch-action:manipulation}
 .gestureHint{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);width:max-content;max-width:62vw;padding:7px 10px;border:1px solid #79eaff6b;border-radius:20px;background:#061426d9;color:#d8f8ff;font-size:9px;font-weight:850;letter-spacing:.4px;text-align:center;pointer-events:none;white-space:nowrap;box-shadow:0 4px 18px #0008}
 .boostbox{position:absolute;left:18px;top:calc(78px + env(safe-area-inset-top));bottom:auto;transform:none;pointer-events:none;min-width:116px;text-align:left;opacity:.94}
 @media(orientation:landscape) and (max-height:520px){.touchControls{left:10px;right:10px}.ctrl{width:68px;height:58px;border-radius:16px}.boostbox{top:calc(60px + env(safe-area-inset-top));left:10px;min-width:96px}.topbar{padding-top:calc(5px + env(safe-area-inset-top))}.statbox{padding:5px 8px}}
-@media(pointer:fine){.touchControls{display:none}}
+@media(hover:hover) and (pointer:fine){.touchControls{display:none}}
 #toast{position:absolute;left:50%;top:19%;transform:translateX(-50%);padding:10px 15px;background:#061426ed;border:1px solid #42eaff99;border-radius:13px;font-weight:950;letter-spacing:.5px;color:#fff;display:none;white-space:nowrap;box-shadow:0 5px 28px #0009;text-align:center}
 .overlay{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 32%,#173452eb,#030711f7 76%);backdrop-filter:blur(12px)}
 .overlay.show{display:flex}
