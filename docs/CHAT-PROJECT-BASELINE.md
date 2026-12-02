@@ -1,11 +1,13 @@
 # Projektportfolio und chatbasierter Projektkontext
 
-**Stand:** 29.11.2026  
+**Stand:** 02.12.2026  
 **Zweck:** Diese Übersicht bündelt bestätigte Projektentscheidungen, kanonische Repositories, Abhängigkeiten, Statusnachweise und offene Aufgaben. Sie ist ein Navigations- und Koordinationsdokument, keine globale Arbeitsverfassung und kein Ersatz für projektspezifische Spezifikationen, Quellcode, Tests oder Freigaben.
+
+**Aktualitätsregel:** Am 02.12.2026 wurden die MAINPROMPT-Referenz und der TRAKUNA-Status anhand der tatsächlichen Repository-/PR-Stände aktualisiert. Andere Projektabschnitte behalten ihren zuletzt dokumentierten Stand und gelten nicht automatisch als erneut geprüft.
 
 ## 1. Rolle dieser Projektbaseline und Abgrenzung zum MAINPROMPT
 
-Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 2.2.2** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
+Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 3.0.5** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
 
 Diese Datei ist dagegen die **KREISLAUF-Projekt- und Portfolio-Baseline**. Sie dokumentiert bestätigte Projektentscheidungen, Repository-Zuordnungen, Abhängigkeiten, Statusnachweise und offene Punkte. Sie ist keine zweite globale Arbeitsverfassung und überschreibt den MAINPROMPT nicht.
 
@@ -32,57 +34,37 @@ Für Arbeiten an KREISLAUF gilt:
 
 ## 2. Projektübersicht – bestätigte Chats und aktueller Repository-Abgleich
 
-### TRAKUNA 2.0 – Mehrfachscan, Partnerübergabe und Etikettendruck
+### TRAKUNA 2.0 – Scan, Bestätigung, Partnerübergabe und Etikettendruck
 
-**Kanonische Repositories**
-- Android-App: [mouzzlii/Fuck](https://github.com/mouzzlii/Fuck)
-- Architektur und Carrier-Integration: [mouzzlii/multi-carrier-gateway](https://github.com/mouzzlii/multi-carrier-gateway)
-- Historische/experimentelle Paket-Repositories bleiben erhalten; sie sind keine parallelen Quellen der Wahrheit.
+**Aktiver Android-Testbuild**
+- Aktuelles Android-Testbuild-Repository: [mouzzlii/Pakete-Scanner](https://github.com/mouzzlii/Pakete-Scanner).
+- [PR #30 – Google Code Scanner und sichere Paketdienst-Erkennung](https://github.com/mouzzlii/Pakete-Scanner/pull/30), Branch `feat/trakuna-camerax-multi-scan-2026-12-01`, aktueller Head `64e75dc1ba438386e00c3d739a7fcfafc6f47807`; Draft, offen, nicht gemergt.
+- PR #30 basiert auf [PR #29 – Druckereinrichtung](https://github.com/mouzzlii/Pakete-Scanner/pull/29), Branch `feat/trakuna-printer-setup-integration-2026-12-01`; auch PR #29 ist Draft und nicht gemergt. Die PR-Kette darf nicht ungeprüft direkt nach `main` übernommen werden.
+- Die ältere Android-Codebasis [mouzzlii/Fuck](https://github.com/mouzzlii/Fuck) mit PR #38 und das [multi-carrier-gateway](https://github.com/mouzzlii/multi-carrier-gateway) mit PR #9 bleiben getrennte Vorarbeiten/Architekturkandidaten. Sie sind nicht automatisch die aktive Testbuild-Quelle und dürfen erst nach geprüftem Code-/Datenabgleich zusammengeführt oder abgelöst werden.
+- `main` ist unverändert; keine Produktionsfreigabe und kein Live-Portalbetrieb.
 
-**Neueste bestätigte Produktentscheidung (29.11.2026)**
-- TRAKUNA ist die zentrale Scan-, Sammel-, Bestätigungs- und Druckdrehscheibe.
-- Mehrere Pakete nacheinander mit dem Smartphone scannen oder manuell erfassen.
-- Scans vorübergehend lokal im Cache sammeln und in einer übersichtlichen Sammelliste zusammenführen.
-- Vor jeder externen Übergabe muss der Mitarbeiter die Liste ausdrücklich prüfen und bestätigen.
-- Danach die Pakete nach eindeutig zugeordnetem Paketdienst gruppieren und an die jeweils vorgesehenen Partnerprogramme bzw. Geschäftskunden-Portale übergeben.
-- Vom Partner bereitgestellte Etiketten über einen dokumentierten Weg an TRAKUNA zurückgeben und von dort an genau einen verbundenen Drucker weiterleiten.
-- WLAN und Bluetooth sind gewünschte Druckwege; reale Unterstützung hängt von Drucker, Firmware, Android und PrintService ab.
-- Die Oberfläche orientiert sich an der W-PHONE-Technologie und bleibt bewusst minimal.
+**Produkt- und Bedienentscheidungen**
+- Sichtbare Produktlinie: **TRAKUNA 2.0**. Der Android-Testbuild trägt zusätzlich die Kennzeichnung **V4 TEST ONLY**; `versionName=2.0`, `versionCode=39`.
+- Google Code Scanner aus Google Play-Diensten; manuelle Eingabe bleibt Fallback. Jeder Scan wird zuerst geprüft; im V4-Testbuild wird erst nach ausdrücklicher Bestätigung lokal übernommen.
+- Carrier-Erkennung darf nur bei eindeutig belegtem Muster automatisch vorgeschlagen werden. Mehrdeutige Kennungen bleiben offen und müssen manuell bestätigt werden. GLS-ShipIT-IDs können alphanumerisch sein; GLS-TrackID und ParcelNumber sind getrennte Kennungen.
+- Produktionsziel: ausschließlich die passenden **Geschäftskundenportale** der Paketdienste verwenden, niemals private Endkundenseiten. Eine automatische Übergabe darf erst erfolgen, wenn der Paketdienst zu 100 % zugeordnet ist. Der V4-Testbuild öffnet keine echten Portale und übermittelt keine Sendungsdaten.
+- Keine eigene Versandbuchung, kein Labelkauf, keine Labelerstellung und keine nicht dokumentierte Portalautomatisierung durch TRAKUNA.
+- Kein Live-Sendungsverfolgungsdienst. Eine lokale Suche nach Sendungsnummer und dem Status „im Lager“ ist davon getrennt und bleibt zulässig.
+- Ein optionales lokales Paketlager für **angenommene Sendungen** ist akzeptiert; es ist keine allgemeine Warenwirtschaft. Gewünschte Sortierung: zuerst Einlieferungsdatum, danach Nachname alphabetisch.
+- Druckziel: genau ein ausgewählter, modellunabhängiger Drucker; WLAN und Bluetooth sind gefordert, kein bestimmtes Modell. Die konkrete Druckarchitektur ist noch nicht durch den Nutzer festgelegt und muss reale Geräte-/Treiberkompatibilität nachweisen.
 
-**Ausdrücklich ausgeschlossen**
-- Keine Sendungsverfolgung.
-- Keine eigene Lagerverwaltung oder Lagerplatzverwaltung in TRAKUNA 2.0. Ein separates Lagersystem bleibt ein späteres eigenständiges Vorhaben.
-- Keine eigenständige Versandbuchung oder Labelerstellung durch TRAKUNA.
-- Keine nicht dokumentierte Portalautomatisierung, kein Scraping und keine vorgetäuschte Partnerübertragung.
+**V4 TEST ONLY – technische Sperren**
+- Keine echten Geschäftskundenportale, Carrier-APIs, Buchungen, Labelkäufe oder Datenübertragungen.
+- Etiketten können lokal importiert und geprüft werden; Druckabläufe sind reine Simulation mit PASS/FAIL/UNKNOWN.
+- Keine Druckersuche, keine IPP/IPPS-Abfrage, keine Bluetooth-Verbindung und kein echter Druckauftrag. Das Manifest enthält für diesen Testbuild keine Netzwerk- oder Bluetooth-Berechtigungen.
+- Testbuild-Kennung und Berechtigungs-/Druckersperre werden im GitHub-Workflow automatisch geprüft.
+- Keine echten Kundendaten oder produktiven Zugangsdaten für den Paketshop-Test verwenden; bis zur Freigabe nur synthetische bzw. ausdrücklich anonymisierte Testdaten.
 
-**Technische Grenzen**
-- Ein Portalaufruf beweist keine Datenübernahme. Ohne offiziell unterstützte API oder dokumentierten Übergabeweg bleibt nur ein klar gekennzeichneter manueller Partnerablauf.
-- Unklare Carrier-Zuordnung wird vor der Bestätigung manuell geprüft; Code-Länge oder einzelnes Präfix reichen nicht als sichere Zuordnung. Alphanumerische GLS-Codes müssen berücksichtigt werden.
-- Ein unklarer Übergabe- oder Druckausgang darf keinen automatischen Doppelauftrag auslösen.
-- Bestehende Android-Offline-Sicherheitsgrenzen und CI-Prüfungen dürfen nicht stillschweigend gelockert werden.
-
-**Dokumentationsstand**
-- Die verbindliche technische Scope-Baseline liegt im Gateway unter [docs/TRAKUNA-2.0-SCOPE.md](https://github.com/mouzzlii/multi-carrier-gateway/blob/docs/trakuna-v2-scope-2026-11-29/docs/TRAKUNA-2.0-SCOPE.md).
-- Zugehöriger Draft-PR: [Gateway PR #9](https://github.com/mouzzlii/multi-carrier-gateway/pull/9), noch nicht gemergt.
-- Der Scope ist dokumentiert, aber noch keine Implementierung. Partnerfreigaben, echte Datenübergaben und physische Drucktests sind nicht nachgewiesen.
-- Die konkrete Android-Umsetzung ist als [TRAKUNA Issue #37](https://github.com/mouzzlii/Fuck/issues/37) angelegt; bestehender Einzel-Scan-/Ledger-Code ist noch nicht auf V2 umgestellt.
-
-**Vertiefter Code-Audit und erster Implementierungsschritt (29.11.2026)**
-
-- Der bestehende Kamera-Scanner sammelt Kandidaten über 12 Bestätigungsbilder, verwirft danach aber mehrere unterschiedliche Codes statt mehrere Pakete anzulegen.
-- Der bisherige `SecureHandoffCache` speichert nur eine einzelne Sendungsnummer. Der separate `ShipmentStore` enthält verschlüsselte Shopvorgänge und Backup-Schema 2; dieser Bestand muss unangetastet und migrationsfähig bleiben.
-- Die aktuelle Format-Erkennung identifiziert UPS, Österreichische Post und DHL anhand spezifischer Muster. GLS und Hermes bleiben ohne manuelle Zuordnung ungeklärt; keine automatische Zuordnung nach Nummernlänge.
-- Die bestehende Partnerübergabe öffnet zugeordnete Android-Apps mit generischen Intent-Extras. Eine tatsächliche automatische Datenübernahme ist nicht nachgewiesen.
-- Erster isolierter V2-Domainbaustein: [Android Draft PR #38](https://github.com/mouzzlii/Fuck/pull/38), Branch `feature/trakuna-v2-batch-domain-2026-11-29`. Er enthält Sammelsitzungsmodell, Dublettenerkennung, Erhalt des Originalscans, manuelle Carrier-Zuordnung, vollständiges Bestätigungsgate und Gruppierung erst nach Bestätigung.
-- PR #38 ist Draft, nicht gemergt und noch nicht in die Oberfläche oder einen verschlüsselten persistenten Cache integriert. Keine Partneraktion, Druckfunktion, Manifest- oder Berechtigungsänderung.
-- Die Domainlogik wurde in einer lokalen Kotlin-Compiler-Prüfung mit isolierten Test-Stubs ausgeführt. Der vollständige Android-Gradle-Build und die Repository-JUnit-Suite sind **nicht** nachgewiesen. Der aktuelle Android-Workflow reagiert nur auf Pushes nach `main` oder manuellen Dispatch; für den Feature-Branch wurde kein CI-Lauf gefunden.
-
-**Nächste Schritte**
-- Vorhandenen Android-Code und offene PRs gegen die neue Scope-Baseline prüfen.
-- Mehrfachscan-/Cache-/Sammellistenlogik auf Wiederverwendbarkeit und Fehlerfälle prüfen.
-- Pro Partner die tatsächlich freigegebenen Übergabe- und Etikettenrückgabewege feststellen.
-- Ein-Drucker-Transport zuerst über Android Print Framework/Hersteller-PrintService prüfen; keine ungeprüfte Netzwerkberechtigung ergänzen.
-- Automatisierte Tests, Emulatorprüfungen, reale Geräte- und Partnerabnahme getrennt dokumentieren.
+**Status und nächste Abnahmen**
+- CI-Lauf für aktuellen Head `64e75dc1ba438386e00c3d739a7fcfafc6f47807` war bei der Aktualisierung noch in Ausführung; daher noch kein bestätigter APK-Nachweis für genau diesen Head.
+- Echte GLS-, Hermes- und DPD-Beispiele, Android-/Pixel-Praxistest, Offlineverhalten und Bedienbarkeit bleiben offen.
+- WLAN-/Bluetooth-Druckarchitektur, ein aktiver Drucker, korrekte Labelgrößen und physischer Ausdruck bleiben Produktivabnahmen; PR #29s direkte IPP/IPPS-Lösung ist ein nicht gemergter technischer Vorschlag und kein bestätigter Nutzerentscheid.
+- Vor einer späteren Produktivfreigabe PR-Kette auflösen, echte Partnerwege verifizieren und alle Testmodus-Sperren bewusst und separat freigeben.
 
 ### KREISLAUF – regionales Tauschsystem Yspertal / B36
 
@@ -241,7 +223,7 @@ Das Repository [logo-M-glichkeiten-](https://github.com/mouzzlii/logo-M-glichkei
 - **Integrationsstatus:** PR #38 bleibt Draft/offen/ungemergt. Branch ist gegenüber `main` deutlich divergiert; GitHub meldet `mergeable=false`. Ahead-/Behind-Zahlen sind volatil und vor einer kontrollierten Konsolidierung neu zu ermitteln. Vercel-Preview-Check scheiterte wegen `build-rate-limit`. Keine Integration in `main` ohne kontrollierte Konsolidierung und erneute vollständige Prüfung.
 - Die fünf Vercel-Aliase `council-claude`, `council-gemini`, `council-gpt`, `council-grok` und `council-llama` sind aktive Konfigurationen; alle fünf wurden mit Zero Data Retention und deaktiviertem Prompt-Training ausgelesen. Nur Claude ist ausdrücklich auf EU-Provider-Routen beschränkt. Für GPT, Gemini und Grok ist keine explizite EU-Inferenzregion festgelegt; Llama hat keine bestätigte EU-Inferenzregion. ZDR/No-Training ist keine EU-Datenresidenz-Garantie.
 - Im Vercel-Projekt `collective-intelligence-council` ist `AI_GATEWAY_API_KEY` als Sensitive-Variable für Preview und Development vorhanden, nicht Production. Dieser Schlüssel wird nicht automatisch in GitHub verfügbar. Kein Secret-Wert wurde ausgelesen oder geändert.
-- Das Vercel-Projektbudget beträgt 5 USD monatlich und der zuletzt gemeldete Verbrauch 0 USD. Dieses Budget ist ein Soft Cap, keine harte Kostenobergrenze. MAINPROMPT 2.0.8 setzt Zusatzbudget auf 0 EUR und Live-Council AUS. Keine kostenpflichtigen Modellaufrufe ohne ausdrückliche Freigabe und belastbare Kostenkontrolle.
+- Das Vercel-Projektbudget beträgt 5 USD monatlich und der zuletzt gemeldete Verbrauch 0 USD. Dieses Budget ist ein Soft Cap, keine harte Kostenobergrenze. MAINPROMPT 3.0.5 setzt Zusatzbudget auf 0 EUR und Live-Council AUS. Keine kostenpflichtigen Modellaufrufe ohne ausdrückliche Freigabe und belastbare Kostenkontrolle.
 - Ohne echte Provider-Aufrufe keine Claude-/Gemini-/Grok-/Llama-Antworten oder unabhängigen Reviews behaupten. PWA-Mock-/Vertragstests sind keine Council-Inferenz. Keine Secrets oder persönlichen Zugangsdaten im Chat oder in GitHub ablegen.
 
 ## 5. Priorisierung und Arbeitsmodus
@@ -290,7 +272,7 @@ Dieser Abschnitt hält nur die Herkunft der Nutzerentscheidungen fest. Er ist ke
 
 ## 9. Projektfamilien-Council und Offline-Arbeitsplatz – projektspezifische Zielarchitektur
 
-**Geltungsbereich:** Dieser Abschnitt dokumentiert die Council-Zielarchitektur für die Projektfamilie TRAKUNA, SCAN-PROFIT, CHRONOS und KREISLAUF. Globale Council-Arbeitsweise, Sicherheits-, Kosten- und Nachweisregeln stehen ausschließlich im MAINPROMPT 2.0.8.
+**Geltungsbereich:** Dieser Abschnitt dokumentiert die Council-Zielarchitektur für die Projektfamilie TRAKUNA, SCAN-PROFIT, CHRONOS und KREISLAUF. Globale Council-Arbeitsweise, Sicherheits-, Kosten- und Nachweisregeln stehen ausschließlich im MAINPROMPT 3.0.5.
 
 ### Gewünschte Rollen und Zusammenarbeit
 - **ChatGPT:** Koordination, Aufgabenzerlegung, Projekt-/Abhängigkeitsmanagement, Synthese und Qualitätskontrolle.
@@ -309,11 +291,11 @@ Der Nutzer wünscht, dass Council-Mitglieder einander Fragen und Aufgaben stelle
 `COUNCIL_LIVE_STATUS.md` dokumentiert pro Instanz/Verbindung Anbieter bzw. lokale Komponente, Verbindungsart, letzten erfolgreichen Verbindungstest, Berechtigungsumfang, Kostenstatus, letzten real gesendeten Auftrag, Antwortnachweis, Teststatus und offene Blocker. Keine Secrets oder Tokens eintragen. Veraltete Angaben als historisch kennzeichnen.
 
 ### Statusgrenze
-Eine gewünschte Architektur, ein vorbereiteter Relay, ein Modell-Alias oder eine vorhandene API-Konfiguration beweist keine aktive Modell-Inferenz. Für Live-Status gelten ausschließlich die Nachweiskriterien des MAINPROMPT 2.0.8 § 4.3.
+Eine gewünschte Architektur, ein vorbereiteter Relay, ein Modell-Alias oder eine vorhandene API-Konfiguration beweist keine aktive Modell-Inferenz. Für Live-Status gelten ausschließlich die Nachweiskriterien des MAINPROMPT 3.0.5 § 4.3.
 
 ## 10. TRAKUNA-Pilot – projektbezogene Realbetrieb-Simulation
 
-Für den TRAKUNA-Paketshop-Pilot gelten zusätzlich zu MAINPROMPT 2.0.8 und den TRAKUNA-Projektspezifikationen:
+Für den TRAKUNA-Paketshop-Pilot gelten zusätzlich zu MAINPROMPT 3.0.5 und den TRAKUNA-Projektspezifikationen:
 - Paketshop-Mitarbeiter sollen den vorgesehenen Arbeitsablauf möglichst realitätsnah testen können.
 - Bis zur gesonderten Freigabe bleiben echte Carrier-Buchungen, Labelkäufe, verbindliche Auftragsübermittlungen und kostenpflichtige Schritte technisch gesperrt.
 - Jeder simulierte Buchungsschritt muss sichtbar als Simulation erscheinen und protokollieren, welche Aktion vorbereitet worden wäre.
@@ -321,7 +303,7 @@ Für den TRAKUNA-Paketshop-Pilot gelten zusätzlich zu MAINPROMPT 2.0.8 und den 
 - Vor Weitergabe einer APK: exakten Quell-Commit mit erfolgreichem Build verknüpfen, Instrumentierungsergebnis abwarten, Artefakt-Hash notieren, Installations-/Deinstallationsrisiken prüfen und eine verständliche Mitarbeiteranleitung bereitstellen.
 - Kein Mitarbeiter soll echte Kundendaten, echte Buchungen oder produktive Zugangsdaten für einen nicht freigegebenen Test verwenden. Testdaten und organisatorische Zustimmung des Paketshops müssen vor Ort geklärt sein.
 
-Diese Punkte sind TRAKUNA-spezifische Pilotanforderungen, keine zweite globale Testmethodik. Die allgemeine Testmethodik und die Hard-Gate-Regeln stehen im MAINPROMPT 2.0.8 § 7.2.
+Diese Punkte sind TRAKUNA-spezifische Pilotanforderungen, keine zweite globale Testmethodik. Die allgemeine Testmethodik und die Hard-Gate-Regeln stehen im MAINPROMPT 3.0.5 § 7.2.
 
 ## KI-ARBEITSPLATZ – Arbeitsnachtrag 27.11.2026 (Fortsetzung PR #12)
 
@@ -533,7 +515,7 @@ Diese Punkte sind TRAKUNA-spezifische Pilotanforderungen, keine zweite globale T
 
 ## Nachtrag KI-Council und KI-Arbeitsplatz – 2026-11-28
 
-- Maßgebliche globale Arbeitsverfassung ist inzwischen **MAINPROMPT 2.2.2** in mouzzlii/KI-Arbeitsplatz; ältere Versionsangaben in diesem historischen Baseline-Text sind überholt.
+- Maßgebliche globale Arbeitsverfassung ist inzwischen **MAINPROMPT 3.0.5** in mouzzlii/KI-Arbeitsplatz; ältere Versionsangaben in diesem historischen Baseline-Text sind überholt.
 - **KREISLAUF PR #38** bleibt der vorhandene zentrale Portfolio-/Relay-Kandidat. PR #39 ist geschlossen und wird nicht zusätzlich integriert. PR #38 ist offen, Draft und hat 0 Reviews. Der aktuelle Branchvergleich gegen main (Basis 09b55dca1042427a2693d40ebd5747bc918a186b) ist diverged: **163 Commits voraus, 104 zurück**, 15 geänderte Dateien, Merge-Base 71fb0e07740150be13d40b1aef10ba269fe264b8. Kein Rebase oder Merge.
 - Frühere Relay-/Build-CI-Erfolge beziehen sich auf ältere PR-Heads. Der letzte dokumentierte Datenschutz-Readback auf Head a74d8b3efec122ff24b166c05cf7b39499c51d61 weist keinen neuen Actions-Lauf nach. Die alte READY-Preview ist kein Nachweis für den aktuellen Branch-Head; Vercel meldete das Free-Tier-Limit api-deployments-free-per-day. Keine weiteren Deployments oder Upgrades ohne Freigabe.
 - Der Workflow auf main .github/workflows/ai-team-communication.yml wurde mit Commit 2e550e73134c12053318c462b0f70c0f53bba8ef durch false && auf Job-Ebene hart deaktiviert. AI_TEAM_SETUP.md dokumentiert dies mit Commit 09b55dca1042427a2693d40ebd5747bc918a186b. Der historische direkte Provider-Code bleibt vorhanden, kann über diesen Workflow aber nicht starten, solange die Sperre besteht.
