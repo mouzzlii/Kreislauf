@@ -705,7 +705,7 @@ function updateOpenWorld(dt){
  const keyBack=openWorldKeys.has('ArrowDown')||openWorldKeys.has('KeyS');
  const steer=openWorldTouch?openWorldTouch.steer:(keyLeft?-1:keyRight?1:0);
  const throttle=openWorldTouch?openWorldTouch.throttle:(keyForward?1:keyBack?-.5:.28);
- openWorldSpeed=THREE.MathUtils.clamp(openWorldSpeed+throttle*8*dt-(throttle===0?2.2*dt:0),0,24);
+ openWorldSpeed=THREE.MathUtils.clamp(openWorldSpeed+throttle*8*dt-(throttle===0?2.2*dt:0),0,24+getSpeedUpgrade());
  openWorldHeading+=steer*dt*(.75+openWorldSpeed*.055);
  const distance=openWorldSpeed*dt;
  const nextX=player.position.x+Math.sin(openWorldHeading)*distance;
@@ -800,7 +800,7 @@ function addGameCoins(coins){
 function startStoryRace(chapterId){
  const chapter=chapters.find(c=>c.id===chapterId);
  if(!chapter||chapter.id>save.story.unlockedChapter||!save.story.path)return;
- fromOpenWorld=gameMode==='openworld';
+ fromOpenWorld=gameMode==='openworld'||fromOpenWorld;
  cityWorld.group.visible=false;setRunnerRoadVisible(true);
  $('worldMap').style.display='none';$('hotspotPrompt').style.display='none';openWorldTouch=null;openWorldKeys.clear();
  gameMode='story';activeChapter=getStoryChapter(chapter);setupRaceBots(activeChapter);resetRun();
