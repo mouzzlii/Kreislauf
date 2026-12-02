@@ -962,7 +962,6 @@ function updateOpenWorld(dt){
  }else $('hotspotPrompt').style.display='none';
  worldMapTimer-=dt;if(worldMapTimer<=0){renderWorldMap();worldMapTimer=.22}
 }
-}
 function startOpenWorld(){
  const resume=fromOpenWorld?returnWorldPosition:null;
  navigationTargetId=null;

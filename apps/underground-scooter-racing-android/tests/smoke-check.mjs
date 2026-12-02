@@ -159,6 +159,9 @@ assert.ok(packager.includes("target: ['chrome58']"),'Android bundle must be tran
 assert.ok(packager.includes('async function startGame()'),'top-level await must be moved inside the async game bootstrap');
 assert.ok(packager.includes('game.bundle.js'),'Android packager must create a single local game bundle');
 assert.ok(packageData.devDependencies.esbuild,'esbuild must be pinned for reproducible bundling');
+assert.ok(packageData.scripts['build:mobile'],'mobile bundle must run via an explicit build command');
+assert.ok(!packageData.scripts.prepare,'mobile bundling must not run as an implicit npm install lifecycle hook');
+assert.doesNotMatch(game,/worldMapTimer-=dt;if\(worldMapTimer<=0\)\{renderWorldMap\(\);worldMapTimer=\.22\}\n\}\n\}\nfunction startOpenWorld\(\)/,'open-world update must not close twice before startOpenWorld');
 assert.match(html,/fiktive Spielwerte ohne realen Geldwert/,'euro display must be clearly identified as fictional game currency');
 assert.match(html,/Wähle deinen Weg/,'the player must see the life-path choice');
 assert.doesNotMatch(html,/\bSP\b|25 SP/,'old SP labels must be removed from the UI');

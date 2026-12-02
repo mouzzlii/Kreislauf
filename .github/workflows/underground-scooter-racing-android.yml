@@ -47,7 +47,7 @@ jobs:
 
       - name: Prepare offline game bundle
         working-directory: apps/underground-scooter-racing-android
-        run: npm run prepare
+        run: npm run build:mobile
 
       - name: Verify offline bundle
         working-directory: apps/underground-scooter-racing-android

@@ -1,6 +1,6 @@
 # UNDERGROUND SCOOTER RACING – Android
 
-**Android test build: 0.7.4** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades).
+**Android test build: 0.7.5** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades).
 
 This folder builds a native Android APK around the existing 3D endless-runner game.
 
@@ -40,7 +40,7 @@ Requires Node.js 20+, JDK 21, Android SDK and Gradle wrapper support.
 ```sh
 npm install
 npm test
-npm run prepare
+npm run build:mobile
 npx cap add android
 npx cap sync android
 cd android
@@ -68,3 +68,10 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 - CI checks the generated bundle with Node's JavaScript parser and validates that it contains no imports, exports or CDN dependency.
 - Startup/load errors are surfaced on screen with the underlying message instead of a generic failure notice.
 - This is a build- and syntax-verified compatibility improvement; a successful CI build still does not replace a real-device launch test.
+
+
+## Syntax error fix and build lifecycle (0.7.5)
+
+- Removed the extra closing brace after the open-world update loop; it caused the reported `Unexpected token 'function'` at `startOpenWorld()`.
+- Mobile bundling now runs only through the explicit `npm run build:mobile` command, not during `npm install`.
+- The Android CI runs source checks, builds the single-file Chrome 58-compatible bundle, parses that exact bundle with `node --check`, and only then builds the APK.
