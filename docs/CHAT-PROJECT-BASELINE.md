@@ -540,3 +540,14 @@ Diese Punkte sind TRAKUNA-spezifische Pilotanforderungen, keine zweite globale T
 - Exakter PR-Head: `b89c8feb1258c25cf646c8cef45fa868025aaf94`. GitHub Actions Lauf [46865559793](https://github.com/mouzzlii/jobplattform-at/actions/runs/46865559793): **190/190 Tests bestanden, 0 fehlgeschlagen**, Node.js 22. Ein vorheriger Lauf schlug zunächst bei einem Komma-/Nebensatzfall fehl; die Ursache wurde korrigiert und der vollständige Lauf am aktualisierten Head war erfolgreich.
 - PR #7 ist offen, Draft und ungemergt. PR #6 bleibt offen/Draft. Kein Merge nach `jobplattform-at/main`, kein Deployment, keine externe KI-/Council-Abfrage.
 - Weiterhin keine Browser-/Android-Abnahme, keine echte KI-Beratung, keine unabhängige fachliche Validierung und keine rechtliche/DSGVO-Freigabe. Die 190 Tests belegen ausschließlich die deterministische Regression-Suite, nicht die Qualität einer späteren KI-Beratung.
+
+
+## JOBPLATTFORM AT – MEIN BERUFSKOMPASS (2026-12-02, Fähigkeits-Evidenz und Korrekturen)
+
+- Draft-PR [#7](https://github.com/mouzzlii/jobplattform-at/pull/7), Branch `feature/berufskompass-evidence-negation-safety-2026-12-02`, weiterhin auf PR #6 gestapelt. PR #6 und #7 sind offen, Draft und ungemergt; `jobplattform-at/main` bleibt unverändert.
+- Fähigkeits-Selbsteinschätzungen werden nun pro Fähigkeit und in sprachlicher Reihenfolge ausgewertet. Lokale Verneinung in koordinierten Sätzen wird nicht mehr als positive Fähigkeit übernommen; nachgestellte Verneinungen und umgekehrte deutsche Formulierungen wie „Organisieren liegt mir nicht“ werden berücksichtigt.
+- Eine spätere ausdrückliche negative Einschätzung entfernt eine frühere positive Selbsteinschätzung derselben Fähigkeit; eine spätere positive Aussage ersetzt die negative. Bloße Arbeitswünsche („Ich will nicht organisieren“) werden nicht als Fähigkeitsurteil gespeichert.
+- „Nicht nur“ und bestimmte doppelte Verneinungen bleiben von echter Ablehnung getrennt. Korrekturen entfernen die ausgewählte Fähigkeit samt zugehöriger Evidenzklassifikation, lassen aber unabhängige Fähigkeiten und nicht zugeordnete Erfahrungsnachweise bestehen.
+- Exakter PR-Head: `7cdad1f3d50f88cc759a94cbf56e1003e55ddf59`. GitHub Actions Lauf [46879783449](https://github.com/mouzzlii/jobplattform-at/actions/runs/46879783449): **206/206 Tests bestanden, 0 fehlgeschlagen**, Node.js 22. Frühere Testläufe deckten Fehler in Negationsreichweite und Korrektur-Erhalt auf; diese wurden vor dem erfolgreichen Lauf behoben.
+- Änderung betrifft nur den lokalen deterministischen Regelkern und dessen Regressionstests. Keine externe KI-Abfrage, keine Kosten, kein persistentes Nutzerprofil, kein Deployment.
+- Weiterhin keine Browser-/Android-Abnahme, keine echte KI-Beratung, keine unabhängige psychologische/fachliche Validierung und keine rechtliche/DSGVO-Freigabe. Die Tests sind kein Nachweis psychologischer Validität oder Produktreife.
