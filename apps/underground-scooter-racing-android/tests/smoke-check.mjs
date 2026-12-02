@@ -148,12 +148,12 @@ assert.match(html,/Rennen:.*Mobil wischen/,'race events must retain swipe-only m
 assert.match(html,/Am Handy halten und ziehen/,'open world must advertise touch drag driving');
 assert.doesNotMatch(html,/data-action=|touchControls|class="ctrl"/,'no on-screen mobile movement pads may remain');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
-assert.ok(html.includes('boot.js?v=20261202p'),'HTML must load the refreshed boot script');
-assert.ok(boot.includes("import('/game.js?v=20261202p')"),'boot script must load the refreshed game module');
-assert.ok(packager.includes('20261202p'),'offline packager must validate the current game module version');
+assert.ok(html.includes('boot.js?v=20261202q'),'HTML must load the refreshed boot script');
+assert.ok(boot.includes("import('/game.js?v=20261202q')"),'boot script must load the refreshed game module');
+assert.ok(packager.includes('20261202q'),'offline packager must validate the current game module version');
 assert.ok(packager.includes("'city-world.js','world.json'"),'offline build must package open-world resources');
 assert.ok(packager.includes("'index.html','boot.js','game.js','story.json','city-world.js','world.json'"),'offline APK bundle must include story and open-world modules');
-assert.ok(boot.includes("import('/game.js?v=20261202p')"),'boot script must load the current game version');
+assert.ok(boot.includes("import('/game.js?v=20261202q')"),'boot script must load the current game version');
 assert.match(html,/fiktive Spielwerte ohne realen Geldwert/,'euro display must be clearly identified as fictional game currency');
 assert.match(html,/Wähle deinen Weg/,'the player must see the life-path choice');
 assert.doesNotMatch(html,/\bSP\b|25 SP/,'old SP labels must be removed from the UI');
