@@ -68,9 +68,9 @@ assert.match(game,/getHandlingBonus/);
 assert.match(html,/ausschließlich wischen/);
 assert.doesNotMatch(html,/data-action=|touchControls|class="ctrl"/,'no on-screen mobile movement pads may remain');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
-assert.match(html,/boot\\.js\\?v=20261202l/,'HTML must load the refreshed boot script');
-assert.match(boot,/game\\.js\\?v=20261202l/,'boot script must load the refreshed game module');
-assert.match(packager,/20261202l/,'offline packager must validate the current game module version');
+assert.ok(html.includes('boot.js?v=20261202l'),'HTML must load the refreshed boot script');
+assert.ok(boot.includes("import('/game.js?v=20261202l')"),'boot script must load the refreshed game module');
+assert.ok(packager.includes('20261202l'),'offline packager must validate the current game module version');
 assert.match(html,/fiktive Spielwerte ohne realen Geldwert/,'euro display must be clearly identified as fictional game currency');
 assert.doesNotMatch(html,/\bSP\b|25 SP/,'old SP labels must be removed from the UI');
 
