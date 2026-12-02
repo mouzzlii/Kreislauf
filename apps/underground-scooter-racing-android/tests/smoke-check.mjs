@@ -39,6 +39,15 @@ assert.equal(Math.max(...prices),7600,'top upgrade should cost €76.00');
 assert.deepEqual(prices,[1000,1400,1800,2000,1800,2200,3200,5200,3600,6400,3200,2200,1000,1400,600,1200,2800,2600,2200,7600],'catalogue must include visible rider and scooter upgrade tiers');
 
 assert.equal(world.schemaVersion,1,'world config schema must be version 1');
+for(const spot of world.hotspots){
+ assert.ok(Math.abs(spot.x)<world.bounds&&Math.abs(spot.z)<world.bounds,'hotspots must stay inside city bounds');
+ assert.ok(Number.isInteger(spot.chapter)&&spot.chapter>=1&&spot.chapter<=5,'hotspot must map to a story chapter');
+}
+for(const pickup of world.pickups){
+ assert.ok(Math.abs(pickup.x)<world.bounds&&Math.abs(pickup.z)<world.bounds,'collectibles must stay inside city bounds');
+ assert.ok(['bottle','can'].includes(pickup.type),'open world pickups must use known collectible models');
+}
+
 assert.ok(world.hotspots.length>=5,'open world must include five race hotspots');
 assert.ok(world.districts.length>=4,'open world must include several city districts');
 assert.ok(world.pickups.length>=10,'open world must include collectible deposit containers');
