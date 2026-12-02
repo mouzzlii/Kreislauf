@@ -149,11 +149,11 @@ assert.match(html,/Am Handy halten und ziehen/,'open world must advertise touch 
 assert.doesNotMatch(html,/data-action=|touchControls|class="ctrl"/,'no on-screen mobile movement pads may remain');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
 assert.ok(html.includes('boot.js?v=20261203a'),'HTML must load the refreshed boot script');
-assert.ok(boot.includes("import('/game.js?v=20261203a')"),'boot script must load the refreshed game module');
+assert.ok(boot.includes("import('./game.js?v=20261203a')"),'boot script must load the refreshed game module');
 assert.ok(packager.includes('20261203a'),'offline packager must validate the current game module version');
 assert.ok(packager.includes("'city-world.js','world.json'"),'offline build must package open-world resources');
 assert.ok(packager.includes("'index.html','boot.js','game.js','story.json','city-world.js','world.json'"),'offline APK bundle must include story and open-world modules');
-assert.ok(boot.includes("import('/game.js?v=20261203a')"),'boot script must load the current game version');
+assert.ok(boot.includes("import('./game.js?v=20261203a')"),'boot script must load the current game version');
 assert.match(html,/fiktive Spielwerte ohne realen Geldwert/,'euro display must be clearly identified as fictional game currency');
 assert.match(html,/Wähle deinen Weg/,'the player must see the life-path choice');
 assert.doesNotMatch(html,/\bSP\b|25 SP/,'old SP labels must be removed from the UI');
@@ -179,6 +179,14 @@ console.log('PASS: open-world city, 5 race hotspots, editable stories, euro econ
 
 assert.doesNotMatch(html,/ENERGIE|boostbar|boostbox/,'the distracting unused energy meter must be removed');
 assert.match(game,/const brakeDeceleration=28/,'open-world brake must have strong deceleration');
+assert.match(game,/function performBackflip\(\)/,'double upward gesture must trigger a backflip');
+assert.match(game,/function performScooterSpin\(\)/,'double downward gesture must spin the scooter');
+assert.match(game,/function activateEnergyBoost\(\)/,'full energy cans must activate a temporary boost');
+assert.match(game,/boostTime>0&&o\.userData\.kind==='hazard'/,'boost must make every road hazard breakable');
+assert.match(game,/function breakObstacle\(obstacle\)/,'boosted obstacles must break into flying fragments');
+assert.match(game,/smashEffects\.push\(\{mesh:shard/,'obstacle fragments must have animated physics');
+assert.match(game,/Math\.PI\*2\*progress/,'tricks must animate a complete rotation');
+
 assert.match(game,/openWorldSteer=THREE\.MathUtils\.lerp/,'cornering input must be smoothed');
 assert.match(game,/rider\.rotation\.z=THREE\.MathUtils\.lerp/,'rider must lean into open-world turns');
 assert.match(game,/new THREE\.CapsuleGeometry/,'rider and scooter must use smoother 3D forms');

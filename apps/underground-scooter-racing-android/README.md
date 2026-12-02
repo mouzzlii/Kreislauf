@@ -1,6 +1,6 @@
 # UNDERGROUND SCOOTER RACING – Android
 
-**Android test build: 0.6.0** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades).
+**Android test build: 0.7.3** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades).
 
 This folder builds a native Android APK around the existing 3D endless-runner game.
 
