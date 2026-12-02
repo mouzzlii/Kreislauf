@@ -11,6 +11,8 @@ Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 3.0.
 
 Diese Datei ist dagegen die **KREISLAUF-Projekt- und Portfolio-Baseline**. Sie dokumentiert bestätigte Projektentscheidungen, Repository-Zuordnungen, Abhängigkeiten, Statusnachweise und offene Punkte. Sie ist keine zweite globale Arbeitsverfassung und überschreibt den MAINPROMPT nicht.
 
+Die DOUBLEYOU-Governance und das ergänzende Technologie-/Innovationsregister liegen im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz) unter `docs/DOUBLEYOU/`. Diese Baseline bleibt die kanonische cross-project Status- und Navigationsquelle; das W-PHONE-Inventar und der App-Katalog sind Detail-/Anwendungssichten.
+
 Für Arbeiten an KREISLAUF gilt:
 - Diese Baseline und anschließend die jeweils betroffenen KREISLAUF-Spezifikationen, Aufgaben, Issues/PRs und tatsächlichen Quellstände prüfen.
 - Neueste ausdrücklich bestätigte Nutzerentscheidung für KREISLAUF verwenden; ältere Entscheidungen nur als gekennzeichnete Historie behalten.
@@ -197,6 +199,8 @@ Bestehendes Projekt „KI-Arbeitsplatz – Meisterwerk Edition v1.0.0“ fortfü
 Die folgenden Projekte wurden in Chats besprochen. Sie werden als eigene Projektstränge geführt, aber nicht mit unbelegten Implementierungs- oder Testständen versehen. Technische Erfindungsdetails bleiben aus öffentlichen Portfolio-Dokumenten heraus.
 
 - **KRONOS 01:** eigenständiges Projekt; nicht mit CHRONOS-Fotoarchiv verwechseln. W-Signatur und Gold/Waldgrün als gewünschte Markenfarbwelt berücksichtigen.
+- **BIO-MATERIAL-LAB:** eigenständiges Materialforschungs- und Entwicklungsprogramm mit Literatur-/Materialregister und reproduzierbarer Versuchsplanung. Der Library-Stand Forschungsregister v0.4 ist ein Arbeitsentwurf; bis 02.12.2026 wurden keine eigenen Materialversuche durchgeführt. Erfinderrechte, Vertraulichkeit und Schutzrechtsprüfung bleiben verbindlich.
+- **RE:SOURCE AUSTRIA:** eigenständiger Konzeptstrang für Rohstoffsammlung, Sortierung, Wiederverwendung und Recycling. Der aktuelle Umfang, eine technische Umsetzung und ein eigenes Repository sind noch nicht verifiziert. Schnittstellen zu KREISLAUF und BIO-MATERIAL-LAB erst nach fachlichem Abgleich festlegen.
 - **KREISLAUF ReFlex / VacMail:** Produkt- und Verpackungs-/Schutzkonzepte. Konzeptstand, Materialannahmen und offene Machbarkeit sind von nachgewiesenen Prototypen zu trennen. Keine technische Produktionsreife behaupten.
 - **VR-SCENT:** eigenständiger Forschungs-/Produktstrang; modulare Erweiterbarkeit und Betrieb mit VR oder Steuerungs-App sind bestätigte Richtungen. Speicherung und konkrete technische Umsetzung bleiben Prüfaufgaben.
 - **KREISLAUF AIRLESS:** langfristiger Forschungsstrang; Kosten-Nutzen, Rollwiderstand und Lebensdauer vor Prototypenbau prüfen.
@@ -204,6 +208,8 @@ Die folgenden Projekte wurden in Chats besprochen. Sie werden als eigene Projekt
 - **Weitere Repositories/Projekte:** Pakete, Pakete-neu, Paketescanner, ShopScannerNeu, Pakete-Scanner, book-your-cook, Lara_Quiz und logo-M-glichkeiten- sind im GitHub-Konto vorhanden. Wo die Chat-Zuordnung oder der aktuelle fachliche Auftrag nicht eindeutig belegt ist, keine Projektziele erfinden oder Änderungen vornehmen. Das Logo-Repository ist die verbindliche Quelle der W-Signatur.
 
 ## 3. Gemeinsames Branding
+
+**DOUBLEYOU** ist das gemeinsame organisatorische Dach für die Projekte, Erfindungen, Forschungsprogramme, Dienstleistungen und Kreativvorhaben. Diese organisatorische Festlegung behauptet keine bereits gegründete juristische Person oder eingetragene Marke. Die **W-Signatur** bleibt die bestehende visuelle Dachidentität; **W-PHONE** bleibt die Technologie- und Bedienvision. KI-Arbeitsplatz/KI-Council ist die interne Entwicklungs- und Koordinationsebene. Die fachlichen Projekte behalten ihre eigenen Daten-, Repository- und Releasegrenzen.
 
 Das Repository [logo-M-glichkeiten-](https://github.com/mouzzlii/logo-M-glichkeiten-) enthält die verbindlichen Originaldateien und Regeln:
 
