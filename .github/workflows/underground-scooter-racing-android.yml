@@ -57,6 +57,10 @@ jobs:
         working-directory: apps/underground-scooter-racing-android
         run: npx cap sync android
 
+      - name: Use Google Cloud Storage mirror for Maven Central
+        working-directory: apps/underground-scooter-racing-android
+        run: node patch-gradle-mirror.mjs
+
       - name: Build APK
         working-directory: apps/underground-scooter-racing-android/android
         run: ./gradlew --no-daemon clean assembleDebug

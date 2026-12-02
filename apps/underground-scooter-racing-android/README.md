@@ -14,6 +14,10 @@ This folder builds a native Android APK around the existing 3D endless-runner ga
 - Mobile controls are swipe-only: swipe left/right to change lane, up to jump and down to duck. No movement buttons are shown.
 - Real-money purchases and promotions are not implemented or enabled.
 
+## Android build repository fallback
+
+The CI patches generated Gradle repository declarations to try the Google Cloud Storage Maven Central mirror before the Maven Central endpoint. Maven Central remains configured as a fallback. This reduces exposure to transient HTTP 429 responses during dependency resolution.
+
 ## Build locally
 
 Requires Node.js 20+, JDK 21, Android SDK and Gradle wrapper support.
