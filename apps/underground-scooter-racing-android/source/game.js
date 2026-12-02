@@ -8,7 +8,7 @@ const LEGACY_SAVE_KEY='usr-social-run-save-v2';
 const OLDER_SAVE_KEY='usr-social-run-save-v1';
 // All balances, chapter rewards and shop prices are integer euro cents; each legacy SP unit maps 1:1 to one cent.
 const STORY_CONFIG_KEY='usr-social-run-story-config-v1';
-const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[]},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 function migrateSave(old){
  const migrated={...DEFAULT_SAVE,...old};
  migrated.gameCoins=Math.max(0,Math.floor(Number(old.gameCoins??old.pfandCents??((Number(old.points)||0)*5))||0));
@@ -19,6 +19,7 @@ function migrateSave(old){
  migrated.story.unlockedChapter=Math.max(1,Math.min(5,Math.floor(Number(migrated.story.unlockedChapter)||1)));
  migrated.story.wonChapters=Array.isArray(migrated.story.wonChapters)?[...new Set(migrated.story.wonChapters.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=5))]:[];
  migrated.story.path=typeof migrated.story.path==='string'?migrated.story.path:(migrated.story.unlockedChapter>1?'simple':null);
+ migrated.story.discoveredHotspots=Array.isArray(migrated.story.discoveredHotspots)?[...new Set(migrated.story.discoveredHotspots.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,40):[];
  delete migrated.pfandCents;delete migrated.points;
  return migrated;
 }
@@ -97,7 +98,7 @@ function applyChapterWin(save,chapter){
  return chapter.reward;
 }
 let gameMode='free',activeChapter=null,selectedChapterId=1,botRacers=[];
-let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0;
+let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0,navigationTargetId=null;
 let returnWorldPosition=null;
 const openWorldKeys=new Set(),cityWorldPickups=[];
 
@@ -690,14 +691,110 @@ function renderWorldMap(){
   ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,h);ctx.stroke();
   ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(w,p);ctx.stroke();
  }
+ if(navigationTargetId){
+  const route=getNavigationWaypoints(navigationTargetId);
+  ctx.strokeStyle='#69ffd0';ctx.lineWidth=2.6;ctx.setLineDash([5,3]);
+  ctx.beginPath();ctx.moveTo((player.position.x+b)/(2*b)*w,(player.position.z+b)/(2*b)*h);
+  for(const point of route)ctx.lineTo((point.x+b)/(2*b)*w,(point.z+b)/(2*b)*h);
+  ctx.stroke();ctx.setLineDash([]);
+  const target=cityWorld.hotspots.find(spot=>spot.data.id===navigationTargetId);
+  if(target){const tx=(target.data.x+b)/(2*b)*w,ty=(target.data.z+b)/(2*b)*h;ctx.strokeStyle='#69ffd0';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(tx,ty,7,0,Math.PI*2);ctx.stroke()}
+ }
  for(const spot of cityWorld.hotspots){
   const x=(spot.data.x+b)/(2*b)*w,y=(spot.data.z+b)/(2*b)*h;
+  const found=save.story.discoveredHotspots.includes(spot.data.id);
   const unlocked=spot.data.chapter<=save.story.unlockedChapter;
-  ctx.fillStyle=unlocked?'#ff4bb8':'#657488';ctx.beginPath();ctx.arc(x,y,unlocked?4.5:3.2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=found?(unlocked?'#ff4bb8':'#d18bff'):'#657488';
+  ctx.beginPath();ctx.arc(x,y,found?4.5:3.2,0,Math.PI*2);ctx.fill();
  }
  const px=(player.position.x+b)/(2*b)*w,py=(player.position.z+b)/(2*b)*h;
  ctx.save();ctx.translate(px,py);ctx.rotate(-openWorldHeading);
  ctx.fillStyle='#5bffcf';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
+}
+function renderMenuRaces(){
+ const list=$('menuRaceList'),counter=$('menuRaceCount');
+ if(!list||!counter)return;
+ list.replaceChildren();
+ const discovered=cityWorld.hotspots.filter(spot=>save.story.discoveredHotspots.includes(spot.data.id))
+  .sort((a,b)=>a.data.chapter-b.data.chapter);
+ counter.textContent=discovered.length+' / '+cityWorld.hotspots.length+' entdeckt';
+ if(!discovered.length){
+  const empty=document.createElement('p');empty.className='raceDirectoryEmpty';
+  empty.textContent='Noch keine Rennen entdeckt. Fahre durch Neonstadt und halte Ausschau nach den leuchtenden Rennringen.';
+  list.append(empty);return;
+ }
+ for(const hotspot of discovered){
+  const data=hotspot.data,unlocked=data.chapter<=save.story.unlockedChapter;
+  const card=document.createElement('article');card.className='menuRaceCard';
+  const info=document.createElement('div');info.className='menuRaceInfo';
+  const name=document.createElement('strong');name.textContent=data.title;
+  const meta=document.createElement('small');meta.textContent=data.district+' · '+data.type;
+  const state=document.createElement('span');state.className='menuRaceState '+(unlocked?'ready':'locked');
+  state.textContent=unlocked?'RENNBEREIT':'AB KAPITEL '+data.chapter;
+  info.append(name,meta,state);
+  const actions=document.createElement('div');actions.className='menuRaceActions';
+  const start=document.createElement('button');start.type='button';start.className='primary';
+  start.textContent='SOFORT STARTEN';start.disabled=!unlocked;
+  start.addEventListener('click',()=>launchDiscoveredRace(data.chapter));
+  const navigate=document.createElement('button');navigate.type='button';navigate.className='secondary';
+  navigate.textContent='NAVIGIEREN';navigate.addEventListener('click',()=>startNavigation(data.id));
+  actions.append(start,navigate);card.append(info,actions);list.append(card);
+ }
+}
+function discoverHotspot(hotspot){
+ const id=hotspot?.data?.id;if(!id||save.story.discoveredHotspots.includes(id))return;
+ save.story.discoveredHotspots.push(id);persist();renderMenuRaces();
+ showToast('RENNEN ENTDECKT · '+hotspot.data.title.toUpperCase());
+}
+function launchDiscoveredRace(chapterId){
+ if(!save.story.path)save.story.path=storyData.paths[0]?.id||'simple';
+ persist();startStoryRace(chapterId);
+}
+function getNavigationWaypoints(hotspotId){
+ const target=cityWorld.hotspots.find(spot=>spot.data.id===hotspotId)?.data;
+ if(!target)return [];
+ const spacing=WORLD_CONFIG.roadSpacing;
+ const roadX=Math.round(player.position.x/spacing)*spacing;
+ const roadZ=Math.round(player.position.z/spacing)*spacing;
+ const xAlignment=Math.abs(player.position.x-roadX);
+ const zAlignment=Math.abs(player.position.z-roadZ);
+ const points=xAlignment<=zAlignment
+  ?[{x:roadX,z:player.position.z},{x:roadX,z:target.z},{x:target.x,z:target.z}]
+  :[{x:player.position.x,z:roadZ},{x:target.x,z:roadZ},{x:target.x,z:target.z}];
+ const clean=[];
+ for(const point of points){
+  const last=clean[clean.length-1];
+  if(!last||Math.hypot(point.x-last.x,point.z-last.z)>2)clean.push(point);
+ }
+ return clean;
+}
+function updateNavigationGuide(){
+ const panel=$('navigationGuide');
+ if(!panel)return;
+ const target=cityWorld.hotspots.find(spot=>spot.data.id===navigationTargetId);
+ if(!target){panel.style.display='none';return}
+ const points=getNavigationWaypoints(navigationTargetId);
+ let next=points[0];
+ while(points.length>1&&next&&Math.hypot(next.x-player.position.x,next.z-player.position.z)<5){points.shift();next=points[0]}
+ if(!next){panel.style.display='none';return}
+ let distance=0,px=player.position.x,pz=player.position.z;
+ for(const point of points){distance+=Math.hypot(point.x-px,point.z-pz);px=point.x;pz=point.z}
+ const dx=next.x-player.position.x,dz=next.z-player.position.z;
+ const bearing=Math.atan2(dx,-dz),relative=bearing-openWorldHeading;
+ $('navigationArrow').style.transform='rotate('+relative+'rad)';
+ $('navigationTitle').textContent=target.data.title;
+ $('navigationDistance').textContent=Math.round(distance)+' m bis zum Renn-Hotspot';
+ panel.style.display='flex';
+}
+function startNavigation(hotspotId){
+ const hotspot=cityWorld.hotspots.find(spot=>spot.data.id===hotspotId);
+ if(!hotspot)return;
+ if(!save.story.discoveredHotspots.includes(hotspotId))discoverHotspot(hotspot);
+ startOpenWorld();navigationTargetId=hotspotId;updateNavigationGuide();
+ showToast('NAVIGATION AKTIV · '+hotspot.data.title.toUpperCase());
+}
+function cancelNavigation(){
+ navigationTargetId=null;updateNavigationGuide();renderWorldMap();showToast('NAVIGATION BEENDET');
 }
 function updateOpenWorld(dt){
  const keyLeft=openWorldKeys.has('ArrowLeft')||openWorldKeys.has('KeyA');
@@ -747,6 +844,9 @@ function updateOpenWorld(dt){
   const distanceToSpot=Math.hypot(player.position.x-hotspot.data.x,player.position.z-hotspot.data.z);
   if(distanceToSpot<nearest){nearest=distanceToSpot;nearbyHotspot=hotspot}
  }
+ if(nearbyHotspot&&nearest<28)discoverHotspot(nearbyHotspot);
+ if(navigationTargetId&&nearbyHotspot?.data?.id===navigationTargetId&&nearest<9){showToast('RENN-HOTSPOT ERREICHT');navigationTargetId=null;}
+ updateNavigationGuide();
  if(nearbyHotspot&&nearest<14){
   $('hotspotPrompt').style.display='flex';
   const unlocked=nearbyHotspot.data.chapter<=save.story.unlockedChapter;
@@ -759,6 +859,7 @@ function updateOpenWorld(dt){
 }
 function startOpenWorld(){
  const resume=fromOpenWorld?returnWorldPosition:null;
+ navigationTargetId=null;
  if(!save.story.path)save.story.path=storyData.paths[0]?.id||'simple';
  persist();gameMode='openworld';activeChapter=null;fromOpenWorld=false;clearRaceBots();
  $('raceHud').style.display='none';resetRun();
@@ -848,7 +949,7 @@ function finishRun(reason='failed'){
   $('resultHeading').textContent='GUTE FAHRT!';$('finalDistance').textContent=Math.floor(scoreDistance)+' m';
   $('nextChapterBtn').style.display='none';$('storyMenuBtn').style.display='none';$('againBtn').textContent='NOCH EINE RUNDE';
  }
- persist();$('resultStory').textContent=resultText;
+ persist();renderMenuRaces();$('resultStory').textContent=resultText;
  $('earnedPoints').textContent=formatGameCoins(runEarnedCoins);$('endTotal').textContent=formatGameCoins(save.gameCoins);
  $('returnCityBtn').style.display=fromOpenWorld?'inline-flex':'none';
  $('gameover').classList.add('show');updateHUD();
@@ -1026,6 +1127,7 @@ function renderMarket(){
 $('storyBtn').addEventListener('click',openStory);
 $('hotspotStartBtn').addEventListener('click',()=>{if(nearbyHotspot&&nearbyHotspot.data.chapter<=save.story.unlockedChapter)startStoryRace(nearbyHotspot.data.chapter)});
 $('returnCityBtn').addEventListener('click',startOpenWorld);
+$('cancelNavigation').addEventListener('click',cancelNavigation);
 
 $('storyEditOpenBtn').addEventListener('click',openStoryEditor);
 $('storyEditorClose').addEventListener('click',closeStoryEditor);
@@ -1163,4 +1265,4 @@ addEventListener('resize',()=>{
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));renderer.setSize(innerWidth,innerHeight);
 });
 window.__USR_GAME_BOOTED__=true;
-updateHUD();animate();
+renderMenuRaces();updateHUD();animate();
