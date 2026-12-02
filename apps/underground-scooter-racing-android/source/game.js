@@ -758,14 +758,14 @@ function updateOpenWorld(dt){
  worldMapTimer-=dt;if(worldMapTimer<=0){renderWorldMap();worldMapTimer=.22}
 }
 function startOpenWorld(){
+ const resume=fromOpenWorld?returnWorldPosition:null;
  if(!save.story.path)save.story.path=storyData.paths[0]?.id||'simple';
  persist();gameMode='openworld';activeChapter=null;fromOpenWorld=false;clearRaceBots();
  $('raceHud').style.display='none';resetRun();
  setRunnerRoadVisible(false);cityWorld.group.visible=true;setupCityPickups();
  const spawn=WORLD_CONFIG.spawn||{x:0,z:100,heading:0};
- const resume=fromOpenWorld?returnWorldPosition:null;
  player.position.set(resume?.x??spawn.x??0,0,resume?.z??spawn.z??100);openWorldHeading=Number(resume?.heading??spawn.heading)||0;openWorldSpeed=0;openWorldTouch=null;openWorldKeys.clear();
- returnWorldPosition=null;fromOpenWorld=false;
+ returnWorldPosition=null;
  player.rotation.y=-openWorldHeading;player.rotation.z=0;
  $('worldMap').style.display='block';$('hotspotPrompt').style.display='none';
  $('gestureHint').textContent='HALTEN & ZIEHEN · LINKS/RECHTS LENKEN · NACH OBEN BESCHLEUNIGEN';
