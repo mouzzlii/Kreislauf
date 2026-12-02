@@ -49,6 +49,10 @@ jobs:
         working-directory: apps/underground-scooter-racing-android
         run: npm run prepare
 
+      - name: Verify offline bundle
+        working-directory: apps/underground-scooter-racing-android
+        run: node tests/mobile-bundle-check.mjs
+
       - name: Generate Android project
         working-directory: apps/underground-scooter-racing-android
         run: npx cap add android

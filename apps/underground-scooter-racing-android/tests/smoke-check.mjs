@@ -148,12 +148,12 @@ assert.match(html,/Rennen:.*Mobil wischen/,'race events must retain swipe-only m
 assert.match(html,/Am Handy halten und ziehen/,'open world must advertise touch drag driving');
 assert.doesNotMatch(html,/data-action=|touchControls|class="ctrl"/,'no on-screen mobile movement pads may remain');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
-assert.ok(html.includes('boot.js?v=20261202q'),'HTML must load the refreshed boot script');
-assert.ok(boot.includes("import('/game.js?v=20261202q')"),'boot script must load the refreshed game module');
-assert.ok(packager.includes('20261202q'),'offline packager must validate the current game module version');
+assert.ok(html.includes('boot.js?v=20261203a'),'HTML must load the refreshed boot script');
+assert.ok(boot.includes("import('/game.js?v=20261203a')"),'boot script must load the refreshed game module');
+assert.ok(packager.includes('20261203a'),'offline packager must validate the current game module version');
 assert.ok(packager.includes("'city-world.js','world.json'"),'offline build must package open-world resources');
 assert.ok(packager.includes("'index.html','boot.js','game.js','story.json','city-world.js','world.json'"),'offline APK bundle must include story and open-world modules');
-assert.ok(boot.includes("import('/game.js?v=20261202q')"),'boot script must load the current game version');
+assert.ok(boot.includes("import('/game.js?v=20261203a')"),'boot script must load the current game version');
 assert.match(html,/fiktive Spielwerte ohne realen Geldwert/,'euro display must be clearly identified as fictional game currency');
 assert.match(html,/Wähle deinen Weg/,'the player must see the life-path choice');
 assert.doesNotMatch(html,/\bSP\b|25 SP/,'old SP labels must be removed from the UI');
@@ -165,8 +165,10 @@ assert.equal(appIcon.at(-2),0xff,'app icon must have a complete JPEG end marker'
 assert.equal(appIcon.at(-1),0xd9,'app icon must have a complete JPEG end marker');
 assert.match(html,/app-icon\.jpg/,'start screen must display the app logo');
 assert.match(html,/border-radius:50%/,'start-screen logo must render circularly');
+assert.ok(html.includes('clip-path:circle(50%)'),'start-screen logo must be clipped to a true circle');
 const iconInstaller=await readFile(resolve(root,'apply-app-icon.mjs'),'utf8');
-assert.match(iconInstaller,/ic_launcher_round\.jpg/,'Android round launcher icon must be generated');
+assert.ok(iconInstaller.includes('ic_launcher_round.xml'),'Android round adaptive launcher icon must be generated');
+assert.ok(iconInstaller.includes('usr_scooter_logo.jpg'),'Android adaptive icon must use the custom scooter logo');
 assert.match(iconInstaller,/assets\/app-icon\.jpg/,'Android launcher must use the shared logo file');
 const sof=appIcon.findIndex((byte,index)=>byte===0xff&&[0xc0,0xc1,0xc2].includes(appIcon[index+1]));
 assert.ok(sof>=0,'app icon must contain a valid JPEG frame');
