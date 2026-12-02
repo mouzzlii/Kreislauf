@@ -1,0 +1,98 @@
+name: Underground Scooter Racing Android APK
+
+on:
+  push:
+    branches:
+      - feature/underground-scooter-racing-apk-20261202
+    paths:
+      - 'apps/underground-scooter-racing-android/**'
+      - '.github/workflows/underground-scooter-racing-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: '20.0'
+          accept-android-sdk-licenses: true
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
+
+      - name: Install JavaScript dependencies
+        working-directory: apps/underground-scooter-racing-android
+        run: npm install --no-audit --no-fund
+
+      - name: Run source and controls checks
+        working-directory: apps/underground-scooter-racing-android
+        run: npm test
+
+      - name: Prepare offline game bundle
+        working-directory: apps/underground-scooter-racing-android
+        run: npm run prepare
+
+      - name: Generate Android project
+        working-directory: apps/underground-scooter-racing-android
+        run: npx cap add android
+
+      - name: Apply custom launcher icon
+        working-directory: apps/underground-scooter-racing-android
+        run: node apply-app-icon.mjs
+
+      - name: Sync Capacitor assets
+        working-directory: apps/underground-scooter-racing-android
+        run: npx cap sync android
+
+      - name: Use Google Cloud Storage mirror for Maven Central
+        working-directory: apps/underground-scooter-racing-android
+        run: node patch-gradle-mirror.mjs
+
+      - name: Build APK
+        working-directory: apps/underground-scooter-racing-android/android
+        run: ./gradlew --no-daemon clean assembleDebug
+
+      - name: Name APK
+        run: cp apps/underground-scooter-racing-android/android/app/build/outputs/apk/debug/app-debug.apk underground-scooter-racing.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: underground-scooter-racing-apk
+          path: underground-scooter-racing.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish downloadable test APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: usr-android-test-${{ github.run_id }}
+          name: UNDERGROUND SCOOTER RACING – Android Test APK #${{ github.run_number }}
+          body: |
+            Kostenlose Android-Testversion.
+
+            - Offline gebündelte Spielressourcen
+            - Lokale Spielstandspeicherung
+            - Echtgeldkäufe und wöchentliche 50%-Aktionen deaktiviert
+            - Debug-/Test-APK, noch kein Google-Play-Produktionsrelease
+          files: underground-scooter-racing.apk
+          draft: false
+          prerelease: true
+          make_latest: false
