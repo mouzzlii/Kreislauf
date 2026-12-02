@@ -22,7 +22,7 @@ assert.ok(!/\bimport\s*\(/.test(boot),'Android boot loader must not depend on dy
 assert.ok(!/^\s*(?:import|export)\s/m.test(bundle),'Android runtime bundle must not contain ES module declarations');
 assert.ok(!bundle.includes('cdn.jsdelivr.net'),'Android bundle must not depend on a runtime CDN request');
 assert.ok(bundle.includes('initializing-game'),'Android bundle must expose its initialization stage');
-assert.ok(bundle.includes('window.__USR_GAME_BOOTED__=true'),'Android bundle must expose readiness after the first rendered frame');
+assert.match(bundle,/window\\.__USR_GAME_BOOTED__\\s*=\\s*true/,'Android bundle must expose readiness after the first rendered frame');
 assert.ok(story.schemaVersion === 1 && Array.isArray(story.paths),'bundled story data must remain valid');
 assert.ok(world.schemaVersion === 1 && Array.isArray(world.hotspots),'bundled city data must remain valid');
 
