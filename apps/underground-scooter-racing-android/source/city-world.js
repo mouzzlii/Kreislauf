@@ -36,7 +36,7 @@ export function buildCityWorld(THREE,config){
  cross.count=crossCount;cross.instanceMatrix.needsUpdate=true;roads.add(cross);
  const palettes=[0x18263a,0x211d34,0x18313a,0x292439,0x172d42];
  const facadeMats=palettes.map(color=>new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.12}));
- const buildingBatches=facadeMats.map(material=>new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),material,24));
+ const buildingBatches=facadeMats.map(material=>{const batch=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),material,24);batch.count=0;return batch;});
  const windowGeo=new THREE.BoxGeometry(1.45,.95,.1),maxWindows=2400;
  const cool=new THREE.InstancedMesh(windowGeo,new THREE.MeshStandardMaterial({color:0x6deaff,emissive:0x25c9ff,emissiveIntensity:1.55,roughness:.35}),maxWindows);
  const warm=new THREE.InstancedMesh(windowGeo,new THREE.MeshStandardMaterial({color:0xffd08a,emissive:0xff8a37,emissiveIntensity:1.15,roughness:.4}),maxWindows);
