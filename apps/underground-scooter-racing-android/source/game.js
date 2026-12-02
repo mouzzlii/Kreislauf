@@ -428,7 +428,7 @@ const boostHalo=new THREE.Mesh(new THREE.TorusGeometry(.78,.045,8,32),new THREE.
 boostHalo.rotation.x=Math.PI/2;boostHalo.position.y=.82;boostHalo.visible=false;player.add(boostHalo);
 const boostGlow=new THREE.PointLight(0x35eaff,0,5,2);boostGlow.position.set(0,1.15,0);player.add(boostGlow);
 const playerParts={};
-const deckMat=mat(0x5b5549,.16),shirtMat=mat(0x4b463d,.12),helmetMat=mat(0x443329,.08),pantsMat=mat(0x292a30,.08),rimMat=mat(0x68717d,.25),motorMat=mat(0x56616b,.4),batteryMat=mat(0x536d58,.35);
+const deckMat=mat(0x19b9d1,.16),shirtMat=mat(0xff6a24,.12),helmetMat=mat(0x22dfff,.08),pantsMat=mat(0x202b3d,.08),rimMat=mat(0x68717d,.25),motorMat=mat(0x56616b,.4),batteryMat=mat(0x536d58,.35);
 playerParts.deck=deckMat;playerParts.jacket=shirtMat;playerParts.helmet=helmetMat;playerParts.pants=pantsMat;playerParts.wheels=rimMat;playerParts.motor=motorMat;playerParts.battery=batteryMat;
 addBox(player,new THREE.BoxGeometry(.48,.16,1.62),deckMat,0,.62,0);
 addBox(player,new THREE.BoxGeometry(.34,.12,.58),mat(0x343b41,.12),0,.49,.18);
@@ -456,6 +456,8 @@ const brakeLampMat=new THREE.MeshStandardMaterial({color:0x8f1b30,emissive:0x5d0
 const headLampMat=new THREE.MeshStandardMaterial({color:0xc9f7ff,emissive:0x48dfff,emissiveIntensity:2.1,roughness:.18});
 addBox(player,new THREE.BoxGeometry(.38,.055,1.38),frameMat,0,.70,0);
 addBox(player,new THREE.BoxGeometry(.29,.025,1.18),deckGripMat,0,.738,0);
+const deckHighlightMat=new THREE.MeshStandardMaterial({color:0x9cffff,emissive:0x19eaff,emissiveIntensity:1.25,metalness:.25,roughness:.3});
+for(const x of [-.245,.245])addBox(player,new THREE.BoxGeometry(.025,.035,1.34),deckHighlightMat,x,.715,0);
 for(const x of [-.15,.15]){
  addBox(player,new THREE.BoxGeometry(.028,.012,.82),mat(0x5b7184,.06),x,.754,0);
  addStrut(player,[x,.55,.48],[x,.59,-.57],.028,alloyMat);
@@ -476,7 +478,7 @@ playerParts.brakeLampMat=brakeLampMat;playerParts.brakeLight=playerBrakeLight;
 addBox(player,new THREE.BoxGeometry(.25,.19,.34),motorMat,0,.52,.25);
 addBox(player,new THREE.BoxGeometry(.19,.12,.28),batteryMat,0,.69,-.12);
 const motorGlow=new THREE.PointLight(0xff9b43,.55,2.4);motorGlow.position.set(0,.67,.25);player.add(motorGlow);
-const rider=new THREE.Group();rider.position.set(0,.8,.12);player.add(rider);playerParts.rider=rider;
+const rider=new THREE.Group();rider.position.set(0,.8,.12);rider.scale.set(1.08,1.08,1.08);player.add(rider);playerParts.rider=rider;
 const riderTorso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.29,5,12),shirtMat);riderTorso.scale.set(1,.96,.78);riderTorso.position.set(0,.48,0);rider.add(riderTorso);
 const neck=new THREE.Mesh(new THREE.CylinderGeometry(.095,.12,.16,10),mat(0x8e6653));neck.position.set(0,.82,-.015);rider.add(neck);
 const zipper=addBox(rider,new THREE.BoxGeometry(.025,.43,.018),mat(0x9db3c3,.12,.38),0,.48,.174);
@@ -583,10 +585,10 @@ function applyCosmetics(){
  const h=get(save.equipped.helmet),j=get(save.equipped.jacket),d=get(save.equipped.deck);
  const scooter=get(save.equipped.scooter),p=get(save.equipped.pants),w=get(save.equipped.wheels),motor=get(save.equipped.motor),battery=get(save.equipped.battery);
  const helmetId=h?.id||'basic',jacketId=j?.id||'basic',scooterId=scooter?.id||'basic',pantsId=p?.id||'basic';
- playerParts.helmet.color.setHex(h?h.color:0x443329);
- playerParts.jacket.color.setHex(j?j.color:0x4b463d);
- playerParts.deck.color.setHex((scooter&&scooter.color)||(d&&d.color)||0x5b5549);
- playerParts.pants.color.setHex(p?p.color:0x292a30);
+ playerParts.helmet.color.setHex(h?h.color:0x22dfff);
+ playerParts.jacket.color.setHex(j?j.color:0xff6a24);
+ playerParts.deck.color.setHex((scooter&&scooter.color)||(d&&d.color)||0x19b9d1);
+ playerParts.pants.color.setHex(p?p.color:0x202b3d);
  playerParts.wheels.color.setHex(w?w.color:0x68717d);
  playerParts.motor.color.setHex(motor?motor.color:0x56616b);
  playerParts.battery.color.setHex(battery?battery.color:0x536d58);
@@ -919,46 +921,75 @@ function startNavigation(hotspotId){
 function cancelNavigation(){
  navigationTargetId=null;updateNavigationGuide();renderWorldMap();showToast('NAVIGATION BEENDET');
 }
+function stepOpenWorldSpeed(current,throttle,reverseInput,dt,maxForward,forwardAcceleration){
+ if(reverseInput)return current>0?Math.max(0,current-28*dt):Math.max(-8.5,current-8.5*dt);
+ if(throttle>0)return current<0?Math.min(0,current+24*dt):Math.min(maxForward,current+forwardAcceleration*dt);
+ if(current>0)return Math.max(0,current-1.55*dt);
+ if(current<0)return Math.min(0,current+1.55*dt);
+ return 0;
+}
+function resolveOpenWorldMotion(x,z,dx,dz,colliders,bounds){
+ const stepCount=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/.35));
+ const stepX=dx/stepCount,stepZ=dz/stepCount,margin=.35;
+ const clear=(px,pz)=>Math.abs(px)<bounds-4&&Math.abs(pz)<bounds-4&&!colliders.some(b=>Math.abs(px-b.x)<b.halfWidth+margin&&Math.abs(pz-b.z)<b.halfDepth+margin);
+ let blockedX=false,blockedZ=false;
+ for(let i=0;i<stepCount;i++){
+  const nextX=x+stepX,nextZ=z+stepZ;
+  if(clear(nextX,nextZ)){x=nextX;z=nextZ;continue}
+  const canX=clear(nextX,z),canZ=clear(x,nextZ);
+  let movedX=false,movedZ=false;
+  if(Math.abs(stepX)>=Math.abs(stepZ)){
+   if(canX){x=nextX;movedX=true}
+   if(clear(x,nextZ)){z=nextZ;movedZ=true}
+   if(!movedX&&clear(nextX,z)){x=nextX;movedX=true}
+  }else{
+   if(canZ){z=nextZ;movedZ=true}
+   if(clear(nextX,z)){x=nextX;movedX=true}
+   if(!movedZ&&clear(x,nextZ)){z=nextZ;movedZ=true}
+  }
+  if(!movedX)blockedX=true;
+  if(!movedZ)blockedZ=true;
+ }
+ return {x,z,blockedX,blockedZ};
+}
 function updateOpenWorld(dt){
  const keyLeft=openWorldKeys.has('ArrowLeft')||openWorldKeys.has('KeyA');
  const keyRight=openWorldKeys.has('ArrowRight')||openWorldKeys.has('KeyD');
  const keyForward=openWorldKeys.has('ArrowUp')||openWorldKeys.has('KeyW');
  const keyBack=openWorldKeys.has('ArrowDown')||openWorldKeys.has('KeyS');
  const steerTarget=openWorldTouch?openWorldTouch.steer:(keyLeft?-1:keyRight?1:0);
- const brakeInput=openWorldTouch?openWorldTouch.brake:(keyBack?1:0);
- const throttle=brakeInput>0?0:(openWorldTouch?openWorldTouch.throttle:(keyForward?1:0));
- openWorldBrake=brakeInput;
- const brakeDeceleration=28;
- const rollingResistance=brakeInput>0?0:(throttle>0?.65:1.55);
- openWorldSpeed=THREE.MathUtils.clamp(openWorldSpeed+throttle*(boostTime>0?22:12.5)*dt-(brakeDeceleration*brakeInput+rollingResistance)*dt,0,(boostTime>0?42:24)+getSpeedUpgrade());
- openWorldSteer=THREE.MathUtils.lerp(openWorldSteer,steerTarget,1-Math.exp(-dt*(Math.abs(steerTarget)>.02?30:24)));
- const turnRate=.16+Math.min(openWorldSpeed,32)*.081;
- openWorldHeading+=openWorldSteer*dt*turnRate;
+ const reverseInput=openWorldTouch?openWorldTouch.reverse>0:keyBack;
+ const throttle=openWorldTouch?openWorldTouch.throttle:(keyForward?1:0);
+ openWorldBrake=reverseInput&&openWorldSpeed>0?1:0;
+ openWorldSpeed=stepOpenWorldSpeed(openWorldSpeed,throttle,reverseInput,dt,(boostTime>0?42:24)+getSpeedUpgrade(),boostTime>0?22:12.5);
+ openWorldSteer=THREE.MathUtils.lerp(openWorldSteer,steerTarget,1-Math.exp(-dt*(Math.abs(steerTarget)>.02?24:16)));
+ const turnRate=.24+Math.min(Math.abs(openWorldSpeed),32)*.075;
+ const travelDirection=openWorldSpeed<-.15||(Math.abs(openWorldSpeed)<=.15&&reverseInput)?-1:1;
+ openWorldHeading+=openWorldSteer*dt*turnRate*travelDirection;
  const distance=openWorldSpeed*dt;
- const nextX=player.position.x+Math.sin(openWorldHeading)*distance;
- const nextZ=player.position.z-Math.cos(openWorldHeading)*distance;
- const hitBuilding=cityWorld.colliders.some(b=>Math.abs(nextX-b.x)<b.halfWidth&&Math.abs(nextZ-b.z)<b.halfDepth);
- if(!hitBuilding&&Math.abs(nextX)<WORLD_CONFIG.bounds-4&&Math.abs(nextZ)<WORLD_CONFIG.bounds-4){
-  player.position.x=nextX;player.position.z=nextZ;
- }else openWorldSpeed*=.14;
- scoreDistance+=distance;
+ const dx=Math.sin(openWorldHeading)*distance;
+ const dz=-Math.cos(openWorldHeading)*distance;
+ const moved=resolveOpenWorldMotion(player.position.x,player.position.z,dx,dz,cityWorld.colliders,WORLD_CONFIG.bounds);
+ player.position.x=moved.x;player.position.z=moved.z;
+ if(moved.blockedX||moved.blockedZ)openWorldSpeed*=((moved.blockedX&&moved.blockedZ)?0.78:0.96);
+ scoreDistance+=Math.abs(distance);
  speed=openWorldSpeed;
- const speedFactor=THREE.MathUtils.clamp(openWorldSpeed/24,0,1.25);
- const lean=openWorldSteer*(.045+speedFactor*.19);
+ const speedFactor=THREE.MathUtils.clamp(Math.abs(openWorldSpeed)/24,0,1.25);
+ const lean=openWorldSteer*travelDirection*(.045+speedFactor*.19);
  player.rotation.y=-openWorldHeading;
  player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,-lean,1-Math.exp(-dt*19));
  player.rotation.x=THREE.MathUtils.lerp(player.rotation.x,openWorldBrake>0?-.045:throttle>.5?.018:0,1-Math.exp(-dt*5));
- rider.rotation.z=THREE.MathUtils.lerp(rider.rotation.z,-openWorldSteer*(.025+speedFactor*.15),1-Math.exp(-dt*17));
+ rider.rotation.z=THREE.MathUtils.lerp(rider.rotation.z,-openWorldSteer*travelDirection*(.025+speedFactor*.15),1-Math.exp(-dt*17));
  rider.rotation.x=THREE.MathUtils.lerp(rider.rotation.x,openWorldBrake*.045,1-Math.exp(-dt*6));
  player.position.y=Math.sin(clock.elapsedTime*7)*.018*(openWorldSpeed/24);
  for(const wheel of playerWheels)wheel.rotation.x-=distance/.32;
  playerParts.brakeLampMat.emissiveIntensity=openWorldBrake>0?.2+openWorldBrake*2.2:.42;
  playerParts.brakeLight.intensity=openWorldBrake>0?3.4:.35;
  const cameraEase=1-Math.exp(-dt*8.5);
- camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x-Math.sin(openWorldHeading)*10+openWorldSteer*openWorldSpeed*.12,cameraEase);
- camera.position.z=THREE.MathUtils.lerp(camera.position.z,player.position.z+Math.cos(openWorldHeading)*10,cameraEase);
- camera.position.y=THREE.MathUtils.lerp(camera.position.y,6.1,cameraEase);
- camera.lookAt(player.position.x+Math.sin(openWorldHeading)*6,1.25,player.position.z-Math.cos(openWorldHeading)*6);
+ camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x-Math.sin(openWorldHeading)*8.2+openWorldSteer*Math.abs(openWorldSpeed)*.10,cameraEase);
+ camera.position.z=THREE.MathUtils.lerp(camera.position.z,player.position.z+Math.cos(openWorldHeading)*8.2,cameraEase);
+ camera.position.y=THREE.MathUtils.lerp(camera.position.y,4.9,cameraEase);
+ camera.lookAt(player.position.x+Math.sin(openWorldHeading)*4.8,1.35,player.position.z-Math.cos(openWorldHeading)*4.8);
  for(const spot of cityWorld.hotspots){
   spot.ring.rotation.z+=dt*.55;spot.beacon.intensity=2.0+Math.sin(clock.elapsedTime*2.7+spot.data.chapter)*.65;
   spot.beam.material.opacity=.12+Math.sin(clock.elapsedTime*2+spot.data.chapter)*.045;
@@ -1007,7 +1038,7 @@ function startOpenWorld(){
  returnWorldPosition=null;
  player.rotation.y=-openWorldHeading;player.rotation.z=0;
  $('worldMap').style.display='block';$('hotspotPrompt').style.display='none';
- $('gestureHint').textContent='ZIEHEN · LINKS/RECHTS KURVEN · NACH OBEN GAS · NACH UNTEN BREMSEN';
+ $('gestureHint').textContent='ZIEHEN · LINKS/RECHTS LENKEN · HOCH = VORWÄRTS · RUNTER = BREMSEN / RÜCKWÄRTS';
  updateOpenWorld(0);showToast('NEONSTADT · FINDE EINEN RENN-HOTSPOT');
 }
 function spawnRow(){
@@ -1062,7 +1093,7 @@ function resetRun(){
  camera.position.set(0,4.35,innerWidth<innerHeight?10.7:9.6);camera.lookAt(0,1.65,-4.8);
  rider.position.y=.8;rider.rotation.x=0;rider.rotation.z=0;applyCosmetics();
  $('menu').classList.remove('show');$('story').classList.remove('show');$('gameover').classList.remove('show');$('market').classList.remove('show');
- $('gestureHint').textContent=gameMode==='openworld'?'HALTEN & ZIEHEN · LINKS/RECHTS LENKEN · NACH OBEN BESCHLEUNIGEN':'← / → SPURWECHSEL · ↑ SPRINGEN / DOPPEL = BACKFLIP · ↓ DUCKEN / DOPPEL = DREHUNG';
+ $('gestureHint').textContent=gameMode==='openworld'?'HALTEN & ZIEHEN · LINKS/RECHTS LENKEN · HOCH = VORWÄRTS · RUNTER = BREMSEN / RÜCKWÄRTS':'← / → SPURWECHSEL · ↑ SPRINGEN / DOPPEL = BACKFLIP · ↓ DUCKEN / DOPPEL = DREHUNG';
  $('gestureHint').style.display='block';updateHUD();showToast(gameMode==='story'?'KAPITEL '+activeChapter.id+' · ÜBERHOL DIE RIVALEN!':'LOS GEHT’S · SAMMLE SPIELGELD!');
 }
 function finishRun(reason='failed'){
@@ -1358,7 +1389,7 @@ renderer.domElement.style.touchAction='none';
 renderer.domElement.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'||!running||paused)return;
  if(gameMode==='openworld'){
-  openWorldTouch={pointerId:e.pointerId,x:e.clientX,y:e.clientY,steer:0,throttle:0,brake:0};
+  openWorldTouch={pointerId:e.pointerId,x:e.clientX,y:e.clientY,steer:0,throttle:0,brake:0,reverse:0};
   try{renderer.domElement.setPointerCapture(e.pointerId)}catch{}
   return;
  }
@@ -1371,6 +1402,7 @@ renderer.domElement.addEventListener('pointermove',e=>{
   openWorldTouch.steer=THREE.MathUtils.clamp(dx/62,-1,1);
   openWorldTouch.throttle=dy<-20?1:0;
   openWorldTouch.brake=dy>20?1:0;
+  openWorldTouch.reverse=dy>20?1:0;
   return;
  }
  if(!swipeOrigin||swipeOrigin.pointerId!==e.pointerId||gameMode==='openworld'||!running||paused)return;
