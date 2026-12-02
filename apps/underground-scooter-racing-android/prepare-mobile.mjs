@@ -1,22 +1,58 @@
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { build } from 'esbuild';
+import { copyFile, mkdir, readFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const source = resolve(here,'source');
 const web = resolve(here,'www');
+
+await rm(web,{recursive:true,force:true});
 await mkdir(web,{recursive:true});
-for (const name of ['index.html','boot.js','game.js','story.json','city-world.js','world.json']) {
+
+for (const name of ['index.html','story.json','world.json']) {
   await copyFile(resolve(source,name),resolve(web,name));
 }
 await copyFile(resolve(here,'assets/app-icon.jpg'),resolve(web,'app-icon.jpg'));
-const gamePath=resolve(web,'game.js');
-const game=await readFile(gamePath,'utf8');
-const cdn="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-if(!game.includes(cdn)) throw new Error('Three.js import not found; refusing to build an APK with a remote runtime dependency.');
-await writeFile(gamePath,game.replace(cdn,'./three.module.js'),'utf8');
-await copyFile(resolve(here,'node_modules/three/build/three.module.js'),resolve(web,'three.module.js'));
-const bootPath=resolve(web,'boot.js');
-const boot=await readFile(bootPath,'utf8');
-if(!boot.includes("import('./game.js?v=20261203a')")) throw new Error('Unexpected game boot target.');
-console.log('Android web bundle prepared: local index.html, boot.js, game.js and three.module.js.');
+await copyFile(resolve(source,'mobile-boot.js'),resolve(web,'boot.js'));
+
+const sourceGame = await readFile(resolve(source,'game.js'),'utf8');
+const lines = sourceGame.trimStart().split(/\\r?\\n/);
+const imports = [];
+while (lines.length && /^import\\s/.test(lines[0])) imports.push(lines.shift());
+if (imports.length !== 2) throw new Error('Expected exactly two game entry imports before bundling.');
+const threeCdn = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+if (!imports[0].includes(threeCdn) || !imports[1].includes('./city-world.js')) {
+  throw new Error('Unexpected game import graph; refusing to build an incomplete Android bundle.');
+}
+imports[0] = imports[0].replace(threeCdn,'three');
+
+const wrappedEntry = imports.join('\\n') + '\\n\\nasync function startGame(){\\n' +
+  lines.join('\\n') + '\\n}\\n' +
+  "startGame().catch(function(error){\\n" +
+  "  window.__USR_BOOT_ERROR__ = error && error.stack ? error.stack : String(error);\\n" +
+  "  console.error('UNDERGROUND SCOOTER RACING failed during startup:',error);\\n" +
+  "  if (typeof window.__USR_SHOW_START_ERROR__ === 'function') window.__USR_SHOW_START_ERROR__(error);\\n" +
+  '});\\n';
+
+await build({
+  stdin: {
+    contents: wrappedEntry,
+    resolveDir: source,
+    sourcefile: 'game.android.js',
+    loader: 'js'
+  },
+  bundle: true,
+  format: 'iife',
+  target: ['chrome58'],
+  outfile: resolve(web,'game.bundle.js'),
+  minify: false,
+  sourcemap: false,
+  legalComments: 'none'
+});
+
+const bundle = await readFile(resolve(web,'game.bundle.js'),'utf8');
+if (/^\\s*(?:import|export)\\s/m.test(bundle) || bundle.includes('cdn.jsdelivr.net')) {
+  throw new Error('Android output is not self-contained; refusing to package external module imports.');
+}
+console.log('Android compatibility bundle prepared: one local IIFE, Chrome 58 syntax target, no runtime CDN or ES-module loading.');

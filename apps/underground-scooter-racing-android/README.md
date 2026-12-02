@@ -1,13 +1,13 @@
 # UNDERGROUND SCOOTER RACING – Android
 
-**Android test build: 0.7.3** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades).
+**Android test build: 0.7.4** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades).
 
 This folder builds a native Android APK around the existing 3D endless-runner game.
 
 ## Current release
 
 - Android debug/test APK, built by GitHub Actions.
-- The HTML, game code, story data, city map module and Three.js runtime are bundled inside the APK; the game does not need a CDN at runtime.
+- The Android build compiles the game, city module and Three.js into one local classic JavaScript bundle, transpiled for older Android WebViews. The APK does not need a CDN or runtime ES-module import. Its generated bundle is syntax-checked before packaging.
 - Game data (balance, unlocked items, selected equipment and best distance) is stored in the app's local WebView storage. There is no account, cloud save or game-data upload.
 - Story mode includes two different life paths: stay modest with little money, or grow from a bottle collector into a recycling entrepreneur. Both paths have five chapters, different narratives and different chapter rewards.
 - The first **Neonstadt open-world preview** includes a procedural city grid, 64 instanced building shells, illuminated windows, crosswalks, street furniture, a minimap, collectible deposit pickups and five racing hotspots. Events reuse the existing chapter race engine. This is a playable district prototype, not yet a seamless AAA-scale city.
@@ -59,3 +59,12 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 - Zwei schnelle Aufwärts-Wischgesten nacheinander: Backflip.
 - Zwei schnelle Abwärts-Wischgesten nacheinander: Scooter-Drehung.
 - Seltene volle Energy-Dosen: sechs Sekunden Durchbruch-Boost; Straßenhindernisse zerbrechen sichtbar in fliegende Fragmente mit Stoßwellen-Effekt. Auch in Neonstadt sind spezielle Energy-Dosen platziert.
+
+
+## Android startup hardening (0.7.4)
+
+- The Android package now loads one local classic JavaScript bundle instead of resolving a chain of ES modules at runtime.
+- The bundler moves asynchronous data loading into an explicit startup function and targets Chrome 58 syntax to avoid newer WebView parser failures.
+- CI checks the generated bundle with Node's JavaScript parser and validates that it contains no imports, exports or CDN dependency.
+- Startup/load errors are surfaced on screen with the underlying message instead of a generic failure notice.
+- This is a build- and syntax-verified compatibility improvement; a successful CI build still does not replace a real-device launch test.
