@@ -589,7 +589,7 @@ function startStoryRace(chapterId){
 function startFreeRun(){gameMode='free';activeChapter=null;clearRaceBots();$('raceHud').style.display='none';resetRun()}
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;
- running=true;paused=false;gameTime=0;spawnTimer=.5;pedestrianTimer=gameMode==='story'?9.5-(activeChapter?.difficulty||0)*4.5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?1:0);hitCooldown=0;boost=100;
+ running=true;paused=false;gameTime=0;spawnTimer=.5;pedestrianTimer=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?2:0);hitCooldown=0;boost=100;
  player.position.set(0,0,playerZ);rider.position.y=.8;rider.rotation.x=0;applyCosmetics();
  $('menu').classList.remove('show');$('story').classList.remove('show');$('gameover').classList.remove('show');$('market').classList.remove('show');
  $('gestureHint').style.display='block';updateHUD();showToast(gameMode==='story'?'KAPITEL '+activeChapter.id+' · ÜBERHOL DIE RIVALEN!':'LOS GEHT’S · SAMMLE SPIELGELD!');
@@ -800,9 +800,9 @@ function animate(){
   handleObjects(dt);
   if(gameMode==='story'&&activeChapter){updateRaceBots(dt);if(scoreDistance>=activeChapter.distance)finishRun('race-end');}
   spawnTimer-=dt;
-  if(spawnTimer<=0){spawnRow();const chapterDensity=gameMode==='story'?1.85-(activeChapter?.difficulty||0)*1.05:1.32;spawnTimer=Math.max(.82,chapterDensity-(speed-22)*.004);}
+  if(spawnTimer<=0){spawnRow();const chapterDensity=gameMode==='story'?2.4-(activeChapter?.difficulty||0)*1.5:1.32;spawnTimer=Math.max(1.2,chapterDensity-(speed-22)*.004);}
   pedestrianTimer-=dt;
-  if(pedestrianTimer<=0){spawnPedestrian(Math.floor(Math.random()*3),-122-Math.random()*12);const pedestrianBase=gameMode==='story'?9.5-(activeChapter?.difficulty||0)*4.5:5.0;pedestrianTimer=Math.max(3.2,pedestrianBase+Math.random()*2.2);}
+  if(pedestrianTimer<=0){spawnPedestrian(Math.floor(Math.random()*3),-122-Math.random()*12);const pedestrianBase=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:5.0;pedestrianTimer=Math.max(4.5,pedestrianBase+Math.random()*2.5);}
   camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x*.22,.045);
   camera.lookAt(player.position.x*.12,1.65,-4.8);
   updateHUD();
