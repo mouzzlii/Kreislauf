@@ -31,6 +31,12 @@ const chapters=[
  {id:4,title:'Der nasse Hafenring',place:'Hafenring im Regen',distance:640,reward:900,difficulty:0.38,story:'Ein Unwetter zieht über die Stadt. Auf dem Hafenring wird es schneller und rutschiger. Deine Gegner fahren inzwischen abgestimmte Scooter. Ein guter Mix aus Motor, Reifen und Akku entscheidet, ob du mithalten kannst.',goal:'Schlage das eingespielte Dreier-Team auf der längsten Strecke bisher.',tip:'Kombiniere Tempo-Upgrades mit dem Power-Akku. Ein reiner Topspeed-Build ist riskant.',bots:[{name:'Komet',speed:26.8,lane:0,color:0x31dcff},{name:'Juno',speed:27.4,lane:1,color:0xff53aa},{name:'Raze',speed:27.9,lane:2,color:0xffc44c}]},
  {id:5,title:'Das Neon-Finale',place:'Neonviertel – Stadtring',distance:760,reward:1400,difficulty:0.52,story:'Das Finale ist erreicht. Du startest nicht mehr mit einem klapprigen Scooter, sondern mit einer Maschine, die du dir selbst aufgebaut hast. Dein letzter Gegner fährt den schnellsten Aufbau der Szene. Der Sieg steht für mehr als einen Pokal: Du hast dir Respekt, Kontakte und neue Möglichkeiten erarbeitet.',goal:'Gewinne das Finale gegen drei erfahrene Underground-Racer.',tip:'Für das Finale brauchst du einen ausgewogenen Aufbau. Motor und Rahmen liefern Tempo, Reifen Kontrolle, Akku einen zusätzlichen Fehler.',bots:[{name:'Phantom',speed:29.0,lane:0,color:0x9b7aff},{name:'Vanta',speed:29.6,lane:2,color:0x42ffbc},{name:'Kobra',speed:30.2,lane:1,color:0xff4b55}]}
 ];
+function applyChapterWin(save,chapter){
+ if(!save.story.wonChapters.includes(chapter.id))save.story.wonChapters.push(chapter.id);
+ save.story.unlockedChapter=Math.max(save.story.unlockedChapter,Math.min(5,chapter.id+1));
+ save.gameCoins+=chapter.reward;
+ return chapter.reward;
+}
 let gameMode='free',activeChapter=null,selectedChapterId=1,botRacers=[];
 
 const catalog=[
@@ -583,7 +589,7 @@ function startStoryRace(chapterId){
 function startFreeRun(){gameMode='free';activeChapter=null;clearRaceBots();$('raceHud').style.display='none';resetRun()}
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;
- running=true;paused=false;gameTime=0;spawnTimer=.5;pedestrianTimer=3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;lives=3+getExtraLives();hitCooldown=0;boost=100;
+ running=true;paused=false;gameTime=0;spawnTimer=.5;pedestrianTimer=gameMode==='story'?9.5-(activeChapter?.difficulty||0)*4.5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?1:0);hitCooldown=0;boost=100;
  player.position.set(0,0,playerZ);rider.position.y=.8;rider.rotation.x=0;applyCosmetics();
  $('menu').classList.remove('show');$('story').classList.remove('show');$('gameover').classList.remove('show');$('market').classList.remove('show');
  $('gestureHint').style.display='block';updateHUD();showToast(gameMode==='story'?'KAPITEL '+activeChapter.id+' · ÜBERHOL DIE RIVALEN!':'LOS GEHT’S · SAMMLE SPIELGELD!');
@@ -598,10 +604,8 @@ function finishRun(reason='failed'){
   rank=1+botRacers.filter(bot=>bot.progress>scoreDistance).length;
   won=reason==='race-end'&&rank===1;
   if(won){
-   if(!save.story.wonChapters.includes(activeChapter.id))save.story.wonChapters.push(activeChapter.id);
-   save.story.unlockedChapter=Math.max(save.story.unlockedChapter,Math.min(5,activeChapter.id+1));
-   save.gameCoins+=activeChapter.reward;runEarnedCoins+=activeChapter.reward;
-   resultText='Kapitel '+activeChapter.id+' geschafft! '+activeChapter.story+' Dein Sieg bringt '+activeChapter.reward+' SP Preisgeld.';
+   const reward=applyChapterWin(save,activeChapter);runEarnedCoins+=reward;
+   resultText='Kapitel '+activeChapter.id+' geschafft! '+activeChapter.story+' Dein Sieg bringt '+reward+' SP Preisgeld.';
   }else if(reason==='race-end')resultText='Platz '+rank+'. Die Rivalen waren diesmal schneller. Rüste deinen Scooter gezielt auf und versuche es erneut.';
   else resultText='Das Rennen ist noch nicht gewonnen. Du kannst dein Setup im Sozialmarkt verbessern und erneut antreten.';
   $('resultHeading').textContent=won?'KAPITEL GESCHAFFT':reason==='race-end'?'KNAPP VERPASST':'RENNEN BEENDET';
@@ -796,9 +800,9 @@ function animate(){
   handleObjects(dt);
   if(gameMode==='story'&&activeChapter){updateRaceBots(dt);if(scoreDistance>=activeChapter.distance)finishRun('race-end');}
   spawnTimer-=dt;
-  if(spawnTimer<=0){spawnRow();spawnTimer=Math.max(.68,1.32-(speed-22)*.012-(gameMode==='story'?(activeChapter?.difficulty||0):0));}
+  if(spawnTimer<=0){spawnRow();const chapterDensity=gameMode==='story'?1.85-(activeChapter?.difficulty||0)*1.05:1.32;spawnTimer=Math.max(.82,chapterDensity-(speed-22)*.004);}
   pedestrianTimer-=dt;
-  if(pedestrianTimer<=0){spawnPedestrian(Math.floor(Math.random()*3),-122-Math.random()*12);pedestrianTimer=Math.max(2.6,5.0+Math.random()*3.2-(gameMode==='story'?(activeChapter?.difficulty||0)*2.1:0));}
+  if(pedestrianTimer<=0){spawnPedestrian(Math.floor(Math.random()*3),-122-Math.random()*12);const pedestrianBase=gameMode==='story'?9.5-(activeChapter?.difficulty||0)*4.5:5.0;pedestrianTimer=Math.max(3.2,pedestrianBase+Math.random()*2.2);}
   camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x*.22,.045);
   camera.lookAt(player.position.x*.12,1.65,-4.8);
   updateHUD();

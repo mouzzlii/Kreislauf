@@ -25,6 +25,17 @@ const v2=migrateSave({gameCoins:325,pfandCents:500,best:25,story:{unlockedChapte
 assert.equal(v2.gameCoins,325,'new balance must take priority over legacy currency');
 assert.equal(v2.story.unlockedChapter,4,'story unlock must persist');
 assert.deepEqual(v2.story.wonChapters,[1,2,3]);
+const winSource=game.match(/function applyChapterWin\(save,chapter\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(winSource,'chapter victory helper must be present');
+const applyChapterWin=new Function(winSource+'; return applyChapterWin;')();
+const progress={gameCoins:100,story:{unlockedChapter:1,wonChapters:[]}};
+assert.equal(applyChapterWin(progress,{id:1,reward:400}),400,'chapter win should return reward');
+assert.equal(progress.gameCoins,500,'chapter prize money should be added');
+assert.equal(progress.story.unlockedChapter,2,'first chapter win must unlock chapter two');
+assert.deepEqual(progress.story.wonChapters,[1],'chapter victory must be recorded');
+applyChapterWin(progress,{id:1,reward:400});
+assert.deepEqual(progress.story.wonChapters,[1],'replaying a chapter must not duplicate the victory record');
+assert.equal(progress.gameCoins,900,'replaying a won chapter must still grant the reward');
 assert.match(game,/localStorage\.setItem/,'save data must stay local');
 assert.match(game,/formatGameCoins\(item\.price\)/);
 assert.match(game,/Math\.abs\(dx\)>Math\.abs\(dy\)\*1\.05/,'horizontal swipe lane changes missing');
