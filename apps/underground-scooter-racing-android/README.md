@@ -1,5 +1,7 @@
 # UNDERGROUND SCOOTER RACING – Android
 
+**Android test build: 0.2.0** (five-chapter story campaign and swipe-only mobile controls).
+
 This folder builds a native Android APK around the existing 3D endless-runner game.
 
 ## Current release
