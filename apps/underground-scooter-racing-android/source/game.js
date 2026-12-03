@@ -577,7 +577,7 @@ function applyCosmetics(){
  const helmetId=h?.id||'basic',jacketId=j?.id||'basic',scooterId=scooter?.id||'basic',pantsId=p?.id||'basic';
  playerParts.helmet.color.setHex(h?h.color:0x22dfff);
  playerParts.jacket.color.setHex(j?j.color:0xff6a24);
- playerParts.deck.color.setHex((scooter&&scooter.color)||(d&&d.color)||0x19b9d1);
+ playerParts.deck.color.setHex(d?d.color:0x19b9d1);
  playerParts.pants.color.setHex(p?p.color:0x202b3d);
  playerParts.wheels.color.setHex(w?w.color:0x68717d);
  playerParts.motor.color.setHex(motor?motor.color:0x56616b);
