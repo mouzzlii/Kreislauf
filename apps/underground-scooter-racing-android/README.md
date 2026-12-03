@@ -108,6 +108,13 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 - Android-Testpaket erhält eine eigene 0.9.0-App-ID, damit 0.8.0 parallel installiert bleiben kann.
 
 
+## Testversion 0.9.4
+
+- Die Rennsteuerung ist jetzt in den Einstellungen auswählbar: **Bildschirmtasten** (Standard) oder **Bewegungssteuerung**.
+- Die vier Bildschirmtasten bleiben sichtbar, solange die Bewegungssteuerung nicht erfolgreich kalibriert ist. Bei fehlendem oder ausbleibendem Sensorsignal bleibt die Tastensteuerung als Rückfall erhalten.
+- Die gewählte Steuerungsart und die Sensorempfindlichkeit werden lokal gespeichert. Wischgesten bleiben zusätzlich verfügbar.
+- Android und Web verwenden dieselbe Steuerungslogik.
+
 ## Testversion 0.9.2
 
 - Neue, gut erreichbare Touch-Steuerung für Rennen: Links/Rechts zum Spurwechsel sowie getrennte Sprung- und Ducktasten. Zweimaliges Tippen auf dieselbe Aktion verlängert sie auf die doppelte Dauer. Die Steuerknöpfe werden nur in Rennen angezeigt, nicht in der offenen Stadt.
