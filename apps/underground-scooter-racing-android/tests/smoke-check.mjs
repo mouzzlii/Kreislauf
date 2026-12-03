@@ -216,6 +216,7 @@ assert.match(game,/completeTrickLanding\('spin'\)/,'spin reward must resolve onl
 assert.match(game,/const blocked=new Set\(ahead\.map\(o=>o\.userData\.lane\)\)/,'rivals must evaluate obstacle-blocked lanes');
 assert.match(game,/bot\.style===0/,'rivals must use distinct driving styles');
 assert.match(game,/function updateRaceMode\(dt\)/,'chapter-specific race mode logic must use actual frame time');
+assert.match(game,/advanceDriftCombo\(raceModeState,dt\)/,'drift expiry must use the measured frame delta, not a fixed timer step');
 assert.match(game,/updateRaceMode\(dt\)/,'race loop must pass its measured frame time to mode logic');
 assert.match(game,/\$\('raceLabel'\)\.textContent=\(modeLabels\[id\]\|\|'KAPITELRENNEN'\)\+' · '\+modeStatus/,'race HUD must show the current race mode and live objective');
 assert.match(game,/CHECKPOINT '\+checkpoint/,'rally objective must show checkpoint progress');
