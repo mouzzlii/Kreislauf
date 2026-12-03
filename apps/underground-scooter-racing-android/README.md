@@ -1,16 +1,16 @@
 # UNDERGROUND SCOOTER RACING – Android
 
-**Android test build: 0.9.5** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades, reverse driving and improved cornering).
+**Android test build: 0.9.6** (procedural open-world city, moving scooter traffic, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades, reverse driving and improved cornering).
 
 This folder builds a native Android APK around the existing 3D endless-runner game.
 
 ## Current release
 
-- Android debug/test APK 0.9.3, built by GitHub Actions.
+- Android debug/test APK 0.9.6, built by GitHub Actions.
 - The Android build compiles the game, city module and Three.js into one local classic JavaScript bundle, transpiled for older Android WebViews. The APK does not need a CDN or runtime ES-module import. Its generated bundle is syntax-checked before packaging.
 - Game data (balance, unlocked items, selected equipment and best distance) is stored in the app's local WebView storage. There is no account, cloud save or game-data upload.
 - Story mode includes two different life paths: stay modest with little money, or grow from a bottle collector into a recycling entrepreneur. Both paths have five chapters, different narratives and different chapter rewards.
-- The first **Neonstadt open-world preview** includes a procedural city grid, 64 instanced building shells, illuminated windows, crosswalks, street furniture, a minimap, collectible deposit pickups and five racing hotspots. Events reuse the existing chapter race engine. This is a playable district prototype, not yet a seamless AAA-scale city.
+- **Neonstadt open world** includes a procedural city grid, 64 instanced building shells, illuminated windows, crosswalks, street furniture, a minimap, collectible deposit pickups, six moving scooter riders in traffic and five racing hotspots. Traffic is lightweight and uses a proximity slowdown on contact. Events reuse the existing chapter race engine. This is a playable district prototype, not yet a seamless AAA-scale city.
 - **Free-roam driving 0.7.9:**
 - **Mobile performance 0.8.0:** WebGL antialiasing is disabled and the renderer is capped at 1× device pixel ratio. The animation loop targets 60 fps during play and 30 fps in menus, and is cancelled on Android WebView background/page-hide events; touch and keyboard movement input is cleared on suspension. reverse gear is available by holding the downward touch gesture (or Arrow Down / S); it brakes to a stop before reversing, and steering direction is correctly inverted while backing up. Building collisions use short movement substeps and axis sliding to reduce corner snagging. The follow camera is closer, and scooter/rider base colors and highlights have stronger contrast.
 - Race hotspots are discovered by approaching them and saved locally. The main-menu race directory lists every discovered event with **Start now** and **Navigate** actions. Navigation draws a route over the street grid and shows a turn arrow plus remaining distance; it does not drive automatically.
@@ -110,7 +110,7 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 
 ## Testversion 0.9.5
 
-- Die Rennsteuerung ist jetzt in den Einstellungen auswählbar: **Wischsteuerung**, **Bildschirmtasten** oder **Bewegungssteuerung**. Beim ersten Start erscheint die Auswahl automatisch; später lässt sie sich jederzeit in den Einstellungen ändern.
+- Die Rennsteuerung ist jetzt in den Einstellungen auswählbar: **Wischsteuerung**, **Bildschirmtasten** oder **Bewegungssteuerung**. Beim ersten Start erscheint die Auswahl automatisch; später lässt sie sich jederzeit in den Einstellungen ändern. Beim ersten Start erscheint die Auswahl automatisch; später lässt sie sich jederzeit in den Einstellungen ändern.
 - Die vier Bildschirmtasten bleiben sichtbar, solange die Bewegungssteuerung nicht erfolgreich kalibriert ist. Bei fehlendem oder ausbleibendem Sensorsignal bleibt die Tastensteuerung als Rückfall erhalten.
 - Die gewählte Steuerungsart und die Sensorempfindlichkeit werden lokal gespeichert. Bei Wischsteuerung sind die vier Bildschirmtasten ausgeblendet. In den anderen Modi bleiben Wischgesten als zusätzliche Rückfallebene verfügbar.
 - Android und Web verwenden dieselbe Steuerungslogik.
