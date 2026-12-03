@@ -46,9 +46,29 @@ assert.deepEqual(webWorld,world,'browser and Android world data must remain iden
 assert.match(webHtml,/id="raceControls"/,'browser build must include touch race controls');
 assert.match(webHtml,/🛴/,'standalone browser start screen must not depend on an external app icon');
 assert.doesNotMatch(webHtml,/app-icon\.jpg/,'browser build must not reference an asset outside its deploy root');
-assert.ok(webHtml.includes('boot.js?v=20261203i'),'browser HTML must load the current versioned boot script');
-assert.ok(webBoot.includes("import('./game.js?v=20261203i')"),'browser boot must load the matching game module');
+assert.ok(webHtml.includes('boot.js?v=20261203j'),'browser HTML must load the current versioned boot script');
+assert.ok(webBoot.includes("import('./game.js?v=20261203j')"),'browser boot must load the matching game module');
 
+
+
+assert.match(html,/id="settingsBtn"/,'main menu must expose the control settings');
+assert.match(html,/id="controlsSettings"/,'motion controls need a dedicated settings panel');
+assert.match(html,/id="motionEnabled"/,'motion controls must be switchable');
+assert.match(html,/id="motionSensitivity"/,'motion sensitivity must be adjustable');
+assert.match(webHtml,/id="settingsBtn"/,'browser menu must expose the control settings');
+assert.match(webHtml,/id="controlsSettings"/,'browser settings panel must exist');
+assert.match(game,/function getMotionAxes\(betaDelta,gammaDelta,angle\)/,'orientation axes must account for screen rotation');
+assert.match(game,/function getMotionThreshold\(base,sensitivity\)/,'motion thresholds must scale with sensitivity');
+assert.match(game,/function handleMotionOrientation\(event\)/,'device orientation samples must be processed');
+assert.match(game,/function startMotionSession\(\)/,'motion input must start only for an active race');
+assert.match(game,/function stopMotionSession\(\)/,'motion input must stop on pause and lifecycle suspension');
+assert.match(game,/if\(beginJump\(\)\)/,'sensor jump must call the direct jump action');
+assert.match(game,/if\(beginSlide\(\)\)/,'sensor duck must call the direct slide action');
+assert.match(game,/deviceorientation/,'device orientation sensor listener is missing');
+assert.match(game,/requestPermission/,'sensor permission must be requested when the platform requires it');
+assert.match(game,/motionControl\.calibrated/,'touch controls must remain visible until sensor calibration succeeds');
+assert.match(game,/window\.addEventListener\('blur',stopMotionSession\)/,'sensor input must stop when the app loses focus');
+assert.match(game,/window\.addEventListener\('focus',startMotionSession\)/,'sensor input must re-calibrate after focus returns');
 
 const cosmeticFunction=game.match(/function applyCosmetics\(\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(cosmeticFunction,'cosmetic initialization function must exist');
@@ -166,7 +186,7 @@ assert.match(game,/usr-social-run-save-v1/);
 assert.match(game,/function migrateSave\(old\)/,'legacy browser saves must be migrated');
 const migrationSource=game.match(/function migrateSave\(old\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(migrationSource,'actual save migration function must be present');
-const defaults={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[]},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const defaults={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[]},settings:{motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 const migrateSave=new Function('DEFAULT_SAVE',migrationSource+'; return migrateSave;')(defaults);
 const legacy=migrateSave({pfandCents:500,best:450,owned:['helmet_neon'],equipped:{helmet:'helmet_neon'}});
 assert.equal(legacy.gameCoins,500,'legacy PFAND balance must survive migration');
@@ -174,6 +194,11 @@ assert.equal(legacy.best,450,'best distance must survive migration');
 assert.deepEqual(legacy.owned,['helmet_neon'],'owned items must survive migration');
 assert.equal(legacy.equipped.helmet,'helmet_neon','equipped item must survive migration');
 assert.equal(legacy.story.unlockedChapter,1,'legacy save must receive first chapter');
+assert.equal(legacy.settings.motionEnabled,false,'legacy saves must default motion control to off');
+assert.equal(legacy.settings.motionSensitivity,1,'legacy saves must receive default motion sensitivity');
+const motionSave=migrateSave({settings:{motionEnabled:true,motionSensitivity:1.4}});
+assert.equal(motionSave.settings.motionEnabled,true,'motion preference must survive save migration');
+assert.equal(motionSave.settings.motionSensitivity,1.4,'motion sensitivity must survive save migration');
 const v2=migrateSave({gameCoins:325,pfandCents:500,best:25,story:{unlockedChapter:4,wonChapters:[1,2,3]}});
 assert.equal(v2.gameCoins,325,'legacy 325 SP must migrate as 325 euro cents (3.25 €)');
 assert.equal(v2.story.unlockedChapter,4,'story unlock must persist');
