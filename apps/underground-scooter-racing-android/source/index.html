@@ -31,6 +31,7 @@ canvas{display:block;touch-action:none}button{touch-action:manipulation}
 .worldJoystick::after{content:'BEWEGEN';position:absolute;left:0;right:0;bottom:9px;text-align:center;color:#c9f8ff99;font-size:8px;font-weight:900;letter-spacing:1px;pointer-events:none}
 .worldJoystickKnob{position:absolute;left:50%;top:50%;width:48%;height:48%;transform:translate(-50%,-50%);border:2px solid #c5f7ff;background:linear-gradient(145deg,#43c9e6d9,#14506dcf);border-radius:50%;box-shadow:0 4px 16px #0009,0 0 17px #43dfff55;pointer-events:none}
 @media(pointer:fine){.worldJoystick.visible{display:none}}
+.worldMenuButton{display:none;position:fixed;left:14px;top:calc(86px + env(safe-area-inset-top));z-index:5;padding:10px 13px;border:1px solid #8cecffaa;border-radius:12px;background:linear-gradient(145deg,#102b45ee,#071426f2);color:#eaffff;font-size:10px;font-weight:950;letter-spacing:.5px;box-shadow:0 5px 22px #0009;touch-action:manipulation}.worldMenuButton.visible{display:block}@media(max-width:480px){.worldMenuButton{left:8px;top:calc(92px + env(safe-area-inset-top));padding:9px 10px;font-size:9px}}
 #hud.open-world-active #hotspotPrompt{left:auto;right:16px;bottom:calc(22px + env(safe-area-inset-bottom));transform:none;width:min(220px,calc(100vw - 172px));min-width:0;gap:7px;padding:9px 10px}
 #hud.open-world-active #hotspotPrompt strong{font-size:10px}#hud.open-world-active #hotspotPrompt small{font-size:9px}#hud.open-world-active #hotspotStartBtn{font-size:9px;padding:8px 9px}
 @media(pointer:coarse){.raceControls.visible{display:flex}#gestureHint{bottom:calc(88px + env(safe-area-inset-bottom))}}
@@ -149,6 +150,7 @@ button{font:inherit;cursor:pointer}
  <div id="toast"></div>
  <div id="gestureHint">← / → SPURWECHSEL · ↑ SPRINGEN · ↓ DUCKEN</div>
  <canvas id="worldMap" width="160" height="160" aria-label="Minikarte der Neonstadt"></canvas>
+ <button id="returnMenuBtn" class="worldMenuButton" type="button">ZURÜCK ZUM MENÜ</button>
  <div id="navigationGuide"><span id="navigationArrow">↑</span><div class="navigationMeta"><strong id="navigationTitle">Renn-Hotspot</strong><small id="navigationDistance">0 m</small></div><button id="cancelNavigation" type="button" aria-label="Navigation beenden">×</button></div>
  <div id="hotspotPrompt"><div><strong id="hotspotTitle"></strong><small id="hotspotSubtitle"></small></div><button id="hotspotStartBtn" class="primary">RENNEN STARTEN</button></div>
  <div id="raceHud" class="raceHud"><strong id="raceLabel">KAPITELRENNEN</strong><div class="raceNumbers"><span id="raceRank">1. PLATZ / 2</span><span id="raceProgressText">0 / 0 m</span></div><div class="raceNumbers"><span id="raceLeader">Du liegst vorne</span></div></div>
