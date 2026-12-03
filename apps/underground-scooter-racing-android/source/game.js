@@ -648,6 +648,16 @@ function updateRaceHUD(){
  const panel=$('raceHud');if(!panel)return;
  if(gameMode!=='story'||!activeChapter){panel.style.display='none';return}
  panel.style.display='block';
+ const modeLabels={1:'SPRINT',2:'DRIFT',3:'RALLYE',4:'CIRCUIT',5:'FINALE'};
+ const id=activeChapter.id;
+ const checkpoint=Math.min(3,raceModeState.checkpoint-1);
+ const lap=Math.max(1,raceModeState.lap);
+ const modeStatus=id===1?(gameTime<2?'STARTBOOST':'ÜBERHOLEN')
+  :id===2?'COMBO '+raceModeState.driftCombo+'/3'
+  :id===3?'CHECKPOINT '+checkpoint+'/3'
+  :id===4?'RUNDE '+lap+'/4'
+  :'CP '+checkpoint+'/3 · RUNDE '+lap+'/4';
+ $('raceLabel').textContent=(modeLabels[id]||'KAPITELRENNEN')+' · '+modeStatus;
  const rank=1+botRacers.filter(bot=>bot.progress>scoreDistance).length;
  $('raceRank').textContent=rank+'. PLATZ / '+(botRacers.length+1);
  $('raceProgressText').textContent=Math.min(Math.floor(scoreDistance),activeChapter.distance)+' / '+activeChapter.distance+' m';
