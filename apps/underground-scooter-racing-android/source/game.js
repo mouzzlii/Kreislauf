@@ -1270,7 +1270,7 @@ function getDoubledActionRemaining(elapsed){return Math.max(0,1.56-Math.max(0,el
 function obstacleIsAvoided(type,jumpRemaining,slideRemaining){return type==='jump'?jumpRemaining>0:type==='slide'?slideRemaining>0:false}
 function openMarket(){
  marketReturn=running?'game':($('gameover').classList.contains('show')?'gameover':$('story').classList.contains('show')?'story':'menu');
- paused=true;stopMotionSession();
+ paused=true;stopMotionSession();resetRaceJoystick();
  $('menu').classList.remove('show');
  $('gameover').classList.remove('show');
  $('market').classList.add('show');
@@ -1696,7 +1696,7 @@ function scheduleAnimationFrame(){
  if(!lifecycleSuspended&&!animationFrameId)animationFrameId=requestAnimationFrame(animate);
 }
 function suspendAnimation(){
- lifecycleSuspended=true;stopMotionSession();lastFrameAt=0;
+ lifecycleSuspended=true;stopMotionSession();resetRaceJoystick();lastFrameAt=0;
  if(animationFrameId){cancelAnimationFrame(animationFrameId);animationFrameId=0;}
  openWorldTouch=null;openWorldKeys.clear();swipeOrigin=null;
 }
