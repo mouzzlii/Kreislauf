@@ -1368,8 +1368,8 @@ function handleMotionOrientation(event){
  else if(Math.abs(steer)<neutral)motionControl.steerLatch=0;
  if(Math.abs(tilt)<neutral)motionControl.verticalLatch=0;
  else if(Date.now()-motionControl.lastVerticalActionAt>550&&motionControl.verticalLatch===0){
-  if(tilt>threshold){if(beginJump()){motionControl.verticalLatch=1;motionControl.lastVerticalActionAt=Date.now()}}
-  else if(tilt< -threshold){if(beginSlide()){motionControl.verticalLatch=-1;motionControl.lastVerticalActionAt=Date.now()}}
+  if(tilt>threshold){beginJump();motionControl.verticalLatch=1;motionControl.lastVerticalActionAt=Date.now()}
+  else if(tilt< -threshold){beginSlide();motionControl.verticalLatch=-1;motionControl.lastVerticalActionAt=Date.now()}
  }
 }
 function startMotionSession(){
