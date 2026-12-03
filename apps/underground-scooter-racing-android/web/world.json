@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "title": "NEONSTADT",
+  "bounds": 132,
+  "roadSpacing": 60,
+  "roadWidth": 14,
+  "spawn": {
+    "x": 0,
+    "z": 105,
+    "heading": 0
+  },
+  "districts": [
+    {
+      "id": "station",
+      "title": "Bahnhofsviertel",
+      "center": {
+        "x": 0,
+        "z": 72
+      },
+      "unlockedAfter": 1
+    },
+    {
+      "id": "oldtown",
+      "title": "Altstadt",
+      "center": {
+        "x": -60,
+        "z": 0
+      },
+      "unlockedAfter": 1
+    },
+    {
+      "id": "industrial",
+      "title": "Industriehafen",
+      "center": {
+        "x": 60,
+        "z": -60
+      },
+      "unlockedAfter": 2
+    },
+    {
+      "id": "harbor",
+      "title": "Hafenring",
+      "center": {
+        "x": 0,
+        "z": -120
+      },
+      "unlockedAfter": 3
+    },
+    {
+      "id": "neon",
+      "title": "Neonviertel",
+      "center": {
+        "x": 120,
+        "z": 0
+      },
+      "unlockedAfter": 4
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "underpass",
+      "title": "Unterführungs-Sprint",
+      "subtitle": "Dein erstes Straßenrennen",
+      "district": "Bahnhofsviertel",
+      "x": 0,
+      "z": 60,
+      "chapter": 1,
+      "type": "SPRINT",
+      "color": 4471039
+    },
+    {
+      "id": "oldtown-drift",
+      "title": "Altstadt-Drift",
+      "subtitle": "Enge Kurven, kurze Wege",
+      "district": "Altstadt",
+      "x": -60,
+      "z": 0,
+      "chapter": 2,
+      "type": "DRIFT",
+      "color": 16730472
+    },
+    {
+      "id": "cargo-run",
+      "title": "Güterbahnhof-Rallye",
+      "subtitle": "Lange Geraden und Hindernisse",
+      "district": "Industriehafen",
+      "x": 60,
+      "z": -60,
+      "chapter": 3,
+      "type": "RALLYE",
+      "color": 8375295
+    },
+    {
+      "id": "harbor-circuit",
+      "title": "Hafenring-Nachtlauf",
+      "subtitle": "Nasse Straßen und hohe Geschwindigkeit",
+      "district": "Hafenring",
+      "x": 0,
+      "z": -120,
+      "chapter": 4,
+      "type": "CIRCUIT",
+      "color": 16760913
+    },
+    {
+      "id": "neon-final",
+      "title": "Neon-Stadtring",
+      "subtitle": "Das große Underground-Finale",
+      "district": "Neonviertel",
+      "x": 120,
+      "z": 0,
+      "chapter": 5,
+      "type": "FINAL",
+      "color": 16730295
+    }
+  ],
+  "pickups": [
+    {
+      "x": 4,
+      "z": 88,
+      "type": "bottle"
+    },
+    {
+      "x": -4,
+      "z": 30,
+      "type": "can"
+    },
+    {
+      "x": 58,
+      "z": 3,
+      "type": "bottle"
+    },
+    {
+      "x": -58,
+      "z": -28,
+      "type": "can"
+    },
+    {
+      "x": 4,
+      "z": -32,
+      "type": "bottle"
+    },
+    {
+      "x": 58,
+      "z": -90,
+      "type": "can"
+    },
+    {
+      "x": -58,
+      "z": 88,
+      "type": "bottle"
+    },
+    {
+      "x": 118,
+      "z": 28,
+      "type": "can"
+    },
+    {
+      "x": 88,
+      "z": -4,
+      "type": "bottle"
+    },
+    {
+      "x": 0,
+      "z": -88,
+      "type": "can"
+    },
+    {
+      "x": -88,
+      "z": -60,
+      "type": "bottle"
+    },
+    {
+      "x": 88,
+      "z": -120,
+      "type": "can"
+    },
+    {
+      "x": -118,
+      "z": 0,
+      "type": "bottle"
+    },
+    {
+      "x": 0,
+      "z": 118,
+      "type": "can"
+    },
+    {
+      "x": 60,
+      "z": 118,
+      "type": "bottle"
+    }
+  ]
+}
