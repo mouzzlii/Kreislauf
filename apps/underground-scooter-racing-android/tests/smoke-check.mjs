@@ -202,7 +202,7 @@ const motionHandlerSource=game.match(/function handleMotionOrientation\(event\)\
 assert.ok(motionHandlerSource,'motion handler must be extractable for safety assertions');
 assert.doesNotMatch(motionHandlerSource,/registerVerticalGesture/,'sensor actions must not trigger double-tap tricks');
 assert.match(game,/window\.removeEventListener\('deviceorientation',motionControl\.listener,true\)/,'sensor listener must be removed with the matching capture option');
-assert.match(game,/mode==='buttons'\|\|\(mode==='motion'&&!motionControl\.calibrated\)/,'button pad must be visible in button mode and until motion calibration succeeds');
+assert.match(game,/mode==='buttons'\|\|mode==='joystick'\|\|\(mode==='motion'&&!motionControl\.calibrated\)/,'button pad must be visible in button mode and until motion calibration succeeds');
 assert.match(html,/id="controlMode"/,'selectable screen-button and motion control modes must be available');
 assert.match(html,/value="buttons">Bildschirmtasten/,'screen buttons must be the selectable default mode');
 
@@ -301,7 +301,7 @@ assert.match(game,/bindRaceControl\('raceRight','right'\)/,'mobile right steerin
 assert.match(game,/bindRaceControl\('raceJump','up'\)/,'mobile jump button must be wired to double-tap action');
 assert.match(game,/bindRaceControl\('raceDuck','down'\)/,'mobile duck button must be wired to double-tap action');
 assert.match(game,/function updateRaceControlsVisibility\(\)/,'race controls must use one visibility policy');
-assert.match(game,/mode==='buttons'\|\|\(mode==='motion'&&!motionControl\.calibrated\)/,'button pad must be visible in button mode and until motion calibration succeeds');
+assert.match(game,/mode==='buttons'\|\|mode==='joystick'\|\|\(mode==='motion'&&!motionControl\.calibrated\)/,'button pad must be visible in button mode and until motion calibration succeeds');
 assert.match(html,/id="controlMode"/,'selectable screen-button and motion control modes must be available');
 assert.match(html,/value="buttons">Bildschirmtasten/,'screen buttons must be the selectable default mode');
 assert.match(game,/classList\.remove\('visible'\)/,'race control pad must hide when a run ends');
@@ -368,8 +368,8 @@ assert.match(html,/option value="swipe"/,'swipe must be a selectable control mod
 assert.match(html,/option value="buttons"/,'screen buttons must be a selectable control mode');
 assert.match(html,/option value="motion"/,'motion must be a selectable control mode');
 assert.match(game,/if\(!save\.settings\.controlModeChosen\)openControlSettings\(true\)/,'first-time players must choose controls before entering the main menu');
-assert.match(game,/mode==='swipe'\|\|mode==='buttons'/,'swipe and button modes must be independently selectable');
-assert.match(game,/mode==='buttons'\|\|\(mode==='motion'&&!motionControl\.calibrated\)/,'swipe mode must hide the button pad while motion mode waits for calibration');
+assert.match(game,/mode==='swipe'\|\|mode==='buttons'\|\|mode==='joystick'/,'swipe and button modes must be independently selectable');
+assert.match(game,/mode==='buttons'\|\|mode==='joystick'\|\|\(mode==='motion'&&!motionControl\.calibrated\)/,'swipe mode must hide the button pad while motion mode waits for calibration');
 assert.match(html,/id="motionSensitivity"/,'motion sensitivity must be adjustable');
 assert.match(game,/function getMotionAxes\(betaDelta,gammaDelta,angle\)/,'orientation axes must account for screen rotation');
 assert.match(game,/function getMotionThreshold\(base,sensitivity\)/,'motion thresholds must scale with sensitivity');
