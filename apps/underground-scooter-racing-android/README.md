@@ -1,6 +1,6 @@
 # UNDERGROUND SCOOTER RACING – Android
 
-**Android test build: 0.9.4** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades, reverse driving and improved cornering).
+**Android test build: 0.9.5** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades, reverse driving and improved cornering).
 
 This folder builds a native Android APK around the existing 3D endless-runner game.
 
@@ -108,11 +108,11 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 - Android-Testpaket erhält eine eigene 0.9.0-App-ID, damit 0.8.0 parallel installiert bleiben kann.
 
 
-## Testversion 0.9.4
+## Testversion 0.9.5
 
-- Die Rennsteuerung ist jetzt in den Einstellungen auswählbar: **Bildschirmtasten** (Standard) oder **Bewegungssteuerung**.
+- Die Rennsteuerung ist jetzt in den Einstellungen auswählbar: **Wischsteuerung**, **Bildschirmtasten** oder **Bewegungssteuerung**. Beim ersten Start erscheint die Auswahl automatisch; später lässt sie sich jederzeit in den Einstellungen ändern.
 - Die vier Bildschirmtasten bleiben sichtbar, solange die Bewegungssteuerung nicht erfolgreich kalibriert ist. Bei fehlendem oder ausbleibendem Sensorsignal bleibt die Tastensteuerung als Rückfall erhalten.
-- Die gewählte Steuerungsart und die Sensorempfindlichkeit werden lokal gespeichert. Wischgesten bleiben zusätzlich verfügbar.
+- Die gewählte Steuerungsart und die Sensorempfindlichkeit werden lokal gespeichert. Bei Wischsteuerung sind die vier Bildschirmtasten ausgeblendet. In den anderen Modi bleiben Wischgesten als zusätzliche Rückfallebene verfügbar.
 - Android und Web verwenden dieselbe Steuerungslogik.
 
 ## Testversion 0.9.2
