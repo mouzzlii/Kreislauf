@@ -391,6 +391,15 @@ assert.match(game,/function getJoystickLaneAction\(horizontal,latch\)/,'joystick
 assert.match(game,/raceJoystick\.addEventListener\('pointerdown'/,'joystick must capture touch input');
 assert.match(game,/raceJoystick\.addEventListener\('pointermove'/,'joystick must track drag movement');
 assert.match(game,/mode==='joystick'/,'joystick mode must keep the race control pad visible');
+const joystickHelperSource=game.match(/function getJoystickLaneAction\\(horizontal,latch\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
+assert.ok(joystickHelperSource,'joystick lane action helper must be extractable for behavior tests');
+const getJoystickLaneAction=new Function(joystickHelperSource+'; return getJoystickLaneAction;')();
+assert.deepEqual(getJoystickLaneAction(0,0),{action:0,latch:0},'centered joystick must not change lanes');
+assert.deepEqual(getJoystickLaneAction(.5,0),{action:1,latch:1},'right joystick movement must change one lane');
+assert.deepEqual(getJoystickLaneAction(.9,1),{action:0,latch:1},'holding right must not repeatedly change lanes');
+assert.deepEqual(getJoystickLaneAction(.1,1),{action:0,latch:0},'returning to center must release the direction latch');
+assert.deepEqual(getJoystickLaneAction(-.5,0),{action:-1,latch:-1},'left joystick movement must change one lane');
+assert.deepEqual(getJoystickLaneAction(-.8,-1),{action:0,latch:-1},'holding left must not repeatedly change lanes');
 assert.doesNotMatch(html,/ENERGIE|boostbar|boostbox/,'the distracting unused energy meter must be removed');
 assert.match(game,/current-28\*dt/,'reverse input must strongly brake before reversing');
 assert.match(game,/function performBackflip\(\)/,'backflip helper remains available independently of double tap');
