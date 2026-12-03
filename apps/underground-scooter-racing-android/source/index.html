@@ -121,6 +121,7 @@ button{font:inherit;cursor:pointer}
 .settingRange input{flex:1;min-width:0;accent-color:#42eaff}
 #motionSensitivityValue{min-width:42px;text-align:right;color:#9fffc9;font-weight:950}
 #motionStatus{min-height:34px;padding:9px 10px;border-radius:10px;background:#0b1c2f;color:#b9d9e8;font-size:10px;line-height:1.5}
+.settingSelect{width:100%;margin-top:8px;padding:12px;border:1px solid #456780;border-radius:10px;background:#061426;color:#effaff;font:inherit;font-size:13px}
 
 </style>
 </head>
@@ -174,13 +175,17 @@ button{font:inherit;cursor:pointer}
 <section id="controlsSettings" class="overlay">
  <div class="card">
   <div class="eyebrow">DEINE STEUERUNG</div>
-  <h2>Bewegungssteuerung</h2>
-  <p class="lead">Handy nach links/rechts neigen = Spur wechseln. Nach hinten zu dir kippen = springen. Nach vorne kippen = ducken.</p>
+  <h2>Steuerung auswählen</h2>
+  <p class="lead">Du kannst mit den vier Bildschirmtasten spielen oder die Bewegungssteuerung verwenden.</p>
   <div class="settingsGroup">
-   <label class="settingToggle"><input id="motionEnabled" type="checkbox"> Bewegungssteuerung aktivieren</label>
-   <p>Die vier Bildschirmtasten werden erst ausgeblendet, wenn der Sensor funktioniert und die neutrale Haltung kalibriert wurde. Wischgesten bleiben immer als Rückfallebene aktiv.</p>
+   <label class="settingToggle" for="controlMode">Steuerungsart</label>
+   <select id="controlMode" class="settingSelect">
+    <option value="buttons">Bildschirmtasten (empfohlen)</option>
+    <option value="motion">Bewegungssteuerung</option>
+   </select>
+   <p>Bei Bildschirmtasten bleiben Links, Rechts, Springen und Ducken eingeblendet. Bei Bewegungssteuerung werden sie erst ausgeblendet, wenn der Sensor tatsächlich Daten liefert und kalibriert ist. Wischgesten bleiben immer als Rückfallebene aktiv.</p>
    <label class="settingRange">Empfindlichkeit <input id="motionSensitivity" type="range" min="0.7" max="1.5" step="0.1" value="1"><span id="motionSensitivityValue">100 %</span></label>
-   <p id="motionStatus" role="status">Aus. Die vier Steuerknöpfe und Wischgesten bleiben aktiv.</p>
+   <p id="motionStatus" role="status">Bildschirmtasten aktiv. Wischgesten und Tastatur bleiben ebenfalls verfügbar.</p>
   </div>
   <div class="rowbuttons"><button id="calibrateMotionBtn" class="secondary">KALIBRIERUNG ZURÜCKSETZEN</button><button id="closeSettings" class="primary">FERTIG</button></div>
  </div>
@@ -221,6 +226,6 @@ button{font:inherit;cursor:pointer}
  </div>
 </section>
 
-<script src="./boot.js?v=20261203j"></script>
+<script src="./boot.js?v=20261203k"></script>
 </body>
 </html>
