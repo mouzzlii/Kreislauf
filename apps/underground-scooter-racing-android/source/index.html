@@ -29,7 +29,6 @@ canvas{display:block;touch-action:none}button{touch-action:manipulation}
 @media(max-width:390px){.raceControls{padding:0 10px}.raceControls .steer{width:52px;height:52px}.raceControls .action{width:68px;height:52px}.raceControlGroup{gap:7px}}
 .raceHud{display:none;position:fixed;z-index:4;top:calc(76px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(360px,78vw);padding:9px 13px;border:1px solid #70eaff88;border-radius:14px;background:#061426e8;box-shadow:0 6px 22px #0009;text-align:center;pointer-events:none}
 .raceHud strong{display:block;color:#9ef5ff;font-size:12px;letter-spacing:1px}.raceHud .raceNumbers{display:flex;justify-content:space-between;gap:8px;margin-top:3px;color:#c5d8e6;font-size:10px}
-.raceMeter{height:6px;border-radius:8px;background:#182a3e;overflow:hidden;margin-top:7px}.raceMeter span{display:block;width:0;height:100%;background:linear-gradient(90deg,#00d9ff,#ff42d6)}
 .chapterList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}
 .chapterCard{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:13px;border:1px solid #3b5975;border-radius:15px;background:linear-gradient(145deg,#10253b,#091525);color:#eaf8ff;min-height:130px}
 .chapterCard.selected{border-color:#5ceaff;box-shadow:0 0 0 1px #5ceaff55,0 0 20px #00d9ff22}.chapterCard:disabled{opacity:.42;filter:grayscale(.45)}
@@ -132,7 +131,7 @@ button{font:inherit;cursor:pointer}
  <canvas id="worldMap" width="160" height="160" aria-label="Minikarte der Neonstadt"></canvas>
  <div id="navigationGuide"><span id="navigationArrow">↑</span><div class="navigationMeta"><strong id="navigationTitle">Renn-Hotspot</strong><small id="navigationDistance">0 m</small></div><button id="cancelNavigation" type="button" aria-label="Navigation beenden">×</button></div>
  <div id="hotspotPrompt"><div><strong id="hotspotTitle"></strong><small id="hotspotSubtitle"></small></div><button id="hotspotStartBtn" class="primary">RENNEN STARTEN</button></div>
- <div id="raceHud" class="raceHud"><strong id="raceLabel">KAPITELRENNEN</strong><div class="raceNumbers"><span id="raceRank">1. PLATZ / 2</span><span id="raceProgressText">0 / 0 m</span></div><div class="raceMeter"><span id="raceProgressFill"></span></div><div class="raceNumbers"><span id="raceLeader">Du liegst vorne</span></div></div>
+ <div id="raceHud" class="raceHud"><strong id="raceLabel">KAPITELRENNEN</strong><div class="raceNumbers"><span id="raceRank">1. PLATZ / 2</span><span id="raceProgressText">0 / 0 m</span></div><div class="raceNumbers"><span id="raceLeader">Du liegst vorne</span></div></div>
  <div id="raceControls" class="raceControls" aria-label="Rennsteuerung"><div class="raceControlGroup"><button type="button" class="steer" id="raceLeft" aria-label="Nach links wechseln">←</button><button type="button" class="steer" id="raceRight" aria-label="Nach rechts wechseln">→</button></div><div class="raceControlGroup"><button type="button" class="action jump" id="raceJump" aria-label="Springen, doppeltippen für doppelte Dauer">SPRINGEN ↑</button><button type="button" class="action duck" id="raceDuck" aria-label="Ducken, doppeltippen für doppelte Dauer">DUCKEN ↓</button></div></div>
 </div>
 
