@@ -7,7 +7,6 @@ const SAVE_KEY='usr-social-run-save-v3';
 const LEGACY_SAVE_KEY='usr-social-run-save-v2';
 const OLDER_SAVE_KEY='usr-social-run-save-v1';
 // All balances, chapter rewards and shop prices are integer euro cents; each legacy SP unit maps 1:1 to one cent.
-const STORY_CONFIG_KEY='usr-social-run-story-config-v1';
 const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[]},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 function migrateSave(old){
  const migrated={...DEFAULT_SAVE,...old};
@@ -31,7 +30,8 @@ try{
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch{}}
 
 function validateStoryData(value){
- if(!value||value.schemaVersion!==1||!Array.isArray(value.paths)||value.paths.length<2||value.paths.length>6)throw new Error('Die Geschichte braucht 2 bis 6 Lebenswege.');
+ if(!value||value.schemaVersion!==1||!Array.isArray(value.paths)||value.paths.length!==2)throw new Error('Die Geschichte enthält genau zwei feste Lebenswege.');
+ if(!value.paths.some(path=>path.id==='simple')||!value.paths.some(path=>path.id==='wealth'))throw new Error('Die zwei Lebenswege müssen ARM und REICH sein.');
  const ids=new Set();
  for(const path of value.paths){
   if(!path||typeof path.id!=='string'||!/^[a-z0-9_-]{2,40}$/i.test(path.id)||ids.has(path.id))throw new Error('Lebenswege benötigen eindeutige IDs.');
@@ -63,10 +63,6 @@ async function loadWorldConfig(){
 const WORLD_CONFIG=await loadWorldConfig();
 function cloneStoryData(value){return JSON.parse(JSON.stringify(value))}
 let storyData=cloneStoryData(DEFAULT_STORY_DATA);
-try{
- const stored=localStorage.getItem(STORY_CONFIG_KEY);
- if(stored)storyData=validateStoryData(JSON.parse(stored));
-}catch{storyData=cloneStoryData(DEFAULT_STORY_DATA)}
 if(save.story.path&&!storyData.paths.some(path=>path.id===save.story.path)){
  save.story.path=save.story.wonChapters.length?storyData.paths[0].id:null;
  persist();
@@ -76,12 +72,6 @@ function getStoryChapter(chapter){
  const path=getSelectedStoryPath();
  const authored=path?.chapters?.[String(chapter.id)]||{};
  return {...chapter,...authored,bots:chapter.bots};
-}
-function storeStoryData(){
- validateStoryData(storyData);
- localStorage.setItem(STORY_CONFIG_KEY,JSON.stringify(storyData));
- if(save.story.path&&!storyData.paths.some(path=>path.id===save.story.path))save.story.path=null;
- persist();renderStory();
 }
 
 const chapters=[
@@ -1053,7 +1043,7 @@ function spawnRow(){
   if(Math.random()<.16)spawnPickup(lane,'sandwich',-113-Math.random()*3);
  }
 }
-let running=false,paused=false,gameTime=0,spawnTimer=.6,pedestrianTimer=3.8,scoreDistance=0,runEarnedCoins=0,speed=22,lane=1,laneCooldown=0,jumpTime=0,slideTime=0,lives=3,hitCooldown=0,toastTimer=0,marketReturn='menu',boostTime=0,activeTrick=null,trickElapsed=0,lastVerticalGestureDirection=null,lastVerticalGestureAt=0;
+let running=false,paused=false,gameTime=0,spawnTimer=.6,pedestrianTimer=3.8,scoreDistance=0,runEarnedCoins=0,speed=22,lane=1,laneCooldown=0,jumpTime=0,slideTime=0,jumpDuration=.78,slideDuration=.78,verticalActionStartedAt=0,lives=3,hitCooldown=0,toastTimer=0,marketReturn='menu',boostTime=0,activeTrick=null,trickElapsed=0,lastVerticalGestureDirection=null,lastVerticalGestureAt=0;
 const clock=new THREE.Clock();
 function showToast(message){
  $('toast').textContent=message;$('toast').style.display='block';toastTimer=1.15;
@@ -1087,7 +1077,7 @@ function startFreeRun(){
 }
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;clearSmashEffects();
- running=true;paused=false;gameTime=0;spawnTimer=.5;pedestrianTimer=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;boostTime=0;activeTrick=null;trickElapsed=0;lastVerticalGestureDirection=null;lastVerticalGestureAt=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?2:0);hitCooldown=0;openWorldBrake=0;
+ running=true;paused=false;gameTime=0;spawnTimer=.5;pedestrianTimer=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;jumpDuration=.78;slideDuration=.78;verticalActionStartedAt=0;boostTime=0;activeTrick=null;trickElapsed=0;lastVerticalGestureDirection=null;lastVerticalGestureAt=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?2:0);hitCooldown=0;openWorldBrake=0;
  boostHalo.visible=false;boostGlow.intensity=0;
  player.position.set(0,0,playerZ);player.rotation.y=0;player.rotation.z=0;player.rotation.x=0;openWorldSteer=0;openWorldBrake=0;
  camera.position.set(0,4.35,innerWidth<innerHeight?10.7:9.6);camera.lookAt(0,1.65,-4.8);
@@ -1154,9 +1144,11 @@ function performScooterSpin(){
 function registerVerticalGesture(direction){
  const now=Date.now();
  if(lastVerticalGestureDirection===direction&&now-lastVerticalGestureAt<=650){
-  lastVerticalGestureDirection=null;lastVerticalGestureAt=0;
-  if(direction==='up')performBackflip();else performScooterSpin();
-  return;
+  const remaining=getDoubledActionRemaining((now-verticalActionStartedAt)/1000);
+  if(direction==='up'&&jumpTime>0){jumpDuration=1.56;jumpTime=Math.max(jumpTime,remaining);showToast('↟ DOPPELSPRUNG · DOPPELTE DAUER')}
+  else if(direction==='down'&&slideTime>0){slideDuration=1.56;slideTime=Math.max(slideTime,remaining);showToast('↡ DOPPELT DUCKEN · DOPPELTE DAUER')}
+  else if(direction==='up')beginJump();else beginSlide();
+  lastVerticalGestureDirection=null;lastVerticalGestureAt=0;return;
  }
  lastVerticalGestureDirection=direction;lastVerticalGestureAt=now;
  if(direction==='up')beginJump();else beginSlide();
@@ -1183,8 +1175,10 @@ function updateBoostVisual(dt){
  if(boostTime>0){boostHalo.rotation.z+=dt*4.8;boostHalo.material.opacity=.55+Math.sin(clock.elapsedTime*18)*.22;boostGlow.intensity=3.4;}
  else boostGlow.intensity=0;
 }
-function beginJump(){if(running&&!paused&&jumpTime<=0&&slideTime<=0)jumpTime=.78}
-function beginSlide(){if(running&&!paused&&slideTime<=0&&jumpTime<=0)slideTime=.78}
+function beginJump(){if(!running||paused||jumpTime>0||slideTime>0)return false;jumpDuration=.78;jumpTime=jumpDuration;verticalActionStartedAt=Date.now();return true}
+function beginSlide(){if(!running||paused||slideTime>0||jumpTime>0)return false;slideDuration=.78;slideTime=slideDuration;verticalActionStartedAt=Date.now();return true}
+function getDoubledActionRemaining(elapsed){return Math.max(0,1.56-Math.max(0,elapsed))}
+function obstacleIsAvoided(type,jumpRemaining,slideRemaining){return type==='jump'?jumpRemaining>0:type==='slide'?slideRemaining>0:false}
 function openMarket(){
  marketReturn=running?'game':($('gameover').classList.contains('show')?'gameover':$('story').classList.contains('show')?'story':'menu');
  paused=true;
@@ -1248,69 +1242,6 @@ function renderStory(){
 }
 function openStory(){selectedChapterId=Math.min(save.story.unlockedChapter,5);$('menu').classList.remove('show');$('story').classList.add('show');renderStory()}
 
-function renderStoryEditor(){
- const pathSelect=$('storyPathSelect'),chapterSelect=$('storyChapterSelect');
- pathSelect.innerHTML='';
- for(const path of storyData.paths){const option=document.createElement('option');option.value=path.id;option.textContent=path.title;pathSelect.append(option)}
- const activePath=storyData.paths.find(path=>path.id===pathSelect.dataset.selected)||getSelectedStoryPath()||storyData.paths[0];
- pathSelect.value=activePath.id;pathSelect.dataset.selected=activePath.id;
- chapterSelect.innerHTML='';
- for(let id=1;id<=5;id++){const option=document.createElement('option');option.value=String(id);option.textContent='Kapitel '+id;chapterSelect.append(option)}
- const chapterId=chapterSelect.dataset.selected||'1';chapterSelect.value=chapterId;chapterSelect.dataset.selected=chapterId;
- const chapter=activePath.chapters[chapterId];
- $('storyPathTitle').value=activePath.title;$('storyPathDescription').value=activePath.description;
- $('storyChapterTitle').value=chapter.title;$('storyChapterPlace').value=chapter.place;
- $('storyChapterText').value=chapter.story;$('storyChapterGoal').value=chapter.goal;$('storyChapterTip').value=chapter.tip;
- $('storyChapterReward').value=(chapter.reward/100).toFixed(2);
-}
-function openStoryEditor(){
- $('story').classList.remove('show');$('storyEditor').classList.add('show');
- $('storyPathSelect').dataset.selected=getSelectedStoryPath()?.id||storyData.paths[0].id;
- $('storyChapterSelect').dataset.selected=String(selectedChapterId);renderStoryEditor();
-}
-function closeStoryEditor(){$('storyEditor').classList.remove('show');$('story').classList.add('show');renderStory()}
-function saveStoryEditorChapter(){
- const path=storyData.paths.find(item=>item.id===$('storyPathSelect').value);if(!path)return;
- const chapter=path.chapters[$('storyChapterSelect').value];if(!chapter)return;
- const reward=Number($('storyChapterReward').value);
- if(!Number.isFinite(reward)||reward<0||reward>10000){showToast('Preisgeld muss zwischen 0 und 10.000 € liegen.');return}
- path.title=$('storyPathTitle').value.trim()||path.title;path.description=$('storyPathDescription').value.trim();
- chapter.title=$('storyChapterTitle').value.trim()||chapter.title;chapter.place=$('storyChapterPlace').value.trim()||chapter.place;
- chapter.story=$('storyChapterText').value;chapter.goal=$('storyChapterGoal').value;chapter.tip=$('storyChapterTip').value;chapter.reward=Math.round(reward*100);
- try{storeStoryData();$('storyPathSelect').dataset.selected=path.id;renderStoryEditor();showToast('Kapitel gespeichert. Deine Geschichte bleibt auf diesem Gerät.')}
- catch(error){showToast('Fehler: '+error.message)}
-}
-function addStoryPath(){
- if(storyData.paths.length>=6){showToast('Maximal sechs Lebenswege pro Geschichte.');return}
- const source=storyData.paths.find(path=>path.id===$('storyPathSelect').value)||storyData.paths[0];
- const copy=cloneStoryData(source);copy.id='custom_'+Date.now().toString(36);copy.title='Mein eigener Lebensweg';copy.description='Schreibe hier deinen eigenen Weg.';
- storyData.paths.push(copy);
- try{storeStoryData();$('storyPathSelect').dataset.selected=copy.id;renderStoryEditor();showToast('Neuer Lebensweg angelegt.')}
- catch(error){showToast('Fehler: '+error.message)}
-}
-function exportStory(){
- const blob=new Blob([JSON.stringify(storyData,null,2)],{type:'application/json'});
- const url=URL.createObjectURL(blob);const link=document.createElement('a');
- link.href=url;link.download='underground-scooter-story.json';link.click();URL.revokeObjectURL(url);
- showToast('Geschichte exportiert.');
-}
-async function importStoryFile(file){
- if(!file)return;
- try{
-  const imported=validateStoryData(JSON.parse(await file.text()));
-  storyData=cloneStoryData(imported);localStorage.setItem(STORY_CONFIG_KEY,JSON.stringify(storyData));
-  if(!storyData.paths.some(path=>path.id===save.story.path))save.story.path=null;
-  persist();renderStory();$('storyPathSelect').dataset.selected=storyData.paths[0].id;
-  renderStoryEditor();showToast('Geschichte importiert.');
- }catch(error){showToast('Import fehlgeschlagen: '+error.message)}
-}
-function resetStoryData(){
- if(!confirm('Eigene Geschichten durch die Standardgeschichte ersetzen?'))return;
- storyData=cloneStoryData(DEFAULT_STORY_DATA);localStorage.removeItem(STORY_CONFIG_KEY);
- if(!storyData.paths.some(path=>path.id===save.story.path))save.story.path=null;
- persist();$('storyPathSelect').dataset.selected=storyData.paths[0].id;
- renderStory();renderStoryEditor();showToast('Standardgeschichte wiederhergestellt.');
-}
 function renderMarket(){
  $('marketPoints').textContent=formatGameCoins(save.gameCoins);
  const upgrade=getSpeedUpgrade();
@@ -1319,8 +1250,9 @@ function renderMarket(){
  const slotNames={helmet:'Kopfbedeckung',jacket:'Oberteil',pants:'Hose',deck:'Scooter-Deck',scooter:'Scooter',motor:'Motor',battery:'Akku',wheels:'Rennrollen'};
  for(const item of catalog){
   const owned=save.owned.includes(item.id),equipped=save.equipped[item.slot]===item.id,unlocked=(item.unlockChapter||1)<=save.story.unlockedChapter;
-  const row=document.createElement('div');row.className='shopitem';
+  const row=document.createElement('div');row.className='shopitem';row.dataset.equipped=equipped?'true':'false';
   const icon=document.createElement('div');icon.className='shopicon';icon.textContent=item.icon;
+  const accent='#'+Number(item.color||0x55dfff).toString(16).padStart(6,'0');icon.style.borderColor=accent;icon.style.boxShadow='inset 0 0 20px '+accent+'55,0 0 14px '+accent+'22';
   const meta=document.createElement('div');meta.className='shopmeta';
   const title=document.createElement('strong');title.textContent=item.name;
   const desc=document.createElement('small');desc.textContent=slotNames[item.slot]+' · '+item.desc;
@@ -1348,16 +1280,6 @@ $('hotspotStartBtn').addEventListener('click',()=>{if(nearbyHotspot&&nearbyHotsp
 $('returnCityBtn').addEventListener('click',startOpenWorld);
 $('cancelNavigation').addEventListener('click',cancelNavigation);
 
-$('storyEditOpenBtn').addEventListener('click',openStoryEditor);
-$('storyEditorClose').addEventListener('click',closeStoryEditor);
-$('storyPathSelect').addEventListener('change',()=>{$('storyPathSelect').dataset.selected=$('storyPathSelect').value;renderStoryEditor()});
-$('storyChapterSelect').addEventListener('change',()=>{$('storyChapterSelect').dataset.selected=$('storyChapterSelect').value;renderStoryEditor()});
-$('storySaveChapter').addEventListener('click',saveStoryEditorChapter);
-$('storyAddPath').addEventListener('click',addStoryPath);
-$('storyExport').addEventListener('click',exportStory);
-$('storyImport').addEventListener('click',()=>$('storyImportFile').click());
-$('storyImportFile').addEventListener('change',async event=>{await importStoryFile(event.target.files?.[0]);event.target.value=''});
-$('storyResetDefault').addEventListener('click',resetStoryData);
 
 $('startBtn').addEventListener('click',startOpenWorld);
 $('againBtn').addEventListener('click',()=>gameMode==='story'&&activeChapter?startStoryRace(activeChapter.id):startFreeRun());
@@ -1426,6 +1348,14 @@ renderer.domElement.addEventListener('pointercancel',e=>{
  if(swipeOrigin&&swipeOrigin.pointerId===e.pointerId)swipeOrigin=null;
 });
 
+function showRewardBurst(position){
+ for(let i=0;i<7;i++){
+  const material=new THREE.MeshBasicMaterial({color:i%2?0xffd66b:0x55ffd0,transparent:true,opacity:1,depthWrite:false});
+  const mesh=new THREE.Mesh(new THREE.OctahedronGeometry(.12+Math.random()*.06),material);
+  mesh.position.copy(position);mesh.position.y+=.45;scene.add(mesh);
+  smashEffects.push({mesh,kind:'reward',life:.9,duration:.9,velocity:new THREE.Vector3((Math.random()-.5)*2.8,1.8+Math.random()*1.8,(Math.random()-.5)*2.4),spin:new THREE.Vector3((Math.random()-.5)*9,(Math.random()-.5)*9,(Math.random()-.5)*9)});
+ }
+}
 function breakObstacle(obstacle){
  const type=obstacle.userData.type;
  const color=type==='jump'?0xf13e50:type==='slide'?0xf5c447:0xb76a34;
@@ -1450,9 +1380,10 @@ function breakObstacle(obstacle){
 function updateSmashEffects(dt){
  for(let i=smashEffects.length-1;i>=0;i--){
   const fx=smashEffects[i];fx.life-=dt;
-  if(fx.kind==='shard'){
-   fx.velocity.y-=9.5*dt;fx.mesh.position.addScaledVector(fx.velocity,dt);
+  if(fx.kind==='shard'||fx.kind==='reward'){
+   fx.velocity.y-=(fx.kind==='reward'?1.7:9.5)*dt;fx.mesh.position.addScaledVector(fx.velocity,dt);
    fx.mesh.rotation.x+=fx.spin.x*dt;fx.mesh.rotation.y+=fx.spin.y*dt;fx.mesh.rotation.z+=fx.spin.z*dt;
+   if(fx.kind==='reward'){const progress=1-fx.life/fx.duration;fx.mesh.scale.setScalar(.7+progress*.9)}
    fx.mesh.material.opacity=Math.max(0,fx.life/fx.duration);
   }else{
    const progress=1-fx.life/fx.duration;
@@ -1488,7 +1419,7 @@ function handleObjects(dt){
     o.userData.collected=true;
     if(o.userData.type==='energy')activateEnergyBoost();
     else{
-     addGameCoins(25);
+     addGameCoins(25);showRewardBurst(o.position);
      showToast(o.userData.type==='sandwich'?'🥪 BONUS +0,25 €':'♻ +0,25 € SPIELGELD');
     }
     scene.remove(o);objects.splice(i,1);continue;
@@ -1498,7 +1429,7 @@ function handleObjects(dt){
     o.userData.passed=true;
    }else{
     o.userData.passed=true;
-    const safe=o.userData.type==='jump'?jumpTime>0.12:o.userData.type==='slide'?slideTime>0.12:false;
+    const safe=obstacleIsAvoided(o.userData.type,jumpTime,slideTime);
     if(!safe)hitHazard(o.userData.kind==='pedestrian'?'🕺 PASSANT ERWISCHT':'⚠ AUSGEBREMST');
    }
   }
@@ -1541,9 +1472,9 @@ function animate(timestamp){
   gameTime+=dt;laneCooldown=Math.max(0,laneCooldown-dt);hitCooldown=Math.max(0,hitCooldown-dt);
   speed=Math.min((boostTime>0?46:34)+getSpeedUpgrade(),22+gameTime*.10+getSpeedUpgrade()+(boostTime>0?18:0));
   scoreDistance+=speed*dt*.55;
-  if(jumpTime>0)jumpTime=Math.max(0,jumpTime-dt);
-  if(slideTime>0)slideTime=Math.max(0,slideTime-dt);
-  const jumpProgress=jumpTime>0?1-jumpTime/.78:0;
+  if(jumpTime>0){jumpTime=Math.max(0,jumpTime-dt);if(jumpTime===0)jumpDuration=.78}
+  if(slideTime>0){slideTime=Math.max(0,slideTime-dt);if(slideTime===0)slideDuration=.78}
+  const jumpProgress=jumpTime>0?1-jumpTime/jumpDuration:0;
   player.position.y=jumpTime>0?Math.sin(jumpProgress*Math.PI)*1.42:0;
   player.position.x=THREE.MathUtils.lerp(player.position.x,laneX[lane],1-Math.exp(-dt*25));
   rider.position.y=slideTime>0?.34:.8;
