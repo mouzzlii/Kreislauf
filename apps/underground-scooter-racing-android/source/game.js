@@ -1084,11 +1084,11 @@ function resetRun(){
  rider.position.y=.8;rider.rotation.x=0;rider.rotation.z=0;applyCosmetics();
  $('menu').classList.remove('show');$('story').classList.remove('show');$('gameover').classList.remove('show');$('market').classList.remove('show');
  $('gestureHint').textContent=gameMode==='openworld'?'HALTEN & ZIEHEN · LINKS/RECHTS LENKEN · HOCH = VORWÄRTS · RUNTER = BREMSEN / RÜCKWÄRTS':'← / → SPURWECHSEL · ↑ SPRINGEN · ↓ DUCKEN · DOPPELTIPPEN = 2× DAUER';
- $('gestureHint').style.display='block';updateHUD();showToast(gameMode==='story'?'KAPITEL '+activeChapter.id+' · ÜBERHOL DIE RIVALEN!':'LOS GEHT’S · SAMMLE SPIELGELD!');
+ $('gestureHint').style.display='block';$('raceControls').classList.toggle('visible',gameMode!=='openworld');updateHUD();showToast(gameMode==='story'?'KAPITEL '+activeChapter.id+' · ÜBERHOL DIE RIVALEN!':'LOS GEHT’S · SAMMLE SPIELGELD!');
 }
 function finishRun(reason='failed'){
  if(!running)return;
- running=false;paused=false;$('gestureHint').style.display='none';
+ running=false;paused=false;$('gestureHint').style.display='none';$('raceControls').classList.remove('visible');
  save.best=Math.max(save.best,Math.floor(scoreDistance));
  let resultText='Du hast die Stadt ein Stück sauberer gemacht.';
  let won=false,rank=0;
@@ -1295,6 +1295,8 @@ $('endMarket').addEventListener('click',enterMarket);
 $('closeMarket').addEventListener('click',e=>{e.preventDefault();closeMarket()});
 
 const keys={},openWorldCodes=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS']);
+const bindRaceControl=(id,action)=>$(id).addEventListener('pointerdown',event=>{event.preventDefault();if(!running||paused||gameMode==='openworld')return;if(action==='left')changeLane(-1);else if(action==='right')changeLane(1);else registerVerticalGesture(action)});
+bindRaceControl('raceLeft','left');bindRaceControl('raceRight','right');bindRaceControl('raceJump','up');bindRaceControl('raceDuck','down');
 const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'};
 addEventListener('keydown',e=>{
  if(gameMode==='openworld'&&openWorldCodes.has(e.code)){openWorldKeys.add(e.code);e.preventDefault();return}
