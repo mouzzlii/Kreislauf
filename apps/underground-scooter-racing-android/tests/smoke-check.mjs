@@ -71,6 +71,15 @@ assert.match(game,/function launchDiscoveredRace\(chapterId\)/,'discovered races
 assert.match(game,/function startNavigation\(hotspotId\)/,'discovered races must support navigation');
 assert.match(game,/function getNavigationWaypoints\(hotspotId\)/,'navigation must calculate a street-grid route');
 assert.match(game,/function updateNavigationGuide\(\)/,'navigation guide must display direction and distance');
+const arrowRotationSource=game.match(/function getNavigationArrowRotation\([\s\S]*?\n\}/)?.[0];
+assert.ok(arrowRotationSource,'navigation arrow rotation helper must be extractable');
+const getNavigationArrowRotation=new Function(arrowRotationSource+'; return getNavigationArrowRotation;')();
+const angleClose=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-9,'expected arrow angle '+expected+', received '+actual);
+angleClose(getNavigationArrowRotation(0,-1,0),0); // target straight ahead
+angleClose(getNavigationArrowRotation(1,0,0),Math.PI/2); // target to the right
+angleClose(getNavigationArrowRotation(0,-1,Math.PI/2),-Math.PI/2); // target left while facing east
+angleClose(getNavigationArrowRotation(1,0,Math.PI/2),0); // target straight ahead while facing east
+angleClose(getNavigationArrowRotation(-1,0,0),-Math.PI/2); // target to the left
 assert.match(game,/cancelNavigation/,'navigation must be cancellable');
 assert.match(html,/id="menuRaceList"/,'the menu race directory is missing');
 assert.match(html,/id="menuRaceCount"/,'the menu discovery counter is missing');
