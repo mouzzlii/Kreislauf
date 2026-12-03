@@ -1069,6 +1069,7 @@ function startOpenWorld(){
   resetWorldJoystick();
   $('hud').classList.add('open-world-active');
   $('worldJoystick').classList.add('visible');
+  $('returnMenuBtn').classList.add('visible');
  const resume=fromOpenWorld?returnWorldPosition:null;
  navigationTargetId=null;
  if(!save.story.path)save.story.path=storyData.paths[0]?.id||'simple';
@@ -1082,6 +1083,19 @@ function startOpenWorld(){
  $('worldMap').style.display='block';$('hotspotPrompt').style.display='none';
  $('gestureHint').textContent='ZIEHEN · LINKS/RECHTS LENKEN · HOCH = VORWÄRTS · RUNTER = BREMSEN / RÜCKWÄRTS';
  updateOpenWorld(0);showToast('NEONSTADT · FINDE EINEN RENN-HOTSPOT');
+}
+function returnToMainMenu(){
+ if(gameMode!=='openworld')return;
+ running=false;paused=false;stopMotionSession();
+ $('gestureHint').style.display='none';$('raceControls').classList.remove('visible');resetRaceJoystick();
+ $('worldJoystick').classList.remove('visible');resetWorldJoystick();
+ $('returnMenuBtn').classList.remove('visible');$('worldMap').style.display='none';$('hotspotPrompt').style.display='none';
+ $('navigationGuide').style.display='none';navigationTargetId=null;nearbyHotspot=null;
+ $('hud').classList.remove('open-world-active');cityWorld.group.visible=false;setRunnerRoadVisible(true);
+ openWorldTouch=null;openWorldKeys.clear();openWorldSpeed=0;openWorldSteer=0;openWorldBrake=0;
+ fromOpenWorld=false;returnWorldPosition=null;gameMode='free';activeChapter=null;clearRaceBots();
+ for(const id of ['story','controlsSettings','market','gameover'])$(id).classList.remove('show');
+ $('menu').classList.add('show');renderMenuRaces();updateHUD();
 }
 function spawnRow(){
  const hazardLane=Math.floor(Math.random()*3);
@@ -1115,6 +1129,7 @@ function addGameCoins(coins){
 function startStoryRace(chapterId){
   $('hud').classList.remove('open-world-active');
   $('worldJoystick').classList.remove('visible');
+  $('returnMenuBtn').classList.remove('visible');
   resetWorldJoystick();
  const chapter=chapters.find(c=>c.id===chapterId);
  if(!chapter||chapter.id>save.story.unlockedChapter||!save.story.path)return;
@@ -1129,6 +1144,7 @@ function startStoryRace(chapterId){
 function startFreeRun(){
   $('hud').classList.remove('open-world-active');
   $('worldJoystick').classList.remove('visible');
+  $('returnMenuBtn').classList.remove('visible');
   resetWorldJoystick();
  fromOpenWorld=false;gameMode='free';activeChapter=null;clearRaceBots();cityWorld.group.visible=false;setRunnerRoadVisible(true);
  $('worldMap').style.display='none';$('hotspotPrompt').style.display='none';$('raceHud').style.display='none';resetRun();
@@ -1147,6 +1163,7 @@ function resetRun(){
 function finishRun(reason='failed'){
   $('hud').classList.remove('open-world-active');
   $('worldJoystick').classList.remove('visible');
+  $('returnMenuBtn').classList.remove('visible');
   resetWorldJoystick();
  if(!running)return;
  running=false;paused=false;stopMotionSession();$('gestureHint').style.display='none';$('raceControls').classList.remove('visible');resetRaceJoystick();
@@ -1385,6 +1402,7 @@ function renderMarket(){
 $('storyBtn').addEventListener('click',openStory);
 $('hotspotStartBtn').addEventListener('click',()=>{if(nearbyHotspot&&nearbyHotspot.data.chapter<=save.story.unlockedChapter)startStoryRace(nearbyHotspot.data.chapter)});
 $('returnCityBtn').addEventListener('click',startOpenWorld);
+$('returnMenuBtn').addEventListener('click',returnToMainMenu);
 $('cancelNavigation').addEventListener('click',cancelNavigation);
 
 
