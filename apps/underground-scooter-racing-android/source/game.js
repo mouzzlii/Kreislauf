@@ -1062,6 +1062,9 @@ function updateOpenWorld(dt){
  worldMapTimer-=dt;if(worldMapTimer<=0){renderWorldMap();worldMapTimer=.22}
 }
 function startOpenWorld(){
+  resetWorldJoystick();
+  $('hud').classList.add('open-world-active');
+  $('worldJoystick').classList.add('visible');
  const resume=fromOpenWorld?returnWorldPosition:null;
  navigationTargetId=null;
  if(!save.story.path)save.story.path=storyData.paths[0]?.id||'simple';
@@ -1106,6 +1109,9 @@ function addGameCoins(coins){
  save.gameCoins=Math.max(0,save.gameCoins+Math.floor(coins));runEarnedCoins+=Math.floor(coins);persist();updateHUD();
 }
 function startStoryRace(chapterId){
+  $('hud').classList.remove('open-world-active');
+  $('worldJoystick').classList.remove('visible');
+  resetWorldJoystick();
  const chapter=chapters.find(c=>c.id===chapterId);
  if(!chapter||chapter.id>save.story.unlockedChapter||!save.story.path)return;
  fromOpenWorld=gameMode==='openworld'||fromOpenWorld;
@@ -1117,6 +1123,9 @@ function startStoryRace(chapterId){
  updateRaceHUD();
 }
 function startFreeRun(){
+  $('hud').classList.remove('open-world-active');
+  $('worldJoystick').classList.remove('visible');
+  resetWorldJoystick();
  fromOpenWorld=false;gameMode='free';activeChapter=null;clearRaceBots();cityWorld.group.visible=false;setRunnerRoadVisible(true);
  $('worldMap').style.display='none';$('hotspotPrompt').style.display='none';$('raceHud').style.display='none';resetRun();
 }
@@ -1132,6 +1141,9 @@ function resetRun(){
  $('gestureHint').style.display='block';updateRaceControlsVisibility();startMotionSession();updateHUD();showToast(gameMode==='story'?'KAPITEL '+activeChapter.id+' · ÜBERHOL DIE RIVALEN!':'LOS GEHT’S · SAMMLE SPIELGELD!');
 }
 function finishRun(reason='failed'){
+  $('hud').classList.remove('open-world-active');
+  $('worldJoystick').classList.remove('visible');
+  resetWorldJoystick();
  if(!running)return;
  running=false;paused=false;stopMotionSession();$('gestureHint').style.display='none';$('raceControls').classList.remove('visible');resetRaceJoystick();
  save.best=Math.max(save.best,Math.floor(scoreDistance));
@@ -1269,6 +1281,7 @@ function beginSlide(){if(!running||paused||slideTime>0||jumpTime>0)return false;
 function getDoubledActionRemaining(elapsed){return Math.max(0,1.56-Math.max(0,elapsed))}
 function obstacleIsAvoided(type,jumpRemaining,slideRemaining){return type==='jump'?jumpRemaining>0:type==='slide'?slideRemaining>0:false}
 function openMarket(){
+  resetWorldJoystick();
  marketReturn=running?'game':($('gameover').classList.contains('show')?'gameover':$('story').classList.contains('show')?'story':'menu');
  paused=true;stopMotionSession();resetRaceJoystick();
  $('menu').classList.remove('show');
@@ -1533,6 +1546,36 @@ function getJoystickLaneAction(horizontal,latch){
 }
 const bindRaceControl=(id,action)=>$(id).addEventListener('pointerdown',event=>{event.preventDefault();if(!running||paused||gameMode==='openworld')return;if(action==='left')changeLane(-1);else if(action==='right')changeLane(1);else registerVerticalGesture(action)});
 bindRaceControl('raceLeft','left');bindRaceControl('raceRight','right');bindRaceControl('raceJump','up');bindRaceControl('raceDuck','down');
+const worldJoystick=$('worldJoystick'),worldJoystickKnob=$('worldJoystickKnob');
+const worldJoystickState={pointerId:null,centerX:0,centerY:0};
+function resetWorldJoystick(){
+ worldJoystickState.pointerId=null;openWorldTouch=null;
+ if(worldJoystickKnob){worldJoystickKnob.style.left='50%';worldJoystickKnob.style.top='50%'}
+}
+function getWorldJoystickInput(horizontal,vertical){
+ const deadzone=.14;
+ return {steer:Math.abs(horizontal)<deadzone?0:horizontal,throttle:vertical<-.22?1:0,brake:vertical>.22?1:0,reverse:vertical>.22?1:0};
+}
+function updateWorldJoystick(event){
+ if(worldJoystickState.pointerId!==event.pointerId||!running||paused||gameMode!=='openworld')return;
+ const dx=event.clientX-worldJoystickState.centerX,dy=event.clientY-worldJoystickState.centerY;
+ const rect=worldJoystick.getBoundingClientRect(),radius=Math.max(24,rect.width*.36);
+ const length=Math.hypot(dx,dy),scale=length>radius?radius/length:1,x=dx*scale,y=dy*scale;
+ worldJoystickKnob.style.left='calc(50% + '+x+'px)';worldJoystickKnob.style.top='calc(50% + '+y+'px)';
+ openWorldTouch={pointerId:event.pointerId,...getWorldJoystickInput(x/radius,y/radius)};
+}
+worldJoystick.addEventListener('pointerdown',event=>{
+ event.preventDefault();event.stopPropagation();
+ if(!running||paused||gameMode!=='openworld')return;
+ const rect=worldJoystick.getBoundingClientRect();worldJoystickState.pointerId=event.pointerId;
+ worldJoystickState.centerX=rect.left+rect.width/2;worldJoystickState.centerY=rect.top+rect.height/2;
+ try{worldJoystick.setPointerCapture(event.pointerId)}catch{}
+ updateWorldJoystick(event);
+});
+worldJoystick.addEventListener('pointermove',event=>{if(worldJoystickState.pointerId===event.pointerId){event.preventDefault();event.stopPropagation();updateWorldJoystick(event)}});
+for(const eventName of ['pointerup','pointercancel','lostpointercapture'])worldJoystick.addEventListener(eventName,event=>{
+ if(worldJoystickState.pointerId===event.pointerId){event.preventDefault();resetWorldJoystick()}
+});
 const raceJoystickState={pointerId:null,centerX:0,centerY:0,latch:0};
 const raceJoystick=$('raceJoystick'),raceJoystickKnob=$('raceJoystickKnob');
 function resetRaceJoystick(){raceJoystickState.pointerId=null;raceJoystickState.latch=0;if(raceJoystickKnob){raceJoystickKnob.style.left='50%';raceJoystickKnob.style.top='50%'}}
@@ -1696,7 +1739,7 @@ function scheduleAnimationFrame(){
  if(!lifecycleSuspended&&!animationFrameId)animationFrameId=requestAnimationFrame(animate);
 }
 function suspendAnimation(){
- lifecycleSuspended=true;stopMotionSession();resetRaceJoystick();lastFrameAt=0;
+ lifecycleSuspended=true;stopMotionSession();resetRaceJoystick();resetWorldJoystick();lastFrameAt=0;
  if(animationFrameId){cancelAnimationFrame(animationFrameId);animationFrameId=0;}
  openWorldTouch=null;openWorldKeys.clear();swipeOrigin=null;
 }
