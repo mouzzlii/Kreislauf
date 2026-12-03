@@ -100,7 +100,7 @@ function applyChapterWin(save,chapter){
 }
 let gameMode='free',activeChapter=null,selectedChapterId=1,botRacers=[];
 let raceModeState={checkpoint:1,lap:0,driftCombo:0,driftComboTimer:0};
-let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldSteer=0,openWorldBrake=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0,navigationTargetId=null;
+let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldSteer=0,openWorldBrake=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0,navigationTargetId=null,trafficImpactCooldown=0;
 let returnWorldPosition=null;
 const openWorldKeys=new Set(),cityWorldPickups=[];
 
@@ -995,6 +995,15 @@ function updateOpenWorld(dt){
  const moved=resolveOpenWorldMotion(player.position.x,player.position.z,dx,dz,cityWorld.colliders,WORLD_CONFIG.bounds);
  player.position.x=moved.x;player.position.z=moved.z;
  if(moved.blockedX||moved.blockedZ)openWorldSpeed*=((moved.blockedX&&moved.blockedZ)?0.78:0.96);
+ cityWorld.updateTraffic(dt);
+ trafficImpactCooldown=Math.max(0,trafficImpactCooldown-dt);
+ if(trafficImpactCooldown<=0){
+  for(const vehicle of cityWorld.traffic){
+   if(Math.hypot(player.position.x-vehicle.position.x,player.position.z-vehicle.position.z)<2.05){
+    openWorldSpeed*=.58;trafficImpactCooldown=1.1;showToast('ACHTUNG · GEGENVERKEHR');break;
+   }
+  }
+ }
  scoreDistance+=Math.abs(distance);
  speed=openWorldSpeed;
  const speedFactor=THREE.MathUtils.clamp(Math.abs(openWorldSpeed)/24,0,1.25);
