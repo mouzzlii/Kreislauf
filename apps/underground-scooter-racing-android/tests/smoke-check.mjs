@@ -216,6 +216,9 @@ assert.match(game,/completeTrickLanding\('spin'\)/,'spin reward must resolve onl
 assert.match(game,/const blocked=new Set\(ahead\.map\(o=>o\.userData\.lane\)\)/,'rivals must evaluate obstacle-blocked lanes');
 assert.match(game,/bot\.style===0/,'rivals must use distinct driving styles');
 assert.match(game,/function updateRaceMode\(\)/,'chapter-specific race mode logic must exist');
+assert.match(game,/\$\('raceLabel'\)\.textContent=\(modeLabels\[id\]\|\|'KAPITELRENNEN'\)\+' · '\+modeStatus/,'race HUD must show the current race mode and live objective');
+assert.match(game,/CHECKPOINT '\+checkpoint/,'rally objective must show checkpoint progress');
+assert.match(game,/RUNDE '\+lap/,'circuit objective must show lap progress');
 assert.match(game,/modeStartBoost/,'sprint and finale must have a start acceleration mechanic');
 assert.match(game,/raceModeState\.driftCombo\+\+/,'drift mode must reward controlled lane changes');
 assert.match(game,/RALLYE-CHECKPOINT/,'rally mode must award checkpoint progress');
