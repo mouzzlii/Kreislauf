@@ -856,7 +856,7 @@ function renderWorldMap(){
   ctx.beginPath();ctx.arc(x,y,found?4.5:3.2,0,Math.PI*2);ctx.fill();
  }
  const px=(player.position.x+b)/(2*b)*w,py=(player.position.z+b)/(2*b)*h;
- ctx.save();ctx.translate(px,py);ctx.rotate(-openWorldHeading);
+ ctx.save();ctx.translate(px,py);ctx.rotate(openWorldHeading);
  ctx.fillStyle='#5bffcf';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
 }
 function renderMenuRaces(){
