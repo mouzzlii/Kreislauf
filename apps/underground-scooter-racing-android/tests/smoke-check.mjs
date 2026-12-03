@@ -215,7 +215,8 @@ assert.match(game,/completeTrickLanding\('backflip'\)/,'backflip reward must res
 assert.match(game,/completeTrickLanding\('spin'\)/,'spin reward must resolve only at duck landing');
 assert.match(game,/const blocked=new Set\(ahead\.map\(o=>o\.userData\.lane\)\)/,'rivals must evaluate obstacle-blocked lanes');
 assert.match(game,/bot\.style===0/,'rivals must use distinct driving styles');
-assert.match(game,/function updateRaceMode\(\)/,'chapter-specific race mode logic must exist');
+assert.match(game,/function updateRaceMode\(dt\)/,'chapter-specific race mode logic must use actual frame time');
+assert.match(game,/updateRaceMode\(dt\)/,'race loop must pass its measured frame time to mode logic');
 assert.match(game,/\$\('raceLabel'\)\.textContent=\(modeLabels\[id\]\|\|'KAPITELRENNEN'\)\+' · '\+modeStatus/,'race HUD must show the current race mode and live objective');
 assert.match(game,/CHECKPOINT '\+checkpoint/,'rally objective must show checkpoint progress');
 assert.match(game,/RUNDE '\+lap/,'circuit objective must show lap progress');
@@ -223,7 +224,7 @@ assert.match(game,/const lap=Math.max\(0,Math.min\(4,raceModeState\.lap\)\)/,'ci
 assert.match(game,/modeStartBoost/,'sprint and finale must have a start acceleration mechanic');
 assert.match(game,/function registerDriftLaneChange\(state\)/,'drift mode must register actual lane changes');
 assert.match(game,/function advanceDriftCombo\(state,dt\)/,'drift combos must expire when lane changes are too far apart');
-const driftHelpers=game.match(/function advanceDriftCombo\(state,dt\)\{[\\s\\S]*?\\n\\}\\nfunction registerDriftLaneChange\(state\)\{[\\s\\S]*?\\n\\}/)?.[0];
+const driftHelpers=game.match(/function advanceDriftCombo\(state,dt\)\{[\s\S]*?\n\}\nfunction registerDriftLaneChange\(state\)\{[\\s\\S]*?\\n\\}/)?.[0];
 assert.ok(driftHelpers,'drift combo helpers must be extractable');
 const {advanceDriftCombo,registerDriftLaneChange}=new Function(driftHelpers+'; return {advanceDriftCombo,registerDriftLaneChange};')();
 const driftState={driftCombo:0,driftComboTimer:0};
