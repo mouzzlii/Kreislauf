@@ -145,7 +145,7 @@ assert.match(game,/usr-social-run-save-v1/);
 assert.match(game,/function migrateSave\(old\)/,'legacy browser saves must be migrated');
 const migrationSource=game.match(/function migrateSave\(old\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(migrationSource,'actual save migration function must be present');
-const defaults={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[]},settings:{motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const defaults={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[]},settings:{controlMode:'buttons',motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 const migrateSave=new Function('DEFAULT_SAVE',migrationSource+'; return migrateSave;')(defaults);
 const legacy=migrateSave({pfandCents:500,best:450,owned:['helmet_neon'],equipped:{helmet:'helmet_neon'}});
 assert.equal(legacy.gameCoins,500,'legacy PFAND balance must survive migration');
@@ -154,10 +154,15 @@ assert.deepEqual(legacy.owned,['helmet_neon'],'owned items must survive migratio
 assert.equal(legacy.equipped.helmet,'helmet_neon','equipped item must survive migration');
 assert.equal(legacy.story.unlockedChapter,1,'legacy save must receive first chapter');
 assert.equal(legacy.settings.motionEnabled,false,'legacy saves must default motion control to off');
+assert.equal(legacy.settings.controlMode,'buttons','legacy saves must default to selectable screen-button control');
 assert.equal(legacy.settings.motionSensitivity,1,'legacy saves must receive default motion sensitivity');
 const motionSave=migrateSave({settings:{motionEnabled:true,motionSensitivity:1.4}});
 assert.equal(motionSave.settings.motionEnabled,true,'motion preference must survive save migration');
+assert.equal(motionSave.settings.controlMode,'motion','legacy motion preference must migrate to the selectable motion mode');
 assert.equal(motionSave.settings.motionSensitivity,1.4,'motion sensitivity must survive save migration');
+const buttonSave=migrateSave({settings:{controlMode:'buttons',motionEnabled:true}});
+assert.equal(buttonSave.settings.controlMode,'buttons','explicit button mode must take precedence over a stale motion flag');
+assert.equal(buttonSave.settings.motionEnabled,false,'button mode must disable sensor input');
 const v2=migrateSave({gameCoins:325,pfandCents:500,best:25,story:{unlockedChapter:4,wonChapters:[1,2,3]}});
 assert.equal(v2.gameCoins,325,'legacy 325 SP must migrate as 325 euro cents (3.25 €)');
 assert.equal(v2.story.unlockedChapter,4,'story unlock must persist');
@@ -182,6 +187,9 @@ const motionHandlerSource=game.match(/function handleMotionOrientation\(event\)\
 assert.ok(motionHandlerSource,'motion handler must be extractable for safety assertions');
 assert.doesNotMatch(motionHandlerSource,/registerVerticalGesture/,'sensor actions must not trigger double-tap tricks');
 assert.match(game,/window\.removeEventListener\('deviceorientation',motionControl\.listener,true\)/,'sensor listener must be removed with the matching capture option');
+assert.match(game,/save\.settings\.controlMode!=='motion'\|\|!motionControl\.calibrated/,'screen buttons must remain visible unless motion mode has calibrated successfully');
+assert.match(html,/id="controlMode"/,'selectable screen-button and motion control modes must be available');
+assert.match(html,/value="buttons">Bildschirmtasten/,'screen buttons must be the selectable default mode');
 
 const winSource=game.match(/function applyChapterWin\(save,chapter\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(winSource,'chapter victory helper must be present');
