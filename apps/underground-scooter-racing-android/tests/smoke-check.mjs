@@ -467,3 +467,14 @@ assert.match(game,/swipeOrigin=null;\s*registerRaceSwipe\(dx,dy\)/,'swipe action
 
 assert.match(game,/ctx\.rotate\(openWorldHeading\)/,'minimap rider arrow must rotate clockwise with right turns');
 assert.doesNotMatch(game,/ctx\.rotate\(-openWorldHeading\)/,'minimap rider arrow must not mirror the rider heading');
+
+assert.match(game,/function getRaceResult\\(reason,playerProgress,botProgresses\\)/,'race result must be calculated by one shared, testable winner check');
+const raceResultSource=game.match(/function getRaceResult\\(reason,playerProgress,botProgresses\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
+assert.ok(raceResultSource,'race result helper must be extractable for behavior tests');
+const getRaceResult=new Function(raceResultSource+'; return getRaceResult;')();
+assert.deepEqual(getRaceResult('race-end',100,[99,80]),{rank:1,won:true},'a clear first place must count as a win');
+assert.deepEqual(getRaceResult('race-end',100,[100,80]),{rank:2,won:false},'a tied finish must never count as a win');
+assert.deepEqual(getRaceResult('race-end',100,[101,80]),{rank:2,won:false},'finishing behind a rival must never count as a win');
+assert.deepEqual(getRaceResult('knocked-out',100,[80]),{rank:1,won:false},'being first at an interrupted race must not count as a win');
+assert.match(game,/const raceResult=getRaceResult\\(reason,scoreDistance,botRacers\\.map\\(bot=>bot\\.progress\\)\\)/,'finishRun must use the strict shared race result check');
+assert.match(game,/if\\(won\\)\\{\\s*const reward=applyChapterWin\\(save,activeChapter\\)/,'chapter unlocks and prize money must be granted only after a confirmed win');
