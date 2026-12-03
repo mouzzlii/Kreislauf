@@ -217,8 +217,8 @@ assert.match(game,/const blocked=new Set\(ahead\.map\(o=>o\.userData\.lane\)\)/,
 assert.match(game,/bot\.style===0/,'rivals must use distinct driving styles');
 assert.match(game,/if\(pendingTrick\.completed\)[\s\S]*?addGameCoins\(reward\)/,'only completed tricks may award coins on landing');
 assert.match(game,/pendingTrick=null;trickCombo=0;\s*lives--/,'a crash must cancel the pending trick and combo');
-assert.match(game,/completeTrickLanding\(\);jumpDuration=\.78/,'backflip bonus must resolve when jump ends');
-assert.match(game,/completeTrickLanding\(\);slideDuration=\.78/,'spin bonus must resolve when duck ends');
+assert.match(game,/completeTrickLanding\\('backflip'\\);jumpDuration=\\.78/,'backflip bonus must resolve when jump ends');
+assert.match(game,/completeTrickLanding\\('spin'\\);slideDuration=\\.78/,'spin bonus must resolve when duck ends');
 const trickRewardSource=game.match(/function getTrickRewardCents\(combo\)\{[\s\S]*?\n\}/)?.[0];
 const getTrickRewardCents=new Function(trickRewardSource+'; return getTrickRewardCents;')();
 assert.deepEqual([getTrickRewardCents(1),getTrickRewardCents(2),getTrickRewardCents(3),getTrickRewardCents(20)],[25,31,38,75],'trick landing reward should increase with combo and cap at 3x');
