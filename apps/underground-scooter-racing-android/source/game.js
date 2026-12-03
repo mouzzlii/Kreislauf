@@ -667,7 +667,7 @@ function updateRaceHUD(){
   :id===4?'RUNDE '+lap+'/4'
   :'CP '+checkpoint+'/3 · RUNDE '+lap+'/4';
  $('raceLabel').textContent=(modeLabels[id]||'KAPITELRENNEN')+' · '+modeStatus;
- const rank=1+botRacers.filter(bot=>bot.progress>scoreDistance).length;
+ const rank=1+botRacers.filter(bot=>bot.progress>=scoreDistance).length;
  $('raceRank').textContent=rank+'. PLATZ / '+(botRacers.length+1);
  $('raceProgressText').textContent=Math.min(Math.floor(scoreDistance),activeChapter.distance)+' / '+activeChapter.distance+' m';
  const leader=botRacers.slice().sort((a,b)=>b.progress-a.progress)[0];
