@@ -8,6 +8,12 @@ on:
     paths:
       - 'apps/underground-scooter-racing-android/**'
       - '.github/workflows/underground-scooter-racing-android.yml'
+  pull_request:
+    branches:
+      - fix/underground-scooter-performance-20261203
+    paths:
+      - 'apps/underground-scooter-racing-android/**'
+      - '.github/workflows/underground-scooter-racing-android.yml'
   workflow_dispatch:
 
 permissions:
