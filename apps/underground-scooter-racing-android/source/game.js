@@ -640,7 +640,7 @@ function setupRaceBots(chapter){
   const mesh=makeBotRider(spec.name,spec.color);
   mesh.position.set(laneX[spec.lane],0,-5-index*4.8);
   scene.add(mesh);
-  botRacers.push({...spec,mesh,lane:spec.lane,progress:0,nextMove:1.5+index*.8,phase:index*.93});
+  botRacers.push({...spec,mesh,lane:spec.lane,progress:0,nextMove:1.1+index*.55,phase:index*.93,style:index%3});
  });
 }
 function updateRaceHUD(){
@@ -657,14 +657,26 @@ function updateRaceBots(dt){
  if(gameMode!=='story'||!activeChapter)return;
  for(const bot of botRacers){
   bot.progress+=bot.speed*.55*dt;
+  bot.mesh.position.z+=(speed-bot.speed)*dt*.55;
   bot.nextMove-=dt;
   if(bot.nextMove<=0){
-   const choices=[0,1,2].filter(l=>l!==bot.lane);
-   bot.lane=choices[Math.floor(Math.random()*choices.length)];
-   bot.nextMove=Math.max(.9,2.5-activeChapter.difficulty*1.6)+Math.random()*1.4;
+   const ahead=objects.filter(o=>o.userData.kind==='hazard'&&o.position.z<bot.mesh.position.z&&o.position.z>bot.mesh.position.z-26);
+   const blocked=new Set(ahead.map(o=>o.userData.lane));
+   const candidates=[0,1,2].map(candidate=>{
+    let score=0;
+    if(blocked.has(candidate))score-=100;
+    score-=Math.abs(candidate-bot.lane)*(bot.style===1?2.8:1.7);
+    const playerGap=Math.abs(bot.mesh.position.z-playerZ);
+    if(playerGap<13&&candidate===lane)score-=(bot.style===0?5:bot.style===1?1.5:3.5);
+    if(bot.style===0&&candidate===lane)score+=2.5;
+    if(bot.style===2&&candidate===1)score+=1.2;
+    return {lane:candidate,score};
+   }).sort((a,b)=>b.score-a.score);
+   const best=candidates[0];
+   if(best&&best.score>-50)bot.lane=best.lane;
+   bot.nextMove=Math.max(.55,1.9-activeChapter.difficulty*1.5)+(bot.style===1?.35:0);
   }
-  bot.mesh.position.x=THREE.MathUtils.lerp(bot.mesh.position.x,laneX[bot.lane],1-Math.exp(-dt*3.3));
-  bot.mesh.position.z+=(speed-bot.speed)*dt*.55;
+  bot.mesh.position.x=THREE.MathUtils.lerp(bot.mesh.position.x,laneX[bot.lane],1-Math.exp(-dt*(bot.style===1?4.1:3.3)));
   bot.mesh.position.y=Math.sin(gameTime*5+bot.phase)*.035;
   bot.mesh.rotation.z=Math.sin(gameTime*2.7+bot.phase)*.035;
   bot.mesh.visible=bot.mesh.position.z<playerZ+1.4&&bot.mesh.position.z>-100;
@@ -1152,8 +1164,8 @@ function performScooterSpin(){
 function getTrickRewardCents(combo){
  return Math.round(25*Math.min(3,1+Math.max(0,combo-1)*.25));
 }
-function completeTrickLanding(){
- if(!pendingTrick)return;
+function completeTrickLanding(type){
+ if(!pendingTrick||pendingTrick.type!==type)return;
  if(pendingTrick.completed){
   trickCombo=Math.min(9,trickCombo+1);
   const reward=getTrickRewardCents(trickCombo);
@@ -1619,8 +1631,8 @@ function animate(timestamp){
   gameTime+=dt;laneCooldown=Math.max(0,laneCooldown-dt);hitCooldown=Math.max(0,hitCooldown-dt);
   speed=Math.min((boostTime>0?46:34)+getSpeedUpgrade(),22+gameTime*.10+getSpeedUpgrade()+(boostTime>0?18:0));
   scoreDistance+=speed*dt*.55;
-  if(jumpTime>0){jumpTime=Math.max(0,jumpTime-dt);if(jumpTime===0){completeTrickLanding();jumpDuration=.78}}
-  if(slideTime>0){slideTime=Math.max(0,slideTime-dt);if(slideTime===0){completeTrickLanding();slideDuration=.78}}
+  if(jumpTime>0){jumpTime=Math.max(0,jumpTime-dt);if(jumpTime===0){completeTrickLanding('backflip');jumpDuration=.78}}
+  if(slideTime>0){slideTime=Math.max(0,slideTime-dt);if(slideTime===0){completeTrickLanding('spin');slideDuration=.78}}
   const jumpProgress=jumpTime>0?1-jumpTime/jumpDuration:0;
   player.position.y=jumpTime>0?Math.sin(jumpProgress*Math.PI)*1.42:0;
   player.position.x=THREE.MathUtils.lerp(player.position.x,laneX[lane],1-Math.exp(-dt*25));
