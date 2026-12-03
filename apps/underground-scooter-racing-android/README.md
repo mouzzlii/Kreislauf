@@ -108,6 +108,6 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 - Android-Testpaket erhält eine eigene 0.9.0-App-ID, damit 0.8.0 parallel installiert bleiben kann.
 
 
-## Testversion 0.9.1
+## Testversion 0.9.2
 
 - Neue, gut erreichbare Touch-Steuerung für Rennen: Links/Rechts zum Spurwechsel sowie getrennte Sprung- und Ducktasten. Zweimaliges Tippen auf dieselbe Aktion verlängert sie auf die doppelte Dauer. Die Steuerknöpfe werden nur in Rennen angezeigt, nicht in der offenen Stadt.
