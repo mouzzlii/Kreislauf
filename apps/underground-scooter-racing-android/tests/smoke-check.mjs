@@ -286,7 +286,9 @@ assert.match(game,/bindRaceControl\('raceRight','right'\)/,'mobile right steerin
 assert.match(game,/bindRaceControl\('raceJump','up'\)/,'mobile jump button must be wired to double-tap action');
 assert.match(game,/bindRaceControl\('raceDuck','down'\)/,'mobile duck button must be wired to double-tap action');
 assert.match(game,/function updateRaceControlsVisibility\(\)/,'race controls must use one visibility policy');
-assert.match(game,/gameMode!=='openworld'&&!motionControl\.calibrated/,'race controls must stay visible until motion calibration succeeds and remain hidden in open world');
+assert.match(game,/save\.settings\.controlMode!=='motion'\|\|!motionControl\.calibrated/,'screen buttons must remain visible unless motion mode has calibrated successfully');
+assert.match(html,/id="controlMode"/,'selectable screen-button and motion control modes must be available');
+assert.match(html,/value="buttons">Bildschirmtasten/,'screen buttons must be the selectable default mode');
 assert.match(game,/classList\.remove\('visible'\)/,'race control pad must hide when a run ends');
 assert.match(game,/setPointerCapture\(e\.pointerId\)/,'swipes should capture the pointer');
 assert.match(html,/gestureHint/);
@@ -346,7 +348,7 @@ console.log('PASS: open-world city, two fixed life paths, euro economy, scooter/
 
 assert.match(html,/id="settingsBtn"/,'main menu must expose the control settings');
 assert.match(html,/id="controlsSettings"/,'motion controls need a dedicated settings panel');
-assert.match(html,/id="motionEnabled"/,'motion controls must be switchable');
+assert.match(html,/id="controlMode"/,'control mode must be selectable');
 assert.match(html,/id="motionSensitivity"/,'motion sensitivity must be adjustable');
 assert.match(game,/function getMotionAxes\(betaDelta,gammaDelta,angle\)/,'orientation axes must account for screen rotation');
 assert.match(game,/function getMotionThreshold\(base,sensitivity\)/,'motion thresholds must scale with sensitivity');
