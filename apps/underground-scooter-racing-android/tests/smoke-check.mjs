@@ -13,6 +13,14 @@ const game=await readFile(resolve(root,'source/game.js'),'utf8');
 const story=JSON.parse(await readFile(resolve(root,'source/story.json'),'utf8'));
 const world=JSON.parse(await readFile(resolve(root,'source/world.json'),'utf8'));
 const cityWorld=await readFile(resolve(root,'source/city-world.js'),'utf8');
+const webRoot=resolve(root,'web');
+const webHtml=await readFile(resolve(webRoot,'index.html'),'utf8');
+const webBoot=await readFile(resolve(webRoot,'boot.js'),'utf8');
+const webGame=await readFile(resolve(webRoot,'game.js'),'utf8');
+const webCityWorld=await readFile(resolve(webRoot,'city-world.js'),'utf8');
+const webStory=JSON.parse(await readFile(resolve(webRoot,'story.json'),'utf8'));
+const webWorld=JSON.parse(await readFile(resolve(webRoot,'world.json'),'utf8'));
+
 const prices=[...game.matchAll(/price:(\d+)/g)].map(m=>Number(m[1]));
 
 function assertJavaScriptParses(source,label,module=false){
@@ -28,6 +36,19 @@ assertJavaScriptParses(game,'source/game.js',true);
 assertJavaScriptParses(cityWorld,'source/city-world.js',true);
 assertJavaScriptParses(boot,'source/boot.js');
 assertJavaScriptParses(mobileBoot,'source/mobile-boot.js');
+assertJavaScriptParses(webGame,'web/game.js',true);
+assertJavaScriptParses(webCityWorld,'web/city-world.js',true);
+assertJavaScriptParses(webBoot,'web/boot.js');
+assert.equal(webGame,game,'browser and Android game logic must remain byte-identical');
+assert.equal(webCityWorld,cityWorld,'browser and Android city world must remain byte-identical');
+assert.deepEqual(webStory,story,'browser and Android story data must remain identical');
+assert.deepEqual(webWorld,world,'browser and Android world data must remain identical');
+assert.match(webHtml,/id="raceControls"/,'browser build must include touch race controls');
+assert.match(webHtml,/🛴/,'standalone browser start screen must not depend on an external app icon');
+assert.doesNotMatch(webHtml,/app-icon\\.jpg/,'browser build must not reference an asset outside its deploy root');
+assert.ok(webHtml.includes('boot.js?v=20261203i'),'browser HTML must load the current versioned boot script');
+assert.ok(webBoot.includes("import('./game.js?v=20261203i')"),'browser boot must load the matching game module');
+
 
 const cosmeticFunction=game.match(/function applyCosmetics\(\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(cosmeticFunction,'cosmetic initialization function must exist');
