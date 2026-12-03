@@ -215,6 +215,11 @@ assert.match(game,/completeTrickLanding\('backflip'\)/,'backflip reward must res
 assert.match(game,/completeTrickLanding\('spin'\)/,'spin reward must resolve only at duck landing');
 assert.match(game,/const blocked=new Set\(ahead\.map\(o=>o\.userData\.lane\)\)/,'rivals must evaluate obstacle-blocked lanes');
 assert.match(game,/bot\.style===0/,'rivals must use distinct driving styles');
+assert.match(game,/function updateRaceMode\(\)/,'chapter-specific race mode logic must exist');
+assert.match(game,/modeStartBoost/,'sprint and finale must have a start acceleration mechanic');
+assert.match(game,/raceModeState\.driftCombo\+\+/,'drift mode must reward controlled lane changes');
+assert.match(game,/RALLYE-CHECKPOINT/,'rally mode must award checkpoint progress');
+assert.match(game,/RUNDE '\+raceModeState\.lap/,'circuit mode must track four laps');
 assert.match(game,/if\(pendingTrick\.completed\)[\s\S]*?addGameCoins\(reward\)/,'only completed tricks may award coins on landing');
 assert.match(game,/pendingTrick=null;trickCombo=0;\s*lives--/,'a crash must cancel the pending trick and combo');
 assert.match(game,/completeTrickLanding\('backflip'\);jumpDuration=\.78/,'backflip bonus must resolve when jump ends');
