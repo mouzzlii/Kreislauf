@@ -313,9 +313,9 @@ for(const id of ['raceLeft','raceRight','raceJump','raceDuck'])assert.match(html
 assert.match(html,/\.raceControls\.visible\{display:flex\}/,'control pad must be enabled on touch devices');
 assert.match(html,/touch-action:none/,'control buttons must avoid browser gesture conflicts');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
-assert.ok(html.includes('boot.js?v=20261203l'),'HTML must load the refreshed boot script');
-assert.ok(boot.includes("import('./game.js?v=20261203l')"),'modern browser boot must load the versioned ESM game source');
-assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203l"),'Android must use the single bundled compatibility script');
+assert.ok(html.includes('boot.js?v=20261203m'),'HTML must load the refreshed boot script');
+assert.ok(boot.includes("import('./game.js?v=20261203m')"),'modern browser boot must load the versioned ESM game source');
+assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203m"),'Android must use the single bundled compatibility script');
 assert.ok(mobileBoot.includes('window.__USR_SHOW_START_ERROR__'),'Android startup must expose actionable error details');
 assert.ok(mobileBoot.includes("addEventListener('error'"),'Android startup must catch runtime JavaScript errors');
 assert.ok(mobileBoot.includes("addEventListener('unhandledrejection'"),'Android startup must catch rejected startup promises');
