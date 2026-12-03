@@ -476,5 +476,6 @@ assert.deepEqual(getRaceResult('race-end',100,[99,80]),{rank:1,won:true},'a clea
 assert.deepEqual(getRaceResult('race-end',100,[100,80]),{rank:2,won:false},'a tied finish must never count as a win');
 assert.deepEqual(getRaceResult('race-end',100,[101,80]),{rank:2,won:false},'finishing behind a rival must never count as a win');
 assert.deepEqual(getRaceResult('knocked-out',100,[80]),{rank:1,won:false},'being first at an interrupted race must not count as a win');
+assert.match(game,/const rank=1\+botRacers\.filter\(bot=>bot\.progress>=scoreDistance\)\.length/,'live race position must count tied rivals as ahead so ties are not shown as a win');
 assert.match(game,/const raceResult=getRaceResult\(reason,scoreDistance,botRacers\.map\(bot=>bot\.progress\)\)/,'finishRun must use the strict shared race result check');
 assert.match(game,/if\(won\)\{\s*const reward=applyChapterWin\(save,activeChapter\)/,'chapter unlocks and prize money must be granted only after a confirmed win');
