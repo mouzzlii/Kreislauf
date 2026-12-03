@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "title": "Mikas Weg durch die Nacht",
-  "intro": "Du beginnst mit einem alten Scooter und sammelst Pfandflaschen. Entscheide selbst, wohin dein Weg führt: Bleibst du mit wenig Geld zufrieden oder baust du aus jeder Flasche ein wachsendes Geschäft?",
+  "title": "Zwei Wege durch die Nacht",
+  "intro": "Du startest mit wenig Geld und einem alten Scooter. Jetzt entscheidest du: Bleibst du arm und kämpfst dich durch – oder baust du dir Schritt für Schritt Reichtum auf?",
   "currencyNote": "Alle Euro-Beträge sind fiktives Spielgeld. Sie haben keinen realen Geldwert und können nicht ausgezahlt werden.",
   "paths": [
     {
       "id": "simple",
-      "title": "Einfach leben",
-      "description": "Du bleibst ohne großen Besitz. Du sammelst genug für den Alltag, hältst deinen Scooter am Laufen und findest Freiheit in einem einfachen Leben.",
+      "title": "ARM BLEIBEN",
+      "description": "Du hast wenig Geld, musst jeden Tag rechnen und kämpfst dich mit deinem alten Scooter durch. Jeder kleine Erfolg zählt.",
       "chapters": {
         "1": {
           "title": "Pfand & Asphalt",
@@ -53,8 +53,8 @@
     },
     {
       "id": "wealth",
-      "title": "Mit Pfand reich werden",
-      "description": "Du organisierst Sammelrouten, baust ein kleines Recycling-Unternehmen auf, stellst Leute ein und machst aus Pfandflaschen ein wachsendes Geschäft.",
+      "title": "REICH WERDEN",
+      "description": "Du nutzt jede Chance, baust Sammelrouten auf, investierst klug und entwickelst aus kleinen Anfängen ein erfolgreiches Unternehmen.",
       "chapters": {
         "1": {
           "title": "Pfand & Asphalt",
