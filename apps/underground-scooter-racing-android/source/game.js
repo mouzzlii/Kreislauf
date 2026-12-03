@@ -1138,13 +1138,13 @@ function activateEnergyBoost(){
  showToast('⚡ VOLLE ENERGY-DOSE · 6 SEKUNDEN DURCHBRUCH-BOOST!');
 }
 function performBackflip(){
- if(!running||paused||gameMode==='openworld'||jumpTime<=0)return;
+ if(!running||paused||gameMode==='openworld'||jumpTime<=0||pendingTrick)return;
  pendingTrick={type:'backflip',completed:false};
  activeTrick='backflip';trickElapsed=0;
  showToast('↻ BACKFLIP · LANDUNG BRINGT BONUS!');
 }
 function performScooterSpin(){
- if(!running||paused||gameMode==='openworld'||slideTime<=0)return;
+ if(!running||paused||gameMode==='openworld'||slideTime<=0||pendingTrick)return;
  pendingTrick={type:'spin',completed:false};
  activeTrick='spin';trickElapsed=0;
  showToast('⟳ SCOOTER-DREHUNG · LANDUNG BRINGT BONUS!');
