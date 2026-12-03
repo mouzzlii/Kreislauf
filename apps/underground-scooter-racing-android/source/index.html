@@ -24,9 +24,11 @@ canvas{display:block;touch-action:none}button{touch-action:manipulation}
 #marketHud{pointer-events:auto;border:1px solid #ffd35bcc;background:linear-gradient(120deg,#45300b,#21170b);color:#ffe7a0;border-radius:13px;padding:11px 15px;font-weight:1000;font-size:11px;box-shadow:0 0 24px #ffb82a22}
 .bottomHud{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 #gestureHint{display:none;position:fixed;z-index:4;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 13px;border:1px solid #79eaff77;border-radius:20px;background:#061426e8;color:#d8f8ff;font-size:10px;font-weight:900;letter-spacing:.5px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 18px #0008}
+.raceControls{display:none;position:fixed;z-index:5;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));justify-content:space-between;align-items:flex-end;padding:0 18px;pointer-events:none;user-select:none}.raceControlGroup{display:flex;gap:10px;align-items:center}.raceControls button{pointer-events:auto;touch-action:none;display:grid;place-items:center;border:1px solid #76eaff99;background:linear-gradient(145deg,#102b45ee,#071426f2);color:#eaffff;box-shadow:0 5px 22px #0009,inset 0 1px #ffffff22;font-weight:1000;-webkit-tap-highlight-color:transparent}.raceControls .steer{width:58px;height:58px;border-radius:19px;font-size:25px}.raceControls .action{width:76px;height:58px;border-radius:18px;font-size:10px;letter-spacing:.4px}.raceControls .jump{border-color:#72eaffaa;color:#a8f4ff}.raceControls .duck{border-color:#ffda78aa;color:#ffe4a0}.raceControls button:active{transform:scale(.94);filter:brightness(1.35)}
+@media(pointer:coarse){.raceControls.visible{display:flex}#gestureHint{bottom:calc(88px + env(safe-area-inset-bottom))}}
+@media(max-width:390px){.raceControls{padding:0 10px}.raceControls .steer{width:52px;height:52px}.raceControls .action{width:68px;height:52px}.raceControlGroup{gap:7px}}
 .raceHud{display:none;position:fixed;z-index:4;top:calc(76px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(360px,78vw);padding:9px 13px;border:1px solid #70eaff88;border-radius:14px;background:#061426e8;box-shadow:0 6px 22px #0009;text-align:center;pointer-events:none}
 .raceHud strong{display:block;color:#9ef5ff;font-size:12px;letter-spacing:1px}.raceHud .raceNumbers{display:flex;justify-content:space-between;gap:8px;margin-top:3px;color:#c5d8e6;font-size:10px}
-.raceMeter{height:6px;border-radius:8px;background:#182a3e;overflow:hidden;margin-top:7px}.raceMeter span{display:block;width:0;height:100%;background:linear-gradient(90deg,#00d9ff,#ff42d6)}
 .chapterList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}
 .chapterCard{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:13px;border:1px solid #3b5975;border-radius:15px;background:linear-gradient(145deg,#10253b,#091525);color:#eaf8ff;min-height:130px}
 .chapterCard.selected{border-color:#5ceaff;box-shadow:0 0 0 1px #5ceaff55,0 0 20px #00d9ff22}.chapterCard:disabled{opacity:.42;filter:grayscale(.45)}
@@ -57,7 +59,7 @@ button{font:inherit;cursor:pointer}
 .marketTop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
 .marketPoints{padding:9px 12px;background:#09251d;border:1px solid #71ffc266;border-radius:30px;color:#a6ffd1;font-weight:950;white-space:nowrap}
 .shopgrid{display:grid;grid-template-columns:1fr;gap:9px}
-.shopitem{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #35516c;border-radius:17px;background:linear-gradient(125deg,#0b1c2f,#10243a);box-shadow:inset 0 1px #ffffff0b;transition:border-color .15s,transform .15s}.shopitem:hover{border-color:#55dcf4;transform:translateY(-1px)}
+.shopitem{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #35516c;border-radius:17px;background:linear-gradient(125deg,#0b1c2f,#10243a);box-shadow:inset 0 1px #ffffff0b;transition:border-color .15s,transform .15s}.shopitem:hover{border-color:#55dcf4;transform:translateY(-1px)}.shopitem[data-equipped="true"]{border-color:#73e8a4;box-shadow:0 0 0 1px #73e8a455,0 0 22px #55ff9a20}.shopitem[data-equipped="true"] .shopicon{border:1px solid #73e8a4}
 .shopicon{width:58px;height:58px;display:grid;place-items:center;flex:none;border-radius:16px;background:linear-gradient(145deg,#1d4565,#211d42);font-size:29px;box-shadow:inset 0 1px #ffffff22}
 .shopmeta{flex:1;min-width:0}
 .shopmeta strong{display:block;font-size:13px;color:#fff}
@@ -76,9 +78,9 @@ button{font:inherit;cursor:pointer}
 .pathChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
 .pathCard{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;padding:14px;border:1px solid #456780;border-radius:15px;background:linear-gradient(145deg,#10253b,#091525);color:#eaf8ff;min-height:145px}
 .pathCard strong{font-size:14px;color:#fff}.pathCard small{font-size:11px;line-height:1.45;color:#bfd0de}.pathCard span{font-size:9px;font-weight:950;letter-spacing:1px;color:#86f5ff;margin-top:auto}
-.pathCard.selected{border-color:#65f0b0;box-shadow:0 0 0 2px #65f0b044}.pathCard:disabled{opacity:.68}
+.pathCard.selected{border-color:#65f0b0;box-shadow:0 0 0 2px #65f0b044}.pathCard:disabled{opacity:.68}.storyNote{font-size:11px;line-height:1.5;color:#a6bdcf}
 .storyTools{display:flex;justify-content:center;margin-top:12px}
-#storyEditorCard{text-align:left}
+
 .editorGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
 .editorField{display:flex;flex-direction:column;gap:5px;min-width:0}
 .editorField.full{grid-column:1/-1}
@@ -109,6 +111,18 @@ button{font:inherit;cursor:pointer}
 .navigationMeta{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}.navigationMeta strong{color:#a7ffdc;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.navigationMeta small{color:#c1d9d4;font-size:10px}
 #cancelNavigation{border:1px solid #7dddc0;background:#143d34;color:#d5fff0;border-radius:9px;width:28px;height:28px;font-size:19px;line-height:1}
 @media(max-width:480px){.menuRaceCard{align-items:flex-start;flex-direction:column}.menuRaceActions{width:100%}.menuRaceActions button{flex:1}#navigationGuide{top:calc(96px + env(safe-area-inset-top));min-width:0;width:calc(100vw - 130px);left:calc(50% - 54px);padding:7px 8px;gap:7px}#navigationArrow{width:29px;height:29px;font-size:22px}.navigationMeta strong{font-size:10px}.navigationMeta small{font-size:9px}}
+
+.settingsGroup{margin:18px 0;padding:14px;border:1px solid #3d6078;border-radius:15px;background:#061426;text-align:left}
+.settingsGroup strong{display:block;color:#9cefff;font-size:13px;margin-bottom:8px}
+.settingsGroup p{margin:6px 0;color:#b8cddd;font-size:11px;line-height:1.55}
+.settingToggle{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:850;color:#effaff}
+.settingToggle input{width:22px;height:22px;accent-color:#42eaff}
+.settingRange{display:flex;align-items:center;gap:12px;margin-top:14px;color:#c5d8e6;font-size:11px}
+.settingRange input{flex:1;min-width:0;accent-color:#42eaff}
+#motionSensitivityValue{min-width:42px;text-align:right;color:#9fffc9;font-weight:950}
+#motionStatus{min-height:34px;padding:9px 10px;border-radius:10px;background:#0b1c2f;color:#b9d9e8;font-size:10px;line-height:1.5}
+.settingSelect{width:100%;margin-top:8px;padding:12px;border:1px solid #456780;border-radius:10px;background:#061426;color:#effaff;font:inherit;font-size:13px}
+
 </style>
 </head>
 <body>
@@ -129,7 +143,8 @@ button{font:inherit;cursor:pointer}
  <canvas id="worldMap" width="160" height="160" aria-label="Minikarte der Neonstadt"></canvas>
  <div id="navigationGuide"><span id="navigationArrow">↑</span><div class="navigationMeta"><strong id="navigationTitle">Renn-Hotspot</strong><small id="navigationDistance">0 m</small></div><button id="cancelNavigation" type="button" aria-label="Navigation beenden">×</button></div>
  <div id="hotspotPrompt"><div><strong id="hotspotTitle"></strong><small id="hotspotSubtitle"></small></div><button id="hotspotStartBtn" class="primary">RENNEN STARTEN</button></div>
- <div id="raceHud" class="raceHud"><strong id="raceLabel">KAPITELRENNEN</strong><div class="raceNumbers"><span id="raceRank">1. PLATZ / 2</span><span id="raceProgressText">0 / 0 m</span></div><div class="raceMeter"><span id="raceProgressFill"></span></div><div class="raceNumbers"><span id="raceLeader">Du liegst vorne</span></div></div>
+ <div id="raceHud" class="raceHud"><strong id="raceLabel">KAPITELRENNEN</strong><div class="raceNumbers"><span id="raceRank">1. PLATZ / 2</span><span id="raceProgressText">0 / 0 m</span></div><div class="raceNumbers"><span id="raceLeader">Du liegst vorne</span></div></div>
+ <div id="raceControls" class="raceControls" aria-label="Rennsteuerung"><div class="raceControlGroup"><button type="button" class="steer" id="raceLeft" aria-label="Nach links wechseln">←</button><button type="button" class="steer" id="raceRight" aria-label="Nach rechts wechseln">→</button></div><div class="raceControlGroup"><button type="button" class="action jump" id="raceJump" aria-label="Springen, doppeltippen für doppelte Dauer">SPRINGEN ↑</button><button type="button" class="action duck" id="raceDuck" aria-label="Ducken, doppeltippen für doppelte Dauer">DUCKEN ↓</button></div></div>
 </div>
 
 <section id="menu" class="overlay show">
@@ -142,6 +157,7 @@ button{font:inherit;cursor:pointer}
    <button id="storyBtn" class="primary">STORYMODUS · KAPITEL STARTEN</button>
    <button id="startBtn" class="secondary">NEONSTADT · OPEN WORLD ERKUNDEN</button>
    <button id="menuMarket" class="secondary">♻ SOZIALMARKT ÖFFNEN</button>
+   <button id="settingsBtn" class="secondary">⚙ EINSTELLUNGEN · STEUERUNG</button>
   </div>
   <section class="menuRaceDirectory" aria-label="Entdeckte Rennen">
    <div class="menuRaceHeading"><strong>DEINE ENTDECKTEN RENNEN</strong><span id="menuRaceCount">0 / 5 entdeckt</span></div>
@@ -149,54 +165,44 @@ button{font:inherit;cursor:pointer}
   </section>
   <div class="howto">
    <b>Open World:</b> am PC mit WASD/Pfeiltasten fahren; ↓ / S bremst bis zum Stillstand und fährt bei weiterem Halten rückwärts. Am Handy halten und ziehen: nach oben vorwärts, nach unten bremsen und rückwärts fahren, seitlich lenken. Sammle auch die seltenen leuchtenden Energy-Dosen für einen kurzen Boost. In Hotspot-Nähe kannst du ein Rennen starten.<br>
-   <b>Rennen:</b> Mobil wischen – ← / → Spur wechseln, ↑ springen, ↓ ducken. Zweimal rasch nach oben = <b>Backflip</b>, zweimal nach unten = <b>Scooter-Drehung</b>. Eine leuchtende volle Energy-Dose aktiviert für 6 Sekunden einen Durchbruch-Boost: Hindernisse zerbrechen in fliegende Teile. Pfandflasche/Dose = <b>0,25 €</b> Spielgeld.<br>
+   <b>Rennen:</b> Am Handy je nach Auswahl wischen (links/rechts wechseln, hoch springen, runter ducken), die vier Steuerknöpfe nutzen oder das Handy neigen. Zweimal denselben Aktionsknopf tippen verlängert den Sprung oder das Ducken auf die doppelte Dauer. Zweimal rasch in dieselbe Richtung tippen = <b>Sprung oder Ducken hält doppelt so lange</b>. Eine leuchtende volle Energy-Dose aktiviert für 6 Sekunden einen Durchbruch-Boost: Hindernisse zerbrechen in fliegende Teile. Pfandflasche/Dose = <b>0,25 €</b> Spielgeld.<br>
    <b>Dein Ziel:</b> Gewinne Kapitelrennen, verdiene Preisgeld und entscheide, ob du zuerst Tempo, Kontrolle oder ein zusätzliches Leben aufrüstest.
   </div>
  </div>
 </section>
 
+
+<section id="controlsSettings" class="overlay">
+ <div class="card">
+  <div class="eyebrow">DEINE STEUERUNG</div>
+  <h2>Steuerung auswählen</h2>
+  <p class="lead">Wähle deine Steuerung. Du kannst sie später jederzeit in den Einstellungen ändern.</p>
+  <div class="settingsGroup">
+   <label class="settingToggle" for="controlMode">Steuerungsart</label>
+   <select id="controlMode" class="settingSelect">
+    <option value="swipe">Wischsteuerung</option>
+    <option value="buttons">Bildschirmtasten</option>
+    <option value="motion">Bewegungssteuerung</option>
+   </select>
+   <p><b>Wischen:</b> links/rechts für Spurwechsel, nach oben springen, nach unten ducken. <b>Bildschirmtasten:</b> vier Tasten am unteren Bildschirmrand. <b>Bewegungssteuerung:</b> Handy neigen; die Tasten bleiben sichtbar, bis der Sensor kalibriert ist. Wischen funktioniert zusätzlich als Rückfallebene.</p>
+   <label class="settingRange">Empfindlichkeit <input id="motionSensitivity" type="range" min="0.7" max="1.5" step="0.1" value="1"><span id="motionSensitivityValue">100 %</span></label>
+   <p id="motionStatus" role="status">Bildschirmtasten aktiv. Wischgesten und Tastatur bleiben ebenfalls verfügbar.</p>
+  </div>
+  <div class="rowbuttons"><button id="calibrateMotionBtn" class="secondary">KALIBRIERUNG ZURÜCKSETZEN</button><button id="closeSettings" class="primary">WEITER</button></div>
+ </div>
+</section>
+
 <section id="story" class="overlay">
  <div class="card" id="storyCard">
-  <div class="eyebrow">DEIN SPIEL · DEINE ENTSCHEIDUNGEN</div>
-  <h2 id="storyTitleText">Deine Geschichte · 5 Kapitel</h2>
-  <p class="lead" id="storyIntroText">Du bestimmst deinen eigenen Lebensweg.</p>
-  <p class="editorNote">Wähle deinen Weg: einfach und genügsam leben oder mit Pfandflaschen ein eigenes Unternehmen aufbauen. Deine Entscheidung prägt die Kapitel.</p>
+  <div class="eyebrow">ZWEI FESTE LEBENSWEGE</div>
+  <h2 id="storyTitleText">Zwei Wege durch die Nacht</h2>
+  <p class="lead" id="storyIntroText">Entscheide dich: ARM BLEIBEN oder REICH WERDEN.</p>
+  <p class="storyNote">Wähle einen von zwei fest geschriebenen Lebenswegen. Deine Wahl prägt alle fünf Kapitel und bleibt für diesen Spielstand bestehen.</p>
   <div id="pathChoices" class="pathChoices"></div>
   <div id="storyProgress">Freigeschaltet: 1 / 5 Kapitel</div>
   <div id="chapterList" class="chapterList"></div>
   <div class="storyDetail"><h3 id="chapterStats">360 m · 1 Rivale · 4,00 € Siegesprämie</h3><p id="chapterStory"></p><p id="chapterGoal"></p><p id="chapterTip" class="tip"></p></div>
-  <div class="storyTools"><button id="storyEditOpenBtn" class="secondary">GESCHICHTE SELBST ÄNDERN</button></div>
   <div class="rowbuttons"><button id="chapterStartBtn" class="primary">RENNEN STARTEN</button><button id="storyMarketBtn" class="secondary">SOZIALMARKT</button><button id="storyBackBtn" class="secondary">ZURÜCK</button></div>
- </div>
-</section>
-
-<section id="storyEditor" class="overlay">
- <div class="card" id="storyEditorCard">
-  <div class="eyebrow">OPEN STORY STUDIO · DEINE WELT</div>
-  <h2>Geschichte bearbeiten</h2>
-  <p class="editorNote">Ändere Figuren, Orte, Kapiteltexte, Ziele, Tipps und Preisgelder. Deine Änderungen werden nur auf diesem Gerät gespeichert. Mit Export und Import kannst du Geschichten teilen.</p>
-  <div class="editorGrid">
-   <div class="editorField"><label for="storyPathSelect">Lebensweg</label><select id="storyPathSelect"></select></div>
-   <div class="editorField"><label for="storyChapterSelect">Kapitel</label><select id="storyChapterSelect"></select></div>
-   <div class="editorField full"><label for="storyPathTitle">Name des Lebenswegs</label><input id="storyPathTitle" maxlength="80"></div>
-   <div class="editorField full"><label for="storyPathDescription">Beschreibung des Lebenswegs</label><textarea id="storyPathDescription" rows="2"></textarea></div>
-   <div class="editorField"><label for="storyChapterTitle">Kapitelüberschrift</label><input id="storyChapterTitle" maxlength="100"></div>
-   <div class="editorField"><label for="storyChapterPlace">Ort</label><input id="storyChapterPlace" maxlength="100"></div>
-   <div class="editorField"><label for="storyChapterReward">Preisgeld in €</label><input id="storyChapterReward" type="number" min="0" max="10000" step="0.01"></div>
-   <div class="editorField full"><label for="storyChapterText">Deine Geschichte</label><textarea id="storyChapterText" rows="5"></textarea></div>
-   <div class="editorField full"><label for="storyChapterGoal">Kapitelziel</label><textarea id="storyChapterGoal" rows="2"></textarea></div>
-   <div class="editorField full"><label for="storyChapterTip">Taktik / Tipp</label><textarea id="storyChapterTip" rows="2"></textarea></div>
-  </div>
-  <div class="editorActions">
-   <button id="storySaveChapter" class="primary">KAPITEL SPEICHERN</button>
-   <button id="storyAddPath" class="secondary">NEUEN LEBENSWEG KOPIEREN</button>
-   <button id="storyExport" class="secondary">GESCHICHTE EXPORTIEREN</button>
-   <button id="storyImport" class="secondary">GESCHICHTE IMPORTIEREN</button>
-   <input id="storyImportFile" type="file" accept=".json,application/json" style="display:none">
-   <button id="storyResetDefault" class="secondary">STANDARD WIEDERHERSTELLEN</button>
-   <button id="storyEditorClose" class="secondary">ZUR GESCHICHTE</button>
-  </div>
-  <p class="editorNote">Für größere Änderungen kannst du die Datei <code>source/story.json</code> im offenen GitHub-Quellcode bearbeiten. Die Spielmechanik liegt getrennt davon in <code>source/game.js</code>.</p>
  </div>
 </section>
 
@@ -221,6 +227,6 @@ button{font:inherit;cursor:pointer}
  </div>
 </section>
 
-<script src="./boot.js?v=20261203f"></script>
+<script src="./boot.js?v=20261203n"></script>
 </body>
 </html>
