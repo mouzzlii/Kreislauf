@@ -145,7 +145,7 @@ assert.match(game,/usr-social-run-save-v1/);
 assert.match(game,/function migrateSave\(old\)/,'legacy browser saves must be migrated');
 const migrationSource=game.match(/function migrateSave\(old\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(migrationSource,'actual save migration function must be present');
-const defaults={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[]},settings:{motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const defaults={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[]},settings:{controlMode:'buttons',motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 const migrateSave=new Function('DEFAULT_SAVE',migrationSource+'; return migrateSave;')(defaults);
 const legacy=migrateSave({pfandCents:500,best:450,owned:['helmet_neon'],equipped:{helmet:'helmet_neon'}});
 assert.equal(legacy.gameCoins,500,'legacy PFAND balance must survive migration');
@@ -154,10 +154,15 @@ assert.deepEqual(legacy.owned,['helmet_neon'],'owned items must survive migratio
 assert.equal(legacy.equipped.helmet,'helmet_neon','equipped item must survive migration');
 assert.equal(legacy.story.unlockedChapter,1,'legacy save must receive first chapter');
 assert.equal(legacy.settings.motionEnabled,false,'legacy saves must default motion control to off');
+assert.equal(legacy.settings.controlMode,'buttons','legacy saves must default to selectable screen-button control');
 assert.equal(legacy.settings.motionSensitivity,1,'legacy saves must receive default motion sensitivity');
 const motionSave=migrateSave({settings:{motionEnabled:true,motionSensitivity:1.4}});
 assert.equal(motionSave.settings.motionEnabled,true,'motion preference must survive save migration');
+assert.equal(motionSave.settings.controlMode,'motion','legacy motion preference must migrate to the selectable motion mode');
 assert.equal(motionSave.settings.motionSensitivity,1.4,'motion sensitivity must survive save migration');
+const buttonSave=migrateSave({settings:{controlMode:'buttons',motionEnabled:true}});
+assert.equal(buttonSave.settings.controlMode,'buttons','explicit button mode must take precedence over a stale motion flag');
+assert.equal(buttonSave.settings.motionEnabled,false,'button mode must disable sensor input');
 const v2=migrateSave({gameCoins:325,pfandCents:500,best:25,story:{unlockedChapter:4,wonChapters:[1,2,3]}});
 assert.equal(v2.gameCoins,325,'legacy 325 SP must migrate as 325 euro cents (3.25 €)');
 assert.equal(v2.story.unlockedChapter,4,'story unlock must persist');
@@ -182,6 +187,9 @@ const motionHandlerSource=game.match(/function handleMotionOrientation\(event\)\
 assert.ok(motionHandlerSource,'motion handler must be extractable for safety assertions');
 assert.doesNotMatch(motionHandlerSource,/registerVerticalGesture/,'sensor actions must not trigger double-tap tricks');
 assert.match(game,/window\.removeEventListener\('deviceorientation',motionControl\.listener,true\)/,'sensor listener must be removed with the matching capture option');
+assert.match(game,/save\.settings\.controlMode!=='motion'\|\|!motionControl\.calibrated/,'screen buttons must remain visible unless motion mode has calibrated successfully');
+assert.match(html,/id="controlMode"/,'selectable screen-button and motion control modes must be available');
+assert.match(html,/value="buttons">Bildschirmtasten/,'screen buttons must be the selectable default mode');
 
 const winSource=game.match(/function applyChapterWin\(save,chapter\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(winSource,'chapter victory helper must be present');
@@ -278,7 +286,9 @@ assert.match(game,/bindRaceControl\('raceRight','right'\)/,'mobile right steerin
 assert.match(game,/bindRaceControl\('raceJump','up'\)/,'mobile jump button must be wired to double-tap action');
 assert.match(game,/bindRaceControl\('raceDuck','down'\)/,'mobile duck button must be wired to double-tap action');
 assert.match(game,/function updateRaceControlsVisibility\(\)/,'race controls must use one visibility policy');
-assert.match(game,/gameMode!=='openworld'&&!motionControl\.calibrated/,'race controls must stay visible until motion calibration succeeds and remain hidden in open world');
+assert.match(game,/save\.settings\.controlMode!=='motion'\|\|!motionControl\.calibrated/,'screen buttons must remain visible unless motion mode has calibrated successfully');
+assert.match(html,/id="controlMode"/,'selectable screen-button and motion control modes must be available');
+assert.match(html,/value="buttons">Bildschirmtasten/,'screen buttons must be the selectable default mode');
 assert.match(game,/classList\.remove\('visible'\)/,'race control pad must hide when a run ends');
 assert.match(game,/setPointerCapture\(e\.pointerId\)/,'swipes should capture the pointer');
 assert.match(html,/gestureHint/);
@@ -297,9 +307,9 @@ for(const id of ['raceLeft','raceRight','raceJump','raceDuck'])assert.match(html
 assert.match(html,/\.raceControls\.visible\{display:flex\}/,'control pad must be enabled on touch devices');
 assert.match(html,/touch-action:none/,'control buttons must avoid browser gesture conflicts');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
-assert.ok(html.includes('boot.js?v=20261203j'),'HTML must load the refreshed boot script');
-assert.ok(boot.includes("import('./game.js?v=20261203j')"),'modern browser boot must load the versioned ESM game source');
-assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203j"),'Android must use the single bundled compatibility script');
+assert.ok(html.includes('boot.js?v=20261203k'),'HTML must load the refreshed boot script');
+assert.ok(boot.includes("import('./game.js?v=20261203k')"),'modern browser boot must load the versioned ESM game source');
+assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203k"),'Android must use the single bundled compatibility script');
 assert.ok(mobileBoot.includes('window.__USR_SHOW_START_ERROR__'),'Android startup must expose actionable error details');
 assert.ok(mobileBoot.includes("addEventListener('error'"),'Android startup must catch runtime JavaScript errors');
 assert.ok(mobileBoot.includes("addEventListener('unhandledrejection'"),'Android startup must catch rejected startup promises');
@@ -338,7 +348,7 @@ console.log('PASS: open-world city, two fixed life paths, euro economy, scooter/
 
 assert.match(html,/id="settingsBtn"/,'main menu must expose the control settings');
 assert.match(html,/id="controlsSettings"/,'motion controls need a dedicated settings panel');
-assert.match(html,/id="motionEnabled"/,'motion controls must be switchable');
+assert.match(html,/id="controlMode"/,'control mode must be selectable');
 assert.match(html,/id="motionSensitivity"/,'motion sensitivity must be adjustable');
 assert.match(game,/function getMotionAxes\(betaDelta,gammaDelta,angle\)/,'orientation axes must account for screen rotation');
 assert.match(game,/function getMotionThreshold\(base,sensitivity\)/,'motion thresholds must scale with sensitivity');
