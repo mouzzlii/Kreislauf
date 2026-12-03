@@ -651,7 +651,7 @@ function updateRaceHUD(){
  const modeLabels={1:'SPRINT',2:'DRIFT',3:'RALLYE',4:'CIRCUIT',5:'FINALE'};
  const id=activeChapter.id;
  const checkpoint=Math.min(3,raceModeState.checkpoint-1);
- const lap=Math.max(1,raceModeState.lap);
+ const lap=Math.max(0,Math.min(4,raceModeState.lap));
  const modeStatus=id===1?(gameTime<2?'STARTBOOST':'ÜBERHOLEN')
   :id===2?'COMBO '+raceModeState.driftCombo+'/3'
   :id===3?'CHECKPOINT '+checkpoint+'/3'
