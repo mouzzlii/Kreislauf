@@ -132,8 +132,8 @@ const camera=new THREE.PerspectiveCamera(innerWidth<innerHeight?65:58,innerWidth
 camera.position.set(0,4.35,innerWidth<innerHeight?10.7:9.6);
 let renderer;
 try{
- renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));
+ renderer=new THREE.WebGLRenderer({antialias:false,alpha:false});
+ renderer.setPixelRatio(1);
  renderer.setSize(innerWidth,innerHeight);
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -143,7 +143,7 @@ try{
  // A missing / blocked WebGL context must never stop menu actions or game logic.
  console.warn('WebGL unavailable; switching to 2D fallback renderer.',webglError);
  window.__USR_RENDER_MODE__='2D';
- let ratio=Math.min(window.devicePixelRatio||1,1.35);
+ let ratio=1;
  const fallbackCanvas=document.createElement('canvas');
  const fallbackContext=fallbackCanvas.getContext('2d',{alpha:false});
  if(!fallbackContext)throw new Error('Neither WebGL nor Canvas2D is available');
@@ -152,7 +152,7 @@ try{
   outputColorSpace:THREE.SRGBColorSpace,
   toneMapping:THREE.ACESFilmicToneMapping,
   toneMappingExposure:1,
-  setPixelRatio(value){ratio=Math.max(1,Math.min(Number(value)||1,1.35));},
+  setPixelRatio(){ratio=1;},
   setSize(width,height){
    fallbackCanvas.width=Math.max(1,Math.floor(width*ratio));
    fallbackCanvas.height=Math.max(1,Math.floor(height*ratio));
@@ -1505,9 +1505,33 @@ function handleObjects(dt){
   if(o.position.z>13){scene.remove(o);objects.splice(i,1)}
  }
 }
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.035);
+let animationFrameId=0;
+let lifecycleSuspended=document.visibilityState==='hidden';
+let lastFrameAt=0;
+function scheduleAnimationFrame(){
+ if(!lifecycleSuspended&&!animationFrameId)animationFrameId=requestAnimationFrame(animate);
+}
+function suspendAnimation(){
+ lifecycleSuspended=true;lastFrameAt=0;
+ if(animationFrameId){cancelAnimationFrame(animationFrameId);animationFrameId=0;}
+ openWorldTouch=null;openWorldKeys.clear();swipeOrigin=null;
+}
+function resumeAnimation(){
+ if(document.visibilityState==='hidden')return;
+ lifecycleSuspended=false;lastFrameAt=0;scheduleAnimationFrame();
+}
+document.addEventListener('visibilitychange',()=>document.hidden?suspendAnimation():resumeAnimation());
+window.addEventListener('pagehide',suspendAnimation);
+window.addEventListener('pageshow',resumeAnimation);
+function animate(timestamp){
+ animationFrameId=0;
+ if(lifecycleSuspended||document.visibilityState==='hidden')return;
+ const active=running&&!paused;
+ const frameInterval=active?1000/60:1000/30;
+ if(lastFrameAt&&timestamp-lastFrameAt<frameInterval-1){scheduleAnimationFrame();return;}
+ const dt=lastFrameAt?Math.min((timestamp-lastFrameAt)/1000,.033):0;
+ lastFrameAt=timestamp;
+ clock.elapsedTime+=dt;
  if(running&&!paused){
   if(boostTime>0)boostTime=Math.max(0,boostTime-dt);
   updateBoostVisual(dt);
@@ -1540,15 +1564,16 @@ function animate(){
   camera.lookAt(player.position.x*.12,1.65,-4.8);
   updateHUD();
   }
+  if(smashEffects.length>0)updateSmashEffects(dt);
  }
- updateSmashEffects(dt);
- if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none'}
+ if(toastTimer>0){toastTimer=Math.max(0,toastTimer-dt);if(toastTimer===0)$('toast').style.display='none'}
  renderer.render(scene,camera);
  if(!window.__USR_GAME_BOOTED__){window.__USR_GAME_BOOTED__=true;window.__USR_BOOT_STAGE__='ready';}
+ scheduleAnimationFrame();
 }
 addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?65:58;camera.position.y=4.35;camera.position.z=innerWidth<innerHeight?10.7:9.6;camera.updateProjectionMatrix();
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);
 });
 window.__USR_BOOT_STAGE__='building-menu';
-renderMenuRaces();updateHUD();window.__USR_BOOT_STAGE__='first-render';animate();
+renderMenuRaces();updateHUD();window.__USR_BOOT_STAGE__='first-render';scheduleAnimationFrame();
