@@ -156,6 +156,8 @@ assert.equal(legacy.story.unlockedChapter,1,'legacy save must receive first chap
 assert.equal(legacy.settings.motionEnabled,false,'legacy saves must default motion control to off');
 assert.equal(legacy.settings.controlMode,'buttons','legacy saves must default to selectable screen-button control');
 assert.equal(legacy.settings.controlModeChosen,false,'first-time players without a saved choice must see the control selection');
+const oldButtonSave=migrateSave({settings:{controlMode:'buttons',motionEnabled:false}});
+assert.equal(oldButtonSave.settings.controlModeChosen,false,'old default button saves must still receive the new first-run selection');
 const swipeSave=migrateSave({settings:{controlMode:'swipe',controlModeChosen:true,motionEnabled:false}});
 assert.equal(swipeSave.settings.controlMode,'swipe','swipe mode must survive save migration');
 assert.equal(swipeSave.settings.controlModeChosen,true,'an existing control choice must suppress first-run onboarding');
