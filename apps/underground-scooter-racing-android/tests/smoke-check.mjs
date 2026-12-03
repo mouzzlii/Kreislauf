@@ -391,7 +391,7 @@ assert.match(game,/function getJoystickLaneAction\(horizontal,latch\)/,'joystick
 assert.match(game,/raceJoystick\.addEventListener\('pointerdown'/,'joystick must capture touch input');
 assert.match(game,/raceJoystick\.addEventListener\('pointermove'/,'joystick must track drag movement');
 assert.match(game,/mode==='joystick'/,'joystick mode must keep the race control pad visible');
-const joystickHelperSource=game.match(/function getJoystickLaneAction\\(horizontal,latch\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
+const joystickHelperSource=game.match(/function getJoystickLaneAction\(horizontal,latch\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(joystickHelperSource,'joystick lane action helper must be extractable for behavior tests');
 const getJoystickLaneAction=new Function(joystickHelperSource+'; return getJoystickLaneAction;')();
 assert.deepEqual(getJoystickLaneAction(0,0),{action:0,latch:0},'centered joystick must not change lanes');
