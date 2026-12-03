@@ -1,6 +1,6 @@
 # UNDERGROUND SCOOTER RACING – Android
 
-**Android test build: 0.9.3** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades, reverse driving and improved cornering).
+**Android test build: 0.9.4** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades, reverse driving and improved cornering).
 
 This folder builds a native Android APK around the existing 3D endless-runner game.
 
@@ -18,7 +18,7 @@ This folder builds a native Android APK around the existing 3D endless-runner ga
 - Scooter tuning choices matter: motors and frames improve speed, racing wheels shorten lane-change cooldown and the power battery adds one life.
 - The in-game balance is displayed in **€**, but remains fictional game currency with no real-world value. Each bottle/can gives **€0.25**; shop items cost **€6–€64**. Balances, chapter rewards and shop prices are stored as integer euro cents. Legacy balances convert at **100 old SP = €1.00**; progress, unlocked items and equipment are retained.
 - Narrative content is data-driven in `source/story.json`. The two fixed life paths and all progress are stored locally; no account or cloud is required.
-- In open world, PC controls use WASD/arrows; on mobile, hold and drag to steer and accelerate. In race events, mobile controls remain swipe-only. No movement pads are shown.
+- In open world, PC controls use WASD/arrows; on mobile, hold and drag to steer and accelerate. In race events, mobile controls can be selected as four on-screen buttons or motion controls; swipe gestures remain available as fallback. The selected control mode is stored locally.
 - Rider and scooter appearance can be upgraded with helmets, protective clothing, body kits and lighting. Some cosmetic upgrades unlock only after story progress.
 - Real-money purchases and promotions are not implemented or enabled.
 
@@ -107,6 +107,13 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 - Die Story bietet ausschließlich zwei feste Lebenswege: ARM BLEIBEN und REICH WERDEN. Freies Bearbeiten, Importieren und Erstellen weiterer Wege ist entfernt.
 - Android-Testpaket erhält eine eigene 0.9.0-App-ID, damit 0.8.0 parallel installiert bleiben kann.
 
+
+## Testversion 0.9.4
+
+- Die Rennsteuerung ist jetzt in den Einstellungen auswählbar: **Bildschirmtasten** (Standard) oder **Bewegungssteuerung**.
+- Die vier Bildschirmtasten bleiben sichtbar, solange die Bewegungssteuerung nicht erfolgreich kalibriert ist. Bei fehlendem oder ausbleibendem Sensorsignal bleibt die Tastensteuerung als Rückfall erhalten.
+- Die gewählte Steuerungsart und die Sensorempfindlichkeit werden lokal gespeichert. Wischgesten bleiben zusätzlich verfügbar.
+- Android und Web verwenden dieselbe Steuerungslogik.
 
 ## Testversion 0.9.2
 
