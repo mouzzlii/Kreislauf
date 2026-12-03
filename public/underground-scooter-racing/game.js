@@ -916,6 +916,9 @@ function getNavigationWaypoints(hotspotId){
  }
  return clean;
 }
+function getNavigationArrowRotation(dx,dz,heading){
+ return Math.atan2(dx,-dz)-heading;
+}
 function updateNavigationGuide(){
  const panel=$('navigationGuide');
  if(!panel)return;
@@ -928,7 +931,7 @@ function updateNavigationGuide(){
  let distance=0,px=player.position.x,pz=player.position.z;
  for(const point of points){distance+=Math.hypot(point.x-px,point.z-pz);px=point.x;pz=point.z}
  const dx=next.x-player.position.x,dz=next.z-player.position.z;
- const bearing=Math.atan2(dx,-dz),relative=bearing-openWorldHeading;
+ const relative=getNavigationArrowRotation(dx,dz,openWorldHeading);
  $('navigationArrow').style.transform='rotate('+relative+'rad)';
  $('navigationTitle').textContent=target.data.title;
  $('navigationDistance').textContent=Math.round(distance)+' m bis zum Renn-Hotspot';
