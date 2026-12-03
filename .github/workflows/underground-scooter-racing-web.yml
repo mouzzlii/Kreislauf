@@ -1,4 +1,5 @@
 name: Underground Scooter Racing Web Validation
+# Keep browser gameplay synchronized with the Android reference branch.
 
 on:
   push:
