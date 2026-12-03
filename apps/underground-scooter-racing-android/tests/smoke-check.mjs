@@ -191,9 +191,12 @@ assert.equal(applyChapterWin(progress,{id:1,reward:400}),400,'chapter win should
 assert.equal(progress.gameCoins,500,'chapter prize money should be added');
 assert.equal(progress.story.unlockedChapter,2,'first chapter win must unlock chapter two');
 assert.deepEqual(progress.story.wonChapters,[1],'chapter victory must be recorded');
-applyChapterWin(progress,{id:1,reward:400});
+assert.equal(applyChapterWin(progress,{id:1,reward:400}),100,'replaying a won chapter should grant 25% replay reward');
 assert.deepEqual(progress.story.wonChapters,[1],'replaying a chapter must not duplicate the victory record');
-assert.equal(progress.gameCoins,900,'replaying a won chapter must still grant the reward');
+assert.equal(progress.gameCoins,600,'replaying a won chapter should grant only the reduced reward');
+const finalChapterProgress={gameCoins:0,story:{unlockedChapter:5,wonChapters:[1,2,3,4]}};
+assert.equal(applyChapterWin(finalChapterProgress,{id:5,reward:1400}),1400,'first final victory must grant full reward');
+assert.equal(applyChapterWin(finalChapterProgress,{id:5,reward:1400}),350,'final chapter replay must grant 25% reward');
 assert.match(game,/localStorage\.setItem/,'save data must stay local');
 assert.match(game,/formatGameCoins\(item\.price\)/);
 assert.match(game,/Math\.abs\(dx\)>Math\.abs\(dy\)\*1\.05/,'horizontal swipe lane changes missing');
