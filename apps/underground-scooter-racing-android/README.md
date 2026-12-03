@@ -110,7 +110,7 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 
 ## Testversion 0.9.5
 
-- Die Rennsteuerung ist jetzt in den Einstellungen auswählbar: **Wischsteuerung**, **Bildschirmtasten** oder **Bewegungssteuerung**. Beim ersten Start erscheint die Auswahl automatisch; später lässt sie sich jederzeit in den Einstellungen ändern. Beim ersten Start erscheint die Auswahl automatisch; später lässt sie sich jederzeit in den Einstellungen ändern.
+- Die Rennsteuerung ist jetzt in den Einstellungen auswählbar: **Wischsteuerung**, **Bildschirmtasten** oder **Bewegungssteuerung**. Beim ersten Start erscheint die Auswahl automatisch; später lässt sie sich jederzeit in den Einstellungen ändern.
 - Die vier Bildschirmtasten bleiben sichtbar, solange die Bewegungssteuerung nicht erfolgreich kalibriert ist. Bei fehlendem oder ausbleibendem Sensorsignal bleibt die Tastensteuerung als Rückfall erhalten.
 - Die gewählte Steuerungsart und die Sensorempfindlichkeit werden lokal gespeichert. Bei Wischsteuerung sind die vier Bildschirmtasten ausgeblendet. In den anderen Modi bleiben Wischgesten als zusätzliche Rückfallebene verfügbar.
 - Android und Web verwenden dieselbe Steuerungslogik.
