@@ -1168,10 +1168,10 @@ function registerDriftLaneChange(state){
  if(state.driftCombo>=3){state.driftCombo=0;state.driftComboTimer=0;return true}
  return false;
 }
-function updateRaceMode(){
+function updateRaceMode(dt){
  if(gameMode!=='story'||!activeChapter)return;
  const id=activeChapter.id;
- if([2,5].includes(id))advanceDriftCombo(raceModeState,.033);
+ if([2,5].includes(id))advanceDriftCombo(raceModeState,dt);
  if([3,5].includes(id)&&raceModeState.checkpoint<=3&&scoreDistance>=activeChapter.distance*raceModeState.checkpoint/4){
   const checkpoint=raceModeState.checkpoint++;
   addGameCoins(25);showToast('RALLYE-CHECKPOINT '+checkpoint+'/3 · +0,25 €');
@@ -1670,7 +1670,7 @@ function animate(timestamp){
   const modeStartBoost=gameMode==='story'&&[1,5].includes(activeChapter?.id)&&gameTime<2?6:0;
   speed=Math.min((boostTime>0?46:34)+getSpeedUpgrade(),22+gameTime*.10+getSpeedUpgrade()+(boostTime>0?18:0)+modeStartBoost);
   scoreDistance+=speed*dt*.55;
-  updateRaceMode();
+  updateRaceMode(dt);
   if(jumpTime>0){jumpTime=Math.max(0,jumpTime-dt);if(jumpTime===0){completeTrickLanding('backflip');jumpDuration=.78}}
   if(slideTime>0){slideTime=Math.max(0,slideTime-dt);if(slideTime===0){completeTrickLanding('spin');slideDuration=.78}}
   const jumpProgress=jumpTime>0?1-jumpTime/jumpDuration:0;
