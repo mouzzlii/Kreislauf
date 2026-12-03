@@ -228,7 +228,7 @@ assert.match(game,/function advanceDriftCombo\(state,dt\)/,'drift combos must ex
 function extractGameHelper(name){
  const start=game.indexOf('function '+name+'(');
  assert.notEqual(start,-1,name+' helper must exist');
- const end=game.indexOf('\\n}',start);
+ const end=game.indexOf('\n}',start);
  assert.ok(end>start,name+' helper must end cleanly');
  return game.slice(start,end+2);
 }
