@@ -106,3 +106,8 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 - Sammelbelohnungen erhalten eine sichtbare Partikelanimation; ausgerüstete Shop-Teile sind im Shop klar markiert und mit ihrer eigenen Akzentfarbe hervorgehoben.
 - Die Story bietet ausschließlich zwei feste Lebenswege: ARM BLEIBEN und REICH WERDEN. Freies Bearbeiten, Importieren und Erstellen weiterer Wege ist entfernt.
 - Android-Testpaket erhält eine eigene 0.9.0-App-ID, damit 0.8.0 parallel installiert bleiben kann.
+
+
+## Testversion 0.9.1
+
+- Neue, gut erreichbare Touch-Steuerung für Rennen: Links/Rechts zum Spurwechsel sowie getrennte Sprung- und Ducktasten. Zweimaliges Tippen auf dieselbe Aktion verlängert sie auf die doppelte Dauer. Die Steuerknöpfe werden nur in Rennen angezeigt, nicht in der offenen Stadt.
