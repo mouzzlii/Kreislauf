@@ -62,8 +62,8 @@ assert.match(game,/function getMotionThreshold\(base,sensitivity\)/,'motion thre
 assert.match(game,/function handleMotionOrientation\(event\)/,'device orientation samples must be processed');
 assert.match(game,/function startMotionSession\(\)/,'motion input must start only for an active race');
 assert.match(game,/function stopMotionSession\(\)/,'motion input must stop on pause and lifecycle suspension');
-assert.match(game,/if\(beginJump\(\)\)/,'sensor jump must call the direct jump action');
-assert.match(game,/if\(beginSlide\(\)\)/,'sensor duck must call the direct slide action');
+assert.match(game,/beginJump\(\);motionControl\.verticalLatch=1/,'sensor jump must call the direct jump action once per tilt');
+assert.match(game,/beginSlide\(\);motionControl\.verticalLatch=-1/,'sensor duck must call the direct slide action once per tilt');
 assert.match(game,/deviceorientation/,'device orientation sensor listener is missing');
 assert.match(game,/requestPermission/,'sensor permission must be requested when the platform requires it');
 assert.match(game,/motionControl\.calibrated/,'touch controls must remain visible until sensor calibration succeeds');
