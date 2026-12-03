@@ -7,7 +7,7 @@ const SAVE_KEY='usr-social-run-save-v3';
 const LEGACY_SAVE_KEY='usr-social-run-save-v2';
 const OLDER_SAVE_KEY='usr-social-run-save-v1';
 // All balances, chapter rewards and shop prices are integer euro cents; each legacy SP unit maps 1:1 to one cent.
-const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[]},settings:{motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[]},settings:{controlMode:'buttons',motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 function migrateSave(old){
  const migrated={...DEFAULT_SAVE,...old};
  migrated.gameCoins=Math.max(0,Math.floor(Number(old.gameCoins??old.pfandCents??((Number(old.points)||0)*5))||0));
@@ -15,6 +15,8 @@ function migrateSave(old){
  migrated.equipped={...DEFAULT_SAVE.equipped,...(migrated.equipped||{})};
  migrated.settings={...DEFAULT_SAVE.settings,...(migrated.settings||{})};
  migrated.settings.motionEnabled=!!migrated.settings.motionEnabled;
+ migrated.settings.controlMode=migrated.settings.controlMode==='motion'||migrated.settings.controlMode==='buttons'?migrated.settings.controlMode:(migrated.settings.motionEnabled?'motion':'buttons');
+ migrated.settings.motionEnabled=migrated.settings.controlMode==='motion';
  const motionSensitivity=Number(migrated.settings.motionSensitivity);
  migrated.settings.motionSensitivity=Number.isFinite(motionSensitivity)?Math.max(.7,Math.min(1.5,motionSensitivity)):1;
  migrated.owned=Array.isArray(migrated.owned)?migrated.owned:[];
@@ -1353,9 +1355,9 @@ $('returnCityBtn').addEventListener('click',startOpenWorld);
 $('cancelNavigation').addEventListener('click',cancelNavigation);
 
 
-$('settingsBtn').addEventListener('click',()=>{$('menu').classList.remove('show');$('controlsSettings').classList.add('show');$('motionEnabled').checked=!!save.settings.motionEnabled;$('motionSensitivity').value=String(save.settings.motionSensitivity);$('motionSensitivityValue').textContent=Math.round(save.settings.motionSensitivity*100)+' %';setMotionStatus(save.settings.motionEnabled?'Ein. Kalibrierung erfolgt automatisch bei jedem Rennstart.':'Aus. Die vier Steuerknöpfe und Wischgesten bleiben aktiv.');});
+$('settingsBtn').addEventListener('click',()=>{$('menu').classList.remove('show');$('controlsSettings').classList.add('show');$('controlMode').value=save.settings.controlMode||'buttons';$('motionSensitivity').value=String(save.settings.motionSensitivity);$('motionSensitivityValue').textContent=Math.round(save.settings.motionSensitivity*100)+' %';setMotionStatus(save.settings.controlMode==='motion'?'Bewegungssteuerung ausgewählt. Kalibrierung erfolgt automatisch bei jedem Rennstart.':'Bildschirmtasten aktiv. Wischgesten und Tastatur bleiben ebenfalls verfügbar.');});
 $('closeSettings').addEventListener('click',()=>{$('controlsSettings').classList.remove('show');$('menu').classList.add('show')});
-$('motionEnabled').addEventListener('change',event=>setMotionEnabled(event.target.checked));
+$('controlMode').addEventListener('change',event=>setControlMode(event.target.value));
 $('motionSensitivity').addEventListener('input',event=>{const value=Math.max(.7,Math.min(1.5,Number(event.target.value)||1));save.settings.motionSensitivity=value;persist();$('motionSensitivityValue').textContent=Math.round(value*100)+' %'});
 $('calibrateMotionBtn').addEventListener('click',()=>{motionControl.calibrated=false;motionControl.samples=[];motionControl.baselineBeta=0;motionControl.baselineGamma=0;setMotionStatus('Kalibrierung zurückgesetzt. Die neutrale Haltung wird beim nächsten Rennstart neu erfasst.');});
 $('startBtn').addEventListener('click',startOpenWorld);
@@ -1386,7 +1388,7 @@ function setMotionStatus(message){
 }
 function updateRaceControlsVisibility(){
  const controls=$('raceControls');
- if(controls)controls.classList.toggle('visible',!!(running&&!paused&&gameMode!=='openworld'&&!motionControl.calibrated));
+ if(controls)controls.classList.toggle('visible',!!(running&&!paused&&gameMode!=='openworld'&&(save.settings.controlMode!=='motion'||!motionControl.calibrated)));
 }
 function getScreenAngle(){
  if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle;
@@ -1462,28 +1464,33 @@ function startMotionSession(){
   }
  },2600);
 }
-async function setMotionEnabled(enabled){
- if(!enabled){
-  motionControl.enabled=false;save.settings.motionEnabled=false;persist();stopMotionSession();
-  setMotionStatus('Aus. Die vier Steuerknöpfe und Wischgesten bleiben aktiv.');
+async function setControlMode(mode){
+ if(mode!=='motion'){
+  motionControl.enabled=false;save.settings.controlMode='buttons';save.settings.motionEnabled=false;persist();stopMotionSession();
+  $('controlMode').value='buttons';
+  setMotionStatus('Bildschirmtasten aktiv. Wischgesten und Tastatur bleiben ebenfalls verfügbar.');
   return;
  }
  const Sensor=window.DeviceOrientationEvent;
  if(typeof Sensor==='undefined'){
-  $('motionEnabled').checked=false;setMotionStatus('Bewegungssensor nicht verfügbar. Tasten und Wischgesten bleiben aktiv.');return;
+  motionControl.enabled=false;save.settings.controlMode='buttons';save.settings.motionEnabled=false;persist();
+  $('controlMode').value='buttons';stopMotionSession();
+  setMotionStatus('Bewegungssensor nicht verfügbar. Bildschirmtasten bleiben aktiv.');
+  return;
  }
  try{
   if(typeof Sensor.requestPermission==='function'){
    const permission=await Sensor.requestPermission();
    if(permission!=='granted')throw new Error('Sensorzugriff wurde nicht freigegeben.');
   }
-  motionControl.enabled=true;save.settings.motionEnabled=true;persist();
-  setMotionStatus('Ein. Beim nächsten Rennstart wird die neutrale Haltung automatisch kalibriert.');
+  motionControl.enabled=true;save.settings.controlMode='motion';save.settings.motionEnabled=true;persist();
+  $('controlMode').value='motion';
+  setMotionStatus('Bewegungssteuerung ausgewählt. Die Tasten bleiben sichtbar, bis ein Sensorsignal kalibriert wurde.');
   if(running)startMotionSession();
  }catch(error){
-  motionControl.enabled=false;save.settings.motionEnabled=false;persist();
-  $('motionEnabled').checked=false;
-  setMotionStatus('Sensorzugriff nicht möglich. Tasten und Wischgesten bleiben aktiv.');
+  motionControl.enabled=false;save.settings.controlMode='buttons';save.settings.motionEnabled=false;persist();
+  $('controlMode').value='buttons';stopMotionSession();
+  setMotionStatus('Sensorzugriff nicht möglich. Bildschirmtasten bleiben aktiv.');
  }
 }
 
