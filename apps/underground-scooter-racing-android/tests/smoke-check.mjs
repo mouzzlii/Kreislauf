@@ -202,6 +202,8 @@ const motionHandlerSource=game.match(/function handleMotionOrientation\(event\)\
 assert.ok(motionHandlerSource,'motion handler must be extractable for safety assertions');
 assert.doesNotMatch(motionHandlerSource,/registerVerticalGesture/,'sensor actions must not trigger double-tap tricks');
 assert.match(game,/window\.removeEventListener\('deviceorientation',motionControl\.listener,true\)/,'sensor listener must be removed with the matching capture option');
+assert.match(game,/function openMarket\(\)\{[\s\S]*?resetRaceJoystick\(\)/,'opening the market must release any captured race joystick pointer');
+assert.match(game,/function suspendAnimation\(\)\{[\s\S]*?resetRaceJoystick\(\)/,'hiding or suspending the app must release any captured race joystick pointer');
 assert.match(game,/mode==='buttons'\|\|mode==='joystick'\|\|\(mode==='motion'&&!motionControl\.calibrated\)/,'button pad must be visible in button mode and until motion calibration succeeds');
 assert.match(html,/id="controlMode"/,'selectable screen-button and motion control modes must be available');
 assert.match(html,/value="buttons">Bildschirmtasten/,'screen buttons must be the selectable default mode');
