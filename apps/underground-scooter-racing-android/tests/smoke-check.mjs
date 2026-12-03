@@ -202,9 +202,9 @@ assert.match(html,/Rennen:.*Mobil wischen/,'race events must retain swipe-only m
 assert.match(html,/Am Handy halten und ziehen/,'open world must advertise touch drag driving');
 assert.doesNotMatch(html,/data-action=|touchControls|class="ctrl"/,'no on-screen mobile movement pads may remain');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
-assert.ok(html.includes('boot.js?v=20261203e'),'HTML must load the refreshed boot script');
-assert.ok(boot.includes("import('./game.js?v=20261203e')"),'modern browser boot must load the versioned ESM game source');
-assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203e"),'Android must use the single bundled compatibility script');
+assert.ok(html.includes('boot.js?v=20261203f'),'HTML must load the refreshed boot script');
+assert.ok(boot.includes("import('./game.js?v=20261203f')"),'modern browser boot must load the versioned ESM game source');
+assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203f"),'Android must use the single bundled compatibility script');
 assert.ok(mobileBoot.includes('window.__USR_SHOW_START_ERROR__'),'Android startup must expose actionable error details');
 assert.ok(mobileBoot.includes("addEventListener('error'"),'Android startup must catch runtime JavaScript errors');
 assert.ok(mobileBoot.includes("addEventListener('unhandledrejection'"),'Android startup must catch rejected startup promises');
@@ -250,6 +250,15 @@ assert.match(game,/playerParts\.rallyFrameKit=rallyFrameKit/,'rally scooter kit 
 assert.match(game,/playerParts\.underGlow=underGlow/,'scooter underglow must exist before cosmetic initialization');
 assert.match(game,/function performScooterSpin\(\)/,'double downward gesture must spin the scooter');
 assert.match(game,/function activateEnergyBoost\(\)/,'full energy cans must activate a temporary boost');
+assert.match(game,/new THREE\\.WebGLRenderer\\(\\{antialias:false,alpha:false\\}\\)/,'mobile renderer must disable expensive multisample antialiasing');
+assert.match(game,/renderer\\.setPixelRatio\\(1\\)/,'mobile rendering must cap device pixel ratio at one to limit GPU load');
+assert.match(game,/document\\.addEventListener\\('visibilitychange'/,'game loop must react to Android WebView visibility changes');
+assert.match(game,/cancelAnimationFrame\\(animationFrameId\\)/,'backgrounding the app must cancel the active render frame');
+assert.match(game,/window\\.addEventListener\\('pagehide'/,'page hide must stop the game loop even if visibility events are missed');
+assert.match(game,/active\\?1000\\/60:1000\\/30/,'gameplay should target 60 fps and idle menus 30 fps');
+assert.match(game,/clock\\.elapsedTime\\+=dt/,'game time must advance only while the foreground loop is active');
+assert.doesNotMatch(game,/requestAnimationFrame\\(animate\\);\\s*const dt=Math\\.min\\(clock\\.getDelta/,'old unconditional background render loop must not return');
+
 assert.match(game,/boostTime>0&&o\.userData\.kind==='hazard'/,'boost must make every road hazard breakable');
 assert.match(game,/function breakObstacle\(obstacle\)/,'boosted obstacles must break into flying fragments');
 assert.match(game,/smashEffects\.push\(\{mesh:shard/,'obstacle fragments must have animated physics');
