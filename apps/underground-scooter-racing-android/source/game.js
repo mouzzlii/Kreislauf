@@ -318,7 +318,7 @@ try{
  renderer=fallbackRenderer;
 }
 $('game').appendChild(renderer.domElement);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));
+renderer.setPixelRatio(1);
 renderer.setSize(innerWidth,innerHeight);
 scene.add(new THREE.HemisphereLight(0xc3e1ff,0x18111f,2.25));
 const moon=new THREE.DirectionalLight(0xb4dcff,2.0);moon.position.set(-12,25,8);scene.add(moon);
