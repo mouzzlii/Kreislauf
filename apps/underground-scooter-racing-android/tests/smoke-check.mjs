@@ -447,6 +447,9 @@ assert.match(game,/Math\.exp\(-dt\*\(Math\.abs\(steerTarget\)>\.02\?24:16\)\)/,'
 assert.match(game,/laneCooldown=Math\.max\(\.045,\.085-getHandlingBonus\(\)\*\.35\)/,'race lane changes must have a short lockout');
 assert.match(game,/Math\.exp\(-dt\*25\)/,'race rider must move rapidly into a new lane');
 assert.match(game,/openWorldTouch\.steer=THREE\.MathUtils\.clamp\(dx\/62,-1,1\)/,'legacy drag steering must remain available');
+assert.match(html,/id="returnMenuBtn" class="worldMenuButton"[^>]*>ZURÜCK ZUM MENÜ</,'Open World must provide a visible return-to-menu button');
+assert.match(game,/function returnToMainMenu\(\)/,'Open World return button must have a dedicated menu transition');
+assert.match(game,/\$\('returnMenuBtn'\)\.addEventListener\('click',returnToMainMenu\)/,'return-to-menu button must invoke the menu transition');
 assert.match(game,/function updateWorldJoystick\(event\)/,'Open World joystick must translate touch position into driving input');
 assert.match(game,/function getWorldJoystickInput\(horizontal,vertical\)/,'Open World joystick input mapping must be testable');
 assert.match(game,/worldJoystick\.addEventListener\('pointerdown'/,'Open World joystick must capture the active touch');
