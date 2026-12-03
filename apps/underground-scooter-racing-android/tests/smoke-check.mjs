@@ -207,7 +207,8 @@ assert.match(game,/bindRaceControl\('raceLeft','left'\)/,'mobile left steering b
 assert.match(game,/bindRaceControl\('raceRight','right'\)/,'mobile right steering button must be wired');
 assert.match(game,/bindRaceControl\('raceJump','up'\)/,'mobile jump button must be wired to double-tap action');
 assert.match(game,/bindRaceControl\('raceDuck','down'\)/,'mobile duck button must be wired to double-tap action');
-assert.match(game,/classList\.toggle\('visible',gameMode!=='openworld'\)/,'race control pad must only appear outside open world');
+assert.match(game,/function updateRaceControlsVisibility\(\)/,'race controls must use one visibility policy');
+assert.match(game,/gameMode!=='openworld'&&!motionControl\.calibrated/,'race controls must stay visible until motion calibration succeeds and remain hidden in open world');
 assert.match(game,/classList\.remove\('visible'\)/,'race control pad must hide when a run ends');
 assert.match(game,/setPointerCapture\(e\.pointerId\)/,'swipes should capture the pointer');
 assert.match(html,/gestureHint/);
