@@ -7,12 +7,16 @@ const SAVE_KEY='usr-social-run-save-v3';
 const LEGACY_SAVE_KEY='usr-social-run-save-v2';
 const OLDER_SAVE_KEY='usr-social-run-save-v1';
 // All balances, chapter rewards and shop prices are integer euro cents; each legacy SP unit maps 1:1 to one cent.
-const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[]},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[]},settings:{motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 function migrateSave(old){
  const migrated={...DEFAULT_SAVE,...old};
  migrated.gameCoins=Math.max(0,Math.floor(Number(old.gameCoins??old.pfandCents??((Number(old.points)||0)*5))||0));
  migrated.best=Math.max(0,Math.floor(Number(old.best)||0));
  migrated.equipped={...DEFAULT_SAVE.equipped,...(migrated.equipped||{})};
+ migrated.settings={...DEFAULT_SAVE.settings,...(migrated.settings||{})};
+ migrated.settings.motionEnabled=!!migrated.settings.motionEnabled;
+ const motionSensitivity=Number(migrated.settings.motionSensitivity);
+ migrated.settings.motionSensitivity=Number.isFinite(motionSensitivity)?Math.max(.7,Math.min(1.5,motionSensitivity)):1;
  migrated.owned=Array.isArray(migrated.owned)?migrated.owned:[];
  migrated.story={...DEFAULT_SAVE.story,...(migrated.story||{})};
  migrated.story.unlockedChapter=Math.max(1,Math.min(5,Math.floor(Number(migrated.story.unlockedChapter)||1)));
@@ -1083,11 +1087,11 @@ function resetRun(){
  rider.position.y=.8;rider.rotation.x=0;rider.rotation.z=0;applyCosmetics();
  $('menu').classList.remove('show');$('story').classList.remove('show');$('gameover').classList.remove('show');$('market').classList.remove('show');
  $('gestureHint').textContent=gameMode==='openworld'?'HALTEN & ZIEHEN · LINKS/RECHTS LENKEN · HOCH = VORWÄRTS · RUNTER = BREMSEN / RÜCKWÄRTS':'← / → SPURWECHSEL · ↑ SPRINGEN · ↓ DUCKEN · DOPPELTIPPEN = 2× DAUER';
- $('gestureHint').style.display='block';$('raceControls').classList.toggle('visible',gameMode!=='openworld');updateHUD();showToast(gameMode==='story'?'KAPITEL '+activeChapter.id+' · ÜBERHOL DIE RIVALEN!':'LOS GEHT’S · SAMMLE SPIELGELD!');
+ $('gestureHint').style.display='block';updateRaceControlsVisibility();startMotionSession();updateHUD();showToast(gameMode==='story'?'KAPITEL '+activeChapter.id+' · ÜBERHOL DIE RIVALEN!':'LOS GEHT’S · SAMMLE SPIELGELD!');
 }
 function finishRun(reason='failed'){
  if(!running)return;
- running=false;paused=false;$('gestureHint').style.display='none';$('raceControls').classList.remove('visible');
+ running=false;paused=false;stopMotionSession();$('gestureHint').style.display='none';$('raceControls').classList.remove('visible');
  save.best=Math.max(save.best,Math.floor(scoreDistance));
  let resultText='Du hast die Stadt ein Stück sauberer gemacht.';
  let won=false,rank=0;
@@ -1178,7 +1182,7 @@ function getDoubledActionRemaining(elapsed){return Math.max(0,1.56-Math.max(0,el
 function obstacleIsAvoided(type,jumpRemaining,slideRemaining){return type==='jump'?jumpRemaining>0:type==='slide'?slideRemaining>0:false}
 function openMarket(){
  marketReturn=running?'game':($('gameover').classList.contains('show')?'gameover':$('story').classList.contains('show')?'story':'menu');
- paused=true;
+ paused=true;stopMotionSession();
  $('menu').classList.remove('show');
  $('gameover').classList.remove('show');
  $('market').classList.add('show');
@@ -1186,7 +1190,7 @@ function openMarket(){
 }
 function closeMarket(){
  $('market').classList.remove('show');
- if(marketReturn==='game'&&running){paused=false;return}
+ if(marketReturn==='game'&&running){paused=false;startMotionSession();return}
  if(marketReturn==='gameover'){$('gameover').classList.add('show');return}
  if(marketReturn==='story'){$('story').classList.add('show');return}
  $('menu').classList.add('show');
@@ -1278,6 +1282,11 @@ $('returnCityBtn').addEventListener('click',startOpenWorld);
 $('cancelNavigation').addEventListener('click',cancelNavigation);
 
 
+$('settingsBtn').addEventListener('click',()=>{$('menu').classList.remove('show');$('controlsSettings').classList.add('show');$('motionEnabled').checked=!!save.settings.motionEnabled;$('motionSensitivity').value=String(save.settings.motionSensitivity);$('motionSensitivityValue').textContent=Math.round(save.settings.motionSensitivity*100)+' %';setMotionStatus(save.settings.motionEnabled?'Ein. Kalibrierung erfolgt automatisch bei jedem Rennstart.':'Aus. Die vier Steuerknöpfe und Wischgesten bleiben aktiv.');});
+$('closeSettings').addEventListener('click',()=>{$('controlsSettings').classList.remove('show');$('menu').classList.add('show')});
+$('motionEnabled').addEventListener('change',event=>setMotionEnabled(event.target.checked));
+$('motionSensitivity').addEventListener('input',event=>{const value=Math.max(.7,Math.min(1.5,Number(event.target.value)||1));save.settings.motionSensitivity=value;persist();$('motionSensitivityValue').textContent=Math.round(value*100)+' %'});
+$('calibrateMotionBtn').addEventListener('click',()=>{motionControl.calibrated=false;motionControl.samples=[];motionControl.baselineBeta=0;motionControl.baselineGamma=0;setMotionStatus('Kalibrierung zurückgesetzt. Die neutrale Haltung wird beim nächsten Rennstart neu erfasst.');});
 $('startBtn').addEventListener('click',startOpenWorld);
 $('againBtn').addEventListener('click',()=>gameMode==='story'&&activeChapter?startStoryRace(activeChapter.id):startFreeRun());
 $('chapterStartBtn').addEventListener('click',()=>startStoryRace(selectedChapterId));
@@ -1290,6 +1299,122 @@ $('menuMarket').addEventListener('click',enterMarket);
 $('marketHud').addEventListener('click',enterMarket);
 $('endMarket').addEventListener('click',enterMarket);
 $('closeMarket').addEventListener('click',e=>{e.preventDefault();closeMarket()});
+
+
+function getMotionAxes(betaDelta,gammaDelta,angle){
+ const rotation=((Number(angle)||0)%360+360)%360;
+ if(rotation>=45&&rotation<135)return {steer:-betaDelta,tilt:gammaDelta};
+ if(rotation>=225&&rotation<315)return {steer:betaDelta,tilt:-gammaDelta};
+ if(rotation>=135&&rotation<225)return {steer:-gammaDelta,tilt:-betaDelta};
+ return {steer:gammaDelta,tilt:betaDelta};
+}
+function getMotionThreshold(base,sensitivity){return base/Math.max(.7,Math.min(1.5,Number(sensitivity)||1))}
+const motionControl={enabled:!!save.settings.motionEnabled,active:false,calibrated:false,listener:null,timeout:0,samples:[],baselineBeta:0,baselineGamma:0,orientation:0,filteredSteer:0,filteredTilt:0,steerLatch:0,verticalLatch:0,lastVerticalActionAt:0};
+function setMotionStatus(message){
+ const status=$('motionStatus');if(status)status.textContent=message;
+}
+function updateRaceControlsVisibility(){
+ const controls=$('raceControls');
+ if(controls)controls.classList.toggle('visible',!!(running&&!paused&&gameMode!=='openworld'&&!motionControl.calibrated));
+}
+function getScreenAngle(){
+ if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle;
+ return typeof window.orientation==='number'?window.orientation:0;
+}
+function motionCanRun(){
+ return motionControl.enabled&&running&&!paused&&gameMode!=='openworld'&&!lifecycleSuspended&&document.visibilityState!=='hidden';
+}
+function stopMotionSession(){
+ if(motionControl.listener)window.removeEventListener('deviceorientation',motionControl.listener,true);
+ motionControl.listener=null;
+ if(motionControl.timeout){clearTimeout(motionControl.timeout);motionControl.timeout=0}
+ motionControl.active=false;motionControl.calibrated=false;motionControl.samples=[];motionControl.steerLatch=0;motionControl.verticalLatch=0;
+ updateRaceControlsVisibility();
+}
+function handleMotionOrientation(event){
+ if(!motionControl.active)return;
+ if(!motionCanRun()){stopMotionSession();return}
+ if(!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
+ if(!motionControl.calibrated){
+  motionControl.samples.push({beta:event.beta,gamma:event.gamma});
+  if(motionControl.samples.length<10)return;
+  const samples=motionControl.samples.slice(-10);
+  motionControl.baselineBeta=samples.reduce((sum,sample)=>sum+sample.beta,0)/samples.length;
+  motionControl.baselineGamma=samples.reduce((sum,sample)=>sum+sample.gamma,0)/samples.length;
+  motionControl.orientation=getScreenAngle();
+  motionControl.filteredSteer=0;motionControl.filteredTilt=0;motionControl.steerLatch=0;motionControl.verticalLatch=0;
+  motionControl.calibrated=true;
+  if(motionControl.timeout){clearTimeout(motionControl.timeout);motionControl.timeout=0}
+  updateRaceControlsVisibility();
+  $('gestureHint').textContent='NEIGEN: LINKS/RECHTS · ZURÜCK = SPRUNG · VOR = DUCKEN · WISCHEN BLEIBT AKTIV';
+  setMotionStatus('Kalibriert. Bewegungssteuerung wird im Rennen verwendet; Wischgesten bleiben aktiv.');
+  return;
+ }
+ const angle=getScreenAngle();
+ if(angle!==motionControl.orientation){
+  motionControl.calibrated=false;motionControl.samples=[];motionControl.steerLatch=0;motionControl.verticalLatch=0;
+  updateRaceControlsVisibility();setMotionStatus('Ausrichtung geändert – bitte Handy kurz ruhig halten.');
+  return;
+ }
+ const axes=getMotionAxes(event.beta-motionControl.baselineBeta,event.gamma-motionControl.baselineGamma,angle);
+ motionControl.filteredSteer=motionControl.filteredSteer*.72+axes.steer*.28;
+ motionControl.filteredTilt=motionControl.filteredTilt*.72+axes.tilt*.28;
+ const sensitivity=save.settings.motionSensitivity;
+ const threshold=getMotionThreshold(14,sensitivity);
+ const neutral=getMotionThreshold(6,sensitivity);
+ const steer=motionControl.filteredSteer,tilt=motionControl.filteredTilt;
+ if(steer>threshold&&motionControl.steerLatch!==1){changeLane(1);motionControl.steerLatch=1}
+ else if(steer< -threshold&&motionControl.steerLatch!==-1){changeLane(-1);motionControl.steerLatch=-1}
+ else if(Math.abs(steer)<neutral)motionControl.steerLatch=0;
+ if(Math.abs(tilt)<neutral)motionControl.verticalLatch=0;
+ else if(Date.now()-motionControl.lastVerticalActionAt>550&&motionControl.verticalLatch===0){
+  if(tilt>threshold){if(beginJump()){motionControl.verticalLatch=1;motionControl.lastVerticalActionAt=Date.now()}}
+  else if(tilt< -threshold){if(beginSlide()){motionControl.verticalLatch=-1;motionControl.lastVerticalActionAt=Date.now()}}
+ }
+}
+function startMotionSession(){
+ if(!motionCanRun()){stopMotionSession();return}
+ if(motionControl.active)return;
+ if(typeof window.DeviceOrientationEvent==='undefined'){
+  setMotionStatus('Dieser Browser stellt keinen Bewegungssensor bereit. Die vier Tasten und Wischgesten bleiben verfügbar.');
+  stopMotionSession();return;
+ }
+ motionControl.samples=[];motionControl.calibrated=false;motionControl.active=true;
+ motionControl.listener=handleMotionOrientation;
+ window.addEventListener('deviceorientation',motionControl.listener,true);
+ updateRaceControlsVisibility();
+ setMotionStatus('Bitte Handy zu Rennbeginn ruhig in deiner normalen Fahrposition halten – automatische Kalibrierung läuft.');
+ motionControl.timeout=setTimeout(()=>{
+  if(motionControl.active&&!motionControl.calibrated){
+   stopMotionSession();
+   setMotionStatus('Kein verwertbares Sensorsignal. Bitte Tasten oder Wischgesten verwenden.');
+  }
+ },2600);
+}
+async function setMotionEnabled(enabled){
+ if(!enabled){
+  motionControl.enabled=false;save.settings.motionEnabled=false;persist();stopMotionSession();
+  setMotionStatus('Aus. Die vier Steuerknöpfe und Wischgesten bleiben aktiv.');
+  return;
+ }
+ const Sensor=window.DeviceOrientationEvent;
+ if(typeof Sensor==='undefined'){
+  $('motionEnabled').checked=false;setMotionStatus('Bewegungssensor nicht verfügbar. Tasten und Wischgesten bleiben aktiv.');return;
+ }
+ try{
+  if(typeof Sensor.requestPermission==='function'){
+   const permission=await Sensor.requestPermission();
+   if(permission!=='granted')throw new Error('Sensorzugriff wurde nicht freigegeben.');
+  }
+  motionControl.enabled=true;save.settings.motionEnabled=true;persist();
+  setMotionStatus('Ein. Beim nächsten Rennstart wird die neutrale Haltung automatisch kalibriert.');
+  if(running)startMotionSession();
+ }catch(error){
+  motionControl.enabled=false;save.settings.motionEnabled=false;persist();
+  $('motionEnabled').checked=false;
+  setMotionStatus('Sensorzugriff nicht möglich. Tasten und Wischgesten bleiben aktiv.');
+ }
+}
 
 const keys={},openWorldCodes=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS']);
 const bindRaceControl=(id,action)=>$(id).addEventListener('pointerdown',event=>{event.preventDefault();if(!running||paused||gameMode==='openworld')return;if(action==='left')changeLane(-1);else if(action==='right')changeLane(1);else registerVerticalGesture(action)});
@@ -1442,17 +1567,19 @@ function scheduleAnimationFrame(){
  if(!lifecycleSuspended&&!animationFrameId)animationFrameId=requestAnimationFrame(animate);
 }
 function suspendAnimation(){
- lifecycleSuspended=true;lastFrameAt=0;
+ lifecycleSuspended=true;stopMotionSession();lastFrameAt=0;
  if(animationFrameId){cancelAnimationFrame(animationFrameId);animationFrameId=0;}
  openWorldTouch=null;openWorldKeys.clear();swipeOrigin=null;
 }
 function resumeAnimation(){
  if(document.visibilityState==='hidden')return;
- lifecycleSuspended=false;lastFrameAt=0;scheduleAnimationFrame();
+ lifecycleSuspended=false;lastFrameAt=0;scheduleAnimationFrame();startMotionSession();
 }
 document.addEventListener('visibilitychange',()=>document.hidden?suspendAnimation():resumeAnimation());
 window.addEventListener('pagehide',suspendAnimation);
 window.addEventListener('pageshow',resumeAnimation);
+window.addEventListener('blur',stopMotionSession);
+window.addEventListener('focus',startMotionSession);
 function animate(timestamp){
  animationFrameId=0;
  if(lifecycleSuspended||document.visibilityState==='hidden')return;
