@@ -225,6 +225,7 @@ assert.match(game,/const lap=Math.max\(0,Math.min\(4,raceModeState\.lap\)\)/,'ci
 assert.match(game,/modeStartBoost/,'sprint and finale must have a start acceleration mechanic');
 assert.match(game,/function registerDriftLaneChange\(state\)/,'drift mode must register actual lane changes');
 assert.match(game,/function advanceDriftCombo\(state,dt\)/,'drift combos must expire when lane changes are too far apart');
+assert.match(game,/raceModeState\.driftComboTimer\)\.toFixed\(1\)/,'drift HUD must show the remaining combo window');
 function extractGameHelper(name){
  const start=game.indexOf('function '+name+'(');
  assert.notEqual(start,-1,name+' helper must exist');
