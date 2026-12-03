@@ -1,24 +1,25 @@
 # UNDERGROUND SCOOTER RACING – Android
 
-**Android test build: 0.8.0** (procedural open-world city preview, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades, reverse driving and improved cornering).
+**Android test build: 0.9.9** (procedural open-world city, moving scooter traffic, discovered-race menu, route navigation, five race hotspots, corrected minimap heading, two life paths and visible rider/scooter upgrades, reverse driving and improved cornering).
 
 This folder builds a native Android APK around the existing 3D endless-runner game.
 
 ## Current release
 
-- Android debug/test APK, built by GitHub Actions.
+- Android debug/test APK 0.9.9, built by GitHub Actions.
 - The Android build compiles the game, city module and Three.js into one local classic JavaScript bundle, transpiled for older Android WebViews. The APK does not need a CDN or runtime ES-module import. Its generated bundle is syntax-checked before packaging.
 - Game data (balance, unlocked items, selected equipment and best distance) is stored in the app's local WebView storage. There is no account, cloud save or game-data upload.
 - Story mode includes two different life paths: stay modest with little money, or grow from a bottle collector into a recycling entrepreneur. Both paths have five chapters, different narratives and different chapter rewards.
-- The first **Neonstadt open-world preview** includes a procedural city grid, 64 instanced building shells, illuminated windows, crosswalks, street furniture, a minimap, collectible deposit pickups and five racing hotspots. Events reuse the existing chapter race engine. This is a playable district prototype, not yet a seamless AAA-scale city.
+- **Neonstadt open world** includes a procedural city grid, 64 instanced building shells, illuminated windows, crosswalks, street furniture, a minimap, collectible deposit pickups, six moving scooter riders in traffic and five racing hotspots. Traffic is lightweight and uses a proximity slowdown on contact. Events reuse the existing chapter race engine. This is a playable district prototype, not yet a seamless AAA-scale city.
 - **Free-roam driving 0.7.9:**
 - **Mobile performance 0.8.0:** WebGL antialiasing is disabled and the renderer is capped at 1× device pixel ratio. The animation loop targets 60 fps during play and 30 fps in menus, and is cancelled on Android WebView background/page-hide events; touch and keyboard movement input is cleared on suspension. reverse gear is available by holding the downward touch gesture (or Arrow Down / S); it brakes to a stop before reversing, and steering direction is correctly inverted while backing up. Building collisions use short movement substeps and axis sliding to reduce corner snagging. The follow camera is closer, and scooter/rider base colors and highlights have stronger contrast.
 - Race hotspots are discovered by approaching them and saved locally. The main-menu race directory lists every discovered event with **Start now** and **Navigate** actions. Navigation draws a route over the street grid and shows a turn arrow plus remaining distance; it does not drive automatically.
+- A race counts as a win only when the player finishes strictly ahead of every rival. Ties, lower placements and interrupted races are not wins and grant no chapter unlock or victory prize. The result is checked against every rival before progression is saved.
 - Winning a chapter unlocks the next one and pays a chapter reward. Rivals accelerate, obstacles become denser and race distance grows with each chapter.
 - Scooter tuning choices matter: motors and frames improve speed, racing wheels shorten lane-change cooldown and the power battery adds one life.
 - The in-game balance is displayed in **€**, but remains fictional game currency with no real-world value. Each bottle/can gives **€0.25**; shop items cost **€6–€64**. Balances, chapter rewards and shop prices are stored as integer euro cents. Legacy balances convert at **100 old SP = €1.00**; progress, unlocked items and equipment are retained.
-- Narrative content is data-driven in `source/story.json`. Players can edit chapter content in the in-game Story Studio, create new life paths, and import/export JSON stories. Custom stories are saved locally; no account or cloud is required.
-- In open world, PC controls use WASD/arrows; on mobile, hold and drag to steer and accelerate. In race events, mobile controls remain swipe-only. No movement pads are shown.
+- Narrative content is data-driven in `source/story.json`. The two fixed life paths and all progress are stored locally; no account or cloud is required.
+- In open world, PC controls use WASD/arrows; on mobile, a dedicated virtual joystick at the lower left controls steering, forward acceleration and reverse/braking. The rest of the playfield retains drag-to-drive as a fallback. In race events, mobile controls can be selected as swipe, four on-screen buttons, a virtual joystick with separate jump/duck buttons, or motion controls; swipe gestures remain available as fallback. The selected control mode is stored locally.
 - Rider and scooter appearance can be upgraded with helmets, protective clothing, body kits and lighting. Some cosmetic upgrades unlock only after story progress.
 - Real-money purchases and promotions are not implemented or enabled.
 
@@ -98,3 +99,23 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 
 - The test package ID is isolated from the existing installation to avoid debug-signature update conflicts and protect the existing local save.
 - The new test app has separate local progress. Do not uninstall the existing app when installing this diagnostic build.
+
+
+## Testversion 0.9.0
+
+- Doppeltippen auf Springen oder Ducken verlängert die Aktion auf insgesamt 1,56 Sekunden; Hindernisse prüfen den aktiven Zustand direkt beim Kollisionszeitpunkt.
+- Sammelbelohnungen erhalten eine sichtbare Partikelanimation; ausgerüstete Shop-Teile sind im Shop klar markiert und mit ihrer eigenen Akzentfarbe hervorgehoben.
+- Die Story bietet ausschließlich zwei feste Lebenswege: ARM BLEIBEN und REICH WERDEN. Freies Bearbeiten, Importieren und Erstellen weiterer Wege ist entfernt.
+- Android-Testpaket erhält eine eigene 0.9.0-App-ID, damit 0.8.0 parallel installiert bleiben kann.
+
+
+## Testversion 0.9.5
+
+- Die Rennsteuerung ist jetzt in den Einstellungen auswählbar: **Wischsteuerung**, **Bildschirmtasten** oder **Bewegungssteuerung**. Beim ersten Start erscheint die Auswahl automatisch; später lässt sie sich jederzeit in den Einstellungen ändern.
+- Die vier Bildschirmtasten bleiben sichtbar, solange die Bewegungssteuerung nicht erfolgreich kalibriert ist. Bei fehlendem oder ausbleibendem Sensorsignal bleibt die Tastensteuerung als Rückfall erhalten.
+- Die gewählte Steuerungsart und die Sensorempfindlichkeit werden lokal gespeichert. Bei Wischsteuerung sind die vier Bildschirmtasten ausgeblendet. In den anderen Modi bleiben Wischgesten als zusätzliche Rückfallebene verfügbar.
+- Android und Web verwenden dieselbe Steuerungslogik.
+
+## Testversion 0.9.2
+
+- Neue, gut erreichbare Touch-Steuerung für Rennen: Links/Rechts zum Spurwechsel sowie getrennte Sprung- und Ducktasten. Zweimaliges Tippen auf dieselbe Aktion verlängert sie auf die doppelte Dauer. Die Steuerknöpfe werden nur in Rennen angezeigt, nicht in der offenen Stadt.
