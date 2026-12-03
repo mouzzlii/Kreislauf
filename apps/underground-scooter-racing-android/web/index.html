@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#070b16">
-<title>UNDERGROUND SCOOTER RACING 0.9.3 — Sozial-Run</title>
+<link rel="icon" type="image/jpeg" href="./app-icon.jpg">
+<link rel="apple-touch-icon" href="./app-icon.jpg">
+<title>UNDERGROUND SCOOTER RACING — Sozial-Run</title>
 <style>
 :root{color-scheme:dark;--cyan:#42eaff;--pink:#ff48bc;--gold:#ffd35b;--panel:#071426ed}
 *{box-sizing:border-box}
@@ -40,7 +42,7 @@ canvas{display:block;touch-action:none}button{touch-action:manipulation}
 .overlay{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 32%,#173452eb,#030711f7 76%);backdrop-filter:none}
 .overlay.show{display:flex}
 .card{width:min(94vw,560px);max-height:92dvh;overflow:auto;padding:clamp(25px,4vw,38px);border:1px solid #54dfff99;border-radius:27px;background:linear-gradient(155deg,#102b45f8,#07111ffb 68%);box-shadow:0 26px 90px #000c,0 0 60px #00cfff20,inset 0 1px #baf5ff22;text-align:center}
-.appLogo{display:grid;place-items:center;width:clamp(104px,30vw,142px);height:clamp(104px,30vw,142px);aspect-ratio:1;border-radius:50%;overflow:hidden;margin:0 auto 15px;border:2px solid #ff303d;background:radial-gradient(circle at 35% 30%,#183b59,#07111f 70%);font-size:clamp(54px,15vw,76px);box-shadow:0 0 0 5px #ff303d20,0 0 32px #ff202055}
+.appLogo{display:block;width:clamp(104px,30vw,142px);height:clamp(104px,30vw,142px);aspect-ratio:1;object-fit:cover;object-position:center;border-radius:50%;clip-path:circle(50%);overflow:hidden;margin:0 auto 15px;border:2px solid #ff303d;box-shadow:0 0 0 5px #ff303d20,0 0 32px #ff202055}
 h1{font-size:clamp(28px,7vw,43px);line-height:.98;margin:0 0 10px;color:var(--cyan);letter-spacing:-1px;text-shadow:0 0 24px #00cfff77}
 h2{margin:0 0 8px;color:#fff}
 .lead{color:#c1d3e2;line-height:1.5;font-size:14px}
@@ -147,7 +149,7 @@ button{font:inherit;cursor:pointer}
 
 <section id="menu" class="overlay show">
  <div class="card">
-  <div class="appLogo" role="img" aria-label="UNDERGROUND SCOOTER RACING Logo">🛴</div><div class="eyebrow">EIN UNDERGROUND-STORY-ABENTEUER</div>
+  <img class="appLogo" src="./app-icon.jpg" alt="UNDERGROUND SCOOTER RACING Logo"><div class="eyebrow">EIN UNDERGROUND-STORY-ABENTEUER</div>
   <h1>UNDERGROUND<br>SCOOTER RACING</h1>
   <p class="lead">Fahre frei durch eine nächtliche Neonstadt. Sammle Pfandflaschen, entdecke Renn-Hotspots, gewinne Straßenrennen und verändere mit der Zeit deinen Scooter und deinen Rider.</p>
   <div class="pointpill">♻ <span id="menuPoints">0,00 €</span> Euro-Spielgeld · lokal gespeichert</div>
@@ -186,7 +188,7 @@ button{font:inherit;cursor:pointer}
    <label class="settingRange">Empfindlichkeit <input id="motionSensitivity" type="range" min="0.7" max="1.5" step="0.1" value="1"><span id="motionSensitivityValue">100 %</span></label>
    <p id="motionStatus" role="status">Bildschirmtasten aktiv. Wischgesten und Tastatur bleiben ebenfalls verfügbar.</p>
   </div>
-  <div class="rowbuttons"><button id="calibrateMotionBtn" class="secondary">KALIBRIERUNG ZURÜCKSETZEN</button><button id="closeSettings" class="primary">FERTIG</button></div>
+  <div class="rowbuttons"><button id="calibrateMotionBtn" class="secondary">KALIBRIERUNG ZURÜCKSETZEN</button><button id="closeSettings" class="primary">WEITER</button></div>
  </div>
 </section>
 
@@ -225,6 +227,6 @@ button{font:inherit;cursor:pointer}
  </div>
 </section>
 
-<script src="./boot.js?v=20261203l"></script>
+<script src="./boot.js?v=20261203m"></script>
 </body>
 </html>
