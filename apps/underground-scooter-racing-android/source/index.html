@@ -111,6 +111,17 @@ button{font:inherit;cursor:pointer}
 .navigationMeta{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}.navigationMeta strong{color:#a7ffdc;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.navigationMeta small{color:#c1d9d4;font-size:10px}
 #cancelNavigation{border:1px solid #7dddc0;background:#143d34;color:#d5fff0;border-radius:9px;width:28px;height:28px;font-size:19px;line-height:1}
 @media(max-width:480px){.menuRaceCard{align-items:flex-start;flex-direction:column}.menuRaceActions{width:100%}.menuRaceActions button{flex:1}#navigationGuide{top:calc(96px + env(safe-area-inset-top));min-width:0;width:calc(100vw - 130px);left:calc(50% - 54px);padding:7px 8px;gap:7px}#navigationArrow{width:29px;height:29px;font-size:22px}.navigationMeta strong{font-size:10px}.navigationMeta small{font-size:9px}}
+
+.settingsGroup{margin:18px 0;padding:14px;border:1px solid #3d6078;border-radius:15px;background:#061426;text-align:left}
+.settingsGroup strong{display:block;color:#9cefff;font-size:13px;margin-bottom:8px}
+.settingsGroup p{margin:6px 0;color:#b8cddd;font-size:11px;line-height:1.55}
+.settingToggle{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:850;color:#effaff}
+.settingToggle input{width:22px;height:22px;accent-color:#42eaff}
+.settingRange{display:flex;align-items:center;gap:12px;margin-top:14px;color:#c5d8e6;font-size:11px}
+.settingRange input{flex:1;min-width:0;accent-color:#42eaff}
+#motionSensitivityValue{min-width:42px;text-align:right;color:#9fffc9;font-weight:950}
+#motionStatus{min-height:34px;padding:9px 10px;border-radius:10px;background:#0b1c2f;color:#b9d9e8;font-size:10px;line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -145,6 +156,7 @@ button{font:inherit;cursor:pointer}
    <button id="storyBtn" class="primary">STORYMODUS · KAPITEL STARTEN</button>
    <button id="startBtn" class="secondary">NEONSTADT · OPEN WORLD ERKUNDEN</button>
    <button id="menuMarket" class="secondary">♻ SOZIALMARKT ÖFFNEN</button>
+   <button id="settingsBtn" class="secondary">⚙ EINSTELLUNGEN · STEUERUNG</button>
   </div>
   <section class="menuRaceDirectory" aria-label="Entdeckte Rennen">
    <div class="menuRaceHeading"><strong>DEINE ENTDECKTEN RENNEN</strong><span id="menuRaceCount">0 / 5 entdeckt</span></div>
@@ -152,9 +164,25 @@ button{font:inherit;cursor:pointer}
   </section>
   <div class="howto">
    <b>Open World:</b> am PC mit WASD/Pfeiltasten fahren; ↓ / S bremst bis zum Stillstand und fährt bei weiterem Halten rückwärts. Am Handy halten und ziehen: nach oben vorwärts, nach unten bremsen und rückwärts fahren, seitlich lenken. Sammle auch die seltenen leuchtenden Energy-Dosen für einen kurzen Boost. In Hotspot-Nähe kannst du ein Rennen starten.<br>
-   <b>Rennen:</b> Am Handy die vier Steuerknöpfe unten nutzen: ← / → Spur wechseln, SPRINGEN, DUCKEN. Zweimal denselben Aktionsknopf tippen verlängert den Sprung oder das Ducken auf die doppelte Dauer. Zweimal rasch in dieselbe Richtung tippen = <b>Sprung oder Ducken hält doppelt so lange</b>. Eine leuchtende volle Energy-Dose aktiviert für 6 Sekunden einen Durchbruch-Boost: Hindernisse zerbrechen in fliegende Teile. Pfandflasche/Dose = <b>0,25 €</b> Spielgeld.<br>
+   <b>Rennen:</b> Am Handy die vier Steuerknöpfe oder – nach Aktivierung in den Einstellungen – die Bewegungssteuerung nutzen. Wischgesten bleiben als Rückfallebene aktiv. Zweimal denselben Aktionsknopf tippen verlängert den Sprung oder das Ducken auf die doppelte Dauer. Zweimal rasch in dieselbe Richtung tippen = <b>Sprung oder Ducken hält doppelt so lange</b>. Eine leuchtende volle Energy-Dose aktiviert für 6 Sekunden einen Durchbruch-Boost: Hindernisse zerbrechen in fliegende Teile. Pfandflasche/Dose = <b>0,25 €</b> Spielgeld.<br>
    <b>Dein Ziel:</b> Gewinne Kapitelrennen, verdiene Preisgeld und entscheide, ob du zuerst Tempo, Kontrolle oder ein zusätzliches Leben aufrüstest.
   </div>
+ </div>
+</section>
+
+
+<section id="controlsSettings" class="overlay">
+ <div class="card">
+  <div class="eyebrow">DEINE STEUERUNG</div>
+  <h2>Bewegungssteuerung</h2>
+  <p class="lead">Handy nach links/rechts neigen = Spur wechseln. Nach hinten zu dir kippen = springen. Nach vorne kippen = ducken.</p>
+  <div class="settingsGroup">
+   <label class="settingToggle"><input id="motionEnabled" type="checkbox"> Bewegungssteuerung aktivieren</label>
+   <p>Die vier Bildschirmtasten werden erst ausgeblendet, wenn der Sensor funktioniert und die neutrale Haltung kalibriert wurde. Wischgesten bleiben immer als Rückfallebene aktiv.</p>
+   <label class="settingRange">Empfindlichkeit <input id="motionSensitivity" type="range" min="0.7" max="1.5" step="0.1" value="1"><span id="motionSensitivityValue">100 %</span></label>
+   <p id="motionStatus" role="status">Aus. Die vier Steuerknöpfe und Wischgesten bleiben aktiv.</p>
+  </div>
+  <div class="rowbuttons"><button id="calibrateMotionBtn" class="secondary">KALIBRIERUNG ZURÜCKSETZEN</button><button id="closeSettings" class="primary">FERTIG</button></div>
  </div>
 </section>
 
@@ -193,6 +221,6 @@ button{font:inherit;cursor:pointer}
  </div>
 </section>
 
-<script src="./boot.js?v=20261203i"></script>
+<script src="./boot.js?v=20261203j"></script>
 </body>
 </html>
