@@ -206,6 +206,24 @@ assert.deepEqual(v2.story.wonChapters,[1,2,3]);
 const discovered=migrateSave({story:{unlockedChapter:2,wonChapters:[1],discoveredHotspots:['underpass','underpass','oldtown-drift','INVALID ID!']}});
 assert.deepEqual(discovered.story.discoveredHotspots,['underpass','oldtown-drift'],'discovered race ids must be sanitized and de-duplicated during save migration');
 
+
+const motionAxesSource=game.match(/function getMotionAxes\(betaDelta,gammaDelta,angle\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(motionAxesSource,'motion axis mapping must be testable');
+const getMotionAxes=new Function(motionAxesSource+'; return getMotionAxes;')();
+assert.deepEqual(getMotionAxes(5,12,0),{steer:12,tilt:5},'portrait tilt must map gamma to steering and beta to jump/duck');
+assert.deepEqual(getMotionAxes(5,12,90),{steer:-5,tilt:12},'landscape-right axes must rotate with the screen');
+assert.deepEqual(getMotionAxes(5,12,180),{steer:-12,tilt:-5},'upside-down portrait axes must invert');
+assert.deepEqual(getMotionAxes(5,12,270),{steer:5,tilt:-12},'landscape-left axes must rotate with the screen');
+const motionThresholdSource=game.match(/function getMotionThreshold\(base,sensitivity\)\{[^\n]*\}/)?.[0];
+const getMotionThreshold=new Function(motionThresholdSource+'; return getMotionThreshold;')();
+assert.equal(getMotionThreshold(14,1),14,'default motion threshold must remain predictable');
+assert.equal(getMotionThreshold(14,1.4),10,'higher sensitivity must lower the activation threshold');
+assert.ok(Math.abs(getMotionThreshold(14,3)-14/1.5)<.0001,'motion sensitivity must clamp at its safe maximum');
+const motionHandlerSource=game.match(/function handleMotionOrientation\(event\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(motionHandlerSource,'motion handler must be extractable for safety assertions');
+assert.doesNotMatch(motionHandlerSource,/registerVerticalGesture/,'sensor actions must not trigger double-tap tricks');
+assert.match(game,/window\.removeEventListener\('deviceorientation',motionControl\.listener,true\)/,'sensor listener must be removed with the matching capture option');
+
 const winSource=game.match(/function applyChapterWin\(save,chapter\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(winSource,'chapter victory helper must be present');
 const applyChapterWin=new Function(winSource+'; return applyChapterWin;')();
