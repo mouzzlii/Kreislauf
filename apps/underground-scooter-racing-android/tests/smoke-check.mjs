@@ -322,9 +322,9 @@ for(const id of ['raceLeft','raceRight','raceJump','raceDuck'])assert.match(html
 assert.match(html,/\.raceControls\.visible\{display:flex\}/,'control pad must be enabled on touch devices');
 assert.match(html,/touch-action:none/,'control buttons must avoid browser gesture conflicts');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
-assert.ok(html.includes('boot.js?v=20261203n'),'HTML must load the refreshed boot script');
-assert.ok(boot.includes("import('./game.js?v=20261203n')"),'modern browser boot must load the versioned ESM game source');
-assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203n"),'Android must use the single bundled compatibility script');
+assert.ok(html.includes('boot.js?v=20261203p'),'HTML must load the refreshed boot script');
+assert.ok(boot.includes("import('./game.js?v=20261203p')"),'modern browser boot must load the versioned ESM game source');
+assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203p"),'Android must use the single bundled compatibility script');
 assert.ok(mobileBoot.includes('window.__USR_SHOW_START_ERROR__'),'Android startup must expose actionable error details');
 assert.ok(mobileBoot.includes("addEventListener('error'"),'Android startup must catch runtime JavaScript errors');
 assert.ok(mobileBoot.includes("addEventListener('unhandledrejection'"),'Android startup must catch rejected startup promises');
@@ -385,6 +385,12 @@ assert.match(game,/window\.addEventListener\('blur',stopMotionSession\)/,'sensor
 assert.match(game,/window\.addEventListener\('focus',startMotionSession\)/,'sensor input must re-calibrate after focus returns');
 
 
+assert.match(html,/value="joystick">Joystick \+ Springen\/Ducken/,'joystick with jump and duck buttons must be selectable');
+assert.match(html,/id="raceJoystick"/,'race HUD must contain a virtual joystick');
+assert.match(game,/function getJoystickLaneAction\(horizontal,latch\)/,'joystick must map horizontal movement to lane changes');
+assert.match(game,/raceJoystick\.addEventListener\('pointerdown'/,'joystick must capture touch input');
+assert.match(game,/raceJoystick\.addEventListener\('pointermove'/,'joystick must track drag movement');
+assert.match(game,/mode==='joystick'/,'joystick mode must keep the race control pad visible');
 assert.doesNotMatch(html,/ENERGIE|boostbar|boostbox/,'the distracting unused energy meter must be removed');
 assert.match(game,/current-28\*dt/,'reverse input must strongly brake before reversing');
 assert.match(game,/function performBackflip\(\)/,'backflip helper remains available independently of double tap');
