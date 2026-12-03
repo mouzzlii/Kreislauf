@@ -47,27 +47,16 @@ for(const part of cosmeticParts){
 
 
 
-assert.equal(story.schemaVersion,1,'editable story schema version must be 1');
-assert.ok(story.paths.length>=2,'there must be at least two selectable life paths');
-assert.ok(story.paths.some(path=>path.id==='simple'),'simple life path must be available');
-assert.ok(story.paths.some(path=>path.id==='wealth'),'wealth path must be available');
-for(const path of story.paths){
- assert.ok(path.title&&path.description,'each story path needs a title and description');
- for(let chapter=1;chapter<=5;chapter++){
-  const entry=path.chapters[String(chapter)];
-  assert.ok(entry,'each path must provide all five chapters');
-  assert.ok(entry.title&&entry.story&&entry.goal&&entry.tip,'each chapter needs editable story, goal and tip');
-  assert.ok(Number.isInteger(entry.reward)&&entry.reward>=0,'chapter rewards must be integer cents');
- }
-}
-assert.match(game,/function validateStoryData/,'story JSON must be validated before use');
-assert.match(game,/function addStoryPath\(\)/,'players must be able to create a custom life path');
-assert.match(game,/function exportStory\(\)/,'players must be able to export stories');
-assert.match(game,/function importStoryFile\(file\)/,'players must be able to import shared stories');
+assert.equal(story.schemaVersion,1,'story schema version must be 1');
+assert.equal(story.paths.length,2,'the game must have exactly two life paths');
+assert.deepEqual(story.paths.map(path=>path.id),['simple','wealth'],'the only life paths must be poor and rich');
+assert.equal(story.paths[0].title,'ARM BLEIBEN');assert.equal(story.paths[1].title,'REICH WERDEN');
+for(const path of story.paths){assert.ok(path.title&&path.description,'each fixed life path needs a title and description');for(let chapter=1;chapter<=5;chapter++){const entry=path.chapters[String(chapter)];assert.ok(entry,'each path must provide all five chapters');assert.ok(entry.title&&entry.story&&entry.goal&&entry.tip,'each fixed chapter needs story, goal and tip');assert.ok(Number.isInteger(entry.reward)&&entry.reward>=0,'chapter rewards must be integer cents');}}
+assert.match(game,/function validateStoryData/,'fixed story JSON must be validated before use');
+assert.match(game,/value\.paths\.length!==2/,'story validator must reject anything except two paths');
 assert.match(game,/getStoryChapter\(chapter\)/,'selected life path must change chapter narrative');
-assert.match(html,/id="storyEditor"/,'in-game story editor is missing');
-assert.match(html,/id="storyImportFile"/,'story import control is missing');
-assert.match(html,/id="storyExport"/,'story export control is missing');
+assert.doesNotMatch(game,/function addStoryPath\(|function exportStory\(|function importStoryFile\(/,'freeform stories must not be editable or importable');
+assert.doesNotMatch(html,/id="storyEditor"|id="storyImportFile"|id="storyExport"/,'freeform story editor and import/export controls must be absent');
 assert.equal(prices.length,20,'expected 20 shop catalogue items');
 assert.equal(Math.min(...prices),600,'lowest shop item should cost €6.00');
 assert.equal(Math.max(...prices),7600,'top upgrade should cost €76.00');
@@ -186,7 +175,23 @@ assert.match(game,/localStorage\.setItem/,'save data must stay local');
 assert.match(game,/formatGameCoins\(item\.price\)/);
 assert.match(game,/Math\.abs\(dx\)>Math\.abs\(dy\)\*1\.05/,'horizontal swipe lane changes missing');
 assert.match(game,/if\(direction==='up'\)beginJump\(\);else beginSlide\(\)/,'single vertical swipe must still jump or duck');
-assert.match(game,/if\(direction==='up'\)performBackflip\(\);else performScooterSpin\(\)/,'double vertical swipes must trigger scooter tricks');
+assert.match(game,/jumpDuration=1\.56/,'double tap must extend a jump to twice its normal duration');
+assert.match(game,/slideDuration=1\.56/,'double tap must extend a duck to twice its normal duration');
+assert.match(game,/function obstacleIsAvoided\(type,jumpRemaining,slideRemaining\)/,'collision safety helper must exist');
+assert.match(game,/obstacleIsAvoided\(o\.userData\.type,jumpTime,slideTime\)/,'collision handling must check active jump/duck state');
+const remainingSource=game.match(/function getDoubledActionRemaining\(elapsed\)\{[^\n]*\}/)?.[0];
+const getDoubledActionRemaining=new Function(remainingSource+'; return getDoubledActionRemaining;')();
+assert.equal(getDoubledActionRemaining(0),1.56,'double action must last 1.56 seconds from first tap');
+assert.ok(Math.abs(getDoubledActionRemaining(.5)-1.06)<.0001,'double action must retain remaining time from first tap');
+assert.equal(getDoubledActionRemaining(1.6),0,'double action must not become negative');
+const safetySource=game.match(/function obstacleIsAvoided\(type,jumpRemaining,slideRemaining\)\{[^\n]*\}/)?.[0];
+const obstacleIsAvoided=new Function(safetySource+'; return obstacleIsAvoided;')();
+assert.equal(obstacleIsAvoided('jump',.01,0),true,'any active jump must clear a jump obstacle at collision time');
+assert.equal(obstacleIsAvoided('slide',0,.01),true,'any active duck must clear a slide obstacle at collision time');
+assert.equal(obstacleIsAvoided('jump',0,1),false,'ducking must not clear a jump obstacle');
+assert.equal(obstacleIsAvoided('slide',1,0),false,'jumping must not clear a slide obstacle');
+assert.match(game,/function showRewardBurst\(position\)/,'pickup rewards must create visible particles');
+assert.match(game,/showRewardBurst\(o\.position\)/,'collecting a reward must trigger its visual effect');
 assert.doesNotMatch(game,/querySelectorAll\('\[data-action\]'\)/,'mobile movement buttons must be removed');
 assert.match(game,/setPointerCapture\(e\.pointerId\)/,'swipes should capture the pointer');
 assert.match(html,/gestureHint/);
@@ -239,16 +244,16 @@ assert.ok(sof>=0,'app icon must contain a valid JPEG frame');
 assert.equal(appIcon.readUInt16BE(sof+5),144,'launcher logo must be 144 pixels high');
 assert.equal(appIcon.readUInt16BE(sof+7),144,'launcher logo must be 144 pixels wide');
 assert.ok(appIcon.length>=4000,'launcher logo must retain enough visual detail');
-console.log('PASS: open-world city, 5 race hotspots, editable stories, euro economy, scooter/rider upgrades, swipe racing controls and round app icon.');
+console.log('PASS: open-world city, two fixed life paths, euro economy, scooter/rider upgrades, double-duration jump/duck collision logic, reward effects and round app icon.');
 
 assert.doesNotMatch(html,/ENERGIE|boostbar|boostbox/,'the distracting unused energy meter must be removed');
 assert.match(game,/current-28\*dt/,'reverse input must strongly brake before reversing');
-assert.match(game,/function performBackflip\(\)/,'double upward gesture must trigger a backflip');
+assert.match(game,/function performBackflip\(\)/,'backflip helper remains available independently of double tap');
 assert.match(game,/playerParts\.neonFrameKit=neonFrameKit/,'neon scooter kit must be constructed before cosmetic initialization');
 assert.match(game,/playerParts\.chromeFrameKit=chromeFrameKit/,'chrome scooter kit must be constructed before cosmetic initialization');
 assert.match(game,/playerParts\.rallyFrameKit=rallyFrameKit/,'rally scooter kit must be constructed before cosmetic initialization');
 assert.match(game,/playerParts\.underGlow=underGlow/,'scooter underglow must exist before cosmetic initialization');
-assert.match(game,/function performScooterSpin\(\)/,'double downward gesture must spin the scooter');
+assert.match(game,/function performScooterSpin\(\)/,'spin helper remains available independently of double tap');
 assert.match(game,/function activateEnergyBoost\(\)/,'full energy cans must activate a temporary boost');
 assert.match(game,/new THREE\.WebGLRenderer\(\{antialias:false,alpha:false\}\)/,'mobile renderer must disable expensive multisample antialiasing');
 assert.match(game,/renderer\.setPixelRatio\(1\)/,'mobile rendering must cap device pixel ratio at one to limit GPU load');
