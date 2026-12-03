@@ -1,0 +1,62 @@
+name: Underground Scooter Racing – GitHub Pages
+
+on:
+  push:
+    branches:
+      - feat/usr-web-092-20261203
+    paths:
+      - 'public/underground-scooter-racing/**'
+      - 'apps/underground-scooter-racing-android/source/**'
+      - '.github/workflows/underground-scooter-racing-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: underground-scooter-racing-pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install game test dependencies
+        working-directory: apps/underground-scooter-racing-android
+        run: npm install --no-audit --no-fund
+
+      - name: Run game regression checks
+        working-directory: apps/underground-scooter-racing-android
+        run: npm test
+
+      - name: Verify published browser files match the tested game source
+        run: |
+          set -eu
+          for file in boot.js city-world.js game.js index.html story.json world.json; do
+            cmp "apps/underground-scooter-racing-android/source/$file" "public/underground-scooter-racing/$file"
+          done
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload browser game
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public/underground-scooter-racing
+
+      - name: Publish browser game
+        id: deployment
+        uses: actions/deploy-pages@v4
