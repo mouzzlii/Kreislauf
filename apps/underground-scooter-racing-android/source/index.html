@@ -15,7 +15,7 @@ canvas{display:block;touch-action:none}button{touch-action:manipulation}
 #game{position:fixed;inset:0}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:3}
 .topbar{display:flex;justify-content:space-between;align-items:flex-start;padding:calc(14px + env(safe-area-inset-top)) 18px 0;gap:12px}
-.brandbox,.statbox{background:linear-gradient(145deg,#071426ed,#0c1e34df);border:1px solid #45dfff78;border-radius:15px;padding:10px 14px;box-shadow:0 8px 30px #0009,0 0 18px #00d9ff13;backdrop-filter:blur(12px)}
+.brandbox,.statbox{background:linear-gradient(145deg,#071426ed,#0c1e34df);border:1px solid #45dfff78;border-radius:15px;padding:10px 14px;box-shadow:0 8px 30px #0009,0 0 18px #00d9ff13;backdrop-filter:none}
 .brand{font-weight:1000;font-size:15px;letter-spacing:2px;color:#75efff;text-shadow:0 0 18px #00cfff}
 .brand small{display:block;font-size:9px;letter-spacing:2.5px;color:#a8bed0}
 .statbox{display:flex;gap:18px;text-align:right;font-size:10px;color:#b9cede;align-items:center}
@@ -37,7 +37,7 @@ canvas{display:block;touch-action:none}button{touch-action:manipulation}
 #storyCard{max-width:760px;text-align:left}#storyCard .lead{text-align:left}#storyProgress{color:#9fffc9;font-size:11px;font-weight:900;text-align:center;margin-top:10px}
 @media(max-width:560px){.chapterList{grid-template-columns:1fr}.chapterCard{min-height:0}.raceHud{top:calc(88px + env(safe-area-inset-top));width:82vw}.statbox{gap:5px}.statbox #lives{font-size:11px}}
 #toast{position:absolute;left:50%;top:19%;transform:translateX(-50%);padding:10px 15px;background:#061426ed;border:1px solid #42eaff99;border-radius:13px;font-weight:950;letter-spacing:.5px;color:#fff;display:none;white-space:nowrap;box-shadow:0 5px 28px #0009;text-align:center}
-.overlay{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 32%,#173452eb,#030711f7 76%);backdrop-filter:blur(12px)}
+.overlay{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 32%,#173452eb,#030711f7 76%);backdrop-filter:none}
 .overlay.show{display:flex}
 .card{width:min(94vw,560px);max-height:92dvh;overflow:auto;padding:clamp(25px,4vw,38px);border:1px solid #54dfff99;border-radius:27px;background:linear-gradient(155deg,#102b45f8,#07111ffb 68%);box-shadow:0 26px 90px #000c,0 0 60px #00cfff20,inset 0 1px #baf5ff22;text-align:center}
 .appLogo{display:block;width:clamp(104px,30vw,142px);height:clamp(104px,30vw,142px);aspect-ratio:1;object-fit:cover;object-position:center;border-radius:50%;clip-path:circle(50%);overflow:hidden;margin:0 auto 15px;border:2px solid #ff303d;box-shadow:0 0 0 5px #ff303d20,0 0 32px #ff202055}
@@ -221,6 +221,6 @@ button{font:inherit;cursor:pointer}
  </div>
 </section>
 
-<script src="./boot.js?v=20261203e"></script>
+<script src="./boot.js?v=20261203f"></script>
 </body>
 </html>
