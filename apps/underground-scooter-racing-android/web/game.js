@@ -653,7 +653,7 @@ function updateRaceHUD(){
  const checkpoint=Math.min(3,raceModeState.checkpoint-1);
  const lap=Math.max(0,Math.min(4,raceModeState.lap));
  const modeStatus=id===1?(gameTime<2?'STARTBOOST':'ÜBERHOLEN')
-  :id===2?'COMBO '+raceModeState.driftCombo+'/3'
+  :id===2?'COMBO '+raceModeState.driftCombo+'/3'+(raceModeState.driftCombo>0?' · '+Math.max(0,raceModeState.driftComboTimer).toFixed(1).replace('.',',')+'S':'')
   :id===3?'CHECKPOINT '+checkpoint+'/3'
   :id===4?'RUNDE '+lap+'/4'
   :'CP '+checkpoint+'/3 · RUNDE '+lap+'/4';
