@@ -145,7 +145,7 @@ assert.match(game,/usr-social-run-save-v1/);
 assert.match(game,/function migrateSave\(old\)/,'legacy browser saves must be migrated');
 const migrationSource=game.match(/function migrateSave\(old\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(migrationSource,'actual save migration function must be present');
-const defaults={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[]},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const defaults={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[]},settings:{motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 const migrateSave=new Function('DEFAULT_SAVE',migrationSource+'; return migrateSave;')(defaults);
 const legacy=migrateSave({pfandCents:500,best:450,owned:['helmet_neon'],equipped:{helmet:'helmet_neon'}});
 assert.equal(legacy.gameCoins,500,'legacy PFAND balance must survive migration');
@@ -153,6 +153,11 @@ assert.equal(legacy.best,450,'best distance must survive migration');
 assert.deepEqual(legacy.owned,['helmet_neon'],'owned items must survive migration');
 assert.equal(legacy.equipped.helmet,'helmet_neon','equipped item must survive migration');
 assert.equal(legacy.story.unlockedChapter,1,'legacy save must receive first chapter');
+assert.equal(legacy.settings.motionEnabled,false,'legacy saves must default motion control to off');
+assert.equal(legacy.settings.motionSensitivity,1,'legacy saves must receive default motion sensitivity');
+const motionSave=migrateSave({settings:{motionEnabled:true,motionSensitivity:1.4}});
+assert.equal(motionSave.settings.motionEnabled,true,'motion preference must survive save migration');
+assert.equal(motionSave.settings.motionSensitivity,1.4,'motion sensitivity must survive save migration');
 const v2=migrateSave({gameCoins:325,pfandCents:500,best:25,story:{unlockedChapter:4,wonChapters:[1,2,3]}});
 assert.equal(v2.gameCoins,325,'legacy 325 SP must migrate as 325 euro cents (3.25 €)');
 assert.equal(v2.story.unlockedChapter,4,'story unlock must persist');
@@ -221,9 +226,9 @@ for(const id of ['raceLeft','raceRight','raceJump','raceDuck'])assert.match(html
 assert.match(html,/\.raceControls\.visible\{display:flex\}/,'control pad must be enabled on touch devices');
 assert.match(html,/touch-action:none/,'control buttons must avoid browser gesture conflicts');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
-assert.ok(html.includes('boot.js?v=20261203i'),'HTML must load the refreshed boot script');
-assert.ok(boot.includes("import('./game.js?v=20261203i')"),'modern browser boot must load the versioned ESM game source');
-assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203i"),'Android must use the single bundled compatibility script');
+assert.ok(html.includes('boot.js?v=20261203j'),'HTML must load the refreshed boot script');
+assert.ok(boot.includes("import('./game.js?v=20261203j')"),'modern browser boot must load the versioned ESM game source');
+assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203j"),'Android must use the single bundled compatibility script');
 assert.ok(mobileBoot.includes('window.__USR_SHOW_START_ERROR__'),'Android startup must expose actionable error details');
 assert.ok(mobileBoot.includes("addEventListener('error'"),'Android startup must catch runtime JavaScript errors');
 assert.ok(mobileBoot.includes("addEventListener('unhandledrejection'"),'Android startup must catch rejected startup promises');
@@ -259,6 +264,24 @@ assert.equal(appIcon.readUInt16BE(sof+5),144,'launcher logo must be 144 pixels h
 assert.equal(appIcon.readUInt16BE(sof+7),144,'launcher logo must be 144 pixels wide');
 assert.ok(appIcon.length>=4000,'launcher logo must retain enough visual detail');
 console.log('PASS: open-world city, two fixed life paths, euro economy, scooter/rider upgrades, double-duration jump/duck collision logic, reward effects and round app icon.');
+
+assert.match(html,/id="settingsBtn"/,'main menu must expose the control settings');
+assert.match(html,/id="controlsSettings"/,'motion controls need a dedicated settings panel');
+assert.match(html,/id="motionEnabled"/,'motion controls must be switchable');
+assert.match(html,/id="motionSensitivity"/,'motion sensitivity must be adjustable');
+assert.match(game,/function getMotionAxes\(betaDelta,gammaDelta,angle\)/,'orientation axes must account for screen rotation');
+assert.match(game,/function getMotionThreshold\(base,sensitivity\)/,'motion thresholds must scale with sensitivity');
+assert.match(game,/function handleMotionOrientation\(event\)/,'device orientation samples must be processed');
+assert.match(game,/function startMotionSession\(\)/,'motion input must start only for an active race');
+assert.match(game,/function stopMotionSession\(\)/,'motion input must stop on pause and lifecycle suspension');
+assert.match(game,/if\(beginJump\(\)\)/,'sensor jump must call the direct jump action');
+assert.match(game,/if\(beginSlide\(\)\)/,'sensor duck must call the direct slide action');
+assert.match(game,/deviceorientation/,'device orientation sensor listener is missing');
+assert.match(game,/requestPermission/,'sensor permission must be requested when the platform requires it');
+assert.match(game,/motionControl\.calibrated/,'touch controls must remain visible until sensor calibration succeeds');
+assert.match(game,/window\.addEventListener\('blur',stopMotionSession\)/,'sensor input must stop when the app loses focus');
+assert.match(game,/window\.addEventListener\('focus',startMotionSession\)/,'sensor input must re-calibrate after focus returns');
+
 
 assert.doesNotMatch(html,/ENERGIE|boostbar|boostbox/,'the distracting unused energy meter must be removed');
 assert.match(game,/current-28\*dt/,'reverse input must strongly brake before reversing');
