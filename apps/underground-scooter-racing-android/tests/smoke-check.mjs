@@ -45,7 +45,7 @@ assert.deepEqual(webStory,story,'browser and Android story data must remain iden
 assert.deepEqual(webWorld,world,'browser and Android world data must remain identical');
 assert.match(webHtml,/id="raceControls"/,'browser build must include touch race controls');
 assert.match(webHtml,/🛴/,'standalone browser start screen must not depend on an external app icon');
-assert.doesNotMatch(webHtml,/app-icon\\.jpg/,'browser build must not reference an asset outside its deploy root');
+assert.doesNotMatch(webHtml,/app-icon\.jpg/,'browser build must not reference an asset outside its deploy root');
 assert.ok(webHtml.includes('boot.js?v=20261203i'),'browser HTML must load the current versioned boot script');
 assert.ok(webBoot.includes("import('./game.js?v=20261203i')"),'browser boot must load the matching game module');
 
