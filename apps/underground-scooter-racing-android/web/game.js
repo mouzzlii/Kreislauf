@@ -19,7 +19,7 @@ function migrateSave(old){
  const validStoredMode=storedControlMode==='motion'||storedControlMode==='buttons'||storedControlMode==='swipe';
  migrated.settings.controlMode=validStoredMode?storedControlMode:(migrated.settings.motionEnabled?'motion':'buttons');
  migrated.settings.motionEnabled=migrated.settings.controlMode==='motion';
- migrated.settings.controlModeChosen=!!(old.settings&&(old.settings.controlModeChosen===true||validStoredMode||old.settings.motionEnabled===true));
+ migrated.settings.controlModeChosen=!!(old.settings&&(old.settings.controlModeChosen===true||old.settings.motionEnabled===true||storedControlMode==='swipe'));
  const motionSensitivity=Number(migrated.settings.motionSensitivity);
  migrated.settings.motionSensitivity=Number.isFinite(motionSensitivity)?Math.max(.7,Math.min(1.5,motionSensitivity)):1;
  migrated.owned=Array.isArray(migrated.owned)?migrated.owned:[];
@@ -1116,7 +1116,7 @@ function resetRun(){
  camera.position.set(0,4.35,innerWidth<innerHeight?10.7:9.6);camera.lookAt(0,1.65,-4.8);
  rider.position.y=.8;rider.rotation.x=0;rider.rotation.z=0;applyCosmetics();
  $('menu').classList.remove('show');$('story').classList.remove('show');$('gameover').classList.remove('show');$('market').classList.remove('show');
- $('gestureHint').textContent=gameMode==='openworld'?'HALTEN & ZIEHEN · LINKS/RECHTS LENKEN · HOCH = VORWÄRTS · RUNTER = BREMSEN / RÜCKWÄRTS':'← / → SPURWECHSEL · ↑ SPRINGEN · ↓ DUCKEN · DOPPELTIPPEN = 2× DAUER';
+ $('gestureHint').textContent=gameMode==='openworld'?'HALTEN & ZIEHEN · LINKS/RECHTS LENKEN · HOCH = VORWÄRTS · RUNTER = BREMSEN / RÜCKWÄRTS':save.settings.controlMode==='swipe'?'WISCHEN: LINKS/RECHTS · HOCH = SPRINGEN · RUNTER = DUCKEN':save.settings.controlMode==='motion'?'NEIGEN: LINKS/RECHTS · ZURÜCK = SPRUNG · VOR = DUCKEN · WISCHEN ALS FALLBACK':'TASTEN ODER WISCHEN: LINKS/RECHTS · HOCH = SPRINGEN · RUNTER = DUCKEN';
  $('gestureHint').style.display='block';updateRaceControlsVisibility();startMotionSession();updateHUD();showToast(gameMode==='story'?'KAPITEL '+activeChapter.id+' · ÜBERHOL DIE RIVALEN!':'LOS GEHT’S · SAMMLE SPIELGELD!');
 }
 function finishRun(reason='failed'){
