@@ -49,9 +49,6 @@ jobs:
             cmp "apps/underground-scooter-racing-android/source/$file" "public/underground-scooter-racing/$file"
           done
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
       - name: Upload browser game
         uses: actions/upload-pages-artifact@v3
         with:
