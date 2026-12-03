@@ -98,3 +98,11 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 
 - The test package ID is isolated from the existing installation to avoid debug-signature update conflicts and protect the existing local save.
 - The new test app has separate local progress. Do not uninstall the existing app when installing this diagnostic build.
+
+
+## Testversion 0.9.0
+
+- Doppeltippen auf Springen oder Ducken verlängert die Aktion auf insgesamt 1,56 Sekunden; Hindernisse prüfen den aktiven Zustand direkt beim Kollisionszeitpunkt.
+- Sammelbelohnungen erhalten eine sichtbare Partikelanimation; ausgerüstete Shop-Teile sind im Shop klar markiert und mit ihrer eigenen Akzentfarbe hervorgehoben.
+- Die Story bietet ausschließlich zwei feste Lebenswege: ARM BLEIBEN und REICH WERDEN. Freies Bearbeiten, Importieren und Erstellen weiterer Wege ist entfernt.
+- Android-Testpaket erhält eine eigene 0.9.0-App-ID, damit 0.8.0 parallel installiert bleiben kann.
