@@ -250,14 +250,14 @@ assert.match(game,/playerParts\.rallyFrameKit=rallyFrameKit/,'rally scooter kit 
 assert.match(game,/playerParts\.underGlow=underGlow/,'scooter underglow must exist before cosmetic initialization');
 assert.match(game,/function performScooterSpin\(\)/,'double downward gesture must spin the scooter');
 assert.match(game,/function activateEnergyBoost\(\)/,'full energy cans must activate a temporary boost');
-assert.match(game,/new THREE\\.WebGLRenderer\\(\\{antialias:false,alpha:false\\}\\)/,'mobile renderer must disable expensive multisample antialiasing');
-assert.match(game,/renderer\\.setPixelRatio\\(1\\)/,'mobile rendering must cap device pixel ratio at one to limit GPU load');
-assert.match(game,/document\\.addEventListener\\('visibilitychange'/,'game loop must react to Android WebView visibility changes');
-assert.match(game,/cancelAnimationFrame\\(animationFrameId\\)/,'backgrounding the app must cancel the active render frame');
-assert.match(game,/window\\.addEventListener\\('pagehide'/,'page hide must stop the game loop even if visibility events are missed');
-assert.match(game,/active\\?1000\\/60:1000\\/30/,'gameplay should target 60 fps and idle menus 30 fps');
-assert.match(game,/clock\\.elapsedTime\\+=dt/,'game time must advance only while the foreground loop is active');
-assert.doesNotMatch(game,/requestAnimationFrame\\(animate\\);\\s*const dt=Math\\.min\\(clock\\.getDelta/,'old unconditional background render loop must not return');
+assert.match(game,/new THREE\.WebGLRenderer\(\{antialias:false,alpha:false\}\)/,'mobile renderer must disable expensive multisample antialiasing');
+assert.match(game,/renderer\.setPixelRatio\(1\)/,'mobile rendering must cap device pixel ratio at one to limit GPU load');
+assert.match(game,/document\.addEventListener\('visibilitychange'/,'game loop must react to Android WebView visibility changes');
+assert.match(game,/cancelAnimationFrame\(animationFrameId\)/,'backgrounding the app must cancel the active render frame');
+assert.match(game,/window\.addEventListener\('pagehide'/,'page hide must stop the game loop even if visibility events are missed');
+assert.match(game,/active\?1000\/60:1000\/30/,'gameplay should target 60 fps and idle menus 30 fps');
+assert.match(game,/clock\.elapsedTime\+=dt/,'game time must advance only while the foreground loop is active');
+assert.doesNotMatch(game,/requestAnimationFrame\(animate\);\s*const dt=Math\.min\(clock\.getDelta/,'old unconditional background render loop must not return');
 
 assert.match(game,/boostTime>0&&o\.userData\.kind==='hazard'/,'boost must make every road hazard breakable');
 assert.match(game,/function breakObstacle\(obstacle\)/,'boosted obstacles must break into flying fragments');
