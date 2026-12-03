@@ -1,0 +1,33 @@
+name: Underground Scooter Racing Web Validation
+# Keep browser gameplay synchronized with the Android reference branch.
+
+on:
+  push:
+    branches:
+      - feat/usr-web-092-20261203
+    paths:
+      - 'apps/underground-scooter-racing-android/**'
+      - '.github/workflows/underground-scooter-racing-web.yml'
+  pull_request:
+    branches:
+      - feat/underground-scooter-gameplay-20261203
+    paths:
+      - 'apps/underground-scooter-racing-android/**'
+      - '.github/workflows/underground-scooter-racing-web.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-web-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate Android and browser source parity
+        working-directory: apps/underground-scooter-racing-android
+        run: npm test
