@@ -224,7 +224,7 @@ assert.ok(packageData.scripts['build:mobile'],'mobile bundle must run via an exp
 assert.ok(!packageData.scripts.prepare,'mobile bundling must not run as an implicit npm install lifecycle hook');
 assert.doesNotMatch(game,/worldMapTimer-=dt;if\(worldMapTimer<=0\)\{renderWorldMap\(\);worldMapTimer=\.22\}\n\}\n\}\nfunction startOpenWorld\(\)/,'open-world update must not close twice before startOpenWorld');
 assert.match(html,/fiktive Spielwerte ohne realen Geldwert/,'euro display must be clearly identified as fictional game currency');
-assert.match(html,/Wähle deinen Weg/,'the player must see the life-path choice');
+assert.match(html,/ZWEI FESTE LEBENSWEGE/,'the player must see the two fixed life-path choice');
 assert.doesNotMatch(html,/\bSP\b|25 SP/,'old SP labels must be removed from the UI');
 
 const appIcon=await readFile(resolve(root,'assets/app-icon.jpg'));
