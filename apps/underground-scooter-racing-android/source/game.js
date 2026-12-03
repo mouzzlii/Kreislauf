@@ -15,7 +15,8 @@ function migrateSave(old){
  migrated.equipped={...DEFAULT_SAVE.equipped,...(migrated.equipped||{})};
  migrated.settings={...DEFAULT_SAVE.settings,...(migrated.settings||{})};
  migrated.settings.motionEnabled=!!migrated.settings.motionEnabled;
- migrated.settings.controlMode=migrated.settings.controlMode==='motion'||migrated.settings.controlMode==='buttons'?migrated.settings.controlMode:(migrated.settings.motionEnabled?'motion':'buttons');
+ const storedControlMode=old.settings&&old.settings.controlMode;
+ migrated.settings.controlMode=storedControlMode==='motion'||storedControlMode==='buttons'?storedControlMode:(migrated.settings.motionEnabled?'motion':'buttons');
  migrated.settings.motionEnabled=migrated.settings.controlMode==='motion';
  const motionSensitivity=Number(migrated.settings.motionSensitivity);
  migrated.settings.motionSensitivity=Number.isFinite(motionSensitivity)?Math.max(.7,Math.min(1.5,motionSensitivity)):1;
