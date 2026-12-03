@@ -94,7 +94,7 @@ function applyChapterWin(save,chapter){
  return reward;
 }
 let gameMode='free',activeChapter=null,selectedChapterId=1,botRacers=[];
-let raceModeState={checkpoint:1,lap:0,driftCombo:0};
+let raceModeState={checkpoint:1,lap:0,driftCombo:0,driftComboTimer:0};
 let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldSteer=0,openWorldBrake=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0,navigationTargetId=null;
 let returnWorldPosition=null;
 const openWorldKeys=new Set(),cityWorldPickups=[];
@@ -1105,7 +1105,7 @@ function startFreeRun(){
 }
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;clearSmashEffects();
- running=true;paused=false;gameTime=0;raceModeState={checkpoint:1,lap:0,driftCombo:0};spawnTimer=.5;pedestrianTimer=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;jumpDuration=.78;slideDuration=.78;verticalActionStartedAt=0;boostTime=0;activeTrick=null;trickElapsed=0;pendingTrick=null;trickCombo=0;lastVerticalGestureDirection=null;lastVerticalGestureAt=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?2:0);hitCooldown=0;openWorldBrake=0;
+ running=true;paused=false;gameTime=0;raceModeState={checkpoint:1,lap:0,driftCombo:0,driftComboTimer:0};spawnTimer=.5;pedestrianTimer=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;jumpDuration=.78;slideDuration=.78;verticalActionStartedAt=0;boostTime=0;activeTrick=null;trickElapsed=0;pendingTrick=null;trickCombo=0;lastVerticalGestureDirection=null;lastVerticalGestureAt=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?2:0);hitCooldown=0;openWorldBrake=0;
  boostHalo.visible=false;boostGlow.intensity=0;
  player.position.set(0,0,playerZ);player.rotation.y=0;player.rotation.z=0;player.rotation.x=0;openWorldSteer=0;openWorldBrake=0;
  camera.position.set(0,4.35,innerWidth<innerHeight?10.7:9.6);camera.lookAt(0,1.65,-4.8);
@@ -1154,13 +1154,24 @@ function changeLane(dir){
  const previousLane=lane;
  lane=Math.max(0,Math.min(2,lane+dir));laneCooldown=Math.max(.045,.085-getHandlingBonus()*.35);
  if(lane!==previousLane&&gameMode==='story'&&[2,5].includes(activeChapter?.id)&&speed>=26){
-  raceModeState.driftCombo++;
-  if(raceModeState.driftCombo>=3){raceModeState.driftCombo=0;addGameCoins(10);showToast('DRIFT-COMBO · +0,10 €');}
+  if(registerDriftLaneChange(raceModeState)){addGameCoins(10);showToast('DRIFT-COMBO · +0,10 €')}
  }
 }
-function updateRaceMode(){
+function advanceDriftCombo(state,dt){
+ if(!state||state.driftCombo<=0)return;
+ state.driftComboTimer=Math.max(0,(state.driftComboTimer||0)-dt);
+ if(state.driftComboTimer===0)state.driftCombo=0;
+}
+function registerDriftLaneChange(state){
+ state.driftCombo++;
+ state.driftComboTimer=1.5;
+ if(state.driftCombo>=3){state.driftCombo=0;state.driftComboTimer=0;return true}
+ return false;
+}
+function updateRaceMode(dt){
  if(gameMode!=='story'||!activeChapter)return;
  const id=activeChapter.id;
+ if([2,5].includes(id))advanceDriftCombo(raceModeState,dt);
  if([3,5].includes(id)&&raceModeState.checkpoint<=3&&scoreDistance>=activeChapter.distance*raceModeState.checkpoint/4){
   const checkpoint=raceModeState.checkpoint++;
   addGameCoins(25);showToast('RALLYE-CHECKPOINT '+checkpoint+'/3 · +0,25 €');
@@ -1659,7 +1670,7 @@ function animate(timestamp){
   const modeStartBoost=gameMode==='story'&&[1,5].includes(activeChapter?.id)&&gameTime<2?6:0;
   speed=Math.min((boostTime>0?46:34)+getSpeedUpgrade(),22+gameTime*.10+getSpeedUpgrade()+(boostTime>0?18:0)+modeStartBoost);
   scoreDistance+=speed*dt*.55;
-  updateRaceMode();
+  updateRaceMode(dt);
   if(jumpTime>0){jumpTime=Math.max(0,jumpTime-dt);if(jumpTime===0){completeTrickLanding('backflip');jumpDuration=.78}}
   if(slideTime>0){slideTime=Math.max(0,slideTime-dt);if(slideTime===0){completeTrickLanding('spin');slideDuration=.78}}
   const jumpProgress=jumpTime>0?1-jumpTime/jumpDuration:0;
