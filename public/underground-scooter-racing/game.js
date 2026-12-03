@@ -16,10 +16,10 @@ function migrateSave(old){
  migrated.settings={...DEFAULT_SAVE.settings,...(migrated.settings||{})};
  migrated.settings.motionEnabled=!!migrated.settings.motionEnabled;
  const storedControlMode=old.settings&&old.settings.controlMode;
- const validStoredMode=storedControlMode==='motion'||storedControlMode==='buttons'||storedControlMode==='swipe';
+ const validStoredMode=storedControlMode==='motion'||storedControlMode==='buttons'||storedControlMode==='swipe'||storedControlMode==='joystick';
  migrated.settings.controlMode=validStoredMode?storedControlMode:(migrated.settings.motionEnabled?'motion':'buttons');
  migrated.settings.motionEnabled=migrated.settings.controlMode==='motion';
- migrated.settings.controlModeChosen=!!(old.settings&&(old.settings.controlModeChosen===true||old.settings.motionEnabled===true||storedControlMode==='swipe'));
+ migrated.settings.controlModeChosen=!!(old.settings&&(old.settings.controlModeChosen===true||old.settings.motionEnabled===true||storedControlMode==='swipe'||storedControlMode==='joystick'));
  const motionSensitivity=Number(migrated.settings.motionSensitivity);
  migrated.settings.motionSensitivity=Number.isFinite(motionSensitivity)?Math.max(.7,Math.min(1.5,motionSensitivity)):1;
  migrated.owned=Array.isArray(migrated.owned)?migrated.owned:[];
@@ -1133,7 +1133,7 @@ function resetRun(){
 }
 function finishRun(reason='failed'){
  if(!running)return;
- running=false;paused=false;stopMotionSession();$('gestureHint').style.display='none';$('raceControls').classList.remove('visible');
+ running=false;paused=false;stopMotionSession();$('gestureHint').style.display='none';$('raceControls').classList.remove('visible');resetRaceJoystick();
  save.best=Math.max(save.best,Math.floor(scoreDistance));
  let resultText='Du hast die Stadt ein Stück sauberer gemacht.';
  let won=false,rank=0;
@@ -1377,7 +1377,7 @@ function openControlSettings(firstRun=false){
  $('motionSensitivityValue').textContent=Math.round(save.settings.motionSensitivity*100)+' %';
  $('closeSettings').textContent=firstRun?'SPIEL STARTEN':'FERTIG';
  const mode=save.settings.controlMode||'buttons';
- setMotionStatus(mode==='motion'?'Bewegungssteuerung ausgewählt. Kalibrierung erfolgt automatisch bei jedem Rennstart.':mode==='swipe'?'Wischsteuerung aktiv: links/rechts wechseln, nach oben springen, nach unten ducken.':'Bildschirmtasten aktiv. Wischgesten und Tastatur bleiben zusätzlich verfügbar.');
+ setMotionStatus(mode==='motion'?'Bewegungssteuerung ausgewählt. Kalibrierung erfolgt automatisch bei jedem Rennstart.':mode==='swipe'?'Wischsteuerung aktiv: links/rechts wechseln, nach oben springen, nach unten ducken.':mode==='joystick'?'Joystick links zum Lenken, rechts Springen und Ducken.':'Bildschirmtasten aktiv. Wischgesten und Tastatur bleiben zusätzlich verfügbar.');
 }
 $('settingsBtn').addEventListener('click',()=>openControlSettings(false));
 $('closeSettings').addEventListener('click',()=>{
@@ -1417,7 +1417,7 @@ function setMotionStatus(message){
 function updateRaceControlsVisibility(){
  const controls=$('raceControls');
  const mode=save.settings.controlMode||'buttons';
- if(controls)controls.classList.toggle('visible',!!(running&&!paused&&gameMode!=='openworld'&&(mode==='buttons'||(mode==='motion'&&!motionControl.calibrated))));
+ if(controls){controls.classList.toggle('joystick-mode',mode==='joystick');controls.classList.toggle('visible',!!(running&&!paused&&gameMode!=='openworld'&&(mode==='buttons'||mode==='joystick'||(mode==='motion'&&!motionControl.calibrated))));}
 }
 function getScreenAngle(){
  if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle;
@@ -1494,10 +1494,10 @@ function startMotionSession(){
  },2600);
 }
 async function setControlMode(mode){
- if(mode==='swipe'||mode==='buttons'){
+ if(mode==='swipe'||mode==='buttons'||mode==='joystick'){
   motionControl.enabled=false;save.settings.controlMode=mode;save.settings.controlModeChosen=true;save.settings.motionEnabled=false;persist();stopMotionSession();
   $('controlMode').value=mode;
-  setMotionStatus(mode==='swipe'?'Wischsteuerung aktiv: links/rechts wechseln, nach oben springen, nach unten ducken.':'Bildschirmtasten aktiv. Wischgesten und Tastatur bleiben zusätzlich verfügbar.');
+  setMotionStatus(mode==='swipe'?'Wischsteuerung aktiv: links/rechts wechseln, nach oben springen, nach unten ducken.':mode==='joystick'?'Joystick links zum Lenken, rechts Springen und Ducken.':'Bildschirmtasten aktiv. Wischgesten und Tastatur bleiben zusätzlich verfügbar.');
   return;
  }
  const Sensor=window.DeviceOrientationEvent;
@@ -1524,8 +1524,30 @@ async function setControlMode(mode){
 }
 
 const keys={},openWorldCodes=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS']);
+function getJoystickLaneAction(horizontal,latch){
+ const value=Math.max(-1,Math.min(1,Number(horizontal)||0));
+ if(value>.38&&latch!==1)return {action:1,latch:1};
+ if(value<-.38&&latch!==-1)return {action:-1,latch:-1};
+ if(Math.abs(value)<.2)return {action:0,latch:0};
+ return {action:0,latch};
+}
 const bindRaceControl=(id,action)=>$(id).addEventListener('pointerdown',event=>{event.preventDefault();if(!running||paused||gameMode==='openworld')return;if(action==='left')changeLane(-1);else if(action==='right')changeLane(1);else registerVerticalGesture(action)});
 bindRaceControl('raceLeft','left');bindRaceControl('raceRight','right');bindRaceControl('raceJump','up');bindRaceControl('raceDuck','down');
+const raceJoystickState={pointerId:null,centerX:0,centerY:0,latch:0};
+const raceJoystick=$('raceJoystick'),raceJoystickKnob=$('raceJoystickKnob');
+function resetRaceJoystick(){raceJoystickState.pointerId=null;raceJoystickState.latch=0;if(raceJoystickKnob){raceJoystickKnob.style.left='50%';raceJoystickKnob.style.top='50%'}}
+function updateRaceJoystick(event){
+ if(raceJoystickState.pointerId!==event.pointerId||!running||paused||gameMode==='openworld')return;
+ const dx=event.clientX-raceJoystickState.centerX,dy=event.clientY-raceJoystickState.centerY;
+ const rect=raceJoystick.getBoundingClientRect(),radius=Math.max(18,rect.width*.34);
+ const length=Math.hypot(dx,dy),scale=length>radius?radius/length:1,x=dx*scale,y=dy*scale;
+ raceJoystickKnob.style.left='calc(50% + '+x+'px)';raceJoystickKnob.style.top='calc(50% + '+y+'px)';
+ const state=getJoystickLaneAction(x/radius,raceJoystickState.latch);raceJoystickState.latch=state.latch;
+ if(state.action)changeLane(state.action);
+}
+raceJoystick.addEventListener('pointerdown',event=>{event.preventDefault();if(!running||paused||gameMode==='openworld')return;const rect=raceJoystick.getBoundingClientRect();raceJoystickState.pointerId=event.pointerId;raceJoystickState.centerX=rect.left+rect.width/2;raceJoystickState.centerY=rect.top+rect.height/2;try{raceJoystick.setPointerCapture(event.pointerId)}catch{}updateRaceJoystick(event)});
+raceJoystick.addEventListener('pointermove',event=>{if(raceJoystickState.pointerId===event.pointerId){event.preventDefault();updateRaceJoystick(event)}});
+for(const eventName of ['pointerup','pointercancel','lostpointercapture'])raceJoystick.addEventListener(eventName,event=>{if(raceJoystickState.pointerId===event.pointerId)resetRaceJoystick()});
 const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'};
 addEventListener('keydown',e=>{
  if(gameMode==='openworld'&&openWorldCodes.has(e.code)){openWorldKeys.add(e.code);e.preventDefault();return}
