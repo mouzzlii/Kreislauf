@@ -1,12 +1,12 @@
 # UNDERGROUND SCOOTER RACING – Android
 
-**Android test build: 0.9.6** (procedural open-world city, moving scooter traffic, discovered-race menu, route navigation, five race hotspots, two life paths and visible rider/scooter upgrades, reverse driving and improved cornering).
+**Android test build: 0.9.7** (procedural open-world city, moving scooter traffic, discovered-race menu, route navigation, five race hotspots, corrected minimap heading, two life paths and visible rider/scooter upgrades, reverse driving and improved cornering).
 
 This folder builds a native Android APK around the existing 3D endless-runner game.
 
 ## Current release
 
-- Android debug/test APK 0.9.6, built by GitHub Actions.
+- Android debug/test APK 0.9.7, built by GitHub Actions.
 - The Android build compiles the game, city module and Three.js into one local classic JavaScript bundle, transpiled for older Android WebViews. The APK does not need a CDN or runtime ES-module import. Its generated bundle is syntax-checked before packaging.
 - Game data (balance, unlocked items, selected equipment and best distance) is stored in the app's local WebView storage. There is no account, cloud save or game-data upload.
 - Story mode includes two different life paths: stay modest with little money, or grow from a bottle collector into a recycling entrepreneur. Both paths have five chapters, different narratives and different chapter rewards.
