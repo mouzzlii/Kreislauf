@@ -191,7 +191,7 @@ const motionHandlerSource=game.match(/function handleMotionOrientation\(event\)\
 assert.ok(motionHandlerSource,'motion handler must be extractable for safety assertions');
 assert.doesNotMatch(motionHandlerSource,/registerVerticalGesture/,'sensor actions must not trigger double-tap tricks');
 assert.match(game,/window\.removeEventListener\('deviceorientation',motionControl\.listener,true\)/,'sensor listener must be removed with the matching capture option');
-assert.match(game,/save\.settings\.controlMode!=='motion'\|\|!motionControl\.calibrated/,'screen buttons must remain visible unless motion mode has calibrated successfully');
+assert.match(game,/mode==='buttons'\|\|\(mode==='motion'&&!motionControl\.calibrated\)/,'button pad must be visible in button mode and until motion calibration succeeds');
 assert.match(html,/id="controlMode"/,'selectable screen-button and motion control modes must be available');
 assert.match(html,/value="buttons">Bildschirmtasten/,'screen buttons must be the selectable default mode');
 
@@ -290,7 +290,7 @@ assert.match(game,/bindRaceControl\('raceRight','right'\)/,'mobile right steerin
 assert.match(game,/bindRaceControl\('raceJump','up'\)/,'mobile jump button must be wired to double-tap action');
 assert.match(game,/bindRaceControl\('raceDuck','down'\)/,'mobile duck button must be wired to double-tap action');
 assert.match(game,/function updateRaceControlsVisibility\(\)/,'race controls must use one visibility policy');
-assert.match(game,/save\.settings\.controlMode!=='motion'\|\|!motionControl\.calibrated/,'screen buttons must remain visible unless motion mode has calibrated successfully');
+assert.match(game,/mode==='buttons'\|\|\(mode==='motion'&&!motionControl\.calibrated\)/,'button pad must be visible in button mode and until motion calibration succeeds');
 assert.match(html,/id="controlMode"/,'selectable screen-button and motion control modes must be available');
 assert.match(html,/value="buttons">Bildschirmtasten/,'screen buttons must be the selectable default mode');
 assert.match(game,/classList\.remove\('visible'\)/,'race control pad must hide when a run ends');
