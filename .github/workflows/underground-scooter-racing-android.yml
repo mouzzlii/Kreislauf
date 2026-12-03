@@ -95,6 +95,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: usr-android-test-${{ github.run_id }}
+          target_commitish: ${{ github.sha }}
           name: UNDERGROUND SCOOTER RACING – Android Test APK #${{ github.run_number }}
           body: |
             Kostenlose Android-Testversion.
