@@ -252,6 +252,7 @@ assert.match(game,/function performScooterSpin\(\)/,'double downward gesture mus
 assert.match(game,/function activateEnergyBoost\(\)/,'full energy cans must activate a temporary boost');
 assert.match(game,/new THREE\.WebGLRenderer\(\{antialias:false,alpha:false\}\)/,'mobile renderer must disable expensive multisample antialiasing');
 assert.match(game,/renderer\.setPixelRatio\(1\)/,'mobile rendering must cap device pixel ratio at one to limit GPU load');
+assert.doesNotMatch(game,/setPixelRatio\(Math\.min\(window\.devicePixelRatio/,'no renderer path may restore a high device pixel ratio');
 assert.match(game,/document\.addEventListener\('visibilitychange'/,'game loop must react to Android WebView visibility changes');
 assert.match(game,/cancelAnimationFrame\(animationFrameId\)/,'backgrounding the app must cancel the active render frame');
 assert.match(game,/window\.addEventListener\('pagehide'/,'page hide must stop the game loop even if visibility events are missed');
