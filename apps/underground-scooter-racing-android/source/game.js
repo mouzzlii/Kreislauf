@@ -86,10 +86,12 @@ const chapters=[
  {id:5,title:'Das Neon-Finale',place:'Neonviertel – Stadtring',distance:760,reward:1400,difficulty:0.52,story:'Das Finale ist erreicht. Du startest nicht mehr mit einem klapprigen Scooter, sondern mit einer Maschine, die du dir selbst aufgebaut hast. Dein letzter Gegner fährt den schnellsten Aufbau der Szene. Der Sieg steht für mehr als einen Pokal: Du hast dir Respekt, Kontakte und neue Möglichkeiten erarbeitet.',goal:'Gewinne das Finale gegen drei erfahrene Underground-Racer.',tip:'Für das Finale brauchst du einen ausgewogenen Aufbau. Motor und Rahmen liefern Tempo, Reifen Kontrolle, Akku einen zusätzlichen Fehler.',bots:[{name:'Phantom',speed:29.0,lane:0,color:0x9b7aff},{name:'Vanta',speed:29.6,lane:2,color:0x42ffbc},{name:'Kobra',speed:30.2,lane:1,color:0xff4b55}]}
 ];
 function applyChapterWin(save,chapter){
- if(!save.story.wonChapters.includes(chapter.id))save.story.wonChapters.push(chapter.id);
+ const firstVictory=!save.story.wonChapters.includes(chapter.id);
+ if(firstVictory)save.story.wonChapters.push(chapter.id);
  save.story.unlockedChapter=Math.max(save.story.unlockedChapter,Math.min(5,chapter.id+1));
- save.gameCoins+=chapter.reward;
- return chapter.reward;
+ const reward=firstVictory?chapter.reward:Math.max(25,Math.round(chapter.reward*.25));
+ save.gameCoins+=reward;
+ return reward;
 }
 let gameMode='free',activeChapter=null,selectedChapterId=1,botRacers=[];
 let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldSteer=0,openWorldBrake=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0,navigationTargetId=null;
@@ -1234,7 +1236,7 @@ function renderStory(){
  $('storyTitleText').textContent=storyData.title;
  $('storyIntroText').textContent=storyData.intro;
  $('chapterStory').textContent=narrative.story;$('chapterGoal').textContent=narrative.goal;
- $('chapterStats').textContent=narrative.title+' · '+chapter.distance+' m · '+chapter.bots.length+' Rivalen · '+formatGameCoins(narrative.reward)+' Siegesprämie';
+ $('chapterStats').textContent=narrative.title+' · '+chapter.distance+' m · '+chapter.bots.length+' Rivalen · '+formatGameCoins(narrative.reward)+' Erst-Sieg · '+formatGameCoins(Math.max(25,Math.round(narrative.reward*.25)))+' Wiederholung';
  $('chapterTip').textContent='Taktik: '+narrative.tip;
  $('chapterStartBtn').disabled=chapter.id>unlocked||!save.story.path;
  $('chapterStartBtn').textContent=!save.story.path?'ZUERST LEBENSWEG WÄHLEN':chapter.id>unlocked?'NOCH GESPERRT':'RENNEN IN KAPITEL '+chapter.id+' STARTEN';
