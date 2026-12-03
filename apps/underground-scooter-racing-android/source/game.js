@@ -644,7 +644,6 @@ function updateRaceHUD(){
  const rank=1+botRacers.filter(bot=>bot.progress>scoreDistance).length;
  $('raceRank').textContent=rank+'. PLATZ / '+(botRacers.length+1);
  $('raceProgressText').textContent=Math.min(Math.floor(scoreDistance),activeChapter.distance)+' / '+activeChapter.distance+' m';
- $('raceProgressFill').style.width=Math.min(100,scoreDistance/activeChapter.distance*100)+'%';
  const leader=botRacers.slice().sort((a,b)=>b.progress-a.progress)[0];
  $('raceLeader').textContent=rank===1?'Du liegst vorne':leader?leader.name+' liegt vorne':'Du führst';
 }
@@ -1133,20 +1132,20 @@ function activateEnergyBoost(){
 }
 function performBackflip(){
  if(!running||paused||gameMode==='openworld')return;
- activeTrick='backflip';trickElapsed=0;jumpTime=0;slideTime=0;
- showToast('↻ BACKFLIP!');
+ activeTrick='backflip';trickElapsed=0;
+ showToast('↻ BACKFLIP · DOPPELSPRUNG!');
 }
 function performScooterSpin(){
  if(!running||paused||gameMode==='openworld')return;
- activeTrick='spin';trickElapsed=0;jumpTime=0;slideTime=0;
- showToast('⟳ SCOOTER-DREHUNG!');
+ activeTrick='spin';trickElapsed=0;
+ showToast('⟳ SCOOTER-DREHUNG · DOPPELT DUCKEN!');
 }
 function registerVerticalGesture(direction){
  const now=Date.now();
  if(lastVerticalGestureDirection===direction&&now-lastVerticalGestureAt<=650){
   const remaining=getDoubledActionRemaining((now-verticalActionStartedAt)/1000);
-  if(direction==='up'&&jumpTime>0){jumpDuration=1.56;jumpTime=Math.max(jumpTime,remaining);showToast('↟ DOPPELSPRUNG · DOPPELTE DAUER')}
-  else if(direction==='down'&&slideTime>0){slideDuration=1.56;slideTime=Math.max(slideTime,remaining);showToast('↡ DOPPELT DUCKEN · DOPPELTE DAUER')}
+  if(direction==='up'&&jumpTime>0){jumpDuration=1.56;jumpTime=Math.max(jumpTime,remaining);performBackflip()}
+  else if(direction==='down'&&slideTime>0){slideDuration=1.56;slideTime=Math.max(slideTime,remaining);performScooterSpin()}
   else if(direction==='up')beginJump();else beginSlide();
   lastVerticalGestureDirection=null;lastVerticalGestureAt=0;return;
  }
@@ -1159,15 +1158,13 @@ function updateTrickAnimation(dt){
  const progress=Math.min(1,trickElapsed/1.05);
  if(activeTrick==='backflip'){
   player.rotation.x=Math.PI*2*progress;
-  player.position.y=Math.sin(progress*Math.PI)*1.75;
   rider.rotation.z=Math.sin(progress*Math.PI*2)*.14;
  }else{
   player.rotation.y=Math.PI*2*progress;
-  player.position.y=Math.sin(progress*Math.PI)*.42;
   rider.rotation.z=Math.sin(progress*Math.PI*2)*.3;
  }
  if(progress>=1){
-  activeTrick=null;trickElapsed=0;player.rotation.x=0;player.rotation.y=0;rider.rotation.z=0;player.position.y=0;
+  activeTrick=null;trickElapsed=0;player.rotation.x=0;player.rotation.y=0;rider.rotation.z=0;
  }
 }
 function updateBoostVisual(dt){
