@@ -225,9 +225,15 @@ assert.match(game,/const lap=Math.max\(0,Math.min\(4,raceModeState\.lap\)\)/,'ci
 assert.match(game,/modeStartBoost/,'sprint and finale must have a start acceleration mechanic');
 assert.match(game,/function registerDriftLaneChange\(state\)/,'drift mode must register actual lane changes');
 assert.match(game,/function advanceDriftCombo\(state,dt\)/,'drift combos must expire when lane changes are too far apart');
-const advanceDriftSource=game.match(/function advanceDriftCombo\\(state,dt\\)\\{([\\s\\S]*?)\\n\\}/)?.[0];
-const registerDriftSource=game.match(/function registerDriftLaneChange\\(state\\)\\{([\\s\\S]*?)\\n\\}/)?.[0];
-assert.ok(advanceDriftSource&&registerDriftSource,'drift combo helpers must be extractable');
+function extractGameHelper(name){
+ const start=game.indexOf('function '+name+'(');
+ assert.notEqual(start,-1,name+' helper must exist');
+ const end=game.indexOf('\\n}',start);
+ assert.ok(end>start,name+' helper must end cleanly');
+ return game.slice(start,end+2);
+}
+const advanceDriftSource=extractGameHelper('advanceDriftCombo');
+const registerDriftSource=extractGameHelper('registerDriftLaneChange');
 const advanceDriftCombo=new Function(advanceDriftSource+'; return advanceDriftCombo;')();
 const registerDriftLaneChange=new Function(registerDriftSource+'; return registerDriftLaneChange;')();
 const driftState={driftCombo:0,driftComboTimer:0};
