@@ -207,6 +207,17 @@ assert.match(game,/jumpDuration=1\.56;jumpTime=Math\.max\(jumpTime,remaining\);p
 assert.match(game,/slideDuration=1\.56;slideTime=Math\.max\(slideTime,remaining\);performScooterSpin\(\)/,'double duck must trigger a scooter spin while preserving doubled duck time');
 assert.doesNotMatch(game,/activeTrick='backflip';trickElapsed=0;jumpTime=0/,'backflip must not cancel jump collision protection');
 assert.doesNotMatch(game,/activeTrick='spin';trickElapsed=0;jumpTime=0/,'spin must not cancel duck collision protection');
+assert.match(game,/function getTrickRewardCents\(combo\)/,'trick reward helper must exist');
+assert.match(game,/pendingTrick\.completed=true/,'trick must be completed before it can earn a landing reward');
+assert.match(game,/function completeTrickLanding\(\)/,'trick rewards must resolve on landing');
+assert.match(game,/if\(pendingTrick\.completed\)[\s\S]*?addGameCoins\(reward\)/,'only completed tricks may award coins on landing');
+assert.match(game,/pendingTrick=null;trickCombo=0;\s*lives--/,'a crash must cancel the pending trick and combo');
+assert.match(game,/completeTrickLanding\(\);jumpDuration=\.78/,'backflip bonus must resolve when jump ends');
+assert.match(game,/completeTrickLanding\(\);slideDuration=\.78/,'spin bonus must resolve when duck ends');
+const trickRewardSource=game.match(/function getTrickRewardCents\(combo\)\{[^\n]*\}/)?.[0];
+const getTrickRewardCents=new Function(trickRewardSource+'; return getTrickRewardCents;')();
+assert.deepEqual([getTrickRewardCents(1),getTrickRewardCents(2),getTrickRewardCents(3),getTrickRewardCents(20)],[25,31,38,75],'trick landing reward should increase with combo and cap at 3x');
+
 assert.doesNotMatch(game,/raceProgressFill/,'the distracting chapter race progress bar must be removed');
 assert.doesNotMatch(html,/class="raceMeter"/,'the distracting chapter race progress bar must not render');
 assert.match(game,/function obstacleIsAvoided\(type,jumpRemaining,slideRemaining\)/,'collision safety helper must exist');
