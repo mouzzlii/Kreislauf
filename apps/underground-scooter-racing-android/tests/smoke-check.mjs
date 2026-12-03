@@ -177,6 +177,12 @@ assert.match(game,/Math\.abs\(dx\)>Math\.abs\(dy\)\*1\.05/,'horizontal swipe lan
 assert.match(game,/if\(direction==='up'\)beginJump\(\);else beginSlide\(\)/,'single vertical swipe must still jump or duck');
 assert.match(game,/jumpDuration=1\.56/,'double tap must extend a jump to twice its normal duration');
 assert.match(game,/slideDuration=1\.56/,'double tap must extend a duck to twice its normal duration');
+assert.match(game,/jumpDuration=1\.56;jumpTime=Math\.max\(jumpTime,remaining\);performBackflip\(\)/,'double jump must trigger a backflip while preserving doubled jump time');
+assert.match(game,/slideDuration=1\.56;slideTime=Math\.max\(slideTime,remaining\);performScooterSpin\(\)/,'double duck must trigger a scooter spin while preserving doubled duck time');
+assert.doesNotMatch(game,/activeTrick='backflip';trickElapsed=0;jumpTime=0/,'backflip must not cancel jump collision protection');
+assert.doesNotMatch(game,/activeTrick='spin';trickElapsed=0;jumpTime=0/,'spin must not cancel duck collision protection');
+assert.doesNotMatch(game,/raceProgressFill/,'the distracting chapter race progress bar must be removed');
+assert.doesNotMatch(html,/class="raceMeter"/,'the distracting chapter race progress bar must not render');
 assert.match(game,/function obstacleIsAvoided\(type,jumpRemaining,slideRemaining\)/,'collision safety helper must exist');
 assert.match(game,/obstacleIsAvoided\(o\.userData\.type,jumpTime,slideTime\)/,'collision handling must check active jump/duck state');
 const remainingSource=game.match(/function getDoubledActionRemaining\(elapsed\)\{[^\n]*\}/)?.[0];
@@ -215,9 +221,9 @@ for(const id of ['raceLeft','raceRight','raceJump','raceDuck'])assert.match(html
 assert.match(html,/\.raceControls\.visible\{display:flex\}/,'control pad must be enabled on touch devices');
 assert.match(html,/touch-action:none/,'control buttons must avoid browser gesture conflicts');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
-assert.ok(html.includes('boot.js?v=20261203h'),'HTML must load the refreshed boot script');
-assert.ok(boot.includes("import('./game.js?v=20261203h')"),'modern browser boot must load the versioned ESM game source');
-assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203h"),'Android must use the single bundled compatibility script');
+assert.ok(html.includes('boot.js?v=20261203i'),'HTML must load the refreshed boot script');
+assert.ok(boot.includes("import('./game.js?v=20261203i')"),'modern browser boot must load the versioned ESM game source');
+assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203i"),'Android must use the single bundled compatibility script');
 assert.ok(mobileBoot.includes('window.__USR_SHOW_START_ERROR__'),'Android startup must expose actionable error details');
 assert.ok(mobileBoot.includes("addEventListener('error'"),'Android startup must catch runtime JavaScript errors');
 assert.ok(mobileBoot.includes("addEventListener('unhandledrejection'"),'Android startup must catch rejected startup promises');
