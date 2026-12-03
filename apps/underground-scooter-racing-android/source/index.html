@@ -57,7 +57,7 @@ button{font:inherit;cursor:pointer}
 .marketTop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
 .marketPoints{padding:9px 12px;background:#09251d;border:1px solid #71ffc266;border-radius:30px;color:#a6ffd1;font-weight:950;white-space:nowrap}
 .shopgrid{display:grid;grid-template-columns:1fr;gap:9px}
-.shopitem{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #35516c;border-radius:17px;background:linear-gradient(125deg,#0b1c2f,#10243a);box-shadow:inset 0 1px #ffffff0b;transition:border-color .15s,transform .15s}.shopitem:hover{border-color:#55dcf4;transform:translateY(-1px)}
+.shopitem{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #35516c;border-radius:17px;background:linear-gradient(125deg,#0b1c2f,#10243a);box-shadow:inset 0 1px #ffffff0b;transition:border-color .15s,transform .15s}.shopitem:hover{border-color:#55dcf4;transform:translateY(-1px)}.shopitem[data-equipped="true"]{border-color:#73e8a4;box-shadow:0 0 0 1px #73e8a455,0 0 22px #55ff9a20}.shopitem[data-equipped="true"] .shopicon{border:1px solid #73e8a4}
 .shopicon{width:58px;height:58px;display:grid;place-items:center;flex:none;border-radius:16px;background:linear-gradient(145deg,#1d4565,#211d42);font-size:29px;box-shadow:inset 0 1px #ffffff22}
 .shopmeta{flex:1;min-width:0}
 .shopmeta strong{display:block;font-size:13px;color:#fff}
@@ -149,7 +149,7 @@ button{font:inherit;cursor:pointer}
   </section>
   <div class="howto">
    <b>Open World:</b> am PC mit WASD/Pfeiltasten fahren; ↓ / S bremst bis zum Stillstand und fährt bei weiterem Halten rückwärts. Am Handy halten und ziehen: nach oben vorwärts, nach unten bremsen und rückwärts fahren, seitlich lenken. Sammle auch die seltenen leuchtenden Energy-Dosen für einen kurzen Boost. In Hotspot-Nähe kannst du ein Rennen starten.<br>
-   <b>Rennen:</b> Mobil wischen – ← / → Spur wechseln, ↑ springen, ↓ ducken. Zweimal rasch nach oben = <b>Backflip</b>, zweimal nach unten = <b>Scooter-Drehung</b>. Eine leuchtende volle Energy-Dose aktiviert für 6 Sekunden einen Durchbruch-Boost: Hindernisse zerbrechen in fliegende Teile. Pfandflasche/Dose = <b>0,25 €</b> Spielgeld.<br>
+   <b>Rennen:</b> Mobil wischen – ← / → Spur wechseln, ↑ springen, ↓ ducken. Zweimal rasch in dieselbe Richtung tippen = <b>Sprung oder Ducken hält doppelt so lange</b>. Eine leuchtende volle Energy-Dose aktiviert für 6 Sekunden einen Durchbruch-Boost: Hindernisse zerbrechen in fliegende Teile. Pfandflasche/Dose = <b>0,25 €</b> Spielgeld.<br>
    <b>Dein Ziel:</b> Gewinne Kapitelrennen, verdiene Preisgeld und entscheide, ob du zuerst Tempo, Kontrolle oder ein zusätzliches Leben aufrüstest.
   </div>
  </div>
@@ -157,46 +157,15 @@ button{font:inherit;cursor:pointer}
 
 <section id="story" class="overlay">
  <div class="card" id="storyCard">
-  <div class="eyebrow">DEIN SPIEL · DEINE ENTSCHEIDUNGEN</div>
-  <h2 id="storyTitleText">Deine Geschichte · 5 Kapitel</h2>
-  <p class="lead" id="storyIntroText">Du bestimmst deinen eigenen Lebensweg.</p>
-  <p class="editorNote">Wähle deinen Weg: einfach und genügsam leben oder mit Pfandflaschen ein eigenes Unternehmen aufbauen. Deine Entscheidung prägt die Kapitel.</p>
+  <div class="eyebrow">ZWEI FESTE LEBENSWEGE</div>
+  <h2 id="storyTitleText">Zwei Wege durch die Nacht</h2>
+  <p class="lead" id="storyIntroText">Entscheide dich: ARM BLEIBEN oder REICH WERDEN.</p>
+  <p class="editorNote">Wähle einen von zwei fest geschriebenen Lebenswegen. Deine Wahl prägt alle fünf Kapitel und bleibt für diesen Spielstand bestehen.</p>
   <div id="pathChoices" class="pathChoices"></div>
   <div id="storyProgress">Freigeschaltet: 1 / 5 Kapitel</div>
   <div id="chapterList" class="chapterList"></div>
   <div class="storyDetail"><h3 id="chapterStats">360 m · 1 Rivale · 4,00 € Siegesprämie</h3><p id="chapterStory"></p><p id="chapterGoal"></p><p id="chapterTip" class="tip"></p></div>
-  <div class="storyTools"><button id="storyEditOpenBtn" class="secondary">GESCHICHTE SELBST ÄNDERN</button></div>
   <div class="rowbuttons"><button id="chapterStartBtn" class="primary">RENNEN STARTEN</button><button id="storyMarketBtn" class="secondary">SOZIALMARKT</button><button id="storyBackBtn" class="secondary">ZURÜCK</button></div>
- </div>
-</section>
-
-<section id="storyEditor" class="overlay">
- <div class="card" id="storyEditorCard">
-  <div class="eyebrow">OPEN STORY STUDIO · DEINE WELT</div>
-  <h2>Geschichte bearbeiten</h2>
-  <p class="editorNote">Ändere Figuren, Orte, Kapiteltexte, Ziele, Tipps und Preisgelder. Deine Änderungen werden nur auf diesem Gerät gespeichert. Mit Export und Import kannst du Geschichten teilen.</p>
-  <div class="editorGrid">
-   <div class="editorField"><label for="storyPathSelect">Lebensweg</label><select id="storyPathSelect"></select></div>
-   <div class="editorField"><label for="storyChapterSelect">Kapitel</label><select id="storyChapterSelect"></select></div>
-   <div class="editorField full"><label for="storyPathTitle">Name des Lebenswegs</label><input id="storyPathTitle" maxlength="80"></div>
-   <div class="editorField full"><label for="storyPathDescription">Beschreibung des Lebenswegs</label><textarea id="storyPathDescription" rows="2"></textarea></div>
-   <div class="editorField"><label for="storyChapterTitle">Kapitelüberschrift</label><input id="storyChapterTitle" maxlength="100"></div>
-   <div class="editorField"><label for="storyChapterPlace">Ort</label><input id="storyChapterPlace" maxlength="100"></div>
-   <div class="editorField"><label for="storyChapterReward">Preisgeld in €</label><input id="storyChapterReward" type="number" min="0" max="10000" step="0.01"></div>
-   <div class="editorField full"><label for="storyChapterText">Deine Geschichte</label><textarea id="storyChapterText" rows="5"></textarea></div>
-   <div class="editorField full"><label for="storyChapterGoal">Kapitelziel</label><textarea id="storyChapterGoal" rows="2"></textarea></div>
-   <div class="editorField full"><label for="storyChapterTip">Taktik / Tipp</label><textarea id="storyChapterTip" rows="2"></textarea></div>
-  </div>
-  <div class="editorActions">
-   <button id="storySaveChapter" class="primary">KAPITEL SPEICHERN</button>
-   <button id="storyAddPath" class="secondary">NEUEN LEBENSWEG KOPIEREN</button>
-   <button id="storyExport" class="secondary">GESCHICHTE EXPORTIEREN</button>
-   <button id="storyImport" class="secondary">GESCHICHTE IMPORTIEREN</button>
-   <input id="storyImportFile" type="file" accept=".json,application/json" style="display:none">
-   <button id="storyResetDefault" class="secondary">STANDARD WIEDERHERSTELLEN</button>
-   <button id="storyEditorClose" class="secondary">ZUR GESCHICHTE</button>
-  </div>
-  <p class="editorNote">Für größere Änderungen kannst du die Datei <code>source/story.json</code> im offenen GitHub-Quellcode bearbeiten. Die Spielmechanik liegt getrennt davon in <code>source/game.js</code>.</p>
  </div>
 </section>
 
