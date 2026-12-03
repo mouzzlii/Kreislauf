@@ -224,7 +224,7 @@ assert.match(game,/const lap=Math.max\(0,Math.min\(4,raceModeState\.lap\)\)/,'ci
 assert.match(game,/modeStartBoost/,'sprint and finale must have a start acceleration mechanic');
 assert.match(game,/function registerDriftLaneChange\(state\)/,'drift mode must register actual lane changes');
 assert.match(game,/function advanceDriftCombo\(state,dt\)/,'drift combos must expire when lane changes are too far apart');
-const driftHelpers=game.match(/function advanceDriftCombo\(state,dt\)\{[\s\S]*?\n\}\nfunction registerDriftLaneChange\(state\)\{[\\s\\S]*?\\n\\}/)?.[0];
+const driftHelpers=game.match(/function advanceDriftCombo\(state,dt\)\{[\s\S]*?\n\}\nfunction registerDriftLaneChange\(state\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(driftHelpers,'drift combo helpers must be extractable');
 const {advanceDriftCombo,registerDriftLaneChange}=new Function(driftHelpers+'; return {advanceDriftCombo,registerDriftLaneChange};')();
 const driftState={driftCombo:0,driftComboTimer:0};
