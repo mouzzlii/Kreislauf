@@ -209,7 +209,12 @@ assert.doesNotMatch(game,/activeTrick='backflip';trickElapsed=0;jumpTime=0/,'bac
 assert.doesNotMatch(game,/activeTrick='spin';trickElapsed=0;jumpTime=0/,'spin must not cancel duck collision protection');
 assert.match(game,/function getTrickRewardCents\(combo\)/,'trick reward helper must exist');
 assert.match(game,/pendingTrick\.completed=true/,'trick must be completed before it can earn a landing reward');
-assert.match(game,/function completeTrickLanding\(\)/,'trick rewards must resolve on landing');
+assert.match(game,/function completeTrickLanding\(type\)/,'trick rewards must resolve with a typed landing');
+assert.match(game,/pendingTrick\.type!==type/,'a jump landing must not resolve a scooter spin, and vice versa');
+assert.match(game,/completeTrickLanding\('backflip'\)/,'backflip reward must resolve only at jump landing');
+assert.match(game,/completeTrickLanding\('spin'\)/,'spin reward must resolve only at duck landing');
+assert.match(game,/const blocked=new Set\(ahead\.map\(o=>o\.userData\.lane\)\)/,'rivals must evaluate obstacle-blocked lanes');
+assert.match(game,/bot\.style===0/,'rivals must use distinct driving styles');
 assert.match(game,/if\(pendingTrick\.completed\)[\s\S]*?addGameCoins\(reward\)/,'only completed tricks may award coins on landing');
 assert.match(game,/pendingTrick=null;trickCombo=0;\s*lives--/,'a crash must cancel the pending trick and combo');
 assert.match(game,/completeTrickLanding\(\);jumpDuration=\.78/,'backflip bonus must resolve when jump ends');
