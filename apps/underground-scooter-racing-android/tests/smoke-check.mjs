@@ -8,6 +8,7 @@ const html=await readFile(resolve(root,'source/index.html'),'utf8');
 const boot=await readFile(resolve(root,'source/boot.js'),'utf8');
 const mobileBoot=await readFile(resolve(root,'source/mobile-boot.js'),'utf8');
 const packageData=JSON.parse(await readFile(resolve(root,'package.json'),'utf8'));
+const capacitorConfig=JSON.parse(await readFile(resolve(root,'capacitor.config.json'),'utf8'));
 const packager=await readFile(resolve(root,'prepare-mobile.mjs'),'utf8');
 const game=await readFile(resolve(root,'source/game.js'),'utf8');
 const story=JSON.parse(await readFile(resolve(root,'source/story.json'),'utf8'));
@@ -28,6 +29,9 @@ assertJavaScriptParses(game,'source/game.js',true);
 assertJavaScriptParses(cityWorld,'source/city-world.js',true);
 assertJavaScriptParses(boot,'source/boot.js');
 assertJavaScriptParses(mobileBoot,'source/mobile-boot.js');
+assert.equal(capacitorConfig.appName,`Underground Scooter Racing Test ${packageData.version}`,'Android launcher label must match the packaged game version');
+assert.ok(mobileBoot.includes('game.bundle.js?v=20261206a'),'mobile boot must load the refreshed offline bundle cache key');
+
 
 const cosmeticFunction=game.match(/function applyCosmetics\(\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(cosmeticFunction,'cosmetic initialization function must exist');
