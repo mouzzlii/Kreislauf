@@ -456,6 +456,8 @@ assert.match(html,/id="worldActionControls"/,'Open World must expose separate ju
 assert.match(html,/id="worldJumpBtn"/,'Open World jump button is missing');
 assert.match(html,/id="worldDuckBtn"/,'Open World duck button is missing');
 assert.match(game,/function triggerWorldAction\(action\)/,'Open World jump and duck actions must be handled independently');
+assert.match(game,/\$\('worldJumpBtn'\)\.addEventListener\('pointerdown'/,'Open World jump button must trigger on touch');
+assert.match(game,/\$\('worldDuckBtn'\)\.addEventListener\('pointerdown'/,'Open World duck button must trigger on touch');
 assert.match(game,/worldJumpTime=Math\.max\(0,worldJumpTime-dt\)/,'Open World jump action must animate and expire');
 assert.match(game,/worldSlideTime=Math\.max\(0,worldSlideTime-dt\)/,'Open World duck action must animate and expire');
 assert.match(game,/worldJoystick\.addEventListener\('pointerdown'/,'Open World joystick must capture the active touch');
