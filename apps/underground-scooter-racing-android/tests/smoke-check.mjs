@@ -221,6 +221,16 @@ assert.equal(getMotionVerticalAction(16,14,6),'jump','pulling the phone back mus
 assert.equal(getMotionVerticalAction(-16,14,6),'duck','tilting the phone forward must trigger duck');
 assert.equal(getMotionVerticalAction(2,14,6),'neutral','neutral phone position must re-arm vertical actions');
 assert.equal(getMotionVerticalAction(9,14,6),null,'small tilt inside the dead zone must not trigger actions');
+const motionFailureSource=game.match(/function getMotionFailureStatus\\(eventCount,invalidCount,isSecureContext\\)\\{[^\\n]*\\}/)?.[0];
+assert.ok(motionFailureSource,'motion sensor failure diagnosis must be testable');
+const getMotionFailureStatus=new Function(motionFailureSource+'; return getMotionFailureStatus;')();
+assert.match(getMotionFailureStatus(0,0,true),/kein Bewegungssignal/i,'missing Android sensor events must have a specific diagnosis');
+assert.match(getMotionFailureStatus(10,10,true),/keine gültigen beta\\/gamma-Werte/i,'invalid orientation samples must have a specific diagnosis');
+assert.match(getMotionFailureStatus(4,0,true),/4 gültige Werte empfangen/i,'intermittent sensor delivery must report the valid sample count');
+assert.match(getMotionFailureStatus(0,0,false),/sichere HTTPS/i,'insecure contexts must be identified before sensor startup');
+assert.match(game,/motionControl\\.eventCount\\+\\+/,'sensor events must be counted for diagnosis');
+assert.match(game,/motionControl\\.invalidEventCount\\+\\+/,'invalid sensor values must be counted separately');
+
 assert.match(game,/function getMotionFallbackStatus\(\)/,'motion sensor failure must provide a mode-specific fallback');
 assert.match(html,/in der Stadt fährt der Scooter nach Kalibrierung langsam automatisch/,'settings must explain automatic Open World motion driving');
 const motionHandlerSource=game.match(/function handleMotionOrientation\(event\)\{[\s\S]*?\n\}/)?.[0];
