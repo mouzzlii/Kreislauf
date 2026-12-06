@@ -1,12 +1,12 @@
 # UNDERGROUND SCOOTER RACING – Android
 
-**Android test build: 0.9.9** (procedural open-world city, moving scooter traffic, discovered-race menu, route navigation, five race hotspots, corrected minimap heading, two life paths and visible rider/scooter upgrades, reverse driving and improved cornering).
+**Android test build: 0.9.11** (procedural open-world city, moving scooter traffic, discovered-race menu, route navigation, five race hotspots, corrected minimap heading, two life paths and visible rider/scooter upgrades, reverse driving and improved cornering).
 
 This folder builds a native Android APK around the existing 3D endless-runner game.
 
 ## Current release
 
-- Android debug/test APK 0.9.9, built by GitHub Actions.
+- Android debug/test APK 0.9.11, built by GitHub Actions.
 - The Android build compiles the game, city module and Three.js into one local classic JavaScript bundle, transpiled for older Android WebViews. The APK does not need a CDN or runtime ES-module import. Its generated bundle is syntax-checked before packaging.
 - Game data (balance, unlocked items, selected equipment and best distance) is stored in the app's local WebView storage. There is no account, cloud save or game-data upload.
 - Story mode includes two different life paths: stay modest with little money, or grow from a bottle collector into a recycling entrepreneur. Both paths have five chapters, different narratives and different chapter rewards.
@@ -19,7 +19,7 @@ This folder builds a native Android APK around the existing 3D endless-runner ga
 - Scooter tuning choices matter: motors and frames improve speed, racing wheels shorten lane-change cooldown and the power battery adds one life.
 - The in-game balance is displayed in **€**, but remains fictional game currency with no real-world value. Each bottle/can gives **€0.25**; shop items cost **€6–€64**. Balances, chapter rewards and shop prices are stored as integer euro cents. Legacy balances convert at **100 old SP = €1.00**; progress, unlocked items and equipment are retained.
 - Narrative content is data-driven in `source/story.json`. The two fixed life paths and all progress are stored locally; no account or cloud is required.
-- In open world, PC controls use WASD/arrows; on mobile, a dedicated virtual joystick at the lower left controls steering, forward acceleration and reverse/braking. The rest of the playfield retains drag-to-drive as a fallback. In race events, mobile controls can be selected as swipe, four on-screen buttons, a virtual joystick with separate jump/duck buttons, or motion controls; swipe gestures remain available as fallback. The selected control mode is stored locally.
+- In open world, PC controls use WASD/arrows; on mobile, a dedicated virtual joystick at the lower left controls steering, forward acceleration and reverse/braking. Separate jump and duck buttons are available on the right; double-tapping within 650 ms extends the action to 1.56 seconds and triggers a backflip or spin. The rest of the playfield retains drag-to-drive as a fallback. In race events, mobile controls can be selected as swipe, four on-screen buttons, a virtual joystick with separate jump/duck buttons, or motion controls; swipe gestures remain available as fallback. The selected control mode is stored locally.
 - Rider and scooter appearance can be upgraded with helmets, protective clothing, body kits and lighting. Some cosmetic upgrades unlock only after story progress.
 - Real-money purchases and promotions are not implemented or enabled.
 
