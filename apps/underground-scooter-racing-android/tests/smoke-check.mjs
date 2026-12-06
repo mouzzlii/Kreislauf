@@ -472,6 +472,15 @@ assert.equal(getWorldActionState('duck',0,.4,true,false,'openworld').triggered,f
 assert.equal(getWorldActionState('jump',0,0,false,false,'openworld').triggered,false,'city actions must not trigger while stopped');
 assert.equal(getWorldActionState('jump',0,0,true,true,'openworld').triggered,false,'city actions must not trigger while paused');
 assert.equal(getWorldActionState('jump',0,0,true,false,'race').triggered,false,'city actions must not leak into races');
+assert.match(game,/function getWorldActionDoubleTap\(action,lastAction,elapsed,jumpTime,duckTime\)/,'Open World action buttons must support deliberate double taps');
+const doubleTapSource=game.match(/function getWorldActionDoubleTap\(action,lastAction,elapsed,jumpTime,duckTime\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(doubleTapSource,'Open World double-tap helper must be extractable');
+const getWorldActionDoubleTap=new Function(doubleTapSource+'; return getWorldActionDoubleTap;')();
+assert.deepEqual(getWorldActionDoubleTap('jump','jump',.4,.4,0),{triggered:true,remaining:1.16},'double jump button tap must extend the same jump to 1.56 seconds');
+assert.deepEqual(getWorldActionDoubleTap('duck','duck',.5,0,.28),{triggered:true,remaining:1.06},'double duck button tap must extend the same duck to 1.56 seconds');
+assert.equal(getWorldActionDoubleTap('jump','duck',.2,.4,0).triggered,false,'jump cannot double-trigger from a duck tap');
+assert.equal(getWorldActionDoubleTap('jump','jump',.7,.4,0).triggered,false,'double tap window must close after 650 ms');
+assert.equal(getWorldActionDoubleTap('jump','jump',.2,0,0).triggered,false,'double tap cannot extend an expired action');
 assert.match(game,/\$\('worldJumpBtn'\)\.addEventListener\('pointerdown'/,'Open World jump button must trigger on touch');
 assert.match(game,/\$\('worldDuckBtn'\)\.addEventListener\('pointerdown'/,'Open World duck button must trigger on touch');
 assert.match(game,/worldJumpTime=Math\.max\(0,worldJumpTime-dt\)/,'Open World jump action must animate and expire');
