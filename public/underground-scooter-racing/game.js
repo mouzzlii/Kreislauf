@@ -1020,7 +1020,12 @@ function updateOpenWorld(dt){
  player.rotation.x=THREE.MathUtils.lerp(player.rotation.x,openWorldBrake>0?-.045:throttle>.5?.018:0,1-Math.exp(-dt*5));
  rider.rotation.z=THREE.MathUtils.lerp(rider.rotation.z,-openWorldSteer*travelDirection*(.025+speedFactor*.15),1-Math.exp(-dt*17));
  rider.rotation.x=THREE.MathUtils.lerp(rider.rotation.x,openWorldBrake*.045,1-Math.exp(-dt*6));
- player.position.y=Math.sin(clock.elapsedTime*7)*.018*(openWorldSpeed/24);
+ worldJumpTime=Math.max(0,worldJumpTime-dt);worldSlideTime=Math.max(0,worldSlideTime-dt);
+ const worldJumpProgress=worldJumpTime>0?1-worldJumpTime/worldJumpDuration:0;
+ const worldJumpLift=worldJumpTime>0?Math.sin(worldJumpProgress*Math.PI)*1.35:0;
+ player.position.y=Math.sin(clock.elapsedTime*7)*.018*(openWorldSpeed/24)+worldJumpLift;
+ rider.position.y=worldSlideTime>0?.34:.8+worldJumpLift*.42;
+ rider.rotation.x=worldSlideTime>0?-.95:THREE.MathUtils.lerp(rider.rotation.x,openWorldBrake*.045,1-Math.exp(-dt*6));
  for(const wheel of playerWheels)wheel.rotation.x-=distance/.32;
  playerParts.brakeLampMat.emissiveIntensity=openWorldBrake>0?.2+openWorldBrake*2.2:.42;
  playerParts.brakeLight.intensity=openWorldBrake>0?3.4:.35;
@@ -1069,6 +1074,7 @@ function startOpenWorld(){
   resetWorldJoystick();
   $('hud').classList.add('open-world-active');
   $('worldJoystick').classList.add('visible');
+ $('worldActionControls').classList.add('visible');
   $('returnMenuBtn').classList.add('visible');
  const resume=fromOpenWorld?returnWorldPosition:null;
  navigationTargetId=null;
@@ -1089,6 +1095,7 @@ function returnToMainMenu(){
  running=false;paused=false;stopMotionSession();
  $('gestureHint').style.display='none';$('raceControls').classList.remove('visible');resetRaceJoystick();
  $('worldJoystick').classList.remove('visible');resetWorldJoystick();
+ $('worldActionControls').classList.remove('visible');worldJumpTime=0;worldSlideTime=0;player.position.y=0;rider.position.y=.8;rider.rotation.x=0;
  $('returnMenuBtn').classList.remove('visible');$('worldMap').style.display='none';$('hotspotPrompt').style.display='none';
  $('navigationGuide').style.display='none';navigationTargetId=null;nearbyHotspot=null;
  $('hud').classList.remove('open-world-active');cityWorld.group.visible=false;setRunnerRoadVisible(true);
@@ -1109,7 +1116,7 @@ function spawnRow(){
   if(Math.random()<.16)spawnPickup(lane,'sandwich',-113-Math.random()*3);
  }
 }
-let running=false,paused=false,gameTime=0,spawnTimer=.6,pedestrianTimer=3.8,scoreDistance=0,runEarnedCoins=0,speed=22,lane=1,laneCooldown=0,jumpTime=0,slideTime=0,jumpDuration=.78,slideDuration=.78,verticalActionStartedAt=0,lives=3,hitCooldown=0,toastTimer=0,marketReturn='menu',boostTime=0,activeTrick=null,trickElapsed=0,pendingTrick=null,trickCombo=0,lastVerticalGestureDirection=null,lastVerticalGestureAt=0;
+let running=false,paused=false,gameTime=0,spawnTimer=.6,pedestrianTimer=3.8,scoreDistance=0,runEarnedCoins=0,speed=22,lane=1,laneCooldown=0,jumpTime=0,slideTime=0,jumpDuration=.78,slideDuration=.78,verticalActionStartedAt=0,worldJumpTime=0,worldSlideTime=0,worldJumpDuration=.78,worldSlideDuration=.78,lives=3,hitCooldown=0,toastTimer=0,marketReturn='menu',boostTime=0,activeTrick=null,trickElapsed=0,pendingTrick=null,trickCombo=0,lastVerticalGestureDirection=null,lastVerticalGestureAt=0;
 const clock=new THREE.Clock();
 function showToast(message){
  $('toast').textContent=message;$('toast').style.display='block';toastTimer=1.15;
@@ -1300,6 +1307,18 @@ function updateBoostVisual(dt){
 }
 function beginJump(){if(!running||paused||jumpTime>0||slideTime>0)return false;jumpDuration=.78;jumpTime=jumpDuration;verticalActionStartedAt=Date.now();return true}
 function beginSlide(){if(!running||paused||slideTime>0||jumpTime>0)return false;slideDuration=.78;slideTime=slideDuration;verticalActionStartedAt=Date.now();return true}
+function getWorldActionState(action,jumpTime,duckTime,active,isPaused,mode){
+ if(!active||isPaused||mode!=='openworld'||jumpTime>0||duckTime>0)return {jumpTime,duckTime,triggered:false};
+ if(action==='jump')return {jumpTime:.78,duckTime:0,triggered:true};
+ if(action==='duck')return {jumpTime:0,duckTime:.78,triggered:true};
+ return {jumpTime,duckTime,triggered:false};
+}
+function triggerWorldAction(action){
+ const next=getWorldActionState(action,worldJumpTime,worldSlideTime,running,paused,gameMode);
+ worldJumpTime=next.jumpTime;worldSlideTime=next.duckTime;
+ worldJumpDuration=next.jumpTime||worldJumpDuration;worldSlideDuration=next.duckTime||worldSlideDuration;
+ return next.triggered;
+}
 function getDoubledActionRemaining(elapsed){return Math.max(0,1.56-Math.max(0,elapsed))}
 function obstacleIsAvoided(type,jumpRemaining,slideRemaining){return type==='jump'?jumpRemaining>0:type==='slide'?slideRemaining>0:false}
 function openMarket(){
@@ -1599,6 +1618,8 @@ worldJoystick.addEventListener('pointermove',event=>{if(worldJoystickState.point
 for(const eventName of ['pointerup','pointercancel','lostpointercapture'])worldJoystick.addEventListener(eventName,event=>{
  if(worldJoystickState.pointerId===event.pointerId){event.preventDefault();resetWorldJoystick()}
 });
+$('worldJumpBtn').addEventListener('pointerdown',event=>{event.preventDefault();event.stopPropagation();triggerWorldAction('jump')});
+$('worldDuckBtn').addEventListener('pointerdown',event=>{event.preventDefault();event.stopPropagation();triggerWorldAction('duck')});
 const raceJoystickState={pointerId:null,centerX:0,centerY:0,latch:0};
 const raceJoystick=$('raceJoystick'),raceJoystickKnob=$('raceJoystickKnob');
 function resetRaceJoystick(){raceJoystickState.pointerId=null;raceJoystickState.latch=0;if(raceJoystickKnob){raceJoystickKnob.style.left='50%';raceJoystickKnob.style.top='50%'}}
