@@ -452,6 +452,12 @@ assert.match(game,/function returnToMainMenu\(\)/,'Open World return button must
 assert.match(game,/\$\('returnMenuBtn'\)\.addEventListener\('click',returnToMainMenu\)/,'return-to-menu button must invoke the menu transition');
 assert.match(game,/function updateWorldJoystick\(event\)/,'Open World joystick must translate touch position into driving input');
 assert.match(game,/function getWorldJoystickInput\(horizontal,vertical\)/,'Open World joystick input mapping must be testable');
+assert.match(html,/id="worldActionControls"/,'Open World must expose separate jump and duck buttons');
+assert.match(html,/id="worldJumpBtn"/,'Open World jump button is missing');
+assert.match(html,/id="worldDuckBtn"/,'Open World duck button is missing');
+assert.match(game,/function triggerWorldAction\(action\)/,'Open World jump and duck actions must be handled independently');
+assert.match(game,/worldJumpTime=Math\.max\(0,worldJumpTime-dt\)/,'Open World jump action must animate and expire');
+assert.match(game,/worldSlideTime=Math\.max\(0,worldSlideTime-dt\)/,'Open World duck action must animate and expire');
 assert.match(game,/worldJoystick\.addEventListener\('pointerdown'/,'Open World joystick must capture the active touch');
 assert.match(game,/worldJoystick\.addEventListener\('pointermove'/,'Open World joystick must track continuous movement');
 assert.match(game,/\$\('worldJoystick'\)\.classList\.add\('visible'\)/,'Open World joystick must appear on entering the city');
