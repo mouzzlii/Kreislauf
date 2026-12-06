@@ -1527,7 +1527,8 @@ function stopMotionSession(){
 function handleMotionOrientation(event){
  if(!motionControl.active)return;
  if(!motionCanRun()){stopMotionSession();return}
- motionControl.eventCount++;\n if(!Number.isFinite(event.beta)||!Number.isFinite(event.gamma)){motionControl.invalidEventCount++;return;}
+ motionControl.eventCount++;
+ if(!Number.isFinite(event.beta)||!Number.isFinite(event.gamma)){motionControl.invalidEventCount++;return;}
  if(!motionControl.calibrated){
   motionControl.samples.push({beta:event.beta,gamma:event.gamma});
   if(motionControl.samples.length<10)return;
@@ -1571,7 +1572,8 @@ function handleMotionOrientation(event){
 function startMotionSession(){
  if(!motionCanRun()){stopMotionSession();return}
  if(motionControl.active)return;
- if(window.isSecureContext===false){setMotionStatus(getMotionFailureStatus(0,0,false)+' '+getMotionFallbackStatus());stopMotionSession();return;}\n if(typeof window.DeviceOrientationEvent==='undefined'){
+ if(window.isSecureContext===false){setMotionStatus(getMotionFailureStatus(0,0,false)+' '+getMotionFallbackStatus());stopMotionSession();return;}
+ if(typeof window.DeviceOrientationEvent==='undefined'){
   setMotionStatus('Dieser Browser stellt keinen Bewegungssensor bereit. '+getMotionFallbackStatus());
   stopMotionSession();return;
  }
