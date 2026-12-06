@@ -37,9 +37,9 @@ canvas{display:block;touch-action:none}button{touch-action:manipulation}
 .worldActionControls .worldDuck{border-color:#ffda78aa;color:#ffe4a0}
 .worldActionControls button:active{transform:scale(.94);filter:brightness(1.35)}
 @media(max-width:390px){.worldActionControls{right:9px;gap:6px}.worldActionControls button{width:64px;height:54px}}
-@media(pointer:fine){.worldJoystick.visible{display:none}}
+@media(pointer:fine){.worldJoystick.visible,.worldActionControls.visible{display:none}}
 .worldMenuButton{display:none;position:fixed;left:14px;top:calc(86px + env(safe-area-inset-top));z-index:5;padding:10px 13px;border:1px solid #8cecffaa;border-radius:12px;background:linear-gradient(145deg,#102b45ee,#071426f2);color:#eaffff;font-size:10px;font-weight:950;letter-spacing:.5px;box-shadow:0 5px 22px #0009;touch-action:manipulation}.worldMenuButton.visible{display:block}@media(max-width:480px){.worldMenuButton{left:8px;top:calc(92px + env(safe-area-inset-top));padding:9px 10px;font-size:9px}}
-#hud.open-world-active #hotspotPrompt{left:auto;right:16px;bottom:calc(22px + env(safe-area-inset-bottom));transform:none;width:min(220px,calc(100vw - 172px));min-width:0;gap:7px;padding:9px 10px}
+#hud.open-world-active #hotspotPrompt{left:auto;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));transform:none;width:min(220px,calc(100vw - 172px));min-width:0;gap:7px;padding:9px 10px}
 #hud.open-world-active #hotspotPrompt strong{font-size:10px}#hud.open-world-active #hotspotPrompt small{font-size:9px}#hud.open-world-active #hotspotStartBtn{font-size:9px;padding:8px 9px}
 @media(pointer:coarse){.raceControls.visible{display:flex}#gestureHint{bottom:calc(88px + env(safe-area-inset-bottom))}}
 @media(max-width:390px){.raceControls{padding:0 10px}.raceControls .steer{width:52px;height:52px}.raceControls .action{width:68px;height:52px}.raceControlGroup{gap:7px}}
