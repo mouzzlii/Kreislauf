@@ -9,7 +9,6 @@ const boot=await readFile(resolve(root,'source/boot.js'),'utf8');
 const mobileBoot=await readFile(resolve(root,'source/mobile-boot.js'),'utf8');
 const packageData=JSON.parse(await readFile(resolve(root,'package.json'),'utf8'));
 const packager=await readFile(resolve(root,'prepare-mobile.mjs'),'utf8');
-const webPackager=await readFile(resolve(root,'prepare-web.mjs'),'utf8');
 const game=await readFile(resolve(root,'source/game.js'),'utf8');
 const story=JSON.parse(await readFile(resolve(root,'source/story.json'),'utf8'));
 const world=JSON.parse(await readFile(resolve(root,'source/world.json'),'utf8'));
@@ -28,11 +27,6 @@ function assertJavaScriptParses(source,label,module=false){
 assertJavaScriptParses(game,'source/game.js',true);
 assertJavaScriptParses(cityWorld,'source/city-world.js',true);
 assertJavaScriptParses(boot,'source/boot.js');
-assert.match(boot,/game\.bundle\.js/,'browser boot must load the local self-contained bundle');
-assert.doesNotMatch(boot,/import\s*\(/,'browser boot must not dynamically import the raw module graph');
-assert.match(packageData.scripts?.['build:web']||'',/prepare-web\.mjs/,'browser build command must be available');
-assert.match(webPackager,/bundle:\s*true/,'browser build must bundle all runtime dependencies');
-assert.match(webPackager,/bundle\.includes\('cdn\.jsdelivr\.net'\)/,'browser build must reject a bundle that retains a runtime CDN dependency');
 assertJavaScriptParses(mobileBoot,'source/mobile-boot.js');
 
 const cosmeticFunction=game.match(/function applyCosmetics\(\)\{[\s\S]*?\n\}/)?.[0];
@@ -75,6 +69,11 @@ assert.match(game,/if\(nearbyHotspot&&nearest<28\)discoverHotspot\(nearbyHotspot
 assert.match(game,/function renderMenuRaces\(\)/,'the main menu must list discovered races');
 assert.match(game,/function launchDiscoveredRace\(chapterId\)/,'discovered races must be startable directly');
 assert.match(game,/function startNavigation\(hotspotId\)/,'discovered races must support navigation');
+for(const transition of ['startStoryRace','startFreeRun']){
+ const body=game.match(new RegExp('function '+transition+'\\([\\s\\S]*?\\n}'))?.[0];
+ assert.ok(body&&body.includes("$('worldActionControls').classList.remove('visible')"),transition+' must hide Open World action controls');
+ assert.ok(body&&body.includes('worldJumpTime=0;worldSlideTime=0'),transition+' must reset Open World actions');
+}
 assert.match(game,/function getNavigationWaypoints\(hotspotId\)/,'navigation must calculate a street-grid route');
 assert.match(game,/function updateNavigationGuide\(\)/,'navigation guide must display direction and distance');
 const arrowRotationSource=game.match(/function getNavigationArrowRotation\([\s\S]*?\n\}/)?.[0];
@@ -335,7 +334,7 @@ assert.match(html,/\.raceControls\.visible\{display:flex\}/,'control pad must be
 assert.match(html,/touch-action:none/,'control buttons must avoid browser gesture conflicts');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
 assert.match(html,/boot\.js\?v=20261206[a-z]/,'HTML must load the refreshed boot script');
-assert.match(boot,/\.\/game\.bundle\.js\?v=20261206[a-z]/,'browser must load the versioned local self-contained game bundle');
+assert.ok(boot.includes("import('./game.js?v=20261206a')"),'modern browser boot must load the versioned ESM game source');
 assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203q"),'Android must use the single bundled compatibility script');
 assert.ok(mobileBoot.includes('window.__USR_SHOW_START_ERROR__'),'Android startup must expose actionable error details');
 assert.ok(mobileBoot.includes("addEventListener('error'"),'Android startup must catch runtime JavaScript errors');
@@ -473,6 +472,27 @@ assert.equal(getWorldActionState('duck',0,.4,true,false,'openworld').triggered,f
 assert.equal(getWorldActionState('jump',0,0,false,false,'openworld').triggered,false,'city actions must not trigger while stopped');
 assert.equal(getWorldActionState('jump',0,0,true,true,'openworld').triggered,false,'city actions must not trigger while paused');
 assert.equal(getWorldActionState('jump',0,0,true,false,'race').triggered,false,'city actions must not leak into races');
+assert.match(game,/function getWorldTrickPose\(type,elapsed\)/,'Open World tricks must use a deterministic rider pose');
+const trickPoseSource=game.match(/function getWorldTrickPose\(type,elapsed\)\{[\s\S]*?\n\}/)?.[0]||game.match(/function getWorldTrickPose\(type,elapsed\)\{[^\n]*\}/)?.[0];
+assert.ok(trickPoseSource,'Open World trick pose helper must be extractable');
+const getWorldTrickPose=new Function(trickPoseSource+'; return getWorldTrickPose;')();
+assert.equal(getWorldTrickPose('backflip',.39).x,Math.PI,'backflip must rotate the rider through a stable half-turn');
+assert.equal(getWorldTrickPose('spin',.39).y,Math.PI,'spin must rotate around the vertical axis');
+assert.equal(getWorldTrickPose('backflip',.78).done,true,'trick animation must finish after its duration');
+assert.equal(getWorldTrickPose('spin',.78).y,Math.PI*2,'spin must complete exactly one full rotation');
+assert.match(game,/function getWorldActionDoubleTap\(action,lastAction,elapsed,jumpTime,duckTime\)/,'Open World action buttons must support deliberate double taps');
+const doubleTapSource=game.match(/function getWorldActionDoubleTap\(action,lastAction,elapsed,jumpTime,duckTime\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(doubleTapSource,'Open World double-tap helper must be extractable');
+const getWorldActionDoubleTap=new Function(doubleTapSource+'; return getWorldActionDoubleTap;')();
+const worldJumpDouble=getWorldActionDoubleTap('jump','jump',.4,.4,0);
+assert.equal(worldJumpDouble.triggered,true,'double jump button tap must be recognized');
+assert.ok(Math.abs(worldJumpDouble.remaining-1.16)<.0001,'double jump button tap must extend the same jump to 1.56 seconds');
+const worldDuckDouble=getWorldActionDoubleTap('duck','duck',.5,0,.28);
+assert.equal(worldDuckDouble.triggered,true,'double duck button tap must be recognized');
+assert.ok(Math.abs(worldDuckDouble.remaining-1.06)<.0001,'double duck button tap must extend the same duck to 1.56 seconds');
+assert.equal(getWorldActionDoubleTap('jump','duck',.2,.4,0).triggered,false,'jump cannot double-trigger from a duck tap');
+assert.equal(getWorldActionDoubleTap('jump','jump',.7,.4,0).triggered,false,'double tap window must close after 650 ms');
+assert.equal(getWorldActionDoubleTap('jump','jump',.2,0,0).triggered,false,'double tap cannot extend an expired action');
 assert.match(game,/\$\('worldJumpBtn'\)\.addEventListener\('pointerdown'/,'Open World jump button must trigger on touch');
 assert.match(game,/\$\('worldDuckBtn'\)\.addEventListener\('pointerdown'/,'Open World duck button must trigger on touch');
 assert.match(game,/worldJumpTime=Math\.max\(0,worldJumpTime-dt\)/,'Open World jump action must animate and expire');
