@@ -217,6 +217,8 @@ assert.equal(getMotionVerticalAction(16,14,6),'jump','pulling the phone back mus
 assert.equal(getMotionVerticalAction(-16,14,6),'duck','tilting the phone forward must trigger duck');
 assert.equal(getMotionVerticalAction(2,14,6),'neutral','neutral phone position must re-arm vertical actions');
 assert.equal(getMotionVerticalAction(9,14,6),null,'small tilt inside the dead zone must not trigger actions');
+assert.match(game,/function getMotionFallbackStatus\(\)/,'motion sensor failure must provide a mode-specific fallback');
+assert.match(html,/in der Stadt fährt der Scooter nach Kalibrierung langsam automatisch/,'settings must explain automatic Open World motion driving');
 const motionHandlerSource=game.match(/function handleMotionOrientation\(event\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(motionHandlerSource,'motion handler must be extractable for safety assertions');
 assert.doesNotMatch(motionHandlerSource,/registerVerticalGesture/,'sensor actions must not trigger double-tap tricks');
