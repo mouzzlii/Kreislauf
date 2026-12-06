@@ -1618,6 +1618,8 @@ worldJoystick.addEventListener('pointermove',event=>{if(worldJoystickState.point
 for(const eventName of ['pointerup','pointercancel','lostpointercapture'])worldJoystick.addEventListener(eventName,event=>{
  if(worldJoystickState.pointerId===event.pointerId){event.preventDefault();resetWorldJoystick()}
 });
+$('worldJumpBtn').addEventListener('pointerdown',event=>{event.preventDefault();event.stopPropagation();triggerWorldAction('jump')});
+$('worldDuckBtn').addEventListener('pointerdown',event=>{event.preventDefault();event.stopPropagation();triggerWorldAction('duck')});
 const raceJoystickState={pointerId:null,centerX:0,centerY:0,latch:0};
 const raceJoystick=$('raceJoystick'),raceJoystickKnob=$('raceJoystickKnob');
 function resetRaceJoystick(){raceJoystickState.pointerId=null;raceJoystickState.latch=0;if(raceJoystickKnob){raceJoystickKnob.style.left='50%';raceJoystickKnob.style.top='50%'}}
