@@ -1026,7 +1026,7 @@ function updateOpenWorld(dt){
  const worldJumpLift=worldJumpTime>0?Math.sin(worldJumpProgress*Math.PI)*1.35:0;
  player.position.y=Math.sin(clock.elapsedTime*7)*.018*(openWorldSpeed/24)+worldJumpLift;
  rider.position.y=worldSlideTime>0?.34:.8+worldJumpLift*.42;
- const riderBaseTilt=worldSlideTime>0?-.95:THREE.MathUtils.lerp(rider.rotation.x,openWorldBrake*.045,1-Math.exp(-dt*6));
+ const riderBaseTilt=worldSlideTime>0?-.95:openWorldBrake*.045;
  if(worldTrickType){
   worldTrickElapsed+=dt;
   const trickPose=getWorldTrickPose(worldTrickType,worldTrickElapsed);
