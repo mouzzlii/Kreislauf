@@ -987,11 +987,13 @@ function updateOpenWorld(dt){
  const keyRight=openWorldKeys.has('ArrowRight')||openWorldKeys.has('KeyD');
  const keyForward=openWorldKeys.has('ArrowUp')||openWorldKeys.has('KeyW');
  const keyBack=openWorldKeys.has('ArrowDown')||openWorldKeys.has('KeyS');
- const steerTarget=openWorldTouch?openWorldTouch.steer:(keyLeft?-1:keyRight?1:0);
+ const motionActive=motionControl.active&&motionControl.calibrated&&save.settings.controlMode==='motion';
+ const motionInput=motionActive?getOpenWorldMotionInput(motionControl.filteredSteer,getMotionThreshold(14,save.settings.motionSensitivity)):null;
+ const steerTarget=motionActive?motionInput.steer:(openWorldTouch?openWorldTouch.steer:(keyLeft?-1:keyRight?1:0));
  const reverseInput=openWorldTouch?openWorldTouch.reverse>0:keyBack;
- const throttle=openWorldTouch?openWorldTouch.throttle:(keyForward?1:0);
+ const throttle=openWorldTouch?openWorldTouch.throttle:(motionActive?motionInput.throttle:(keyForward?1:0));
  openWorldBrake=reverseInput&&openWorldSpeed>0?1:0;
- openWorldSpeed=stepOpenWorldSpeed(openWorldSpeed,throttle,reverseInput,dt,(boostTime>0?42:24)+getSpeedUpgrade(),boostTime>0?22:12.5);
+ openWorldSpeed=stepOpenWorldSpeed(openWorldSpeed,throttle,reverseInput,dt,motionActive?18:(boostTime>0?42:24)+getSpeedUpgrade(),boostTime>0?22:12.5);
  openWorldSteer=THREE.MathUtils.lerp(openWorldSteer,steerTarget,1-Math.exp(-dt*(Math.abs(steerTarget)>.02?24:16)));
  const turnRate=.24+Math.min(Math.abs(openWorldSpeed),32)*.075;
  const travelDirection=openWorldSpeed<-.15||(Math.abs(openWorldSpeed)<=.15&&reverseInput)?-1:1;
@@ -1491,6 +1493,8 @@ function getMotionAxes(betaDelta,gammaDelta,angle){
  return {steer:gammaDelta,tilt:betaDelta};
 }
 function getMotionThreshold(base,sensitivity){return base/Math.max(.7,Math.min(1.5,Number(sensitivity)||1))}
+function getOpenWorldMotionInput(steer,threshold){const limit=Math.max(1,Number(threshold)||14);return {steer:Math.max(-1,Math.min(1,(Number(steer)||0)/limit)),throttle:1}}
+function getMotionVerticalAction(tilt,threshold,neutral){const value=Number(tilt)||0;if(value>threshold)return 'jump';if(value< -threshold)return 'duck';if(Math.abs(value)<neutral)return 'neutral';return null}
 const motionControl={enabled:!!save.settings.motionEnabled,active:false,calibrated:false,listener:null,timeout:0,samples:[],baselineBeta:0,baselineGamma:0,orientation:0,filteredSteer:0,filteredTilt:0,steerLatch:0,verticalLatch:0,lastVerticalActionAt:0};
 function setMotionStatus(message){
  const status=$('motionStatus');if(status)status.textContent=message;
@@ -1498,14 +1502,18 @@ function setMotionStatus(message){
 function updateRaceControlsVisibility(){
  const controls=$('raceControls');
  const mode=save.settings.controlMode||'buttons';
- if(controls){controls.classList.toggle('joystick-mode',mode==='joystick');controls.classList.toggle('visible',!!(running&&!paused&&gameMode!=='openworld'&&(mode==='buttons'||mode==='joystick'||(mode==='motion'&&!motionControl.calibrated))));}
+ const active=!!(running&&!paused),motionReady=mode==='motion'&&motionControl.calibrated;
+ if(controls){controls.classList.toggle('joystick-mode',mode==='joystick');controls.classList.toggle('visible',!!(active&&gameMode!=='openworld'&&(mode==='buttons'||mode==='joystick'||(mode==='motion'&&!motionControl.calibrated))));}
+ const worldControlsVisible=!!(active&&gameMode==='openworld'&&!motionReady);
+ $('worldJoystick')?.classList.toggle('visible',worldControlsVisible);
+ $('worldActionControls')?.classList.toggle('visible',worldControlsVisible);
 }
 function getScreenAngle(){
  if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle;
  return typeof window.orientation==='number'?window.orientation:0;
 }
 function motionCanRun(){
- return motionControl.enabled&&running&&!paused&&gameMode!=='openworld'&&!lifecycleSuspended&&document.visibilityState!=='hidden';
+ return motionControl.enabled&&running&&!paused&&!lifecycleSuspended&&document.visibilityState!=='hidden';
 }
 function stopMotionSession(){
  if(motionControl.listener)window.removeEventListener('deviceorientation',motionControl.listener,true);
@@ -1529,8 +1537,8 @@ function handleMotionOrientation(event){
   motionControl.calibrated=true;
   if(motionControl.timeout){clearTimeout(motionControl.timeout);motionControl.timeout=0}
   updateRaceControlsVisibility();
-  $('gestureHint').textContent='NEIGEN: LINKS/RECHTS · ZURÜCK = SPRUNG · VOR = DUCKEN · WISCHEN BLEIBT AKTIV';
-  setMotionStatus('Kalibriert. Bewegungssteuerung wird im Rennen verwendet; Wischgesten bleiben aktiv.');
+  $('gestureHint').textContent=gameMode==='openworld'?'NEIGEN: LINKS/RECHTS LENKEN · ZURÜCK = SPRUNG · VOR = DUCKEN · AUTOMATISCHE FAHRT':'NEIGEN: LINKS/RECHTS · ZURÜCK = SPRUNG · VOR = DUCKEN · WISCHEN BLEIBT AKTIV';
+  setMotionStatus(gameMode==='openworld'?'Kalibriert. Neigen lenkt die Fahrt; Vor-/Zurückneigen löst Ducken und Springen aus.':'Kalibriert. Bewegungssteuerung wird im Rennen verwendet; Wischgesten bleiben aktiv.');
   return;
  }
  const angle=getScreenAngle();
@@ -1546,13 +1554,16 @@ function handleMotionOrientation(event){
  const threshold=getMotionThreshold(14,sensitivity);
  const neutral=getMotionThreshold(6,sensitivity);
  const steer=motionControl.filteredSteer,tilt=motionControl.filteredTilt;
- if(steer>threshold&&motionControl.steerLatch!==1){changeLane(1);motionControl.steerLatch=1}
- else if(steer< -threshold&&motionControl.steerLatch!==-1){changeLane(-1);motionControl.steerLatch=-1}
- else if(Math.abs(steer)<neutral)motionControl.steerLatch=0;
- if(Math.abs(tilt)<neutral)motionControl.verticalLatch=0;
- else if(Date.now()-motionControl.lastVerticalActionAt>550&&motionControl.verticalLatch===0){
-  if(tilt>threshold){beginJump();motionControl.verticalLatch=1;motionControl.lastVerticalActionAt=Date.now()}
-  else if(tilt< -threshold){beginSlide();motionControl.verticalLatch=-1;motionControl.lastVerticalActionAt=Date.now()}
+ if(gameMode!=='openworld'){
+  if(steer>threshold&&motionControl.steerLatch!==1){changeLane(1);motionControl.steerLatch=1}
+  else if(steer< -threshold&&motionControl.steerLatch!==-1){changeLane(-1);motionControl.steerLatch=-1}
+  else if(Math.abs(steer)<neutral)motionControl.steerLatch=0;
+ }
+ const verticalAction=getMotionVerticalAction(tilt,threshold,neutral);
+ if(verticalAction==='neutral')motionControl.verticalLatch=0;
+ else if(verticalAction&&Date.now()-motionControl.lastVerticalActionAt>550&&motionControl.verticalLatch===0){
+  if(verticalAction==='jump'){if(gameMode==='openworld')triggerWorldAction('jump');else beginJump();motionControl.verticalLatch=1;motionControl.lastVerticalActionAt=Date.now()}
+  else if(verticalAction==='duck'){if(gameMode==='openworld')triggerWorldAction('duck');else beginSlide();motionControl.verticalLatch=-1;motionControl.lastVerticalActionAt=Date.now()}
  }
 }
 function startMotionSession(){
@@ -1566,7 +1577,7 @@ function startMotionSession(){
  motionControl.listener=handleMotionOrientation;
  window.addEventListener('deviceorientation',motionControl.listener,true);
  updateRaceControlsVisibility();
- setMotionStatus('Bitte Handy zu Rennbeginn ruhig in deiner normalen Fahrposition halten – automatische Kalibrierung läuft.');
+ setMotionStatus(gameMode==='openworld'?'Bitte Handy in normaler Fahrposition ruhig halten – Stadtsteuerung wird kalibriert.':'Bitte Handy zu Rennbeginn ruhig in deiner normalen Fahrposition halten – automatische Kalibrierung läuft.');
  motionControl.timeout=setTimeout(()=>{
   if(motionControl.active&&!motionControl.calibrated){
    stopMotionSession();
@@ -1595,7 +1606,7 @@ async function setControlMode(mode){
   }
   motionControl.enabled=true;save.settings.controlMode='motion';save.settings.controlModeChosen=true;save.settings.motionEnabled=true;persist();
   $('controlMode').value='motion';
-  setMotionStatus('Bewegungssteuerung ausgewählt. Die Tasten bleiben sichtbar, bis ein Sensorsignal kalibriert wurde.');
+  setMotionStatus('Bewegungssteuerung ausgewählt. In der Stadt fährt der Scooter nach der Kalibrierung automatisch; Neigen lenkt und löst Sprung/Ducken aus.');
   if(running)startMotionSession();
  }catch(error){
   motionControl.enabled=false;save.settings.controlMode='buttons';save.settings.controlModeChosen=true;save.settings.motionEnabled=false;persist();
