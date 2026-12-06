@@ -457,7 +457,7 @@ assert.match(html,/id="worldJumpBtn"/,'Open World jump button is missing');
 assert.match(html,/id="worldDuckBtn"/,'Open World duck button is missing');
 assert.match(game,/function triggerWorldAction\(action\)/,'Open World jump and duck actions must be handled independently');
 assert.match(game,/function getWorldActionState\(action,jumpTime,duckTime,active,isPaused,mode\)/,'Open World action state must be isolated for behavior testing');
-const worldActionSource=game.match(/function getWorldActionState\(action,jumpTime,duckTime,active,isPaused,mode\)\{[\\s\\S]*?\\n\}/)?.[0];
+const worldActionSource=game.match(/function getWorldActionState\(action,jumpTime,duckTime,active,isPaused,mode\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(worldActionSource,'Open World action state helper must be extractable');
 const getWorldActionState=new Function(worldActionSource+'; return getWorldActionState;')();
 assert.deepEqual(getWorldActionState('jump',0,0,true,false,'openworld'),{jumpTime:.78,duckTime:0,triggered:true},'city jump must start its own timed action');
