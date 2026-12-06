@@ -9,6 +9,7 @@ const boot=await readFile(resolve(root,'source/boot.js'),'utf8');
 const mobileBoot=await readFile(resolve(root,'source/mobile-boot.js'),'utf8');
 const packageData=JSON.parse(await readFile(resolve(root,'package.json'),'utf8'));
 const packager=await readFile(resolve(root,'prepare-mobile.mjs'),'utf8');
+const webPackager=await readFile(resolve(root,'prepare-web.mjs'),'utf8');
 const game=await readFile(resolve(root,'source/game.js'),'utf8');
 const story=JSON.parse(await readFile(resolve(root,'source/story.json'),'utf8'));
 const world=JSON.parse(await readFile(resolve(root,'source/world.json'),'utf8'));
@@ -27,6 +28,11 @@ function assertJavaScriptParses(source,label,module=false){
 assertJavaScriptParses(game,'source/game.js',true);
 assertJavaScriptParses(cityWorld,'source/city-world.js',true);
 assertJavaScriptParses(boot,'source/boot.js');
+assert.match(boot,/game\\.bundle\\.js/,'browser boot must load the local self-contained bundle');
+assert.doesNotMatch(boot,/import\\(['"]\\.\\/game\\.js/,'browser boot must not load the raw module graph');
+assert.match(packageData.scripts?.['build:web']||'','prepare-web\\.mjs/,'browser build command must be available');
+assert.match(webPackager,/bundle:\\s*true/,'browser build must bundle all runtime dependencies');
+assert.match(webPackager,/bundle\\.includes\\('cdn\\.jsdelivr\\.net'\\)/,'browser build must reject a bundle that retains a runtime CDN dependency');
 assertJavaScriptParses(mobileBoot,'source/mobile-boot.js');
 
 const cosmeticFunction=game.match(/function applyCosmetics\(\)\{[\s\S]*?\n\}/)?.[0];
