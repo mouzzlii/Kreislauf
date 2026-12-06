@@ -456,6 +456,17 @@ assert.match(html,/id="worldActionControls"/,'Open World must expose separate ju
 assert.match(html,/id="worldJumpBtn"/,'Open World jump button is missing');
 assert.match(html,/id="worldDuckBtn"/,'Open World duck button is missing');
 assert.match(game,/function triggerWorldAction\(action\)/,'Open World jump and duck actions must be handled independently');
+assert.match(game,/function getWorldActionState\(action,jumpTime,duckTime,active,isPaused,mode\)/,'Open World action state must be isolated for behavior testing');
+const worldActionSource=game.match(/function getWorldActionState\(action,jumpTime,duckTime,active,isPaused,mode\)\{[\\s\\S]*?\\n\}/)?.[0];
+assert.ok(worldActionSource,'Open World action state helper must be extractable');
+const getWorldActionState=new Function(worldActionSource+'; return getWorldActionState;')();
+assert.deepEqual(getWorldActionState('jump',0,0,true,false,'openworld'),{jumpTime:.78,duckTime:0,triggered:true},'city jump must start its own timed action');
+assert.deepEqual(getWorldActionState('duck',0,0,true,false,'openworld'),{jumpTime:0,duckTime:.78,triggered:true},'city duck must start its own timed action');
+assert.equal(getWorldActionState('jump',.4,0,true,false,'openworld').triggered,false,'jump cannot interrupt an active city action');
+assert.equal(getWorldActionState('duck',0,.4,true,false,'openworld').triggered,false,'duck cannot interrupt an active city action');
+assert.equal(getWorldActionState('jump',0,0,false,false,'openworld').triggered,false,'city actions must not trigger while stopped');
+assert.equal(getWorldActionState('jump',0,0,true,true,'openworld').triggered,false,'city actions must not trigger while paused');
+assert.equal(getWorldActionState('jump',0,0,true,false,'race').triggered,false,'city actions must not leak into races');
 assert.match(game,/\$\('worldJumpBtn'\)\.addEventListener\('pointerdown'/,'Open World jump button must trigger on touch');
 assert.match(game,/\$\('worldDuckBtn'\)\.addEventListener\('pointerdown'/,'Open World duck button must trigger on touch');
 assert.match(game,/worldJumpTime=Math\.max\(0,worldJumpTime-dt\)/,'Open World jump action must animate and expire');
