@@ -56,6 +56,10 @@ jobs:
             cmp "apps/underground-scooter-racing-android/source/$file" "public/underground-scooter-racing/$file"
           done
 
+      - name: Build self-contained browser game
+        working-directory: apps/underground-scooter-racing-android
+        run: npm run build:web
+
       - name: Upload browser game
         uses: actions/upload-pages-artifact@v3
         with:
