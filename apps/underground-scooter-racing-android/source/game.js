@@ -1307,17 +1307,17 @@ function updateBoostVisual(dt){
 }
 function beginJump(){if(!running||paused||jumpTime>0||slideTime>0)return false;jumpDuration=.78;jumpTime=jumpDuration;verticalActionStartedAt=Date.now();return true}
 function beginSlide(){if(!running||paused||slideTime>0||jumpTime>0)return false;slideDuration=.78;slideTime=slideDuration;verticalActionStartedAt=Date.now();return true}
+function getWorldActionState(action,jumpTime,duckTime,active,isPaused,mode){
+ if(!active||isPaused||mode!=='openworld'||jumpTime>0||duckTime>0)return {jumpTime,duckTime,triggered:false};
+ if(action==='jump')return {jumpTime:.78,duckTime:0,triggered:true};
+ if(action==='duck')return {jumpTime:0,duckTime:.78,triggered:true};
+ return {jumpTime,duckTime,triggered:false};
+}
 function triggerWorldAction(action){
- if(!running||paused||gameMode!=='openworld')return false;
- if(action==='jump'){
-  if(worldJumpTime>0||worldSlideTime>0)return false;
-  worldJumpDuration=.78;worldJumpTime=worldJumpDuration;return true;
- }
- if(action==='duck'){
-  if(worldSlideTime>0||worldJumpTime>0)return false;
-  worldSlideDuration=.78;worldSlideTime=worldSlideDuration;return true;
- }
- return false;
+ const next=getWorldActionState(action,worldJumpTime,worldSlideTime,running,paused,gameMode);
+ worldJumpTime=next.jumpTime;worldSlideTime=next.duckTime;
+ worldJumpDuration=next.jumpTime||worldJumpDuration;worldSlideDuration=next.duckTime||worldSlideDuration;
+ return next.triggered;
 }
 function getDoubledActionRemaining(elapsed){return Math.max(0,1.56-Math.max(0,elapsed))}
 function obstacleIsAvoided(type,jumpRemaining,slideRemaining){return type==='jump'?jumpRemaining>0:type==='slide'?slideRemaining>0:false}
