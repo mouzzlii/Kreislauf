@@ -78,6 +78,46 @@ export function buildCityWorld(THREE,config){
  };
  const signs=['NACHTMARKT','PFAND 24/7','TUNING GARAGE','NEON CITY','OPEN ALL NIGHT'];
  for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0xffd35b,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);sign.position.set(b.x,b.height*.66,b.z+b.depth/2+.4);root.add(sign)}
+ const traffic=[];
+ const trafficBodyMat=[0x20bcd5,0xff4eaa,0xffb84a,0x6fe28d,0x9b83ff,0xe2e8f0].map(color=>new THREE.MeshStandardMaterial({color,metalness:.28,roughness:.5}));
+ const trafficDark=new THREE.MeshStandardMaterial({color:0x111b28,metalness:.45,roughness:.6});
+ const trafficRider=new THREE.MeshStandardMaterial({color:0x26374a,roughness:.8});
+ const trafficHelmet=[0x35e5ff,0xff67bf,0xffd66b,0x82f0a2,0xb7a6ff,0xffffff].map(color=>new THREE.MeshStandardMaterial({color,metalness:.2,roughness:.35}));
+ const trafficWheelGeo=new THREE.CylinderGeometry(.19,.19,.12,9);
+ const trafficSpecs=[
+  {axis:'z',lane:-2.7,fixed:0,position:-108,direction:1,speed:7.2},
+  {axis:'z',lane:2.7,fixed:-60,position:72,direction:-1,speed:8.1},
+  {axis:'z',lane:-2.7,fixed:60,position:-26,direction:1,speed:6.4},
+  {axis:'x',lane:-2.7,fixed:-60,position:-108,direction:1,speed:7.6},
+  {axis:'x',lane:2.7,fixed:0,position:105,direction:-1,speed:8.4},
+  {axis:'x',lane:-2.7,fixed:60,position:-48,direction:1,speed:6.9}
+ ];
+ for(let i=0;i<trafficSpecs.length;i++){
+  const spec=trafficSpecs[i],vehicle=new THREE.Group();vehicle.name='City_Traffic_Scooter_'+(i+1);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(.52,.22,.92),trafficBodyMat[i]);body.position.y=.56;vehicle.add(body);
+  const deck=new THREE.Mesh(new THREE.BoxGeometry(.34,.1,.76),trafficDark);deck.position.set(0,.39,.05);vehicle.add(deck);
+  const frontFork=new THREE.Mesh(new THREE.BoxGeometry(.08,.46,.08),trafficDark);frontFork.position.set(0,.43,-.48);vehicle.add(frontFork);
+  const wheels=[];
+  for(const z of [-.48,.48]){const wheel=new THREE.Mesh(trafficWheelGeo,trafficDark);wheel.rotation.z=Math.PI/2;wheel.position.set(0,.2,z);vehicle.add(wheel);wheels.push(wheel)}
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.43,3,6),trafficRider);torso.position.set(0,1.02,.08);vehicle.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.19,8,7),trafficHelmet[i]);head.position.set(0,1.39,-.02);vehicle.add(head);
+  const lampMat=new THREE.MeshBasicMaterial({color:0x9ff5ff});
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.075,6,5),lampMat);lamp.position.set(0,.59,-.49);vehicle.add(lamp);
+  vehicle.userData={...spec,wheels};
+  if(spec.axis==='z'){vehicle.position.set(spec.fixed+spec.lane,0,spec.position);vehicle.rotation.y=spec.direction>0?Math.PI:0}
+  else{vehicle.position.set(spec.position,0,spec.fixed+spec.lane);vehicle.rotation.y=spec.direction>0?Math.PI/2:-Math.PI/2}
+  root.add(vehicle);traffic.push(vehicle);
+ }
+ const updateTraffic=dt=>{
+  for(const vehicle of traffic){
+   const spec=vehicle.userData,limit=bounds+10;
+   spec.position+=spec.direction*spec.speed*dt;
+   if(spec.position>limit)spec.position=-limit;
+   else if(spec.position< -limit)spec.position=limit;
+   if(spec.axis==='z')vehicle.position.z=spec.position;else vehicle.position.x=spec.position;
+   for(const wheel of spec.wheels)wheel.rotation.x+=dt*spec.speed/.19;
+  }
+ };
  const steel=new THREE.MeshStandardMaterial({color:0x61758b,metalness:.62,roughness:.34});
  const lampGlow=new THREE.MeshStandardMaterial({color:0xa6f1ff,emissive:0x45dfff,emissiveIntensity:1.9});
  const binMat=new THREE.MeshStandardMaterial({color:0x247e69,roughness:.65});
@@ -99,5 +139,5 @@ export function buildCityWorld(THREE,config){
   const beacon=new THREE.PointLight(color,2.2,15,2);beacon.position.y=2.2;group.add(beacon);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
- return {group:root,hotspots,colliders,buildingCount:buildings.length};
+ return {group:root,hotspots,colliders,traffic,updateTraffic,buildingCount:buildings.length};
 }
