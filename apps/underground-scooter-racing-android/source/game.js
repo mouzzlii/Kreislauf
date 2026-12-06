@@ -1136,6 +1136,8 @@ function addGameCoins(coins){
 function startStoryRace(chapterId){
   $('hud').classList.remove('open-world-active');
   $('worldJoystick').classList.remove('visible');
+  $('worldActionControls').classList.remove('visible');
+  worldJumpTime=0;worldSlideTime=0;player.position.y=0;rider.position.y=.8;rider.rotation.x=0;
   $('returnMenuBtn').classList.remove('visible');
   resetWorldJoystick();
  const chapter=chapters.find(c=>c.id===chapterId);
@@ -1151,6 +1153,8 @@ function startStoryRace(chapterId){
 function startFreeRun(){
   $('hud').classList.remove('open-world-active');
   $('worldJoystick').classList.remove('visible');
+  $('worldActionControls').classList.remove('visible');
+  worldJumpTime=0;worldSlideTime=0;player.position.y=0;rider.position.y=.8;rider.rotation.x=0;
   $('returnMenuBtn').classList.remove('visible');
   resetWorldJoystick();
  fromOpenWorld=false;gameMode='free';activeChapter=null;clearRaceBots();cityWorld.group.visible=false;setRunnerRoadVisible(true);
