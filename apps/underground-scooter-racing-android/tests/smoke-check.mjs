@@ -29,7 +29,7 @@ assertJavaScriptParses(game,'source/game.js',true);
 assertJavaScriptParses(cityWorld,'source/city-world.js',true);
 assertJavaScriptParses(boot,'source/boot.js');
 assertJavaScriptParses(mobileBoot,'source/mobile-boot.js');
-assertJavaScriptParses(webPackager,'prepare-web.mjs');
+assertJavaScriptParses(webPackager,'prepare-web.mjs',true);
 assert.match(boot,/game\.bundle\.js/,'browser boot must load the local self-contained bundle');
 assert.doesNotMatch(boot,/import\s*\(/,'browser boot must not dynamically import the raw module graph');
 assert.match(packageData.scripts?.['build:web']||'',/prepare-web\.mjs/,'browser build command must be available');
