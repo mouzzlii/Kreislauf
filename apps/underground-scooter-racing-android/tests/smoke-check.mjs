@@ -208,6 +208,9 @@ const getOpenWorldMotionInput=new Function(worldMotionInputSource+'; return getO
 assert.deepEqual(getOpenWorldMotionInput(0,14),{steer:0,throttle:1},'calibrated city motion mode must cruise forward at neutral tilt');
 assert.deepEqual(getOpenWorldMotionInput(7,14),{steer:.5,throttle:1},'city motion steering must scale smoothly to the right');
 assert.deepEqual(getOpenWorldMotionInput(-28,14),{steer:-1,throttle:1},'city motion steering must clamp at full left');
+assert.match(game,/const motionActive=motionControl\.active&&motionControl\.calibrated&&save\.settings\.controlMode==='motion'/,'Open World must consume calibrated motion input');
+assert.match(game,/motionActive\?motionInput\.steer/,'Open World motion mode must use continuous tilt steering');
+assert.match(game,/motionActive\?motionInput\.throttle/,'Open World motion mode must move forward without a second input');
 const verticalMotionSource=game.match(/function getMotionVerticalAction\(tilt,threshold,neutral\)\{[^\n]*\}/)?.[0];
 const getMotionVerticalAction=new Function(verticalMotionSource+'; return getMotionVerticalAction;')();
 assert.equal(getMotionVerticalAction(16,14,6),'jump','pulling the phone back must trigger jump');
