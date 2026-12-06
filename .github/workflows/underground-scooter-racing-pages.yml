@@ -7,13 +7,14 @@ on:
     paths:
       - 'public/underground-scooter-racing/**'
       - 'apps/underground-scooter-racing-android/source/**'
+      - 'apps/underground-scooter-racing-android/prepare-web.mjs'
+      - 'apps/underground-scooter-racing-android/package.json'
+      - 'apps/underground-scooter-racing-android/tests/**'
       - '.github/workflows/underground-scooter-racing-pages.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: underground-scooter-racing-pages
@@ -24,14 +25,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Confirm hosted runner allocation
-        run: echo "GitHub-hosted runner allocated; Pages publish job may proceed."
+        run: echo "GitHub-hosted runner allocated; Pages build may proceed."
 
-  publish:
+  build:
     needs: runner-preflight
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages-preview
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -41,7 +43,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install game test dependencies
+      - name: Install game build dependencies
         working-directory: apps/underground-scooter-racing-android
         run: npm install --no-audit --no-fund
 
@@ -60,11 +62,21 @@ jobs:
         working-directory: apps/underground-scooter-racing-android
         run: npm run build:web
 
-      - name: Upload browser game
+      - name: Upload browser game artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: public/underground-scooter-racing
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Publish browser game
         id: deployment
         uses: actions/deploy-pages@v4
