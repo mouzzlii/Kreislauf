@@ -32,7 +32,7 @@
     showStartError(event && event.reason ? event.reason : new Error('Unbehandelte Promise-Ablehnung'), 'unhandled-rejection');
   });
   var script = document.createElement('script');
-  script.src = './game.bundle.js?v=20261203q';
+  script.src = './game.bundle.js?v=20261206a';
   script.async = true;
   script.onload = function() {
     phase = 'bundle loaded; waiting for first successful render';

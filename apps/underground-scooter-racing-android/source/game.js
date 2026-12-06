@@ -1495,7 +1495,8 @@ function getMotionAxes(betaDelta,gammaDelta,angle){
 function getMotionThreshold(base,sensitivity){return base/Math.max(.7,Math.min(1.5,Number(sensitivity)||1))}
 function getOpenWorldMotionInput(steer,threshold){const limit=Math.max(1,Number(threshold)||14);return {steer:Math.max(-1,Math.min(1,(Number(steer)||0)/limit)),throttle:1}}
 function getMotionVerticalAction(tilt,threshold,neutral){const value=Number(tilt)||0;if(value>threshold)return 'jump';if(value< -threshold)return 'duck';if(Math.abs(value)<neutral)return 'neutral';return null}
-const motionControl={enabled:!!save.settings.motionEnabled,active:false,calibrated:false,listener:null,timeout:0,samples:[],baselineBeta:0,baselineGamma:0,orientation:0,filteredSteer:0,filteredTilt:0,steerLatch:0,verticalLatch:0,lastVerticalActionAt:0};
+function getMotionFailureStatus(eventCount,invalidCount,isSecureContext){if(isSecureContext===false)return 'Unsicherer App-Kontext: Bewegungssensoren benötigen eine sichere HTTPS-/Capacitor-Verbindung.';if(eventCount===0)return 'Android/WebView hat kein Bewegungssignal geliefert. Prüfe die Android-Sensorfreigabe und ob die Sensoren systemweit aktiviert sind.';if(invalidCount>=eventCount)return 'Bewegungssensor sendet keine gültigen beta/gamma-Werte. Bitte Gerät neu ausrichten und erneut kalibrieren.';return 'Sensorsignal unterbrochen: '+(eventCount-invalidCount)+' gültige Werte empfangen, für die Kalibrierung werden mindestens 10 benötigt.'}
+const motionControl={enabled:!!save.settings.motionEnabled,active:false,calibrated:false,listener:null,timeout:0,samples:[],baselineBeta:0,baselineGamma:0,orientation:0,filteredSteer:0,filteredTilt:0,steerLatch:0,verticalLatch:0,lastVerticalActionAt:0,eventCount:0,invalidEventCount:0};
 function setMotionStatus(message){
  const status=$('motionStatus');if(status)status.textContent=message;
 }
@@ -1526,7 +1527,8 @@ function stopMotionSession(){
 function handleMotionOrientation(event){
  if(!motionControl.active)return;
  if(!motionCanRun()){stopMotionSession();return}
- if(!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
+ motionControl.eventCount++;
+ if(!Number.isFinite(event.beta)||!Number.isFinite(event.gamma)){motionControl.invalidEventCount++;return;}
  if(!motionControl.calibrated){
   motionControl.samples.push({beta:event.beta,gamma:event.gamma});
   if(motionControl.samples.length<10)return;
@@ -1570,11 +1572,12 @@ function handleMotionOrientation(event){
 function startMotionSession(){
  if(!motionCanRun()){stopMotionSession();return}
  if(motionControl.active)return;
+ if(window.isSecureContext===false){setMotionStatus(getMotionFailureStatus(0,0,false)+' '+getMotionFallbackStatus());stopMotionSession();return;}
  if(typeof window.DeviceOrientationEvent==='undefined'){
   setMotionStatus('Dieser Browser stellt keinen Bewegungssensor bereit. '+getMotionFallbackStatus());
   stopMotionSession();return;
  }
- motionControl.samples=[];motionControl.calibrated=false;motionControl.active=true;
+ motionControl.samples=[];motionControl.eventCount=0;motionControl.invalidEventCount=0;motionControl.calibrated=false;motionControl.active=true;
  motionControl.listener=handleMotionOrientation;
  window.addEventListener('deviceorientation',motionControl.listener,true);
  updateRaceControlsVisibility();
@@ -1582,7 +1585,7 @@ function startMotionSession(){
  motionControl.timeout=setTimeout(()=>{
   if(motionControl.active&&!motionControl.calibrated){
    stopMotionSession();
-   setMotionStatus('Kein verwertbares Sensorsignal. '+getMotionFallbackStatus());
+   setMotionStatus(getMotionFailureStatus(motionControl.eventCount,motionControl.invalidEventCount,window.isSecureContext)+' '+getMotionFallbackStatus());
   }
  },2600);
 }
@@ -1612,7 +1615,7 @@ async function setControlMode(mode){
  }catch(error){
   motionControl.enabled=false;save.settings.controlMode='buttons';save.settings.controlModeChosen=true;save.settings.motionEnabled=false;persist();
   $('controlMode').value='buttons';stopMotionSession();
-  setMotionStatus('Sensorzugriff nicht möglich. '+getMotionFallbackStatus());
+  setMotionStatus('Sensorzugriff nicht möglich: '+(error&&error.message?error.message:String(error))+'. '+getMotionFallbackStatus());
  }
 }
 

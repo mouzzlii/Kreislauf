@@ -8,6 +8,7 @@ const html=await readFile(resolve(root,'source/index.html'),'utf8');
 const boot=await readFile(resolve(root,'source/boot.js'),'utf8');
 const mobileBoot=await readFile(resolve(root,'source/mobile-boot.js'),'utf8');
 const packageData=JSON.parse(await readFile(resolve(root,'package.json'),'utf8'));
+const capacitorConfig=JSON.parse(await readFile(resolve(root,'capacitor.config.json'),'utf8'));
 const packager=await readFile(resolve(root,'prepare-mobile.mjs'),'utf8');
 const webPackager=await readFile(resolve(root,'prepare-web.mjs'),'utf8');
 const game=await readFile(resolve(root,'source/game.js'),'utf8');
@@ -30,11 +31,14 @@ assertJavaScriptParses(cityWorld,'source/city-world.js',true);
 assertJavaScriptParses(boot,'source/boot.js');
 assertJavaScriptParses(mobileBoot,'source/mobile-boot.js');
 assertJavaScriptParses(webPackager,'prepare-web.mjs',true);
-assert.match(boot,/game\.bundle\.js/,'browser boot must load the local self-contained bundle');
-assert.doesNotMatch(boot,/import\s*\(/,'browser boot must not dynamically import the raw module graph');
-assert.match(packageData.scripts?.['build:web']||'',/prepare-web\.mjs/,'browser build command must be available');
-assert.match(webPackager,/bundle:\s*true/,'browser build must bundle all runtime dependencies');
-assert.match(webPackager,/bundle\.includes\('cdn\.jsdelivr\.net'\)/,'browser build must reject runtime CDN dependencies');
+assert.ok(boot.includes('game.bundle.js'),'browser boot must load the local self-contained bundle');
+assert.ok(!boot.includes('import('),'browser boot must not dynamically import the raw module graph');
+assert.ok(packageData.scripts?.['build:web']?.includes('prepare-web.mjs'),'browser build command must be available');
+assert.ok(webPackager.includes('bundle: true'),'browser build must bundle all runtime dependencies');
+assert.ok(webPackager.includes("bundle.includes('cdn.jsdelivr.net')"),'browser build must reject runtime CDN dependencies');
+assert.equal(capacitorConfig.appName,`Underground Scooter Racing Test ${packageData.version}`,'Android launcher label must match the packaged game version');
+assert.ok(mobileBoot.includes('game.bundle.js?v=20261206a'),'mobile boot must load the refreshed offline bundle cache key');
+
 
 const cosmeticFunction=game.match(/function applyCosmetics\(\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(cosmeticFunction,'cosmetic initialization function must exist');
@@ -224,6 +228,16 @@ assert.equal(getMotionVerticalAction(16,14,6),'jump','pulling the phone back mus
 assert.equal(getMotionVerticalAction(-16,14,6),'duck','tilting the phone forward must trigger duck');
 assert.equal(getMotionVerticalAction(2,14,6),'neutral','neutral phone position must re-arm vertical actions');
 assert.equal(getMotionVerticalAction(9,14,6),null,'small tilt inside the dead zone must not trigger actions');
+const motionFailureSource=game.split('\n').find(line=>line.startsWith('function getMotionFailureStatus('));
+assert.ok(motionFailureSource,'motion sensor failure diagnosis must be testable');
+const getMotionFailureStatus=new Function(motionFailureSource+'; return getMotionFailureStatus;')();
+assert.match(getMotionFailureStatus(0,0,true),/kein Bewegungssignal/i,'missing Android sensor events must have a specific diagnosis');
+assert.ok(getMotionFailureStatus(10,10,true).includes('keine gültigen beta/gamma-Werte'),'invalid orientation samples must have a specific diagnosis');
+assert.match(getMotionFailureStatus(4,0,true),/4 gültige Werte empfangen/i,'intermittent sensor delivery must report the valid sample count');
+assert.match(getMotionFailureStatus(0,0,false),/sichere HTTPS/i,'insecure contexts must be identified before sensor startup');
+assert.match(game,/motionControl\.eventCount\+\+/,'sensor events must be counted for diagnosis');
+assert.match(game,/motionControl\.invalidEventCount\+\+/,'invalid sensor values must be counted separately');
+
 assert.match(game,/function getMotionFallbackStatus\(\)/,'motion sensor failure must provide a mode-specific fallback');
 assert.match(html,/in der Stadt fährt der Scooter nach Kalibrierung langsam automatisch/,'settings must explain automatic Open World motion driving');
 const motionHandlerSource=game.match(/function handleMotionOrientation\(event\)\{[\s\S]*?\n\}/)?.[0];
@@ -357,8 +371,8 @@ assert.match(html,/\.raceControls\.visible\{display:flex\}/,'control pad must be
 assert.match(html,/touch-action:none/,'control buttons must avoid browser gesture conflicts');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
 assert.match(html,/boot\.js\?v=20261206[a-z]/,'HTML must load the refreshed boot script');
-assert.ok(boot.includes("./game.bundle.js?v=20261206j"),'browser boot must load the versioned self-contained bundle');
-assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203q"),'Android must use the single bundled compatibility script');
+assert.ok(boot.includes("./game.bundle.js?v=20261206k"),'browser boot must load the versioned self-contained bundle');
+assert.ok(mobileBoot.includes("./game.bundle.js?v=20261206a"),'Android must use the single bundled compatibility script');
 assert.ok(mobileBoot.includes('window.__USR_SHOW_START_ERROR__'),'Android startup must expose actionable error details');
 assert.ok(mobileBoot.includes("addEventListener('error'"),'Android startup must catch runtime JavaScript errors');
 assert.ok(mobileBoot.includes("addEventListener('unhandledrejection'"),'Android startup must catch rejected startup promises');
