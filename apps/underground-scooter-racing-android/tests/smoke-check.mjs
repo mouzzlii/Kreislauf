@@ -225,7 +225,7 @@ const motionFailureSource=game.split('\n').find(line=>line.startsWith('function 
 assert.ok(motionFailureSource,'motion sensor failure diagnosis must be testable');
 const getMotionFailureStatus=new Function(motionFailureSource+'; return getMotionFailureStatus;')();
 assert.match(getMotionFailureStatus(0,0,true),/kein Bewegungssignal/i,'missing Android sensor events must have a specific diagnosis');
-assert.match(getMotionFailureStatus(10,10,true),/keine gültigen beta\\/gamma-Werte/i,'invalid orientation samples must have a specific diagnosis');
+assert.ok(getMotionFailureStatus(10,10,true).includes('keine gültigen beta/gamma-Werte'),'invalid orientation samples must have a specific diagnosis');
 assert.match(getMotionFailureStatus(4,0,true),/4 gültige Werte empfangen/i,'intermittent sensor delivery must report the valid sample count');
 assert.match(getMotionFailureStatus(0,0,false),/sichere HTTPS/i,'insecure contexts must be identified before sensor startup');
 assert.match(game,/motionControl\.eventCount\+\+/,'sensor events must be counted for diagnosis');
