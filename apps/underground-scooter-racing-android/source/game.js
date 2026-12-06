@@ -1021,13 +1021,19 @@ function updateOpenWorld(dt){
  rider.rotation.z=THREE.MathUtils.lerp(rider.rotation.z,-openWorldSteer*travelDirection*(.025+speedFactor*.15),1-Math.exp(-dt*17));
  rider.rotation.x=THREE.MathUtils.lerp(rider.rotation.x,openWorldBrake*.045,1-Math.exp(-dt*6));
  worldJumpTime=Math.max(0,worldJumpTime-dt);worldSlideTime=Math.max(0,worldSlideTime-dt);
- if(worldTrickType){worldTrickElapsed+=dt;const trickProgress=Math.min(1,worldTrickElapsed/.78);const trickRotation=Math.PI*2*trickProgress;if(worldTrickType==='backflip')rider.rotation.x+=trickRotation;else rider.rotation.y=trickRotation;if(trickProgress>=1){worldTrickType=null;worldTrickElapsed=0;rider.rotation.y=0;}}else rider.rotation.y=0;
  if(worldJumpTime===0&&worldSlideTime===0){worldLastAction=null;worldActionStartedAt=0;}
  const worldJumpProgress=worldJumpTime>0?1-worldJumpTime/worldJumpDuration:0;
  const worldJumpLift=worldJumpTime>0?Math.sin(worldJumpProgress*Math.PI)*1.35:0;
  player.position.y=Math.sin(clock.elapsedTime*7)*.018*(openWorldSpeed/24)+worldJumpLift;
  rider.position.y=worldSlideTime>0?.34:.8+worldJumpLift*.42;
- rider.rotation.x=worldSlideTime>0?-.95:THREE.MathUtils.lerp(rider.rotation.x,openWorldBrake*.045,1-Math.exp(-dt*6));
+ const riderBaseTilt=worldSlideTime>0?-.95:THREE.MathUtils.lerp(rider.rotation.x,openWorldBrake*.045,1-Math.exp(-dt*6));
+ if(worldTrickType){
+  worldTrickElapsed+=dt;
+  const trickPose=getWorldTrickPose(worldTrickType,worldTrickElapsed);
+  rider.rotation.x=riderBaseTilt+trickPose.x;
+  rider.rotation.y=trickPose.y;
+  if(trickPose.done){worldTrickType=null;worldTrickElapsed=0;rider.rotation.x=riderBaseTilt;rider.rotation.y=0;}
+ }else{rider.rotation.x=riderBaseTilt;rider.rotation.y=0;}
  for(const wheel of playerWheels)wheel.rotation.x-=distance/.32;
  playerParts.brakeLampMat.emissiveIntensity=openWorldBrake>0?.2+openWorldBrake*2.2:.42;
  playerParts.brakeLight.intensity=openWorldBrake>0?3.4:.35;
@@ -1333,6 +1339,7 @@ function triggerWorldAction(action){
  worldJumpDuration=next.jumpTime||worldJumpDuration;worldSlideDuration=next.duckTime||worldSlideDuration;
  worldActionStartedAt=now;worldLastAction=action;return true;
 }
+function getWorldTrickPose(type,elapsed){const progress=Math.min(1,Math.max(0,elapsed)/.78);const rotation=Math.PI*2*progress;return {x:type==='backflip'?rotation:0,y:type==='spin'?rotation:0,done:progress>=1};}
 function getWorldActionDoubleTap(action,lastAction,elapsed,jumpTime,duckTime){
  const active=action==='jump'?jumpTime>0:action==='duck'?duckTime>0:false;
  const triggered=active&&lastAction===action&&elapsed>=0&&elapsed<=.65;
