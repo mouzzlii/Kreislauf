@@ -1499,6 +1499,7 @@ const motionControl={enabled:!!save.settings.motionEnabled,active:false,calibrat
 function setMotionStatus(message){
  const status=$('motionStatus');if(status)status.textContent=message;
 }
+function getMotionFallbackStatus(){return gameMode==='openworld'?'Stadt-Joystick und Sprung-/Ducktasten bleiben sichtbar.':'Bildschirmtasten und Wischgesten bleiben aktiv.'}
 function updateRaceControlsVisibility(){
  const controls=$('raceControls');
  const mode=save.settings.controlMode||'buttons';
@@ -1570,7 +1571,7 @@ function startMotionSession(){
  if(!motionCanRun()){stopMotionSession();return}
  if(motionControl.active)return;
  if(typeof window.DeviceOrientationEvent==='undefined'){
-  setMotionStatus('Dieser Browser stellt keinen Bewegungssensor bereit. Die vier Tasten und Wischgesten bleiben verfügbar.');
+  setMotionStatus('Dieser Browser stellt keinen Bewegungssensor bereit. '+getMotionFallbackStatus());
   stopMotionSession();return;
  }
  motionControl.samples=[];motionControl.calibrated=false;motionControl.active=true;
@@ -1581,7 +1582,7 @@ function startMotionSession(){
  motionControl.timeout=setTimeout(()=>{
   if(motionControl.active&&!motionControl.calibrated){
    stopMotionSession();
-   setMotionStatus('Kein verwertbares Sensorsignal. Bitte Tasten oder Wischgesten verwenden.');
+   setMotionStatus('Kein verwertbares Sensorsignal. '+getMotionFallbackStatus());
   }
  },2600);
 }
@@ -1596,7 +1597,7 @@ async function setControlMode(mode){
  if(typeof Sensor==='undefined'){
   motionControl.enabled=false;save.settings.controlMode='buttons';save.settings.controlModeChosen=true;save.settings.motionEnabled=false;persist();
   $('controlMode').value='buttons';stopMotionSession();
-  setMotionStatus('Bewegungssensor nicht verfügbar. Bildschirmtasten bleiben aktiv.');
+  setMotionStatus('Bewegungssensor nicht verfügbar. '+getMotionFallbackStatus());
   return;
  }
  try{
@@ -1611,7 +1612,7 @@ async function setControlMode(mode){
  }catch(error){
   motionControl.enabled=false;save.settings.controlMode='buttons';save.settings.controlModeChosen=true;save.settings.motionEnabled=false;persist();
   $('controlMode').value='buttons';stopMotionSession();
-  setMotionStatus('Sensorzugriff nicht möglich. Bildschirmtasten bleiben aktiv.');
+  setMotionStatus('Sensorzugriff nicht möglich. '+getMotionFallbackStatus());
  }
 }
 
