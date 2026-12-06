@@ -472,6 +472,14 @@ assert.equal(getWorldActionState('duck',0,.4,true,false,'openworld').triggered,f
 assert.equal(getWorldActionState('jump',0,0,false,false,'openworld').triggered,false,'city actions must not trigger while stopped');
 assert.equal(getWorldActionState('jump',0,0,true,true,'openworld').triggered,false,'city actions must not trigger while paused');
 assert.equal(getWorldActionState('jump',0,0,true,false,'race').triggered,false,'city actions must not leak into races');
+assert.match(game,/function getWorldTrickPose\(type,elapsed\)/,'Open World tricks must use a deterministic rider pose');
+const trickPoseSource=game.match(/function getWorldTrickPose\(type,elapsed\)\{[\s\S]*?\n\}/)?.[0]||game.match(/function getWorldTrickPose\(type,elapsed\)\{[^\n]*\}/)?.[0];
+assert.ok(trickPoseSource,'Open World trick pose helper must be extractable');
+const getWorldTrickPose=new Function(trickPoseSource+'; return getWorldTrickPose;')();
+assert.equal(getWorldTrickPose('backflip',.39).x,Math.PI,'backflip must rotate the rider through a stable half-turn');
+assert.equal(getWorldTrickPose('spin',.39).y,Math.PI,'spin must rotate around the vertical axis');
+assert.equal(getWorldTrickPose('backflip',.78).done,true,'trick animation must finish after its duration');
+assert.equal(getWorldTrickPose('spin',.78).y,Math.PI*2,'spin must complete exactly one full rotation');
 assert.match(game,/function getWorldActionDoubleTap\(action,lastAction,elapsed,jumpTime,duckTime\)/,'Open World action buttons must support deliberate double taps');
 const doubleTapSource=game.match(/function getWorldActionDoubleTap\(action,lastAction,elapsed,jumpTime,duckTime\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(doubleTapSource,'Open World double-tap helper must be extractable');
