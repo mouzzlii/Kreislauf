@@ -17,7 +17,7 @@ const story = JSON.parse(await readFile(resolve(root,'story.json'),'utf8'));
 const world = JSON.parse(await readFile(resolve(root,'world.json'),'utf8'));
 
 assert.match(html,/src="\.\/boot\.js\?v=20261206[a-z]"/,'Android HTML must load boot.js by relative path with a dated cache token');
-assert.ok(boot.includes('./game.bundle.js?v=20261203q'),'Android boot loader must resolve one local compatibility bundle');
+assert.ok(boot.includes('./game.bundle.js?v=20261206a'),'Android boot loader must resolve one local compatibility bundle');
 assert.ok(!/\bimport\s*\(/.test(boot),'Android boot loader must not depend on dynamic module import');
 assert.ok(!/^\s*(?:import|export)\s/m.test(bundle),'Android runtime bundle must not contain ES module declarations');
 assert.ok(!bundle.includes('cdn.jsdelivr.net'),'Android bundle must not depend on a runtime CDN request');
