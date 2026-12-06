@@ -1336,7 +1336,7 @@ function triggerWorldAction(action){
 function getWorldActionDoubleTap(action,lastAction,elapsed,jumpTime,duckTime){
  const active=action==='jump'?jumpTime>0:action==='duck'?duckTime>0:false;
  const triggered=active&&lastAction===action&&elapsed>=0&&elapsed<=.65;
- return {triggered,remaining:triggered?getDoubledActionRemaining(elapsed):0};
+ return {triggered,remaining:triggered?Math.max(0,1.56-Math.max(0,elapsed)):0};
 }
 function getDoubledActionRemaining(elapsed){return Math.max(0,1.56-Math.max(0,elapsed))}
 function obstacleIsAvoided(type,jumpRemaining,slideRemaining){return type==='jump'?jumpRemaining>0:type==='slide'?slideRemaining>0:false}
