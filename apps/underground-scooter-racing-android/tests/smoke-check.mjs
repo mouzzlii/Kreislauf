@@ -69,6 +69,11 @@ assert.match(game,/if\(nearbyHotspot&&nearest<28\)discoverHotspot\(nearbyHotspot
 assert.match(game,/function renderMenuRaces\(\)/,'the main menu must list discovered races');
 assert.match(game,/function launchDiscoveredRace\(chapterId\)/,'discovered races must be startable directly');
 assert.match(game,/function startNavigation\(hotspotId\)/,'discovered races must support navigation');
+for(const transition of ['startStoryRace','startFreeRun']){
+ const body=game.match(new RegExp('function '+transition+'\\([\\s\\S]*?\\n}'))?.[0];
+ assert.ok(body&&body.includes("$('worldActionControls').classList.remove('visible')"),transition+' must hide Open World action controls');
+ assert.ok(body&&body.includes('worldJumpTime=0;worldSlideTime=0'),transition+' must reset Open World actions');
+}
 assert.match(game,/function getNavigationWaypoints\(hotspotId\)/,'navigation must calculate a street-grid route');
 assert.match(game,/function updateNavigationGuide\(\)/,'navigation guide must display direction and distance');
 const arrowRotationSource=game.match(/function getNavigationArrowRotation\([\s\S]*?\n\}/)?.[0];
