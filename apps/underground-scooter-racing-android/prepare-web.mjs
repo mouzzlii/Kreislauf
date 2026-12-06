@@ -29,7 +29,7 @@ const wrappedEntry = imports.join('\n') + '\n\nwindow.__USR_BOOT_STAGE__ = "init
   '});\n';
 
 await build({
-  stdin: { contents: wrappedEntry, resolveDir: here, sourcefile: 'game.web.js', loader: 'js' },
+  stdin: { contents: wrappedEntry, resolveDir: source, sourcefile: 'game.web.js', loader: 'js' },
   bundle: true,
   format: 'iife',
   target: ['es2020'],
