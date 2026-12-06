@@ -476,8 +476,12 @@ assert.match(game,/function getWorldActionDoubleTap\(action,lastAction,elapsed,j
 const doubleTapSource=game.match(/function getWorldActionDoubleTap\(action,lastAction,elapsed,jumpTime,duckTime\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(doubleTapSource,'Open World double-tap helper must be extractable');
 const getWorldActionDoubleTap=new Function(doubleTapSource+'; return getWorldActionDoubleTap;')();
-assert.deepEqual(getWorldActionDoubleTap('jump','jump',.4,.4,0),{triggered:true,remaining:1.16},'double jump button tap must extend the same jump to 1.56 seconds');
-assert.deepEqual(getWorldActionDoubleTap('duck','duck',.5,0,.28),{triggered:true,remaining:1.06},'double duck button tap must extend the same duck to 1.56 seconds');
+const worldJumpDouble=getWorldActionDoubleTap('jump','jump',.4,.4,0);
+assert.equal(worldJumpDouble.triggered,true,'double jump button tap must be recognized');
+assert.ok(Math.abs(worldJumpDouble.remaining-1.16)<.0001,'double jump button tap must extend the same jump to 1.56 seconds');
+const worldDuckDouble=getWorldActionDoubleTap('duck','duck',.5,0,.28);
+assert.equal(worldDuckDouble.triggered,true,'double duck button tap must be recognized');
+assert.ok(Math.abs(worldDuckDouble.remaining-1.06)<.0001,'double duck button tap must extend the same duck to 1.56 seconds');
 assert.equal(getWorldActionDoubleTap('jump','duck',.2,.4,0).triggered,false,'jump cannot double-trigger from a duck tap');
 assert.equal(getWorldActionDoubleTap('jump','jump',.7,.4,0).triggered,false,'double tap window must close after 650 ms');
 assert.equal(getWorldActionDoubleTap('jump','jump',.2,0,0).triggered,false,'double tap cannot extend an expired action');
