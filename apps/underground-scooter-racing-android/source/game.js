@@ -1460,7 +1460,7 @@ function openControlSettings(firstRun=false){
  $('motionSensitivityValue').textContent=Math.round(save.settings.motionSensitivity*100)+' %';
  $('closeSettings').textContent=firstRun?'SPIEL STARTEN':'FERTIG';
  const mode=save.settings.controlMode||'buttons';
- setMotionStatus(mode==='motion'?'Bewegungssteuerung ausgewählt. Kalibrierung erfolgt automatisch bei jedem Rennstart.':mode==='swipe'?'Wischsteuerung aktiv: links/rechts wechseln, nach oben springen, nach unten ducken.':mode==='joystick'?'Joystick links zum Lenken, rechts Springen und Ducken.':'Bildschirmtasten aktiv. Wischgesten und Tastatur bleiben zusätzlich verfügbar.');
+ setMotionStatus(mode==='motion'?'Bewegungssteuerung in Stadt und Rennen. In der Stadt fährt der Scooter nach Kalibrierung automatisch.':mode==='swipe'?'Wischsteuerung aktiv: links/rechts wechseln, nach oben springen, nach unten ducken.':mode==='joystick'?'Joystick links zum Lenken, rechts Springen und Ducken.':'Bildschirmtasten aktiv. Wischgesten und Tastatur bleiben zusätzlich verfügbar.');
 }
 $('settingsBtn').addEventListener('click',()=>openControlSettings(false));
 $('closeSettings').addEventListener('click',()=>{
