@@ -29,7 +29,7 @@ assertJavaScriptParses(game,'source/game.js',true);
 assertJavaScriptParses(cityWorld,'source/city-world.js',true);
 assertJavaScriptParses(boot,'source/boot.js');
 assert.match(boot,/game\.bundle\.js/,'browser boot must load the local self-contained bundle');
-assert.doesNotMatch(boot,/import\(['"]\.\\/game\.js/,'browser boot must not load the raw module graph');
+assert.doesNotMatch(boot,/import\s*\(/,'browser boot must not dynamically import the raw module graph');
 assert.match(packageData.scripts?.['build:web']||'','prepare-web\.mjs/,'browser build command must be available');
 assert.match(webPackager,/bundle:\s*true/,'browser build must bundle all runtime dependencies');
 assert.match(webPackager,/bundle\.includes\('cdn\.jsdelivr\.net'\)/,'browser build must reject a bundle that retains a runtime CDN dependency');
