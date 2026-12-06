@@ -15,16 +15,16 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: underground-scooter-racing-pages
+  cancel-in-progress: true
+
 jobs:
   runner-preflight:
     runs-on: ubuntu-latest
     steps:
       - name: Confirm hosted runner allocation
         run: echo "GitHub-hosted runner allocated; Pages publish job may proceed."
-
-concurrency:
-  group: underground-scooter-racing-pages
-  cancel-in-progress: true
 
   publish:
     needs: runner-preflight
