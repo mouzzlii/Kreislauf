@@ -474,7 +474,7 @@ assert.equal(getWorldActionState('jump',0,0,false,false,'openworld').triggered,f
 assert.equal(getWorldActionState('jump',0,0,true,true,'openworld').triggered,false,'city actions must not trigger while paused');
 assert.equal(getWorldActionState('jump',0,0,true,false,'race').triggered,false,'city actions must not leak into races');
 assert.match(game,/function getWorldActionDoubleTap\(action,lastAction,elapsed,jumpTime,duckTime\)/,'Open World buttons must support deliberate double taps');
-const worldDoubleTapSource=game.match(/function getWorldActionDoubleTap\(action,lastAction,elapsed,jumpTime,duckTime\)\{[^\n]*\}/)?.[0];
+const worldDoubleTapSource=game.match(/function getWorldActionDoubleTap\(action,lastAction,elapsed,jumpTime,duckTime\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(worldDoubleTapSource,'Open World double-tap helper must be extractable');
 const getWorldActionDoubleTap=new Function(worldDoubleTapSource+'; return getWorldActionDoubleTap;')();
 assert.equal(getWorldActionDoubleTap('jump','jump',.4,.4,0).triggered,true,'second jump tap within 650 ms must trigger');
