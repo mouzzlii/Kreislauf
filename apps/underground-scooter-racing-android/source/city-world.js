@@ -1,8 +1,10 @@
 // License-clean procedural neon city. Static scenery is aggressively instanced for integrated GPUs.
 export function buildCityWorld(THREE,config){
  const root=new THREE.Group();root.name='Neonstadt_Open_World';
- const bounds=config.bounds||132,spacing=config.roadSpacing||60,width=config.roadWidth||14,length=bounds*2+30;
- const colliders=[],hotspots=[],dummy=new THREE.Object3D();
+ const bounds=config.bounds||312,spacing=config.roadSpacing||60,width=config.roadWidth||14,length=bounds*2+30;
+ const gridLimit=config.gridRadius||Math.ceil(bounds/spacing),roadLineCount=gridLimit*2+1;
+ const buildingBlockCount=gridLimit*2,buildingCapacity=buildingBlockCount*buildingBlockCount*4;
+ const colliders=[],hotspots=[],explorationSites=[],chargingStations=[],dummy=new THREE.Object3D();
  const add=(geometry,material,x,y,z,parent=root)=>{const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);parent.add(mesh);return mesh};
  const place=(mesh,index,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{
   dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);
@@ -20,12 +22,12 @@ export function buildCityWorld(THREE,config){
 
  // Long city surfaces are batched by material and geometry instead of dozens of separate meshes.
  const roads=new THREE.Group();roads.name='Road_Network';root.add(roads);
- const roadBatch=makeBatch('Road_Surface_Batch',new THREE.BoxGeometry(width,.08,length),roadMat,10,roads);
- const sidewalkBatch=makeBatch('Sidewalk_Batch',new THREE.BoxGeometry(2.6,.18,length),walkMat,20,roads);
- const curbBatch=makeBatch('Curb_Batch',new THREE.BoxGeometry(.16,.22,length),curbMat,20,roads);
- const edgeGlowBatch=makeBatch('Road_Edge_Neon_Batch',new THREE.BoxGeometry(.09,.035,length),lineMat,20,roads);
+ const roadBatch=makeBatch('Road_Surface_Batch',new THREE.BoxGeometry(width,.08,length),roadMat,roadLineCount*2,roads);
+ const sidewalkBatch=makeBatch('Sidewalk_Batch',new THREE.BoxGeometry(2.6,.18,length),walkMat,roadLineCount*4,roads);
+ const curbBatch=makeBatch('Curb_Batch',new THREE.BoxGeometry(.16,.22,length),curbMat,roadLineCount*4,roads);
+ const edgeGlowBatch=makeBatch('Road_Edge_Neon_Batch',new THREE.BoxGeometry(.09,.035,length),lineMat,roadLineCount*4,roads);
  let roadCount=0,sidewalkCount=0,curbCount=0,edgeCount=0;
- for(let n=-2;n<=2;n++){
+ for(let n=-gridLimit;n<=gridLimit;n++){
   const p=n*spacing;
   place(roadBatch,roadCount++,p,-.04,0);
   place(roadBatch,roadCount++,0,-.04,p,0,Math.PI/2);
@@ -41,20 +43,20 @@ export function buildCityWorld(THREE,config){
  }
  finish(roadBatch,roadCount);finish(sidewalkBatch,sidewalkCount);finish(curbBatch,curbCount);finish(edgeGlowBatch,edgeCount);
 
- const dashGeo=new THREE.BoxGeometry(.22,.035,6),dashes=makeBatch('Lane_Dash_Batch',dashGeo,lineMat,180,roads);let dashCount=0;
- for(let n=-2;n<=2;n++){const p=n*spacing;for(let v=-bounds;v<=bounds;v+=18){
+ const dashGeo=new THREE.BoxGeometry(.22,.035,6),dashes=makeBatch('Lane_Dash_Batch',dashGeo,lineMat,roadLineCount*2*(Math.ceil(length/18)+1),roads);let dashCount=0;
+ for(let n=-gridLimit;n<=gridLimit;n++){const p=n*spacing;for(let v=-bounds;v<=bounds;v+=18){
   place(dashes,dashCount++,p,-.005,v);place(dashes,dashCount++,v,-.004,p,0,Math.PI/2);
  }}
  finish(dashes,dashCount);
  const crossGeo=new THREE.BoxGeometry(1.15,.035,5.8),crossMat=new THREE.MeshLambertMaterial({color:0xb8c9d5,emissive:0x283c4c,emissiveIntensity:.42});
- const cross=makeBatch('Crosswalk_Batch',crossGeo,crossMat,400,roads);let crossCount=0;
- for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){const cx=x*spacing,cz=z*spacing;for(let s=-3;s<=3;s++)place(cross,crossCount++,cx+s*1.65,-.005,cz-10.3)}
+ const cross=makeBatch('Crosswalk_Batch',crossGeo,crossMat,roadLineCount*roadLineCount*7,roads);let crossCount=0;
+ for(let x=-gridLimit;x<=gridLimit;x++)for(let z=-gridLimit;z<=gridLimit;z++){const cx=x*spacing,cz=z*spacing;for(let s=-3;s<=3;s++)place(cross,crossCount++,cx+s*1.65,-.005,cz-10.3)}
  finish(cross,crossCount);
 
  // Subtle wet-road patches create reflections without real-time reflection passes.
  const puddleMat=new THREE.MeshBasicMaterial({color:0x1d526c,transparent:true,opacity:.27,depthWrite:false});
- const puddles=makeBatch('Wet_Road_Reflection_Batch',new THREE.CircleGeometry(1,12),puddleMat,40,roads);let puddleCount=0;
- for(let n=-2;n<=2;n++)for(const side of [-1,1]){
+ const puddles=makeBatch('Wet_Road_Reflection_Batch',new THREE.CircleGeometry(1,12),puddleMat,roadLineCount*6,roads);let puddleCount=0;
+ for(let n=-gridLimit;n<=gridLimit;n++)for(const side of [-1,1]){
   const p=n*spacing;
   for(let k=-1;k<=1;k++){
    const x=p+side*(2.5+(k+1)*.55),z=k*spacing+((n%2)?8:-8);
@@ -66,8 +68,8 @@ export function buildCityWorld(THREE,config){
  const palettes=[0x18263a,0x211d34,0x18313a,0x292439,0x172d42];
  const facadeMats=palettes.map(color=>new THREE.MeshLambertMaterial({color}));
  const buildingGeo=new THREE.BoxGeometry(1,1,1);
- const buildingBatches=facadeMats.map((material,index)=>makeBatch('Building_Facades_'+index,buildingGeo,material,24));
- const windowGeo=new THREE.BoxGeometry(1.45,.95,.1),maxWindows=2400;
+ const buildingBatches=facadeMats.map((material,index)=>makeBatch('Building_Facades_'+index,buildingGeo,material,buildingCapacity));
+ const windowGeo=new THREE.BoxGeometry(1.45,.95,.1),maxWindows=Math.max(2400,buildingCapacity*90);
  const cool=makeBatch('Cool_Window_Lights',windowGeo,new THREE.MeshLambertMaterial({color:0x6deaff,emissive:0x25c9ff,emissiveIntensity:1.6}),maxWindows);
  const warm=makeBatch('Warm_Window_Lights',windowGeo,new THREE.MeshLambertMaterial({color:0xffd08a,emissive:0xff8a37,emissiveIntensity:1.25}),maxWindows);
  let coolCount=0,warmCount=0,index=0;const buildings=[];
@@ -75,7 +77,7 @@ export function buildCityWorld(THREE,config){
   if(isWarm)place(warm,warmCount++,x,y,z,0,rotation);
   else place(cool,coolCount++,x,y,z,0,rotation);
  };
- for(let bx=-2;bx<=1;bx++)for(let bz=-2;bz<=1;bz++){
+ for(let bx=-gridLimit;bx<gridLimit;bx++)for(let bz=-gridLimit;bz<gridLimit;bz++){
   const blockX=bx*spacing+spacing/2,blockZ=bz*spacing+spacing/2;
   for(const ox of [-13.5,13.5])for(const oz of [-13.5,13.5]){
    const w=13+(index*7)%4,d=13+(index*5)%4,h=10+(index*11)%25,x=blockX+ox,z=blockZ+oz,p=index%facadeMats.length;
@@ -134,13 +136,14 @@ export function buildCityWorld(THREE,config){
  const lampGlow=new THREE.MeshBasicMaterial({color:0xa6f1ff});
  const binMat=new THREE.MeshLambertMaterial({color:0x247e69});
  // Street furniture is instanced; 30 lamps and 20 bins no longer create hundreds of draw calls.
- const poleBatch=makeBatch('Street_Lamp_Poles',new THREE.CylinderGeometry(.075,.12,5.5,8),steel,30);
- const armBatch=makeBatch('Street_Lamp_Arms',new THREE.BoxGeometry(.12,.12,1.4),steel,30);
- const headBatch=makeBatch('Street_Lamp_Heads',new THREE.BoxGeometry(.55,.14,.7),lampGlow,30);
- const binBodyBatch=makeBatch('Street_Bin_Bodies',new THREE.BoxGeometry(.72,.92,.66),binMat,20);
- const binLidBatch=makeBatch('Street_Bin_Lids',new THREE.BoxGeometry(.78,.12,.72),steel,20);
+ const lampCount=roadLineCount*6,binCount=roadLineCount*4;
+ const poleBatch=makeBatch('Street_Lamp_Poles',new THREE.CylinderGeometry(.075,.12,5.5,8),steel,lampCount);
+ const armBatch=makeBatch('Street_Lamp_Arms',new THREE.BoxGeometry(.12,.12,1.4),steel,lampCount);
+ const headBatch=makeBatch('Street_Lamp_Heads',new THREE.BoxGeometry(.55,.14,.7),lampGlow,lampCount);
+ const binBodyBatch=makeBatch('Street_Bin_Bodies',new THREE.BoxGeometry(.72,.92,.66),binMat,binCount);
+ const binLidBatch=makeBatch('Street_Bin_Lids',new THREE.BoxGeometry(.78,.12,.72),steel,binCount);
  let poleCount=0,armCount=0,headCount=0,binBodyCount=0,binLidCount=0;
- for(let road=-2;road<=2;road++)for(const side of [-1,1])for(let offset=-1;offset<=1;offset++){
+ for(let road=-gridLimit;road<=gridLimit;road++)for(const side of [-1,1])for(let offset=-1;offset<=1;offset++){
   const z=road*spacing+offset*18,x=road*spacing+side*(width/2+4.4);
   place(poleBatch,poleCount++,x,2.75,z);
   place(armBatch,armCount++,x,5.35,z-.55);
@@ -222,5 +225,24 @@ export function buildCityWorld(THREE,config){
   const beacon=add(new THREE.SphereGeometry(.38,10,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.86}),0,2.2,0,group);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
- return {group:root,hotspots,colliders,stuntZones,encounters,buildingCount:buildings.length,staticBatchCount:25};
+ for(const data of config.explorationSites||[]){
+  const group=new THREE.Group();group.position.set(data.x,.04,data.z);
+  const color=new THREE.Color(data.color||0x43eaff);
+  add(new THREE.CylinderGeometry(2.2,2.5,.18,16),new THREE.MeshLambertMaterial({color:0x1b2b3c}),0,.08,0,group);
+  const ring=add(new THREE.TorusGeometry(2.0,.10,8,32),new THREE.MeshBasicMaterial({color}),0,.22,0,group);ring.rotation.x=Math.PI/2;
+  const beacon=add(new THREE.CylinderGeometry(.12,.28,3.8,8,1,true),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.35,depthWrite:false}),0,2.1,0,group);
+  const label=billboard('KARTIERUNG',data.color||0x43eaff);label.scale.set(4.2,1.0,1);label.position.y=4.5;group.add(label);
+  root.add(group);explorationSites.push({group,ring,beacon,data});
+ }
+ for(const data of config.chargeStations||[]){
+  const group=new THREE.Group();group.position.set(data.x,.02,data.z);
+  add(new THREE.BoxGeometry(3.2,.22,2.2),new THREE.MeshLambertMaterial({color:0x263c50}),0,.12,0,group);
+  add(new THREE.BoxGeometry(.72,2.3,.55),new THREE.MeshLambertMaterial({color:0x344c61}),0,1.25,0,group);
+  add(new THREE.BoxGeometry(.82,.18,.65),new THREE.MeshBasicMaterial({color:0x40f0b5}),0,2.42,0,group);
+  const cable=add(new THREE.TorusGeometry(.45,.055,7,18),new THREE.MeshBasicMaterial({color:0x5eeeff}),.54,.9,.42,group);cable.rotation.y=Math.PI/2;
+  const ring=add(new THREE.TorusGeometry(2.25,.09,8,32),new THREE.MeshBasicMaterial({color:0x40f0b5,transparent:true,opacity:.55}),0,.24,0,group);ring.rotation.x=Math.PI/2;
+  const label=billboard('E-CHARGE',0x40f0b5);label.scale.set(4.4,1.0,1);label.position.y=3.35;group.add(label);
+  root.add(group);chargingStations.push({group,ring,data});
+ }
+ return {group:root,hotspots,colliders,stuntZones,encounters,explorationSites,chargingStations,buildingCount:buildings.length,staticBatchCount:25};
 }
