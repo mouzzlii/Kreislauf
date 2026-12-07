@@ -1075,7 +1075,7 @@ function questReward(questId,reward,respect,ending){
   openWorldBatteryCharge=100;
  }
  persist();refreshQuestWorld();updateHUD();renderWorldMap();
- showQuestDialogue(currentQuestGiver,ending+'\n\nBelohnung: '+formatGameCoins(reward)+' · Respekt +'+respect+(questId==='baba-parts'?' · Akku-Reichweite dauerhaft +850 m':''));
+ showQuestDialogue(currentQuestGiver,ending+'\n\nBelohnung: '+formatGameCoins(reward)+' · Respekt +'+respect+(questId==='baba-parts'?' · Akku-Reichweite dauerhaft +850 m':''),[closeQuestAction()]);
  showToast('AUFTRAG ERLEDIGT · '+formatGameCoins(reward)+' · RESPEKT +'+respect);
 }
 function startQuest(questId){
@@ -1199,7 +1199,7 @@ function openQuestDialog(giver){
   }
   if(state.status==='active'&&state.step===2){
    showQuestDialogue(giver,'Alle Briefe sind angekommen! Die drei haben geantwortet. Hier ist dein Dank – und ein paar Koordinaten für einen versteckten Ladeplatz.',[
-    {label:'RÜCKMELDUNGEN ÜBERGEBEN',primary:true,run:()=>questReward(questId,800,2,'Nora liest die Antworten. In allen drei Briefen steht, dass du dir Zeit genommen hast zuzuhören. Sie verrät dir einen versteckten Schnellladeplatz im Kanalviertel.')},
+    {label:'RÜCKMELDUNGEN ÜBERGEBEN',primary:true,run:()=>questReward(questId,800,2,'Nora liest die Antworten. In allen drei Briefen steht, dass du dir Zeit genommen hast zuzuhören. Sie zeigt dir einen ruhigen Treffpunkt für deine nächste Tour.')},
     closeQuestAction()
    ]);return;
   }
