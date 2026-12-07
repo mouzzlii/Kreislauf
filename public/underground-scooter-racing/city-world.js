@@ -353,6 +353,39 @@ export function buildCityWorld(THREE,config){
   else{vehicle.position.set(spec.position,0,spec.fixed+spec.lane);vehicle.rotation.y=spec.direction>0?Math.PI/2:-Math.PI/2}
   root.add(vehicle);traffic.push(vehicle);
  }
+ // Four compact low-poly cars diversify the road traffic while reusing shared geometry.
+ const carBodyMats=[0x25394d,0x6a3444,0x9a7841,0x426b67].map(color=>new THREE.MeshStandardMaterial({color,metalness:.42,roughness:.48}));
+ const carGlassMat=new THREE.MeshStandardMaterial({color:0x78b9ca,metalness:.34,roughness:.22,transparent:true,opacity:.72});
+ const carTrimMat=new THREE.MeshStandardMaterial({color:0x121c28,metalness:.5,roughness:.56});
+ const carLampMat=new THREE.MeshBasicMaterial({color:0xd9f7ff});
+ const carTailMat=new THREE.MeshBasicMaterial({color:0xff3858});
+ const carBodyGeo=new THREE.BoxGeometry(1.48,.48,2.72);
+ const carCabinGeo=new THREE.BoxGeometry(1.12,.62,1.42);
+ const carWheelGeo=new THREE.CylinderGeometry(.3,.3,.16,10);
+ const carTrafficSpecs=[
+  {axis:'z',lane:2.7,fixed:0,position:-58,direction:-1,speed:9.1},
+  {axis:'z',lane:-2.7,fixed:60,position:42,direction:1,speed:8.6},
+  {axis:'x',lane:2.7,fixed:-60,position:-16,direction:1,speed:9.4},
+  {axis:'x',lane:-2.7,fixed:0,position:78,direction:-1,speed:8.8}
+ ];
+ for(let i=0;i<carTrafficSpecs.length;i++){
+  const spec=carTrafficSpecs[i],car=new THREE.Group();car.name='City_Traffic_Car_'+(i+1);
+  const body=new THREE.Mesh(carBodyGeo,carBodyMats[i]);body.position.y=.57;car.add(body);
+  const cabin=new THREE.Mesh(carCabinGeo,carGlassMat);cabin.position.set(0,1.08,-.12);car.add(cabin);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(1.16,.09,1.48),carTrimMat);roof.position.set(0,1.4,-.12);car.add(roof);
+  const wheels=[];
+  for(const x of [-.69,.69])for(const z of [-.88,.88]){
+   const wheel=new THREE.Mesh(carWheelGeo,carTrimMat);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.31,z);car.add(wheel);wheels.push(wheel);
+  }
+  for(const x of [-.48,.48]){
+   const headlamp=new THREE.Mesh(new THREE.BoxGeometry(.24,.12,.06),carLampMat);headlamp.position.set(x,.63,-1.38);car.add(headlamp);
+   const tailLamp=new THREE.Mesh(new THREE.BoxGeometry(.24,.12,.06),carTailMat);tailLamp.position.set(x,.63,1.38);car.add(tailLamp);
+  }
+  spec.wheels=wheels;
+  if(spec.axis==='z'){car.position.set(spec.fixed+spec.lane,0,spec.position);car.rotation.y=spec.direction>0?Math.PI:0}
+  else{car.position.set(spec.position,0,spec.fixed+spec.lane);car.rotation.y=spec.direction>0?Math.PI/2:-Math.PI/2}
+  car.userData=spec;root.add(car);traffic.push(car);
+ }
  const updateTraffic=dt=>{
   for(const vehicle of traffic){
    const spec=vehicle.userData,limit=bounds+10;
