@@ -117,8 +117,8 @@ assert.match(cityWorld,/Facade_Balcony_Decks/,'city buildings must include occas
 assert.match(cityWorld,/Facade_Floor_Bands/,'city facades must include floor bands');
 assert.match(cityWorld,/Rooftop_Service_Units/,'city skyline must include rooftop service equipment');
 assert.match(cityWorld,/Rooftop_Vent_Stacks/,'city roofs must include vent stacks');
-assert.match(game,/const warmFill=new THREE\.DirectionalLight/,'3D city lighting must include a restrained warm fill');
-assert.match(game,/renderer\.toneMappingExposure=1\.05/,'3D rendering must use the balanced filmic exposure');
+assert.ok(game.includes('const warmFill=new THREE.DirectionalLight'),'3D city lighting must include a restrained warm fill');
+assert.ok(game.includes('renderer.toneMappingExposure=1.05'),'3D rendering must use the balanced filmic exposure');
 assert.equal(world.schemaVersion,1,'world config schema must be version 1');
 for(const spot of world.hotspots){
  assert.ok(Math.abs(spot.x)<world.bounds&&Math.abs(spot.z)<world.bounds,'hotspots must stay inside city bounds');
