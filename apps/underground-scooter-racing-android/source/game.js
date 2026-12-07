@@ -678,7 +678,7 @@ function makeBotRider(name,color){
 function clearRaceBots(){for(const bot of botRacers)scene.remove(bot.mesh);botRacers=[]}
 function setupRaceBots(chapter){
  clearRaceBots();
- chapter.bots.forEach((spec,index)=>{
+ (chapter.bots||[]).forEach((spec,index)=>{
   const mesh=makeBotRider(spec.name,spec.color);
   mesh.position.set(laneX[spec.lane],0,-5-index*4.8);
   scene.add(mesh);
@@ -687,24 +687,37 @@ function setupRaceBots(chapter){
 }
 function updateRaceHUD(){
  const panel=$('raceHud');if(!panel)return;
- if(gameMode!=='story'||!activeChapter){panel.style.display='none';return}
+ if(!((gameMode==='story'&&activeChapter)||(gameMode==='event'&&activeEventRace))){panel.style.display='none';return}
  panel.style.display='block';
+ const event=activeEventRace,data=event||activeChapter,distance=data.distance||1;
  const rank=1+botRacers.filter(bot=>bot.progress>scoreDistance).length;
- $('raceRank').textContent=rank+'. PLATZ / '+(botRacers.length+1);
- $('raceProgressText').textContent=Math.min(Math.floor(scoreDistance),activeChapter.distance)+' / '+activeChapter.distance+' m';
- $('raceProgressFill').style.width=Math.min(100,scoreDistance/activeChapter.distance*100)+'%';
+ $('raceRank').textContent=botRacers.length?rank+'. PLATZ / '+(botRacers.length+1):'SOLO-CHALLENGE';
+ $('raceProgressFill').style.width=Math.min(100,scoreDistance/distance*100)+'%';
+ if(!event)$('raceProgressText').textContent=Math.min(Math.floor(scoreDistance),distance)+' / '+distance+' m';
+ else if(event.raceMode==='circuit'){
+  const lap=Math.min(event.laps,Math.floor(scoreDistance/event.lapDistance)+1);
+  $('raceProgressText').textContent='RUNDE '+lap+' / '+event.laps+' · '+Math.floor(scoreDistance%distance)+' m';
+ }else if(event.raceMode==='stunt'){
+  $('raceProgressText').textContent='TRICKS '+runTrickScore+' / '+event.targetTricks+' · '+Math.floor(scoreDistance)+' m';
+ }else if(event.raceMode==='time-trial'){
+  $('raceProgressText').textContent=Math.min(Math.floor(scoreDistance),distance)+' / '+distance+' m · '+gameTime.toFixed(1)+' s';
+ }else if(event.raceMode==='checkpoint'){
+  const reached=Math.min(event.checkpoints,Math.floor(scoreDistance/(distance/event.checkpoints)));
+  $('raceProgressText').textContent='CHECKPOINT '+reached+' / '+event.checkpoints;
+ }else $('raceProgressText').textContent=Math.min(Math.floor(scoreDistance),distance)+' / '+distance+' m';
  const leader=botRacers.slice().sort((a,b)=>b.progress-a.progress)[0];
- $('raceLeader').textContent=rank===1?'Du liegst vorne':leader?leader.name+' liegt vorne':'Du führst';
+ $('raceLeader').textContent=event?.raceMode==='time-trial'?'ZEITLIMIT '+event.targetTime+' SEK':event?.raceMode==='stunt'?'TRICK-PUNKTE SAMMELN':event?.raceMode==='endurance'?'DURCHHALTEN · LEBEN '+lives:rank===1?'Du liegst vorne':leader?leader.name+' liegt vorne':'Du führst';
 }
 function updateRaceBots(dt){
- if(gameMode!=='story'||!activeChapter)return;
+ if(!((gameMode==='story'&&activeChapter)||(gameMode==='event'&&activeEventRace)))return;
+ const difficulty=activeChapter?.difficulty??.28;
  for(const bot of botRacers){
   bot.progress+=bot.speed*.55*dt;
   bot.nextMove-=dt;
   if(bot.nextMove<=0){
    const choices=[0,1,2].filter(l=>l!==bot.lane);
    bot.lane=choices[Math.floor(Math.random()*choices.length)];
-   bot.nextMove=Math.max(.9,2.5-activeChapter.difficulty*1.6)+Math.random()*1.4;
+   bot.nextMove=Math.max(.9,2.5-difficulty*1.6)+Math.random()*1.4;
   }
   bot.mesh.position.x=THREE.MathUtils.lerp(bot.mesh.position.x,laneX[bot.lane],1-Math.exp(-dt*3.3));
   bot.mesh.position.z+=(speed-bot.speed)*dt*.55;
@@ -939,18 +952,18 @@ function renderMenuRaces(){
   list.append(empty);return;
  }
  for(const hotspot of discovered){
-  const data=hotspot.data,unlocked=data.chapter<=save.story.unlockedChapter;
+  const data=hotspot.data,unlocked=isHotspotUnlocked(data);
   const card=document.createElement('article');card.className='menuRaceCard';
   const info=document.createElement('div');info.className='menuRaceInfo';
   const name=document.createElement('strong');name.textContent=data.title;
   const meta=document.createElement('small');meta.textContent=data.district+' · '+data.type;
   const state=document.createElement('span');state.className='menuRaceState '+(unlocked?'ready':'locked');
-  state.textContent=unlocked?'RENNBEREIT':'AB KAPITEL '+data.chapter;
+  state.textContent=unlocked?'RENNBEREIT':data.winsRequired>getOpenWorldWins()?'AB '+data.winsRequired+' SIEGEN':'AB KAPITEL '+data.chapter;
   info.append(name,meta,state);
   const actions=document.createElement('div');actions.className='menuRaceActions';
   const start=document.createElement('button');start.type='button';start.className='primary';
   start.textContent='SOFORT STARTEN';start.disabled=!unlocked;
-  start.addEventListener('click',()=>launchDiscoveredRace(data.chapter));
+  start.addEventListener('click',()=>launchDiscoveredRace(data.chapter,data.id));
   const navigate=document.createElement('button');navigate.type='button';navigate.className='secondary';
   navigate.textContent='NAVIGIEREN';navigate.addEventListener('click',()=>startNavigation(data.id));
   actions.append(start,navigate);card.append(info,actions);list.append(card);
@@ -961,7 +974,9 @@ function discoverHotspot(hotspot){
  save.story.discoveredHotspots.push(id);persist();renderMenuRaces();
  showToast('RENNEN ENTDECKT · '+hotspot.data.title.toUpperCase());
 }
-function launchDiscoveredRace(chapterId){
+function launchDiscoveredRace(chapterId,hotspotId){
+ const hotspot=cityWorld.hotspots.find(spot=>spot.data.id===hotspotId);
+ if(hotspot?.data.raceMode){if(isHotspotUnlocked(hotspot.data))startEventRace(hotspot.data);return}
  if(!save.story.path)save.story.path=storyData.paths[0]?.id||'simple';
  persist();startStoryRace(chapterId);
 }
