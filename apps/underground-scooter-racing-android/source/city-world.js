@@ -80,7 +80,7 @@ export function buildCityWorld(THREE,config){
   roomBox(doorWidth,.72,wall,interiorTrimMat,0,roomHeight-.36,frontZ);
   roomBox(w,.25,d,interiorWallMat,0,roomHeight,0);
   roomBox(doorWidth,.12,.18,garagePadMat,0,.2,d/2+.02);
-  addLocationCollider(x,-d/2+wall/2,w,wall);
+  addLocationCollider(x,z-d/2+wall/2,w,wall);
   addLocationCollider(x-w/2+wall/2,z,wall,d);
   addLocationCollider(x+w/2-wall/2,z,wall,d);
   addLocationCollider(x-(doorWidth/2+panelWidth/2),z+d/2-wall/2,panelWidth,wall);
