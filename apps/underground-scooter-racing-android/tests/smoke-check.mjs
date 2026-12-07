@@ -242,6 +242,7 @@ assert.ok(appIcon.length>=4000,'launcher logo must retain enough visual detail')
 
 assert.ok(Array.isArray(world.stuntAreas)&&world.stuntAreas.length>=4,'open world must include a skatepark and multiple street kicker ramps');
 assert.ok(world.stuntAreas.some(area=>area.type==='skatepark'),'a dedicated skatepark must exist in the city');
+assert.ok(world.stuntAreas.filter(area=>area.type==='skatepark').length>=2,'the open world must include at least two skateparks');
 assert.ok(world.stuntAreas.filter(area=>area.type==='street-ramp').length>=3,'street jump ramps must be distributed across the map');
 assert.ok(Array.isArray(world.encounters)&&world.encounters.length>=3,'open world must include recurring risk encounters');
 assert.ok(world.encounters.some(event=>event.type==='bottle-snatcher'),'a crossing street snatcher must be present');
