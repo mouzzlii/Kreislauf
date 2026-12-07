@@ -68,17 +68,34 @@ assert.match(game,/getStoryChapter\(chapter\)/,'selected life path must change c
 assert.match(html,/id="storyEditor"/,'in-game story editor is missing');
 assert.match(html,/id="storyImportFile"/,'story import control is missing');
 assert.match(html,/id="storyExport"/,'story export control is missing');
-assert.equal(prices.length,20,'expected 20 shop catalogue items');
+assert.equal(prices.length,22,'expected 22 shop catalogue items including three battery tiers');
 assert.equal(Math.min(...prices),600,'lowest shop item should cost €6.00');
-assert.equal(Math.max(...prices),7600,'top upgrade should cost €76.00');
-assert.deepEqual(prices,[1000,1400,1800,2000,1800,2200,3200,5200,3600,6400,3200,2200,1000,1400,600,1200,2800,2600,2200,7600],'catalogue must include visible rider and scooter upgrade tiers');
+assert.equal(Math.max(...prices),9800,'top solar battery upgrade should cost €98.00');
+assert.deepEqual(prices,[1000,1400,1800,2000,1800,2200,3200,5200,3600,6400,3200,5600,9800,2200,1000,1400,600,1200,2800,2600,2200,7600],'catalogue must include visible rider, scooter and extended-range battery tiers');
 
 
 assert.match(game,/discoveredHotspots:\[\]/,'save format must include discovered hotspot ids');
+assert.match(game,/openWorldWins:0/,'save format must count open-world victories');
+assert.match(game,/discoveredSites:\[\]/,'save format must persist exploration beacons');
+assert.match(game,/function getWorldReachRadius\(\)/,'wins and exploration must expand the drivable boundary');
+assert.match(game,/Math\.min\(4,getOpenWorldWins\(\)\)\*34/,'race wins must extend the city radius');
+assert.match(game,/Math\.min\(5,getDiscoveredSiteCount\(\)\)\*12/,'exploration finds must further extend the city radius');
+assert.match(game,/function getOpenWorldBatteryRange\(\)/,'battery upgrades must define city travel range');
+assert.match(game,/openWorldBatteryCharge<=0\?\.16/,'an empty battery must leave a low-speed recovery mode');
+assert.match(game,/nearbyChargeStation\.data\.chargeRate/,'charging hubs must refill the battery');
+assert.match(game,/speedBeforeInput-Math\.abs\(openWorldSpeed\)/,'regenerative braking must return energy');
+assert.match(game,/function discoverExplorationSite\(site\)/,'frontier discoveries must expand the map');
+assert.match(game,/getWorldReachRadius\(\)\);/,'city movement must respect the unlocked radius');
 assert.match(game,/function discoverHotspot\(hotspot\)/,'approaching a hotspot must unlock it in the menu directory');
 assert.match(game,/if\(nearbyHotspot&&nearest<28\)discoverHotspot\(nearbyHotspot\)/,'race discovery must happen when driving close to a hotspot');
 assert.match(game,/function renderMenuRaces\(\)/,'the main menu must list discovered races');
-assert.match(game,/function launchDiscoveredRace\(chapterId\)/,'discovered races must be startable directly');
+assert.match(game,/function launchDiscoveredRace\(chapterId,hotspotId\)/,'discovered story and event races must be startable directly');
+assert.match(game,/function startEventRace\(event\)/,'open-world race events must have a dedicated start flow');
+assert.match(game,/event\.raceMode==='time-trial'/,'time trials must use their own win condition');
+assert.match(game,/event\.raceMode==='circuit'/,'circuit races must track laps');
+assert.match(game,/event\.raceMode==='stunt'/,'stunt jams must score tricks');
+assert.match(game,/event\.raceMode==='checkpoint'/,'checkpoint rallies must track gates');
+assert.match(game,/event\.raceMode==='endurance'/,'endurance events must test survival');
 assert.match(game,/function startNavigation\(hotspotId\)/,'discovered races must support navigation');
 assert.match(game,/function getNavigationWaypoints\(hotspotId\)/,'navigation must calculate a street-grid route');
 assert.match(game,/function updateNavigationGuide\(\)/,'navigation guide must display direction and distance');
@@ -99,8 +116,12 @@ for(const pickup of world.pickups){
  assert.ok(['bottle','can'].includes(pickup.type),'open world pickups must use known collectible models');
 }
 
-assert.ok(world.hotspots.length>=5,'open world must include five race hotspots');
-assert.ok(world.districts.length>=4,'open world must include several city districts');
+assert.ok(world.hotspots.length>=11,'open world must include story and new race-format hotspots');
+assert.ok(world.districts.length>=10,'open world must include the expanded outer districts');
+assert.ok(world.bounds>=300&&world.gridRadius>=6,'world geometry must extend beyond the starter city');
+assert.ok(world.explorationSites.length>=5,'frontier cartography beacons must exist');
+assert.ok(world.chargeStations.length>=5,'long-range trips must include charge hubs');
+assert.deepEqual([...new Set(world.hotspots.map(spot=>spot.raceMode).filter(Boolean))].sort(),['checkpoint','circuit','endurance','sprint','stunt','time-trial'],'six distinct event race formats must be present');
 assert.ok(world.pickups.length>=10,'open world must include collectible deposit containers');
 assert.match(game,/function startOpenWorld\(\)/,'open world must be playable from the main menu');
 assert.match(game,/function updateOpenWorld\(dt\)/,'open world movement update is missing');
@@ -141,6 +162,9 @@ assert.match(game,/helmet_fullface/,'full-face rider helmet is missing');
 assert.match(game,/jacket_racing/,'rider race jacket is missing');
 assert.match(game,/pants_armored/,'rider protective pants are missing');
 assert.match(html,/id="worldMap"/,'world minimap is missing from the HUD');
+assert.match(html,/id="worldStatus"/,'battery and world radius HUD is missing');
+assert.match(html,/id="batteryFill"/,'battery charge meter is missing');
+assert.match(html,/id="chargeHint"/,'charging and low-battery guidance is missing');
 assert.match(html,/id="hotspotPrompt"/,'hotspot prompt is missing from the HUD');
 const formatterSource=game.match(/function formatGameCoins\(cents\)\{[^\n]*\}/)?.[0];
 assert.ok(formatterSource,'euro-cent formatter must be present');
@@ -168,20 +192,24 @@ const v2=migrateSave({gameCoins:325,pfandCents:500,best:25,story:{unlockedChapte
 assert.equal(v2.gameCoins,325,'legacy 325 SP must migrate as 325 euro cents (3.25 €)');
 assert.equal(v2.story.unlockedChapter,4,'story unlock must persist');
 assert.deepEqual(v2.story.wonChapters,[1,2,3]);
-const discovered=migrateSave({story:{unlockedChapter:2,wonChapters:[1],discoveredHotspots:['underpass','underpass','oldtown-drift','INVALID ID!']}});
+const discovered=migrateSave({story:{unlockedChapter:2,wonChapters:[1],openWorldWins:3,discoveredSites:['frontier-west','frontier-west','INVALID ID!'],discoveredHotspots:['underpass','underpass','oldtown-drift','INVALID ID!']}});
 assert.deepEqual(discovered.story.discoveredHotspots,['underpass','oldtown-drift'],'discovered race ids must be sanitized and de-duplicated during save migration');
+assert.equal(discovered.story.openWorldWins,3,'open-world victories must survive migration');
+assert.deepEqual(discovered.story.discoveredSites,['frontier-west'],'frontier discoveries must be sanitized and de-duplicated');
 
 const winSource=game.match(/function applyChapterWin\(save,chapter\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(winSource,'chapter victory helper must be present');
 const applyChapterWin=new Function(winSource+'; return applyChapterWin;')();
-const progress={gameCoins:100,story:{unlockedChapter:1,wonChapters:[]}};
+const progress={gameCoins:100,story:{unlockedChapter:1,wonChapters:[],openWorldWins:0}};
 assert.equal(applyChapterWin(progress,{id:1,reward:400}),400,'chapter win should return reward');
 assert.equal(progress.gameCoins,500,'chapter prize money should be added');
 assert.equal(progress.story.unlockedChapter,2,'first chapter win must unlock chapter two');
 assert.deepEqual(progress.story.wonChapters,[1],'chapter victory must be recorded');
+assert.equal(progress.story.openWorldWins,1,'each chapter victory must expand the open world');
 applyChapterWin(progress,{id:1,reward:400});
 assert.deepEqual(progress.story.wonChapters,[1],'replaying a chapter must not duplicate the victory record');
 assert.equal(progress.gameCoins,900,'replaying a won chapter must still grant the reward');
+assert.equal(progress.story.openWorldWins,2,'a replay victory must count as another world-expansion win');
 assert.match(game,/localStorage\.setItem/,'save data must stay local');
 assert.match(game,/formatGameCoins\(item\.price\)/);
 assert.match(game,/Math\.abs\(dx\)>Math\.abs\(dy\)\*1\.05/,'horizontal swipe lane changes missing');
@@ -266,9 +294,9 @@ for(const event of world.encounters)assert.ok(Math.abs(event.x)<world.bounds&&Ma
 
 assert.match(game,/fullHdScale/,'renderer should supersample toward 1920x1080 where the device can handle it');
 assert.match(game,/openWorldStolenTimer=0;player\.visible=true;/,'starting a fresh run must restore the scooter after a theft event');
-console.log('PASS: open-world city, 5 race hotspots, editable stories, euro economy, scooter/rider upgrades, swipe racing controls and round app icon.');
+console.log('PASS: expanded Neonstadt, win-gated exploration, battery range and charging, six race formats, editable stories, euro economy, scooter/rider upgrades and mobile controls.');
 
-assert.doesNotMatch(html,/ENERGIE|boostbar|boostbox/,'the distracting unused energy meter must be removed');
+assert.doesNotMatch(html,/boostbar|boostbox/,'the old unused boost meter must stay removed');
 assert.match(game,/current-28\*dt/,'reverse input must strongly brake before reversing');
 assert.match(game,/function performBackflip\(\)/,'double upward gesture must trigger a backflip');
 assert.match(game,/playerParts\.neonFrameKit=neonFrameKit/,'neon scooter kit must be constructed before cosmetic initialization');
