@@ -104,7 +104,7 @@ function getQuestStatusLabel(id){
 }
 function getQuestTaskText(id){
  const state=getQuestState(id);
- if(state.status==='complete')return 'Abgeschlossen · '+(id==='kobalt-respect'?'Kobalt hat seinen Respekt zurück.':id==='baba-parts'?'Baba hat seine Garage wieder flott.':id==='leni-mural'?'Das Wandbild gehört jetzt dem ganzen Kiez.':'Alle Briefe sind angekommen.');
+ if(state.status==='complete')return 'Abgeschlossen · '+(id==='kobalt-respect'?'Kobalt hat seinen Respekt zurück.':id==='baba-parts'?'Baba hat seine Garage wieder flott.':id==='leni-mural'?'Das Wandbild gehört jetzt dem ganzen Kiez.':id==='vanessa-meet'?'Vanessa hat dich kennengelernt.':'Alle Briefe sind angekommen.');
  if(state.status!=='active')return 'Noch nicht angenommen';
  if(id==='kobalt-respect'){
   if(state.step===1)return 'Sammle die drei Demo-Splitter ('+getQuestCollectedCount(id)+'/3)';
@@ -1140,6 +1140,12 @@ function openQuestDialog(giver){
   if(state.status==='not-started'){
    showQuestDialogue(giver,'Na, Talahon. Du siehst aus, als würdest du hier noch richtig durchstarten. Ich kenne das Nachtleben – früher stand ich selbst im Rampenlicht. Ich suche keinen Retter, sondern jemanden, der mithalten kann. Vielleicht bist du ja der große Fang, für den ich dich halte.\n\nErzähl mir lieber nicht nur, was du irgendwann besitzen willst. Zeig mir, wer du heute bist.',[
     {label:'ICH ZEIGE DIR, WAS ICH DRAUFHABE',primary:true,run:()=>startQuest('vanessa-meet')},
+    closeQuestAction()
+   ]);return;
+  }
+  if(state.status==='active'){
+   showQuestDialogue(giver,'Vee mustert dich kurz und lächelt. „Okay, Talahon. Du bist tatsächlich vorbeigekommen und hast zugehört. Das zählt mehr als große Versprechen. Wir bleiben in Kontakt.“',[
+    {label:'ABGEMACHT · WIR SEHEN UNS',primary:true,run:()=>{state.status='complete';state.step=2;save.story.quests['vanessa-meet']=state;save.story.respect=(save.story.respect||0)+1;persist();refreshQuestWorld();openQuestDialog(giver);showToast('VANESSA KENNENGELERNT · RESPEKT +1');}},
     closeQuestAction()
    ]);return;
   }
