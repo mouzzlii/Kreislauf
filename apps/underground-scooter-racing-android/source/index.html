@@ -170,6 +170,12 @@ button{font:inherit;cursor:pointer}
 #garageSubtitle{font-size:11px;line-height:1.5;color:#b9d1da;margin-bottom:4px}
 #garageChargeBtn{background:linear-gradient(110deg,#16b98d,#147aa0);border:1px solid #73ffd3;color:#f2fffc}
 #garageExitBtn{width:100%}
+#venuePrompt{display:none;position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;align-items:center;gap:14px;padding:12px 14px;border:1px solid #c18bffbb;border-radius:16px;background:#1a1025ed;box-shadow:0 10px 32px #000b;min-width:min(90vw,360px);pointer-events:auto}
+#venuePrompt strong{display:block;color:#e2c6ff;font-size:12px}#venuePrompt small{display:block;color:#c0d0df;font-size:10px;margin-top:3px}
+#venueOpenBtn{font-size:10px;padding:10px 12px;white-space:nowrap}
+#venuePanel{display:none;position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,390px);padding:22px;border:1px solid #c18bffbb;border-radius:20px;background:linear-gradient(145deg,#191024f5,#081324f5);box-shadow:0 18px 60px #000d,0 0 34px #a56cff25;align-items:stretch;flex-direction:column;gap:11px;text-align:center;pointer-events:auto}
+#venuePanel .eyebrow{color:#d2aaff}#venueTitle{font-size:21px;font-weight:1000;letter-spacing:1px;color:#f5eaff}#venueDescription{font-size:12px;line-height:1.55;color:#c5d5e0;margin:3px 0 8px}#venueActionBtn{width:100%}#venueCloseBtn{width:100%}
+@media(max-width:480px){#venuePrompt{bottom:calc(55px + env(safe-area-inset-bottom));width:92vw;min-width:0;gap:8px;padding:9px}#venuePrompt strong{font-size:10px}#venuePrompt small{font-size:9px}#venueOpenBtn{padding:9px 8px;font-size:9px}#venuePanel{padding:18px;width:min(90vw,340px)}}
 @media(max-width:480px){
  #garagePrompt{bottom:calc(55px + env(safe-area-inset-bottom));width:92vw;min-width:0;gap:8px;padding:9px}
  #garagePrompt strong{font-size:10px}#garagePrompt small{font-size:9px}#garageEnterBtn{padding:9px 8px;font-size:9px}
@@ -215,6 +221,8 @@ button{font:inherit;cursor:pointer}
   <button id="garageChargeBtn" class="primary" type="button">AKKU VOLL LADEN</button>
   <button id="garageExitBtn" class="secondary" type="button">GARAGE VERLASSEN</button>
  </section>
+ <div id="venuePrompt"><div><strong id="venuePromptTitle"></strong><small id="venuePromptSub"></small></div><button id="venueOpenBtn" class="primary" type="button">GESCHÄFT ÖFFNEN</button></div>
+ <section id="venuePanel" aria-label="Geschäft"><div class="eyebrow">NEONSTADT · LOKALES GESCHÄFT</div><div id="venueTitle"></div><p id="venueDescription"></p><button id="venueActionBtn" class="primary" type="button">ÖFFNEN</button><button id="venueCloseBtn" class="secondary" type="button">ZURÜCK AUF DIE STRASSE</button></section>
  <div id="raceHud" class="raceHud"><strong id="raceLabel">KAPITELRENNEN</strong><div class="raceNumbers"><span id="raceRank">1. PLATZ / 2</span><span id="raceProgressText">0 / 0 m</span></div><div class="raceMeter"><span id="raceProgressFill"></span></div><div class="raceNumbers"><span id="raceLeader">Du liegst vorne</span></div></div>
 </div>
 
@@ -291,8 +299,8 @@ button{font:inherit;cursor:pointer}
 
 <section id="market" class="overlay">
  <div class="card" id="marketCard">
-  <div class="marketTop"><div><div class="eyebrow">EURO-SPIELGELD SAMMELN · STYLE FREISCHALTEN</div><h2>♻ Sozialmarkt</h2></div><div class="marketPoints">♻ <span id="marketPoints">0,00 €</span></div></div>
-  <p class="lead" style="text-align:left;margin-top:0">Jede Flasche und jede Dose bringt dir 0,25 € Spielgeld. Damit kaufst du Scooter, Tuningteile und Kleidung. Die €-Beträge sind nur fiktive Spielwerte ohne realen Geldwert und können nicht ausgezahlt werden.</p>
+  <div class="marketTop"><div><div class="eyebrow">EURO-SPIELGELD SAMMELN · STYLE FREISCHALTEN</div><h2 id="marketHeading">♻ Sozialmarkt</h2></div><div class="marketPoints">♻ <span id="marketPoints">0,00 €</span></div></div>
+  <p id="marketIntro" class="lead" style="text-align:left;margin-top:0">Jede Flasche und jede Dose bringt dir 0,25 € Spielgeld. Damit kaufst du Scooter, Tuningteile und Kleidung. Die €-Beträge sind nur fiktive Spielwerte ohne realen Geldwert und können nicht ausgezahlt werden.</p>
   <div id="shopItems" class="shopgrid"></div>
   <div class="marketFoot" id="marketFoot">Scooter-Tuning verändert dein Tempo; Kleidung verändert deinen Look. Spielstände und Käufe bleiben ausschließlich lokal auf diesem Gerät. Kein Konto, keine Cloud und keine Echtgeldkäufe in dieser Testversion.</div>
   <div class="rowbuttons"><button id="closeMarket" class="primary">ZURÜCK</button></div>
@@ -326,6 +334,6 @@ button{font:inherit;cursor:pointer}
  </div>
 </section>
 
-<script src="./boot.js?v=20261207p4"></script>
+<script src="./boot.js?v=20261207p5"></script>
 </body>
 </html>
