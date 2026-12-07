@@ -912,11 +912,15 @@ function renderWorldMap(){
  const w=canvas.width,h=canvas.height,b=WORLD_CONFIG.bounds;
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#071321';ctx.fillRect(0,0,w,h);
  ctx.strokeStyle='#506174';ctx.lineWidth=7;
- for(let n=-2;n<=2;n++){
+ const grid=WORLD_CONFIG.gridRadius||Math.ceil(b/WORLD_CONFIG.roadSpacing),reach=getWorldReachRadius();
+ for(let n=-grid;n<=grid;n++){
   const p=(n*WORLD_CONFIG.roadSpacing+b)/(2*b)*w;
   ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,h);ctx.stroke();
   ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(w,p);ctx.stroke();
  }
+ const centerX=w/2,centerY=h/2,reachPx=reach/(2*b)*w;
+ ctx.save();ctx.fillStyle='rgba(2,7,17,.62)';ctx.beginPath();ctx.rect(0,0,w,h);ctx.arc(centerX,centerY,reachPx,0,Math.PI*2,true);ctx.fill('evenodd');
+ ctx.strokeStyle='#55f1d0';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(centerX,centerY,reachPx,0,Math.PI*2);ctx.stroke();ctx.restore();
  if(navigationTargetId){
   const route=getNavigationWaypoints(navigationTargetId);
   ctx.strokeStyle='#69ffd0';ctx.lineWidth=2.6;ctx.setLineDash([5,3]);
@@ -933,6 +937,8 @@ function renderWorldMap(){
   ctx.fillStyle=found?(unlocked?'#ff4bb8':'#d18bff'):'#657488';
   ctx.beginPath();ctx.arc(x,y,found?4.5:3.2,0,Math.PI*2);ctx.fill();
  }
+ for(const site of cityWorld.explorationSites||[]){const x=(site.data.x+b)/(2*b)*w,y=(site.data.z+b)/(2*b)*h;ctx.fillStyle=save.story.discoveredSites.includes(site.data.id)?'#55f1d0':'#f3d16f';ctx.beginPath();ctx.arc(x,y,save.story.discoveredSites.includes(site.data.id)?3:4.2,0,Math.PI*2);ctx.fill();}
+ for(const station of cityWorld.chargingStations||[]){if((station.data.unlockWins||0)>getOpenWorldWins())continue;const x=(station.data.x+b)/(2*b)*w,y=(station.data.z+b)/(2*b)*h;ctx.fillStyle='#53f6b8';ctx.fillRect(x-2,y-2,4,4);}
  for(const stunt of cityWorld.stuntZones||[]){const x=(stunt.data.x+b)/(2*b)*w,y=(stunt.data.z+b)/(2*b)*h;ctx.fillStyle=stunt.data.type==='skatepark'?'#ffd35b':'#44eaff';ctx.beginPath();ctx.arc(x,y,4.2,0,Math.PI*2);ctx.fill();}
  for(const encounter of cityWorld.encounters||[]){const x=(encounter.data.x+b)/(2*b)*w,y=(encounter.data.z+b)/(2*b)*h;ctx.fillStyle='#ff526d';ctx.fillRect(x-2,y-2,4,4);}
  const px=(player.position.x+b)/(2*b)*w,py=(player.position.z+b)/(2*b)*h;
@@ -973,6 +979,23 @@ function discoverHotspot(hotspot){
  const id=hotspot?.data?.id;if(!id||save.story.discoveredHotspots.includes(id))return;
  save.story.discoveredHotspots.push(id);persist();renderMenuRaces();
  showToast('RENNEN ENTDECKT · '+hotspot.data.title.toUpperCase());
+}
+function updateWorldProgressHud(){
+ const wrap=$('worldStatus');if(!wrap)return;
+ const charge=Math.max(0,Math.min(100,openWorldBatteryCharge)),remaining=getOpenWorldBatteryRange()*charge/100;
+ $('batteryFill').style.width=charge+'%';
+ $('batteryFill').style.background=charge<15?'linear-gradient(90deg,#ff4b66,#ffb34e)':'linear-gradient(90deg,#35efb1,#42eaff)';
+ $('batteryPercent').textContent=Math.round(charge)+'%';
+ $('batteryRange').textContent=(remaining/1000).toFixed(1).replace('.',',')+' km Reichweite';
+ $('worldRadiusText').textContent=Math.round(getWorldReachRadius()*10)+' m freigeschaltet · '+getOpenWorldWins()+' Siege';
+ $('chargeHint').textContent=nearbyChargeStation?(Math.abs(openWorldSpeed)<1.2?'Lädt an '+nearbyChargeStation.data.name:'Zum Laden anhalten · '+nearbyChargeStation.data.name):charge<12?'NOTLAUF · nächste Ladestation suchen':'Rekuperation aktiv · beim Bremsen Energie zurückgewinnen';
+}
+function discoverExplorationSite(site){
+ const id=site?.data?.id;if(!id||save.story.discoveredSites.includes(id))return;
+ save.story.discoveredSites.push(id);
+ openWorldBatteryCharge=Math.min(100,openWorldBatteryCharge+12);
+ persist();renderWorldMap();renderMenuRaces();updateWorldProgressHud();
+ showToast('KARTE ERWEITERT · '+site.data.name.toUpperCase()+' · +120 m REICHWEITE');
 }
 function launchDiscoveredRace(chapterId,hotspotId){
  const hotspot=cityWorld.hotspots.find(spot=>spot.data.id===hotspotId);
@@ -1150,18 +1173,19 @@ function updateOpenWorld(dt){
 }
 function startOpenWorld(){
  const resume=fromOpenWorld?returnWorldPosition:null;
- navigationTargetId=null;
+ activeEventRace=null;navigationTargetId=null;
  if(!save.story.path)save.story.path=storyData.paths[0]?.id||'simple';
  persist();gameMode='openworld';activeChapter=null;fromOpenWorld=false;clearRaceBots();
  $('raceHud').style.display='none';resetRun();
  setRunnerRoadVisible(false);cityWorld.group.visible=true;setupCityPickups();
  const spawn=WORLD_CONFIG.spawn||{x:0,z:100,heading:0};
- player.position.set(resume?.x??spawn.x??0,0,resume?.z??spawn.z??100);openWorldHeading=Number(resume?.heading??spawn.heading)||0;openWorldSpeed=0;openWorldSteer=0;openWorldBrake=0;openWorldTouch=null;openWorldKeys.clear();
+ player.position.set(resume?.x??spawn.x??0,0,resume?.z??spawn.z??100);openWorldHeading=Number(resume?.heading??spawn.heading)||0;openWorldSpeed=0;
+ if(!resume)openWorldBatteryCharge=100;nearbyChargeStation=null;openWorldSteer=0;openWorldBrake=0;openWorldTouch=null;openWorldKeys.clear();
  returnWorldPosition=null;
  player.rotation.y=-openWorldHeading;player.rotation.z=0;
- $('worldMap').style.display='block';$('hotspotPrompt').style.display='none';
+ $('worldMap').style.display='block';$('hotspotPrompt').style.display='none';$('worldStatus').style.display='flex';
  $('gestureHint').textContent='ZIEHEN · LINKS/RECHTS LENKEN · HOCH = VORWÄRTS · RUNTER = BREMSEN / RÜCKWÄRTS';
- updateOpenWorld(0);showToast('NEONSTADT · FINDE EINEN RENN-HOTSPOT');
+ updateWorldProgressHud();updateOpenWorld(0);showToast('NEONSTADT · ERKUNDE, GEWINNE UND ERWEITERE DIE KARTE');
 }
 function spawnRow(){
  const hazardLane=Math.floor(Math.random()*3);
@@ -1201,6 +1225,7 @@ function bankPendingPfand(){
  return amount;
 }
 function startStoryRace(chapterId){
+ activeEventRace=null;
  const chapter=chapters.find(c=>c.id===chapterId);
  if(!chapter||chapter.id>save.story.unlockedChapter||!save.story.path)return;
  fromOpenWorld=gameMode==='openworld'||fromOpenWorld;
@@ -1212,11 +1237,12 @@ function startStoryRace(chapterId){
  updateRaceHUD();
 }
 function startFreeRun(){
- fromOpenWorld=false;gameMode='free';activeChapter=null;clearRaceBots();cityWorld.group.visible=false;setRunnerRoadVisible(true);
+ fromOpenWorld=false;gameMode='free';activeChapter=null;activeEventRace=null;clearRaceBots();cityWorld.group.visible=false;setRunnerRoadVisible(true);
  $('worldMap').style.display='none';$('hotspotPrompt').style.display='none';$('raceHud').style.display='none';resetRun();
 }
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;clearSmashEffects();
+ runTrickScore=0;
  running=true;paused=false;gameTime=0;spawnTimer=.5;pedestrianTimer=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;boostTime=0;activeTrick=null;trickElapsed=0;lastVerticalGestureDirection=null;lastVerticalGestureAt=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?2:0);hitCooldown=0;openWorldBrake=0;openWorldAirTime=0;openWorldAirDuration=0;openWorldTheftTimer=0;openWorldStolenTimer=0;player.visible=true;
  boostHalo.visible=false;boostGlow.intensity=0;
  player.position.set(0,0,playerZ);player.rotation.y=0;player.rotation.z=0;player.rotation.x=0;openWorldSteer=0;openWorldBrake=0;
