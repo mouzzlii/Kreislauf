@@ -201,7 +201,6 @@ export function buildCityWorld(THREE,config){
     }
     colliders.push({x,z,halfWidth:w/2+1.4,halfDepth:d/2+1.4});
    }
-   for(let floor=location?2:0;floor<Math.floor(h/3.2);floor++){
    if(!location&&index%4===0&&storefrontFrameCount<20){
     const roadX=Math.round(x/spacing)*spacing,roadZ=Math.round(z/spacing)*spacing;
     const clearX=Math.abs(x-roadX)-w/2,clearZ=Math.abs(z-roadZ)-d/2;
@@ -216,6 +215,7 @@ export function buildCityWorld(THREE,config){
     place(storefrontAwnings,storefrontAwningCount++,faceX+normalX*.56,3.18,faceZ+normalZ*.56,0,rotation,0,6.12,.2,1.08);
     shopfronts.push({x:faceX+normalX*.34,y:4.05,z:faceZ+normalZ*.34,normalX,normalZ,sideX,sideZ,rotation,index});
    }
+   for(let floor=location?2:0;floor<Math.floor(h/3.2);floor++){
     const y=2.2+floor*3.1;if(y>h-1.6)continue;
     if(bandCount+4<640){
      place(floorBands,bandCount++,x,y+1.52,z+d/2+.025,0,0,0,w,.085,.12);
