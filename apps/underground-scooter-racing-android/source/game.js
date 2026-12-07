@@ -1025,6 +1025,235 @@ function discoverExplorationSite(site){
  persist();renderWorldMap();renderMenuRaces();updateWorldProgressHud();
  showToast('KARTE ERWEITERT · '+site.data.name.toUpperCase()+' · +12 m REICHWEITE');
 }
+
+const QUEST_META={
+ 'kobalt-respect':{name:'Der verlorene Respekt',giver:'mc-kobalt',itemKind:'tape'},
+ 'baba-parts':{name:'Babas Akku-Wunder',giver:'baba-turbo',itemKind:'part'},
+ 'leni-mural':{name:'Eine Wand für alle',giver:'leni-pixel',itemKind:'paint'},
+ 'nora-delivery':{name:'Briefe, die verbinden',giver:'nora-night',itemKind:'letter'}
+};
+function refreshQuestWorld(){
+ if(!cityWorld?.questGivers)return;
+ for(const resident of cityWorld.questGivers){
+  const unlocked=getOpenWorldWins()>=(resident.data.unlockWins||0);
+  resident.group.visible=unlocked;resident.home.visible=unlocked;
+  resident.nameplate.visible=unlocked;resident.marker.visible=unlocked;
+  resident.doorRing.visible=unlocked;
+  const state=getQuestState(resident.data.questId);
+  resident.marker.scale.setScalar(state.status==='complete'?.78:1);
+ }
+ const collected=new Set(save.story.questItems);
+ for(const item of cityWorld.questItems||[]){
+  const state=getQuestState(item.data.questId);
+  item.group.visible=state.status==='active'&&state.step===1&&!collected.has(item.data.id);
+ }
+ renderQuestTracker();
+}
+function renderQuestTracker(){
+ const tracker=$('questTracker');if(!tracker)return;
+ const active=Object.entries(QUEST_META).filter(([id])=>getQuestState(id).status==='active');
+ const finished=Object.entries(QUEST_META).filter(([id])=>getQuestState(id).status==='complete').length;
+ $('questTrackerCount').textContent=finished+' / '+Object.keys(QUEST_META).length+' erledigt';
+ if(!active.length){
+  $('questTrackerText').textContent='Finde Bewohner mit einem leuchtenden ! an ihrer Tür.';
+  return;
+ }
+ $('questTrackerText').textContent=active.slice(0,2).map(([id,meta])=>meta.name+': '+getQuestTaskText(id)).join('  ·  ');
+}
+function questReward(questId,reward,respect,ending){
+ const prior=getQuestState(questId);
+ if(prior.status==='complete')return;
+ save.story.quests[questId]={...prior,status:'complete',step:99};
+ save.story.respect=Math.min(999,(save.story.respect||0)+respect);
+ save.gameCoins+=reward;
+ if(questId==='baba-parts'){
+  save.story.batteryRangeBonus=Math.min(5000,(save.story.batteryRangeBonus||0)+850);
+  openWorldBatteryCharge=100;
+ }
+ persist();refreshQuestWorld();updateHUD();renderWorldMap();
+ showQuestDialogue(currentQuestGiver,ending+'\\n\\nBelohnung: '+formatGameCoins(reward)+' · Respekt +'+respect+(questId==='baba-parts'?' · Akku-Reichweite dauerhaft +850 m':''));
+ showToast('AUFTRAG ERLEDIGT · '+formatGameCoins(reward)+' · RESPEKT +'+respect);
+}
+function startQuest(questId){
+ save.story.quests[questId]={status:'active',step:1,choice:null,deliveredTo:[]};
+ persist();refreshQuestWorld();renderWorldMap();openQuestDialog(currentQuestGiver);
+ showToast('NEUER AUFTRAG · '+QUEST_META[questId].name.toUpperCase());
+}
+function showQuestDialogue(giver,copy,actions=[]){
+ currentQuestGiver=giver;paused=true;
+ $('questDialogEyebrow').textContent=giver.data.role+' · '+giver.data.home;
+ $('questDialogTitle').textContent=giver.data.name;
+ $('questDialogText').textContent=copy;
+ const list=$('questDialogActions');list.replaceChildren();
+ for(const action of actions){
+  const button=document.createElement('button');button.type='button';
+  button.className=action.primary?'primary':'secondary';button.textContent=action.label;
+  button.addEventListener('click',action.run);list.append(button);
+ }
+ $('questDialog').classList.add('show');
+}
+function closeQuestDialog(){
+ $('questDialog').classList.remove('show');paused=false;currentQuestGiver=null;
+ refreshQuestWorld();
+}
+function acceptQuestAction(id,label){
+ return {label,primary:true,run:()=>startQuest(id)};
+}
+function closeQuestAction(){return {label:'ZURÜCK ZUM SCOOTER',run:closeQuestDialog}}
+function openQuestDialog(giver){
+ if(!giver)return;
+ const id=giver.data.id,questId=giver.data.questId,state=getQuestState(questId);
+ const actions=[];
+ if(id==='mc-kobalt'){
+  if(state.status==='not-started'){
+   actions.push(acceptQuestAction('kobalt-respect','ICH HELFE DIR'));
+   showQuestDialogue(giver,'Ey, Talahon. Früher kannte jeder meinen Namen. Dann ging dieser eine Clip rum – nur der peinliche Ausschnitt, nicht die ganze Geschichte. Seitdem halten die Leute mich für einen Blender.\\n\\nDie Crew Haze kontrolliert die Ausfahrten. Ich komm hier nicht raus, ohne dass es Stress gibt. Ich suche keinen Beef. Ich will meinen Respekt zurück. In den alten Straßen liegen drei Stücke meines ersten Demos. Bring sie mir – dann können wir die Sache richtigstellen.',actions);return;
+  }
+  if(state.status==='active'&&state.step===1){
+   showQuestDialogue(giver,'Die drei Demo-Splitter liegen irgendwo in der Stadt. Ich kann den Beat im Kopf noch hören.\\n\\nDein Fortschritt: '+getQuestCollectedCount(questId)+' / 3. Schau nach den leuchtenden Kassetten-Symbolen auf der Minikarte.',[closeQuestAction()]);return;
+  }
+  if(state.status==='active'&&state.step===2){
+   showQuestDialogue(giver,'Du hast die Splitter gefunden! Der Beat ist fast vollständig. DJ Mira hat damals die Originalspur gemischt. Geh zu ihr in den Frequenzraum. Sag ihr, dass diesmal alle Credits stimmen sollen.',[closeQuestAction()]);return;
+  }
+  if(state.status==='active'&&state.step===3){
+   showQuestDialogue(giver,'Mira hat dir den Beat gegeben. Jetzt fehlt nur noch die Wahrheit. Rex von Crew Haze kennt den Originalclip. Geh zu ihm – aber bleib fair. Ich will meinen Namen zurück, keinen neuen Streit.',[closeQuestAction()]);return;
+  }
+  if(state.status==='active'&&state.step===4){
+   showQuestDialogue(giver,'Du hast den Originalclip. Ich habe damals selbst den Ausschnitt falsch verbreitet, weil ich sauer war. Das war mein Fehler. Jetzt kann ich entscheiden, was aus meinem Comeback wird. Was würdest du machen?',[
+    {label:'GEMEINSAMER TRACK · RESPEKT TEILEN',primary:true,run:()=>questReward(questId,1250,3,'Kobalt veröffentlicht den Track mit Mira und Rex. Der ganze Block feiert nicht den Sieger eines Streits, sondern drei Leute, die Verantwortung übernommen haben.')},
+    {label:'KOBALT BEKOMMT DEN SOLO-CREDIT',run:()=>questReward(questId,900,1,'Kobalt bekommt seinen Namen zurück. Mira und Rex bleiben auf Abstand, aber die Fehde ist beendet.')},
+    closeQuestAction()
+   ]);return;
+  }
+  showQuestDialogue(giver,'Der Clip ist draußen, der Track läuft im Block. Zum ersten Mal seit Wochen kann ich wieder vor die Tür, ohne mich erklären zu müssen. Respekt ist nicht, wenn alle Angst haben – sondern wenn sie dir zuhören.',[closeQuestAction()]);return;
+ }
+ if(id==='dj-mira'){
+  const main=getQuestState('kobalt-respect');
+  if(main.status==='active'&&main.step===2){
+   showQuestDialogue(giver,'Du suchst Kobalts Original-Beat? Ich habe ihn gemischt. Aber ich war nicht nur seine Technikerin – ich habe die Hook geschrieben. Beim letzten Mal stand nur sein Name auf dem Cover. Ich gebe dir die Spur, wenn diesmal niemand unsichtbar gemacht wird.',[
+    {label:'BEIDE NAMEN AUF DEN TRACK',primary:true,run:()=>{main.step=3;main.choice='shared-credit';save.story.quests['kobalt-respect']=main;save.story.respect+=1;persist();refreshQuestWorld();openQuestDialog(giver);}},
+    {label:'KOBALT SOLL DEN BEAT ALLEIN ZURÜCKBEKOMMEN',run:()=>{main.step=3;main.choice='kobalt-solo';persist();refreshQuestWorld();openQuestDialog(giver);}},
+    closeQuestAction()
+   ]);return;
+  }
+  if(main.status==='active'&&main.step>2){
+   showQuestDialogue(giver,main.choice==='shared-credit'?'Gut, dass du auf faire Credits bestanden hast. Der Beat gehört uns allen.':'Ich hoffe, Kobalt weiß, dass ich ihm den Beat nicht schenken musste. Pass auf, dass mein Name nicht wieder verschwindet.',[closeQuestAction()]);return;
+  }
+  showQuestDialogue(giver,'Ich sammle Schallplatten, produziere Beats und mische nachts die Sets. Wer nur laut ist, bekommt hier keinen Platz am Mischpult. Gute Musik braucht Ohren – und Fairness.',[closeQuestAction()]);return;
+ }
+ if(id==='rex'){
+  const main=getQuestState('kobalt-respect');
+  if(main.status==='active'&&main.step===3){
+   showQuestDialogue(giver,'Kobalt hat dir also die Splitter geschickt. Ich habe den Originalclip. Er hat damals den Ausschnitt verbreitet, in dem ich den Beat verhaue – aber nicht den Teil davor, in dem ich ihm das Mikro gerettet habe. Ich will keine neue Schlägerei. Ich will, dass er die ganze Wahrheit hört.',[
+    {label:'ÖFFENTLICHER FREESTYLE · OHNE DROHUNGEN',primary:true,run:()=>{main.step=4;main.choice='peaceful-cypher';save.story.quests['kobalt-respect']=main;save.story.respect+=2;persist();refreshQuestWorld();openQuestDialog(giver);}},
+    {label:'WIR REDEN KLAR UND BEENDEN DIE FEHDE',run:()=>{main.step=4;main.choice='honest-talk';save.story.quests['kobalt-respect']=main;save.story.respect+=1;persist();refreshQuestWorld();openQuestDialog(giver);}},
+    closeQuestAction()
+   ]);return;
+  }
+  if(main.status==='active'&&main.step>3){
+   showQuestDialogue(giver,'Der Originalclip ist bei dir. Sag Kobalt, dass ich keinen Krieg will. Vielleicht schaffen wir irgendwann sogar einen gemeinsamen Track.',[closeQuestAction()]);return;
+  }
+  showQuestDialogue(giver,'Ich bin Rex. Ja, ich bin der Typ aus Crew Haze. Aber ein guter Beat ist ein guter Beat – auch wenn er aus Kobalts Block kommt.',[closeQuestAction()]);return;
+ }
+ if(id==='baba-turbo'){
+  if(state.status==='not-started'){
+   showQuestDialogue(giver,'Mein alter Prüfstand läuft nicht mehr. Drei Teile fehlen: ein Motor-Kontakt, ein Akku-Regler und ein Rollenlager. In den Seitenstraßen liegt genug Schrott herum – aber ich brauche brauchbare Teile, keinen Rost. Hilfst du mir?',[acceptQuestAction(questId,'TEILE SUCHEN'),closeQuestAction()]);return;
+  }
+  if(state.status==='active'&&state.step===1){
+   showQuestDialogue(giver,'Schau nach den leuchtenden Schrauben-Symbolen. Ich brauche drei Teile.\\n\\nDein Fortschritt: '+getQuestCollectedCount(questId)+' / 3.',[closeQuestAction()]);return;
+  }
+  if(state.status==='active'&&state.step===2){
+   showQuestDialogue(giver,'Du hast tatsächlich alle drei Teile gefunden! Gib sie mir und ich baue dir einen Akku, der dich deutlich weiter bringt.',[
+    {label:'TEILE ÜBERGEBEN · AKKU BAUEN',primary:true,run:()=>questReward(questId,950,2,'Baba baut aus den Teilen einen Touring-Akku. Deine maximale Open-World-Reichweite steigt dauerhaft um 850 Meter. Er drückt dir den neuen Akku in die Hand und sagt: „Jetzt kannst du weiter fahren als mein alter Lehrmeister.“')},
+    closeQuestAction()
+   ]);return;
+  }
+  showQuestDialogue(giver,'Der Prüfstand läuft wieder. Komm vorbei, wenn dein Scooter ein neues Geräusch macht – ich höre am Klang, welches Teil Ärger macht.',[closeQuestAction()]);return;
+ }
+ if(id==='leni-pixel'){
+  if(state.status==='not-started'){
+   showQuestDialogue(giver,'Die Wand am alten Platz soll wieder Farbe bekommen. Aber die Sprühkappen sind aus meiner Tasche gefallen. Drei Farben fehlen: Cyan, Pink und Gold. Such sie in den Gassen. Das Bild soll dem ganzen Viertel gehören.',[acceptQuestAction(questId,'FARBEN ZUSAMMENSUCHEN'),closeQuestAction()]);return;
+  }
+  if(state.status==='active'&&state.step===1){
+   showQuestDialogue(giver,'Drei Sprühkappen – drei Farben. Jede leuchtet an ihrem Fundort.\\n\\nDein Fortschritt: '+getQuestCollectedCount(questId)+' / 3.',[closeQuestAction()]);return;
+  }
+  if(state.status==='active'&&state.step===2){
+   showQuestDialogue(giver,'Du hast alle Farben! Wie soll das Wandbild werden?',[
+    {label:'GEMEINSCHAFTSWAND · PLATZ FÜR ALLE',primary:true,run:()=>questReward(questId,850,3,'Leni malt ein riesiges Wandbild mit Platz für alle Namen und Geschichten des Viertels. Auch dein Scooter-Symbol bekommt eine kleine Ecke.')},
+    {label:'DEIN EIGENES SIGNATURE-TAG',run:()=>questReward(questId,600,1,'Leni gestaltet ein präzises Signature-Tag für dich. Es ist kleiner, aber jeder erkennt ab jetzt deinen Stil.')},
+    closeQuestAction()
+   ]);return;
+  }
+  showQuestDialogue(giver,'Das Wandbild bleibt. Wenn du daran vorbeifährst, erinnerst du dich daran, dass ein Viertel mehr ist als seine Mauern.',[closeQuestAction()]);return;
+ }
+ if(id==='nora-night'){
+  if(state.status==='not-started'){
+   showQuestDialogue(giver,'Ich bin die Nachtbotin. Drei Briefe sind bei der letzten Tour durcheinandergeraten. Mira, Baba und Rex warten darauf. Ich kann nicht überall gleichzeitig sein. Bring jedem den richtigen Umschlag und komm wieder zu mir.',[acceptQuestAction(questId,'BRIEFE AUSLIEFERN'),closeQuestAction()]);return;
+  }
+  if(state.status==='active'&&state.step===1){
+   showQuestDialogue(giver,'Die Briefe sind für Mira, Baba und Rex. Sprich jeden direkt an und gib den Umschlag ab.\\n\\nZugestellt: '+(state.deliveredTo||[]).length+' / 3.',[closeQuestAction()]);return;
+  }
+  if(state.status==='active'&&state.step===2){
+   showQuestDialogue(giver,'Alle Briefe sind angekommen! Die drei haben geantwortet. Hier ist dein Dank – und ein paar Koordinaten für einen versteckten Ladeplatz.',[
+    {label:'RÜCKMELDUNGEN ÜBERGEBEN',primary:true,run:()=>questReward(questId,800,2,'Nora liest die Antworten. In allen drei Briefen steht, dass du dir Zeit genommen hast zuzuhören. Sie verrät dir einen versteckten Schnellladeplatz im Kanalviertel.')},
+    closeQuestAction()
+   ]);return;
+  }
+  showQuestDialogue(giver,'Die Nacht ist voller kleiner Geschichten. Man muss nur hinsehen – und manchmal einen Brief an die richtige Tür bringen.',[closeQuestAction()]);return;
+ }
+ showQuestDialogue(giver,giver.data.personality||'Ein Bewohner der Neonstadt.',[closeQuestAction()]);
+}
+function interactWithQuestGiver(giver){
+ if(!giver)return;
+ const nora=getQuestState('nora-delivery');
+ if(nora.status==='active'&&nora.step===1&&['dj-mira','baba-turbo','rex'].includes(giver.data.id)&&!(nora.deliveredTo||[]).includes(giver.data.id)){
+  nora.deliveredTo=[...(nora.deliveredTo||[]),giver.data.id];
+  if(nora.deliveredTo.length>=3)nora.step=2;
+  save.story.quests['nora-delivery']=nora;persist();renderQuestTracker();refreshQuestWorld();
+  showToast('BRIEF ZUGESTELLT · '+nora.deliveredTo.length+' / 3');
+  showQuestDialogue(giver,nora.step===2?'Alle drei Briefe sind zugestellt. Nora wartet auf deine Rückmeldung.':'Der Umschlag ist angekommen. '+nora.deliveredTo.length+' von 3 Empfängern haben ihre Nachricht erhalten.',[closeQuestAction()]);
+  return;
+ }
+ openQuestDialog(giver);
+}
+function collectQuestItem(item){
+ const data=item.data,state=getQuestState(data.questId);
+ if(state.status!=='active'||state.step!==1||save.story.questItems.includes(data.id))return;
+ save.story.questItems.push(data.id);item.group.visible=false;persist();
+ const count=getQuestCollectedCount(data.questId),total=getQuestItems(data.questId).length;
+ if(count>=total){
+  state.step=2;save.story.quests[data.questId]=state;persist();
+  showToast('AUFGABE AKTUALISIERT · ZURÜCK ZU '+QUEST_META[data.questId].giver.toUpperCase());
+ }else showToast('GEFUNDEN · '+data.label+' · '+count+' / '+total);
+ refreshQuestWorld();renderWorldMap();
+}
+function updateQuestWorld(dt){
+ nearbyQuestGiver=null;let nearest=Infinity;
+ for(const resident of cityWorld.questGivers||[]){
+  if(!resident.group.visible)continue;
+  resident.doorRing.rotation.z+=dt*.42;
+  const distance=Math.hypot(player.position.x-resident.interactionX,player.position.z-resident.interactionZ);
+  if(distance<nearest){nearest=distance;nearbyQuestGiver=resident}
+ }
+ if(nearbyQuestGiver&&nearest<12){
+  $('questPrompt').style.display='flex';
+  $('questPromptName').textContent=nearbyQuestGiver.data.name;
+  $('questPromptRole').textContent=nearbyQuestGiver.data.role+' · '+nearbyQuestGiver.data.home;
+  $('questInteractBtn').textContent=getQuestState(nearbyQuestGiver.data.questId).status==='complete'?'REDEN':'SPRECHEN / AUFTRAG';
+ }else{
+  nearbyQuestGiver=null;$('questPrompt').style.display='none';
+ }
+ for(const item of cityWorld.questItems||[]){
+  if(!item.group.visible)continue;
+  item.ring.rotation.z+=dt*.9;item.gem.rotation.y+=dt*1.6;
+  if(Math.hypot(player.position.x-item.data.x,player.position.z-item.data.z)<2.5)collectQuestItem(item);
+ }
+}
+function openQuestJournal(){
+ const rows=Object.entries(QUEST_META).map(([id,meta])=>meta.name+' · '+getQuestStatusLabel(id)+'\\n'+getQuestTaskText(id));
+ showQuestDialogue({data:{name:'Dein Auftragsbuch',role:'NEONSTADT · DEINE GESCHICHTEN',home:'Respekt '+(save.story.respect||0)}},rows.join('\\n\\n'),[closeQuestAction()]);
+}
+
 function launchDiscoveredRace(chapterId,hotspotId){
  const hotspot=cityWorld.hotspots.find(spot=>spot.data.id===hotspotId);
  if(hotspot?.data.raceMode){if(isHotspotUnlocked(hotspot.data))startEventRace(hotspot.data);return}
