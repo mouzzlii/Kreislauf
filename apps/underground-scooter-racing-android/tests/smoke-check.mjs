@@ -15,6 +15,9 @@ const game=await readFile(resolve(root,'source/game.js'),'utf8');
 const story=JSON.parse(await readFile(resolve(root,'source/story.json'),'utf8'));
 const world=JSON.parse(await readFile(resolve(root,'source/world.json'),'utf8'));
 const cityWorld=await readFile(resolve(root,'source/city-world.js'),'utf8');
+const publicRoot=resolve(root,'../../public/underground-scooter-racing');
+const publicHtml=await readFile(resolve(publicRoot,'index.html'),'utf8');
+const publicWorld=JSON.parse(await readFile(resolve(publicRoot,'world.json'),'utf8'));
 const prices=[...game.matchAll(/price:(\d+)/g)].map(m=>Number(m[1]));
 
 function assertJavaScriptParses(source,label,module=false){
@@ -103,6 +106,8 @@ assert.match(html,/id="navigationGuide"/,'navigation HUD is missing');
 assert.match(html,/id="navigationArrow"/,'navigation arrow is missing');
 assert.match(game,/start\.textContent='SOFORT STARTEN'/,'menu race list must offer immediate start');
 assert.match(game,/navigate\.textContent='NAVIGIEREN'/,'menu race list must offer route navigation');
+assert.equal(publicHtml,html,'browser and Android HTML entry points must stay identical');
+assert.deepEqual(publicWorld,world,'browser and Android city configuration must stay identical');
 assert.equal(world.schemaVersion,1,'world config schema must be version 1');
 for(const spot of world.hotspots){
  assert.ok(Math.abs(spot.x)<world.bounds&&Math.abs(spot.z)<world.bounds,'hotspots must stay inside city bounds');
