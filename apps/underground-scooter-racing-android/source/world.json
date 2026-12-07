@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "NEONSTADT",
-  "bounds": 132,
+  "bounds": 312,
   "roadSpacing": 60,
   "roadWidth": 14,
   "spawn": {
@@ -54,6 +54,56 @@
         "z": 0
       },
       "unlockedAfter": 4
+    },
+    {
+      "id": "canal",
+      "title": "Kanalviertel",
+      "center": {
+        "x": 180,
+        "z": 0
+      },
+      "unlockWins": 1,
+      "unlockedAfter": 2
+    },
+    {
+      "id": "woodline",
+      "title": "Waldkante",
+      "center": {
+        "x": -150,
+        "z": -90
+      },
+      "unlockWins": 2,
+      "unlockedAfter": 3
+    },
+    {
+      "id": "windpark",
+      "title": "Windpark",
+      "center": {
+        "x": -180,
+        "z": -180
+      },
+      "unlockWins": 3,
+      "unlockedAfter": 4
+    },
+    {
+      "id": "airfield",
+      "title": "Flugfeld",
+      "center": {
+        "x": 240,
+        "z": 60
+      },
+      "unlockWins": 4,
+      "unlockedAfter": 5
+    },
+    {
+      "id": "powerworks",
+      "title": "Energiewerke",
+      "center": {
+        "x": 150,
+        "z": 210
+      },
+      "unlockWins": 4,
+      "unlockedAfter": 5
     }
   ],
   "hotspots": [
@@ -111,6 +161,133 @@
       "chapter": 5,
       "type": "FINAL",
       "color": 16730295
+    },
+    {
+      "id": "neon-stunt-jam",
+      "title": "Neon Skatepark Trick Jam",
+      "subtitle": "Zeig drei saubere Tricks und hol dir den Style-Pokal",
+      "district": "Neonviertel",
+      "x": 90,
+      "z": -90,
+      "chapter": 1,
+      "type": "TRICK JAM",
+      "color": 16730472,
+      "raceMode": "stunt",
+      "winsRequired": 0,
+      "distance": 480,
+      "targetTricks": 3,
+      "reward": 750,
+      "description": "Erreiche das Ziel und lande mindestens drei Tricks"
+    },
+    {
+      "id": "canal-time-trial",
+      "title": "Kanal-Zeitprüfung",
+      "subtitle": "Allein gegen die Uhr – jede Sekunde zählt",
+      "district": "Kanalviertel",
+      "x": 150,
+      "z": 30,
+      "chapter": 2,
+      "type": "TIME TRIAL",
+      "color": 4388095,
+      "raceMode": "time-trial",
+      "winsRequired": 1,
+      "distance": 660,
+      "targetTime": 48,
+      "reward": 950,
+      "description": "Schaffe 660 m in höchstens 48 Sekunden"
+    },
+    {
+      "id": "woodline-circuit",
+      "title": "Waldkante Rundkurs",
+      "subtitle": "Drei Runden, wechselnde Rivalen und enge Kurven",
+      "district": "Waldkante",
+      "x": -150,
+      "z": -90,
+      "chapter": 3,
+      "type": "CIRCUIT",
+      "color": 8375295,
+      "raceMode": "circuit",
+      "winsRequired": 2,
+      "lapDistance": 320,
+      "laps": 3,
+      "distance": 960,
+      "reward": 1450,
+      "bots": [
+        {
+          "name": "Mira",
+          "speed": 25.5,
+          "lane": 0,
+          "color": 4388095
+        },
+        {
+          "name": "K-Loop",
+          "speed": 26.3,
+          "lane": 2,
+          "color": 16730472
+        }
+      ]
+    },
+    {
+      "id": "windpark-enduro",
+      "title": "Windpark Enduro",
+      "subtitle": "Lange Distanz – deine Ausdauer und dein Akku entscheiden",
+      "district": "Windpark",
+      "x": -200,
+      "z": -160,
+      "chapter": 4,
+      "type": "ENDURO",
+      "color": 8388607,
+      "raceMode": "endurance",
+      "winsRequired": 3,
+      "distance": 1320,
+      "reward": 1900,
+      "description": "Halte 1.320 m durch und beende das Rennen mit mindestens einem Leben"
+    },
+    {
+      "id": "airfield-checkpoints",
+      "title": "Flugfeld Checkpoint Rallye",
+      "subtitle": "Sammle alle Kontrollpunkte, bevor du ins Ziel kommst",
+      "district": "Flugfeld",
+      "x": 255,
+      "z": 60,
+      "chapter": 5,
+      "type": "CHECKPOINT RALLYE",
+      "color": 16760913,
+      "raceMode": "checkpoint",
+      "winsRequired": 4,
+      "distance": 1080,
+      "checkpoints": 6,
+      "reward": 2300,
+      "description": "Erreiche sechs Kontrollpunkte und das Ziel"
+    },
+    {
+      "id": "powerworks-sprint",
+      "title": "Energiewerke Sprint",
+      "subtitle": "Ein kompromissloser Sprint gegen zwei schnelle Fahrer",
+      "district": "Energiewerke",
+      "x": 150,
+      "z": 210,
+      "chapter": 5,
+      "type": "SPRINT",
+      "color": 16730295,
+      "raceMode": "sprint",
+      "winsRequired": 4,
+      "distance": 760,
+      "reward": 2100,
+      "bots": [
+        {
+          "name": "Volt",
+          "speed": 28.2,
+          "lane": 0,
+          "color": 4388095
+        },
+        {
+          "name": "Ampere",
+          "speed": 29,
+          "lane": 2,
+          "color": 16730472
+        }
+      ]
     }
   ],
   "pickups": [
@@ -188,6 +365,66 @@
       "x": 60,
       "z": 118,
       "type": "bottle"
+    },
+    {
+      "x": -145,
+      "z": 40,
+      "type": "bottle"
+    },
+    {
+      "x": 170,
+      "z": 70,
+      "type": "can"
+    },
+    {
+      "x": -190,
+      "z": -80,
+      "type": "bottle"
+    },
+    {
+      "x": -230,
+      "z": -190,
+      "type": "can"
+    },
+    {
+      "x": 245,
+      "z": 30,
+      "type": "bottle"
+    },
+    {
+      "x": 210,
+      "z": 180,
+      "type": "can"
+    },
+    {
+      "x": 100,
+      "z": -150,
+      "type": "bottle"
+    },
+    {
+      "x": -80,
+      "z": -190,
+      "type": "can"
+    },
+    {
+      "x": 260,
+      "z": -120,
+      "type": "bottle"
+    },
+    {
+      "x": -260,
+      "z": 60,
+      "type": "can"
+    },
+    {
+      "x": 50,
+      "z": 230,
+      "type": "bottle"
+    },
+    {
+      "x": 200,
+      "z": 245,
+      "type": "can"
     }
   ],
   "stuntAreas": [
@@ -258,6 +495,47 @@
       "width": 12,
       "depth": 12,
       "color": 4388095
+    },
+    {
+      "id": "canal-kicker",
+      "type": "street-ramp",
+      "name": "Kanal-Kicker",
+      "x": 180,
+      "z": 30,
+      "radius": 6,
+      "minSpeed": 9,
+      "cooldown": 3.5,
+      "width": 9,
+      "length": 5,
+      "rotationY": 1.5708,
+      "color": 4388095
+    },
+    {
+      "id": "woodline-skatepark",
+      "type": "skatepark",
+      "name": "Waldkante Skate Plaza",
+      "x": -180,
+      "z": -120,
+      "radius": 13,
+      "minSpeed": 7,
+      "cooldown": 5.5,
+      "width": 14,
+      "depth": 13,
+      "color": 16730472
+    },
+    {
+      "id": "airfield-kicker",
+      "type": "street-ramp",
+      "name": "Flugfeld-Riesenkicker",
+      "x": 255,
+      "z": -30,
+      "radius": 7,
+      "minSpeed": 11,
+      "cooldown": 3.5,
+      "width": 10,
+      "length": 7,
+      "rotationY": 0,
+      "color": 16760913
     }
   ],
   "encounters": [
@@ -291,6 +569,138 @@
       "z": 60,
       "radius": 7,
       "cooldown": 72
+    },
+    {
+      "id": "canal-scammer",
+      "type": "fake-workshop",
+      "name": "Volt-Falle",
+      "x": 165,
+      "z": -25,
+      "radius": 9,
+      "cooldown": 70
+    },
+    {
+      "id": "windpark-snatcher",
+      "type": "bottle-snatcher",
+      "name": "Windpark-Schnorrer",
+      "x": -195,
+      "z": -150,
+      "radius": 6,
+      "crossingAxis": "x",
+      "crossingRange": 6,
+      "crossingSpeed": 0.65,
+      "phase": 2.1,
+      "cooldown": 45
+    },
+    {
+      "id": "airfield-thief",
+      "type": "scooter-thief",
+      "name": "Flugfeld-Dieb",
+      "x": 240,
+      "z": 125,
+      "radius": 8,
+      "cooldown": 90
+    }
+  ],
+  "gridRadius": 6,
+  "startRadius": 132,
+  "maxRadius": 308,
+  "explorationSites": [
+    {
+      "id": "frontier-west",
+      "name": "Westlicher Aussichtspunkt",
+      "subtitle": "Das erste Stück unbekannte Stadt ist kartiert",
+      "x": -108,
+      "z": 20,
+      "color": 8388607,
+      "radius": 10,
+      "rangeReward": 12
+    },
+    {
+      "id": "frontier-canal",
+      "name": "Alter Kanalturm",
+      "subtitle": "Ein neuer Weg am Kanal wird sichtbar",
+      "x": 150,
+      "z": 15,
+      "color": 4388095,
+      "radius": 12,
+      "rangeReward": 12
+    },
+    {
+      "id": "frontier-wood",
+      "name": "Waldkanten-Signal",
+      "subtitle": "Die Karte reicht jetzt bis an die Waldkante",
+      "x": -188,
+      "z": -55,
+      "color": 16730472,
+      "radius": 12,
+      "rangeReward": 12
+    },
+    {
+      "id": "frontier-wind",
+      "name": "Windpark-Messmast",
+      "subtitle": "Die Windparkregion ist nun vollständig kartiert",
+      "x": -250,
+      "z": -72,
+      "color": 8388607,
+      "radius": 14,
+      "rangeReward": 12
+    },
+    {
+      "id": "frontier-airfield",
+      "name": "Flugfeld-Radar",
+      "subtitle": "Das Flugfeld und seine Außenstraßen wurden entdeckt",
+      "x": 275,
+      "z": 28,
+      "color": 16760913,
+      "radius": 14,
+      "rangeReward": 12
+    }
+  ],
+  "chargeStations": [
+    {
+      "id": "home-garage",
+      "name": "Heim-Garage",
+      "x": 0,
+      "z": 105,
+      "type": "garage",
+      "chargeRate": 15
+    },
+    {
+      "id": "canal-charge",
+      "name": "Kanal-Ladestation",
+      "x": 180,
+      "z": 0,
+      "type": "fast",
+      "chargeRate": 22,
+      "unlockWins": 1
+    },
+    {
+      "id": "woodline-charge",
+      "name": "Waldkanten-Solarplatz",
+      "x": -150,
+      "z": -120,
+      "type": "solar",
+      "chargeRate": 18,
+      "unlockWins": 2
+    },
+    {
+      "id": "windpark-charge",
+      "name": "Windpark-Schnelllader",
+      "x": -210,
+      "z": -180,
+      "type": "fast",
+      "chargeRate": 24,
+      "unlockWins": 3
+    },
+    {
+      "id": "airfield-charge",
+      "name": "Flugfeld-Energiehub",
+      "x": 240,
+      "z": 90,
+      "type": "fast",
+      "chargeRate": 25,
+      "unlockWins": 4
     }
   ]
 }
