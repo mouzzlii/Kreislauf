@@ -17,6 +17,8 @@ const world=JSON.parse(await readFile(resolve(root,'source/world.json'),'utf8'))
 const cityWorld=await readFile(resolve(root,'source/city-world.js'),'utf8');
 const publicRoot=resolve(root,'../../public/underground-scooter-racing');
 const publicHtml=await readFile(resolve(publicRoot,'index.html'),'utf8');
+const publicGame=await readFile(resolve(publicRoot,'game.js'),'utf8');
+const publicCityWorld=await readFile(resolve(publicRoot,'city-world.js'),'utf8');
 const publicWorld=JSON.parse(await readFile(resolve(publicRoot,'world.json'),'utf8'));
 const prices=[...game.matchAll(/price:(\d+)/g)].map(m=>Number(m[1]));
 
@@ -107,7 +109,16 @@ assert.match(html,/id="navigationArrow"/,'navigation arrow is missing');
 assert.match(game,/start\.textContent='SOFORT STARTEN'/,'menu race list must offer immediate start');
 assert.match(game,/navigate\.textContent='NAVIGIEREN'/,'menu race list must offer route navigation');
 assert.equal(publicHtml,html,'browser and Android HTML entry points must stay identical');
+assert.equal(publicGame,game,'browser and Android game source must stay byte-identical');
+assert.equal(publicCityWorld,cityWorld,'browser and Android city rendering source must stay byte-identical');
 assert.deepEqual(publicWorld,world,'browser and Android city configuration must stay identical');
+assert.match(cityWorld,/Facade_Window_Frames/,'city windows must use architectural frames');
+assert.match(cityWorld,/Facade_Balcony_Decks/,'city buildings must include occasional balconies');
+assert.match(cityWorld,/Facade_Floor_Bands/,'city facades must include floor bands');
+assert.match(cityWorld,/Rooftop_Service_Units/,'city skyline must include rooftop service equipment');
+assert.match(cityWorld,/Rooftop_Vent_Stacks/,'city roofs must include vent stacks');
+assert.match(game,/const warmFill=new THREE\.DirectionalLight/,'3D city lighting must include a restrained warm fill');
+assert.match(game,/renderer\.toneMappingExposure=1\.05/,'3D rendering must use the balanced filmic exposure');
 assert.equal(world.schemaVersion,1,'world config schema must be version 1');
 for(const spot of world.hotspots){
  assert.ok(Math.abs(spot.x)<world.bounds&&Math.abs(spot.z)<world.bounds,'hotspots must stay inside city bounds');

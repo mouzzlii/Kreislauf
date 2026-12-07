@@ -143,8 +143,8 @@ function getRenderPixelRatio(){
 }
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x080d1b);
-scene.fog=new THREE.FogExp2(0x0a1020,.0105);
+scene.background=new THREE.Color(0x0a1220);
+scene.fog=new THREE.FogExp2(0x101a2a,.0088);
 const camera=new THREE.PerspectiveCamera(innerWidth<innerHeight?65:58,innerWidth/innerHeight,.1,300);
 camera.position.set(0,4.35,innerWidth<innerHeight?10.7:9.6);
 let renderer;
@@ -154,7 +154,7 @@ try{
  renderer.setSize(innerWidth,innerHeight);
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.15;
+ renderer.toneMappingExposure=1.05;
  window.__USR_RENDER_MODE__='3D';
 }catch(webglError){
  // A missing / blocked WebGL context must never stop menu actions or game logic.
@@ -337,10 +337,11 @@ try{
 $('game').appendChild(renderer.domElement);
 renderer.setPixelRatio(getRenderPixelRatio());
 renderer.setSize(innerWidth,innerHeight);
-scene.add(new THREE.HemisphereLight(0xc3e1ff,0x18111f,2.25));
-const moon=new THREE.DirectionalLight(0xb4dcff,2.0);moon.position.set(-12,25,8);scene.add(moon);
-const cityGlow=new THREE.PointLight(0x176fff,22,95,2);cityGlow.position.set(-8,10,-32);scene.add(cityGlow);
-const pinkGlow=new THREE.PointLight(0xff2eaa,13,70,2);pinkGlow.position.set(10,8,-52);scene.add(pinkGlow);
+scene.add(new THREE.HemisphereLight(0xc9e4ff,0x101827,1.62));
+const moon=new THREE.DirectionalLight(0xc1dcff,2.35);moon.position.set(-18,28,12);scene.add(moon);
+const warmFill=new THREE.DirectionalLight(0xffc58a,.42);warmFill.position.set(16,12,-18);scene.add(warmFill);
+const cityGlow=new THREE.PointLight(0x176fff,15,105,2);cityGlow.position.set(-8,10,-32);scene.add(cityGlow);
+const pinkGlow=new THREE.PointLight(0xff2eaa,8,78,2);pinkGlow.position.set(10,8,-52);scene.add(pinkGlow);
 const mat=(color,emissive=0,roughness=.65)=>new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:emissive,roughness});
 const asphalt=mat(0x161e2e),laneLine=mat(0x5b7189,.12),cyan=mat(0x20dfff,1.25),pink=mat(0xff3ab8,1.25),white=mat(0xdce9f5,.05),dark=mat(0x080d18),rubber=mat(0x030507);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat(0x070c17));floor.rotation.x=-Math.PI/2;floor.position.y=-.16;scene.add(floor);

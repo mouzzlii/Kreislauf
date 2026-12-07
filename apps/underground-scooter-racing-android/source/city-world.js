@@ -18,11 +18,16 @@ export function buildCityWorld(THREE,config){
   const mesh=new THREE.InstancedMesh(geometry,material,count);mesh.name=name;mesh.count=0;parent.add(mesh);return mesh;
  };
  const finish=(mesh,count)=>{mesh.count=count;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere?.();return mesh;};
- const groundMat=new THREE.MeshStandardMaterial({color:0x0b1521,roughness:1});
- const roadMat=new THREE.MeshStandardMaterial({color:0x151d2b,roughness:.92,metalness:.04});
- const walkMat=new THREE.MeshStandardMaterial({color:0x3c4657,roughness:.85});
- const curbMat=new THREE.MeshStandardMaterial({color:0x94a4b7,emissive:0x172b3b,emissiveIntensity:.3});
- const lineMat=new THREE.MeshStandardMaterial({color:0x8bc4d5,emissive:0x236277,emissiveIntensity:.8});
+ const groundMat=new THREE.MeshStandardMaterial({color:0x111a26,roughness:.98,metalness:.02});
+ const roadMat=new THREE.MeshStandardMaterial({color:0x111a28,roughness:.68,metalness:.22});
+ const walkMat=new THREE.MeshStandardMaterial({color:0x465366,roughness:.82,metalness:.08});
+ const curbMat=new THREE.MeshStandardMaterial({color:0x9aaabd,emissive:0x1b2b3c,emissiveIntensity:.22,roughness:.62,metalness:.32});
+ const lineMat=new THREE.MeshStandardMaterial({color:0xb0cadc,emissive:0x326982,emissiveIntensity:.48,roughness:.48,metalness:.16});
+ const facadeMetalMat=new THREE.MeshStandardMaterial({color:0x65788c,roughness:.4,metalness:.72});
+ const facadeDarkMat=new THREE.MeshStandardMaterial({color:0x101b2a,roughness:.5,metalness:.42});
+ const balconyGlassMat=new THREE.MeshStandardMaterial({color:0x50cde3,roughness:.2,metalness:.48,transparent:true,opacity:.66});
+ const rooftopUnitMat=new THREE.MeshStandardMaterial({color:0x566879,roughness:.62,metalness:.6});
+ const rooftopVentMat=new THREE.MeshStandardMaterial({color:0x9aacbb,roughness:.42,metalness:.72});
  add(new THREE.PlaneGeometry(length,length),groundMat,0,-.16,0).rotation.x=-Math.PI/2;
  const roads=new THREE.Group();roads.name='Road_Network';root.add(roads);
  const roadUnit=new THREE.BoxGeometry(1,1,1);
@@ -58,13 +63,33 @@ export function buildCityWorld(THREE,config){
  const facadeMats=palettes.map(color=>new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.12}));
  const buildingBatches=facadeMats.map(material=>{const batch=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),material,24);batch.count=0;return batch;});
  const windowGeo=new THREE.BoxGeometry(1.45,.95,.1),maxWindows=2400;
- const cool=new THREE.InstancedMesh(windowGeo,new THREE.MeshStandardMaterial({color:0x6deaff,emissive:0x25c9ff,emissiveIntensity:1.55,roughness:.35}),maxWindows);
- const warm=new THREE.InstancedMesh(windowGeo,new THREE.MeshStandardMaterial({color:0xffd08a,emissive:0xff8a37,emissiveIntensity:1.15,roughness:.4}),maxWindows);
- let coolCount=0,warmCount=0,index=0;const buildings=[];
+ const cool=new THREE.InstancedMesh(windowGeo,new THREE.MeshStandardMaterial({color:0x8beaff,emissive:0x25c9ff,emissiveIntensity:1.18,roughness:.38,metalness:.12}),maxWindows);
+ const warm=new THREE.InstancedMesh(windowGeo,new THREE.MeshStandardMaterial({color:0xffdca0,emissive:0xffa34a,emissiveIntensity:.92,roughness:.42,metalness:.08}),maxWindows);
+ const facadeWindowFrames=makeBatch('Facade_Window_Frames',new THREE.BoxGeometry(1,1,1),facadeDarkMat,maxWindows);
+ const facadeWindowMullions=makeBatch('Facade_Window_Mullions',new THREE.BoxGeometry(1,1,1),facadeMetalMat,maxWindows);
+ const facadeSills=makeBatch('Facade_Window_Sills',new THREE.BoxGeometry(1,1,1),facadeMetalMat,maxWindows);
+ const floorBands=makeBatch('Facade_Floor_Bands',new THREE.BoxGeometry(1,1,1),facadeMetalMat,640);
+ const balconyDecks=makeBatch('Facade_Balcony_Decks',new THREE.BoxGeometry(1,1,1),facadeDarkMat,160);
+ const balconyRails=makeBatch('Facade_Balcony_Rails',new THREE.BoxGeometry(1,1,1),balconyGlassMat,160);
+ const balconyPosts=makeBatch('Facade_Balcony_Posts',new THREE.BoxGeometry(1,1,1),facadeMetalMat,320);
+ const rooftopUnits=makeBatch('Rooftop_Service_Units',new THREE.BoxGeometry(1,1,1),rooftopUnitMat,128);
+ const rooftopVents=makeBatch('Rooftop_Vent_Stacks',new THREE.CylinderGeometry(.13,.16,1,8),rooftopVentMat,256);
+ let coolCount=0,warmCount=0,frameCount=0,mullionCount=0,sillCount=0,bandCount=0;
+ let balconyDeckCount=0,balconyRailCount=0,balconyPostCount=0,rooftopUnitCount=0,rooftopVentCount=0;
+ let index=0;const buildings=[];
  const windowAt=(isWarm,x,y,z,rotation)=>{
   dummy.position.set(x,y,z);dummy.rotation.set(0,rotation,0);dummy.scale.set(1,1,1);dummy.updateMatrix();
   if(isWarm){if(warmCount<maxWindows)warm.setMatrixAt(warmCount++,dummy.matrix)}
   else{if(coolCount<maxWindows)cool.setMatrixAt(coolCount++,dummy.matrix)}
+ };
+ const facadeWindowAt=(isWarm,x,y,z,rotation)=>{
+  windowAt(isWarm,x,y,z,rotation);
+  const normalX=Math.sin(rotation),normalZ=Math.cos(rotation);
+  const frameX=x-normalX*.065,frameZ=z-normalZ*.065;
+  const frontX=x+normalX*.09,frontZ=z+normalZ*.09;
+  if(frameCount<maxWindows)place(facadeWindowFrames,frameCount++,frameX,y,frameZ,0,rotation,0,1.67,1.18,.12);
+  if(mullionCount<maxWindows)place(facadeWindowMullions,mullionCount++,frontX,y,frontZ,0,rotation,0,.045,.88,.045);
+  if(sillCount<maxWindows)place(facadeSills,sillCount++,frameX,y-.55,frameZ,0,rotation,0,1.78,.075,.22);
  };
  const addLocationCollider=(x,z,w,d)=>colliders.push({x,z,halfWidth:w/2+.52,halfDepth:d/2+.52});
  const makeAccessibleInterior=(location,index,x,z,w,d,h)=>{
@@ -143,19 +168,47 @@ export function buildCityWorld(THREE,config){
     const batch=buildingBatches[p],slot=batch.count;if(slot<24){batch.setMatrixAt(slot,body.matrix);batch.count=slot+1}
     colliders.push({x,z,halfWidth:w/2+1.4,halfDepth:d/2+1.4});
    }
-   for(let floor=location?2:0;floor<Math.floor(h/3.2);floor++){const y=2.2+floor*3.1;if(y>h-1.6)continue;
-    for(let col=0;col<Math.floor(w/3.1);col++){const wx=x-w/2+2+col*3,warmSide=(index+floor+col)%5===0;
-     windowAt(warmSide,wx,y,z+d/2+.065,0);windowAt(!warmSide,wx,y,z-d/2-.065,Math.PI);
-     if(col<Math.floor(d/3.2)){const wz=z-d/2+2+col*3;windowAt(!warmSide,x+w/2+.065,y,wz,Math.PI/2);windowAt(warmSide,x-w/2-.065,y,wz,-Math.PI/2)}
+   for(let floor=location?2:0;floor<Math.floor(h/3.2);floor++){
+    const y=2.2+floor*3.1;if(y>h-1.6)continue;
+    if(bandCount+4<640){
+     place(floorBands,bandCount++,x,y+1.52,z+d/2+.025,0,0,0,w,.085,.12);
+     place(floorBands,bandCount++,x,y+1.52,z-d/2-.025,0,Math.PI,0,w,.085,.12);
+     place(floorBands,bandCount++,x+w/2+.025,y+1.52,z,0,Math.PI/2,0,d,.085,.12);
+     place(floorBands,bandCount++,x-w/2-.025,y+1.52,z,0,-Math.PI/2,0,d,.085,.12);
+    }
+    for(let col=0;col<Math.floor(w/3.1);col++){
+     const wx=x-w/2+2+col*3,warmSide=(index+floor+col)%5===0;
+     facadeWindowAt(warmSide,wx,y,z+d/2+.065,0);
+     facadeWindowAt(!warmSide,wx,y,z-d/2-.065,Math.PI);
+     if(col<Math.floor(d/3.2)){
+      const wz=z-d/2+2+col*3;
+      facadeWindowAt(!warmSide,x+w/2+.065,y,wz,Math.PI/2);
+      facadeWindowAt(warmSide,x-w/2-.065,y,wz,-Math.PI/2);
+     }
+     if(floor===1&&(index+col)%4===0){
+      const balconyZ=z+d/2+.48;
+      if(balconyDeckCount<160)place(balconyDecks,balconyDeckCount++,wx,y-.72,balconyZ,0,0,0,1.95,.11,.95);
+      if(balconyRailCount<160)place(balconyRails,balconyRailCount++,wx,y-.24,balconyZ+.43,0,0,0,1.82,.46,.075);
+      for(const postSide of [-.83,.83]){
+       if(balconyPostCount<320)place(balconyPosts,balconyPostCount++,wx+postSide,y-.47,balconyZ+.43,0,0,0,.07,.5,.09);
+      }
+     }
     }
    }
    index++;
   }
  }
  for(const batch of buildingBatches){batch.instanceMatrix.needsUpdate=true;root.add(batch)}
+ for(const batch of [facadeWindowFrames,facadeWindowMullions,facadeSills,floorBands,balconyDecks,balconyRails,balconyPosts]){
+  batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere?.();
+ }
+ facadeWindowFrames.count=frameCount;facadeWindowMullions.count=mullionCount;facadeSills.count=sillCount;
+ floorBands.count=bandCount;balconyDecks.count=balconyDeckCount;balconyRails.count=balconyRailCount;balconyPosts.count=balconyPostCount;
+ facadeWindowFrames.computeBoundingSphere?.();facadeWindowMullions.computeBoundingSphere?.();facadeSills.computeBoundingSphere?.();
+ floorBands.computeBoundingSphere?.();balconyDecks.computeBoundingSphere?.();balconyRails.computeBoundingSphere?.();balconyPosts.computeBoundingSphere?.();
  cool.count=coolCount;cool.instanceMatrix.needsUpdate=true;root.add(cool);
  warm.count=warmCount;warm.instanceMatrix.needsUpdate=true;root.add(warm);
- const roofMat=new THREE.MeshStandardMaterial({color:0x26374a,metalness:.38,roughness:.55});
+ const roofMat=new THREE.MeshStandardMaterial({color:0x26374a,metalness:.56,roughness:.42});
  const roofUnit=new THREE.BoxGeometry(1,1,1);
  const roofBatch=makeBatch('Building_Roofs',roofUnit,roofMat,buildings.length);
  const cyanRoof=makeBatch('Cyan_Rooftop_Neon',roofUnit,new THREE.MeshStandardMaterial({color:0x43e8ff,emissive:0x43e8ff,emissiveIntensity:1.8}),buildings.length);
@@ -164,12 +217,21 @@ export function buildCityWorld(THREE,config){
  for(let i=0;i<buildings.length;i++){
   const b=buildings[i];
   place(roofBatch,roofCount++,b.x,b.height+.12,b.z,0,0,0,b.width+.4,.28,b.depth+.4);
+  if(i%3===0){
+   if(rooftopUnitCount<128)place(rooftopUnits,rooftopUnitCount++,b.x+b.width*.2,b.height+.75,b.z-b.depth*.16,0,0,0,2.35,1.15,1.55);
+   for(const offset of [-.42,.42]){
+    if(rooftopVentCount<256)place(rooftopVents,rooftopVentCount++,b.x-b.width*.2,b.height+.78,b.z+offset*b.depth,0,0,0,1,1,1);
+   }
+  }
   if(i%4===0){
    if(i%2===0)place(cyanRoof,cyanRoofCount++,b.x,b.height+.42,b.z,0,0,0,2.8,.18,.25);
    else place(pinkRoof,pinkRoofCount++,b.x,b.height+.42,b.z,0,0,0,2.8,.18,.25);
   }
  }
  finish(roofBatch,roofCount);finish(cyanRoof,cyanRoofCount);finish(pinkRoof,pinkRoofCount);
+ rooftopUnits.count=rooftopUnitCount;rooftopVents.count=rooftopVentCount;
+ rooftopUnits.instanceMatrix.needsUpdate=true;rooftopVents.instanceMatrix.needsUpdate=true;
+ rooftopUnits.computeBoundingSphere?.();rooftopVents.computeBoundingSphere?.();
  const billboard=(label,color)=>{
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');
   ctx.fillStyle='rgba(4,10,24,.9)';ctx.fillRect(6,8,500,112);const hex='#'+color.toString(16).padStart(6,'0');
