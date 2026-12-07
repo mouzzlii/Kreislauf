@@ -189,5 +189,95 @@
       "z": 118,
       "type": "bottle"
     }
+  ],
+  "stuntAreas": [
+    {
+      "id": "neon-skatepark",
+      "type": "skatepark",
+      "name": "Neon Skatepark",
+      "x": 90,
+      "z": -90,
+      "radius": 15,
+      "minSpeed": 7,
+      "cooldown": 5.5,
+      "width": 20,
+      "depth": 18,
+      "color": 16730472
+    },
+    {
+      "id": "station-kicker",
+      "type": "street-ramp",
+      "name": "Bahnhofs-Kicker",
+      "x": 0,
+      "z": 30,
+      "radius": 5.5,
+      "minSpeed": 8,
+      "cooldown": 3.5,
+      "width": 8,
+      "length": 5,
+      "rotationY": 0,
+      "color": 4388095
+    },
+    {
+      "id": "harbor-kicker",
+      "type": "street-ramp",
+      "name": "Hafenring-Kicker",
+      "x": 60,
+      "z": -30,
+      "radius": 5.5,
+      "minSpeed": 9,
+      "cooldown": 3.5,
+      "width": 8,
+      "length": 5,
+      "rotationY": 1.5708,
+      "color": 16730472
+    },
+    {
+      "id": "industrial-kicker",
+      "type": "street-ramp",
+      "name": "Industrie-Kicker",
+      "x": -60,
+      "z": 30,
+      "radius": 5.5,
+      "minSpeed": 9,
+      "cooldown": 3.5,
+      "width": 8,
+      "length": 5,
+      "rotationY": 0,
+      "color": 8388607
+    }
+  ],
+  "encounters": [
+    {
+      "id": "shady-workshop",
+      "type": "fake-workshop",
+      "name": "Tuning Garage",
+      "x": 11,
+      "z": 88,
+      "radius": 8,
+      "cooldown": 55
+    },
+    {
+      "id": "street-schnorrer",
+      "type": "bottle-snatcher",
+      "name": "Straßen-Schnorrer",
+      "x": 30,
+      "z": 0,
+      "radius": 5,
+      "crossingAxis": "z",
+      "crossingRange": 5.8,
+      "crossingSpeed": 0.82,
+      "phase": 1.3,
+      "cooldown": 38
+    },
+    {
+      "id": "scooter-thief",
+      "type": "scooter-thief",
+      "name": "Scooter-Dieb",
+      "x": -60,
+      "z": 60,
+      "radius": 7,
+      "cooldown": 72
+    }
   ]
 }
