@@ -1059,7 +1059,7 @@ function stepOpenWorldSpeed(current,throttle,reverseInput,dt,maxForward,forwardA
 function resolveOpenWorldMotion(x,z,dx,dz,colliders,bounds){
  const stepCount=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/.35));
  const stepX=dx/stepCount,stepZ=dz/stepCount,margin=.35;
- const clear=(px,pz)=>Math.abs(px)<bounds-4&&Math.abs(pz)<bounds-4&&!colliders.some(b=>Math.abs(px-b.x)<b.halfWidth+margin&&Math.abs(pz-b.z)<b.halfDepth+margin);
+ const clear=(px,pz)=>Math.hypot(px,pz)<bounds-4&&!colliders.some(b=>Math.abs(px-b.x)<b.halfWidth+margin&&Math.abs(pz-b.z)<b.halfDepth+margin);
  let blockedX=false,blockedZ=false;
  for(let i=0;i<stepCount;i++){
   const nextX=x+stepX,nextZ=z+stepZ;
@@ -1088,8 +1088,12 @@ function updateOpenWorld(dt){
  const steerTarget=openWorldTouch?openWorldTouch.steer:(keyLeft?-1:keyRight?1:0);
  const reverseInput=openWorldTouch?openWorldTouch.reverse>0:keyBack;
  const throttle=openWorldStolenTimer>0?0:(openWorldTouch?openWorldTouch.throttle:(keyForward?1:0));
+ const speedBeforeInput=openWorldSpeed;
  openWorldBrake=reverseInput&&openWorldSpeed>0?1:0;
- openWorldSpeed=stepOpenWorldSpeed(openWorldSpeed,throttle,reverseInput,dt,(boostTime>0?42:24)+getSpeedUpgrade(),boostTime>0?22:12.5);
+ const batteryFactor=openWorldBatteryCharge<=0?.16:openWorldBatteryCharge<8?.28:openWorldBatteryCharge<20?.62:openWorldBatteryCharge<35?.82:1;
+ const maxForward=((boostTime>0?42:24)+getSpeedUpgrade())*batteryFactor;
+ openWorldSpeed=stepOpenWorldSpeed(openWorldSpeed,throttle,reverseInput,dt,Math.max(3.8,maxForward),boostTime>0?22:12.5);
+ if(reverseInput&&speedBeforeInput>Math.abs(openWorldSpeed))openWorldBatteryCharge=Math.min(100,openWorldBatteryCharge+(speedBeforeInput-Math.abs(openWorldSpeed))*.11);
  if(openWorldTheftTimer>0){
   openWorldTheftTimer=Math.max(0,openWorldTheftTimer-dt);
   if(Math.abs(openWorldSpeed)>16){openWorldTheftTimer=0;showToast('🛵 SCOOTER VERTEIDIGT! Der Dieb gibt auf.');}
@@ -1108,10 +1112,23 @@ function updateOpenWorld(dt){
  const distance=openWorldSpeed*dt;
  const dx=Math.sin(openWorldHeading)*distance;
  const dz=-Math.cos(openWorldHeading)*distance;
- const moved=resolveOpenWorldMotion(player.position.x,player.position.z,dx,dz,cityWorld.colliders,WORLD_CONFIG.bounds);
+ const moved=resolveOpenWorldMotion(player.position.x,player.position.z,dx,dz,cityWorld.colliders,getWorldReachRadius());
  player.position.x=moved.x;player.position.z=moved.z;
  if(moved.blockedX||moved.blockedZ)openWorldSpeed*=((moved.blockedX&&moved.blockedZ)?0.78:0.96);
- scoreDistance+=Math.abs(distance);
+ const travelled=Math.abs(distance);
+ if(travelled>0&&openWorldBatteryCharge>0){
+  const load=throttle>0?1.12:reverseInput?1.08:.88;
+  openWorldBatteryCharge=Math.max(0,openWorldBatteryCharge-travelled*load*100/getOpenWorldBatteryRange());
+ }
+ scoreDistance+=travelled;
+ nearbyChargeStation=(cityWorld.chargingStations||[]).find(station=>(station.data.unlockWins||0)<=getOpenWorldWins()&&Math.hypot(player.position.x-station.data.x,player.position.z-station.data.z)<8)||null;
+ if(nearbyChargeStation&&throttle<=0&&!reverseInput){
+  openWorldSpeed=Math.sign(openWorldSpeed)*Math.max(0,Math.abs(openWorldSpeed)-10*dt);
+  if(Math.abs(openWorldSpeed)<1.2){
+   openWorldSpeed=0;
+   openWorldBatteryCharge=Math.min(100,openWorldBatteryCharge+(nearbyChargeStation.data.chargeRate||16)*dt);
+  }
+ }
  speed=openWorldSpeed;
  const speedFactor=THREE.MathUtils.clamp(Math.abs(openWorldSpeed)/24,0,1.25);
  const lean=openWorldSteer*travelDirection*(.045+speedFactor*.19);
@@ -1139,6 +1156,10 @@ function updateOpenWorld(dt){
   const beaconScale=1+Math.sin(clock.elapsedTime*2.7+spot.data.chapter)*.08;spot.beacon.scale.setScalar(beaconScale);
   spot.beam.material.opacity=.12+Math.sin(clock.elapsedTime*2+spot.data.chapter)*.045;
  }
+ for(const site of cityWorld.explorationSites||[]){
+  if(!save.story.discoveredSites.includes(site.data.id)&&Math.hypot(player.position.x-site.data.x,player.position.z-site.data.z)<(site.data.radius||10))discoverExplorationSite(site);
+ }
+ for(const station of cityWorld.chargingStations||[])station.ring.rotation.z+=dt*.32;
  for(const pickup of cityWorldPickups){
   if(!pickup.visible&&clock.elapsedTime>=pickup.userData.respawnAt){
    const candidates=pickup.userData.type==='energy'?ENERGY_CAN_LOCATIONS:WORLD_CONFIG.pickups.filter(spec=>spec.type===pickup.userData.type);
@@ -1148,8 +1169,10 @@ function updateOpenWorld(dt){
   if(!pickup.visible)continue;
   pickup.rotation.y+=dt*2.2;pickup.position.y=.75+Math.sin(clock.elapsedTime*3+pickup.userData.spawnIndex)*.10;
   if(Math.hypot(player.position.x-pickup.position.x,player.position.z-pickup.position.z)<2.15){
-   if(pickup.userData.type==='energy')activateEnergyBoost();
-   else{addGameCoins(25);showToast('♻ +0,25 € PFAND · ERST NACH RENN-SIEG GESICHERT');}
+   if(pickup.userData.type==='energy'){
+    activateEnergyBoost();openWorldBatteryCharge=Math.min(100,openWorldBatteryCharge+18);
+    showToast('⚡ ENERGY-DOSE · BOOST +18% AKKU');
+   }else{addGameCoins(25);showToast('♻ +0,25 € PFAND · ERST NACH RENN-SIEG GESICHERT');}
    pickup.visible=false;pickup.userData.respawnAt=clock.elapsedTime+18;
   }
  }
@@ -1163,12 +1186,13 @@ function updateOpenWorld(dt){
  updateNavigationGuide();updateOpenWorldEncounters(dt);
  if(nearbyHotspot&&nearest<14){
   $('hotspotPrompt').style.display='flex';
-  const unlocked=nearbyHotspot.data.chapter<=save.story.unlockedChapter;
+  const unlocked=isHotspotUnlocked(nearbyHotspot.data);
   $('hotspotTitle').textContent=nearbyHotspot.data.title+' · '+nearbyHotspot.data.district;
-  $('hotspotSubtitle').textContent=unlocked?nearbyHotspot.data.subtitle:'Schließe zuerst Kapitel '+(nearbyHotspot.data.chapter-1)+' ab.';
+  $('hotspotSubtitle').textContent=unlocked?nearbyHotspot.data.subtitle:nearbyHotspot.data.winsRequired>getOpenWorldWins()?'Benötigt '+nearbyHotspot.data.winsRequired+' Rennsiege':'Schließe zuerst Kapitel '+Math.max(1,(nearbyHotspot.data.chapter||1)-1)+' ab.';
   $('hotspotStartBtn').disabled=!unlocked;
   $('hotspotStartBtn').textContent=unlocked?'RENNEN STARTEN':'GESPERRT';
  }else $('hotspotPrompt').style.display='none';
+ worldHudTimer-=dt;if(worldHudTimer<=0){updateWorldProgressHud();worldHudTimer=.16;}
  worldMapTimer-=dt;if(worldMapTimer<=0){renderWorldMap();worldMapTimer=.22}
 }
 function startOpenWorld(){
@@ -1328,9 +1352,11 @@ function changeLane(dir){
 function activateEnergyBoost(){
  boostTime=Math.min(12,boostTime+6);
  hitCooldown=0;
- if(gameMode==='openworld')openWorldSpeed=Math.max(openWorldSpeed,32);
- else speed=Math.max(speed,34);
- showToast('⚡ VOLLE ENERGY-DOSE · 6 SEKUNDEN DURCHBRUCH-BOOST!');
+ if(gameMode==='openworld'){
+  openWorldSpeed=Math.max(openWorldSpeed,32);
+  openWorldBatteryCharge=Math.min(100,openWorldBatteryCharge+18);
+ }else speed=Math.max(speed,34);
+ showToast('⚡ VOLLE ENERGY-DOSE · BOOST & AKKU-LADUNG!');
 }
 function performBackflip(){
  if(!running||paused||gameMode==='openworld')return;
