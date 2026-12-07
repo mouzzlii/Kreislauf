@@ -298,6 +298,8 @@ assert.match(game,/swipeOrigin=null;\s*registerRaceSwipe\(dx,dy\)/,'swipe action
 assert.match(game,/let renderQualityScale=/,'render resolution must have an adaptive quality scale');
 assert.match(game,/function adaptRenderQuality\(now,frameMs\)/,'the renderer must adapt to measured frame time');
 assert.match(game,/averageFrameMs>26/,'slow frames must lower render resolution');
+assert.match(game,/frameMs<250/,'adaptive quality must keep counting even very slow frames');
+assert.match(game,/qualityFrameCount<6/,'adaptive quality should react when the machine only produces a few frames per sample window');
 assert.match(game,/hudRefreshTimer=\.10/,'HUD updates must be throttled instead of rewriting DOM every frame');
 assert.match(game,/1000\/30/,'idle menus must use a lower render rate');
 assert.match(game,/renderer\.compileAsync\(scene,camera\)/,'city shaders should be warmed before first use');
