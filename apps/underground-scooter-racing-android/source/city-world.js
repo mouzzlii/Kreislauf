@@ -143,7 +143,7 @@ export function buildCityWorld(THREE,config){
   const span=axis==='z'?b.width:b.depth,depth=axis==='z'?b.depth:b.width;
   const doorWidth=Math.min(5.2,span*.56),wallHeight=7.4,t=.42,segment=(span-doorWidth)/2;
   const garage=new THREE.Group();garage.name='Garage_Building_'+data.id;garage.position.set(b.x,0,b.z);
-  add(new THREE.BoxGeometry(b.width,.24,b.depth),garageFloorMat,0,.12,0,garage);
+  add(new THREE.BoxGeometry(b.width,.24,b.depth),garageFloorMat,0,-.08,0,garage);
   if(axis==='z'){
    add(new THREE.BoxGeometry(t,wallHeight,b.depth),garageWallMat,-b.width/2+t/2,wallHeight/2,0,garage);
    add(new THREE.BoxGeometry(t,wallHeight,b.depth),garageWallMat,b.width/2-t/2,wallHeight/2,0,garage);
