@@ -1671,4 +1671,6 @@ addEventListener('resize',()=>{
  renderer.setPixelRatio(getRenderPixelRatio());renderer.setSize(innerWidth,innerHeight);
 });
 window.__USR_BOOT_STAGE__='building-menu';
-renderMenuRaces();updateHUD();window.__USR_BOOT_STAGE__='first-render';animate();
+renderMenuRaces();updateHUD();window.__USR_BOOT_STAGE__='first-render';
+if(typeof requestIdleCallback==='function')requestIdleCallback(warmCityShaders,{timeout:1800});else setTimeout(warmCityShaders,1200);
+animate();
