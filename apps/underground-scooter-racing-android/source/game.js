@@ -1142,6 +1142,7 @@ function updateOpenWorld(dt){
  player.position.x=moved.x;player.position.z=moved.z;
  if(moved.blockedX||moved.blockedZ)openWorldSpeed*=((moved.blockedX&&moved.blockedZ)?0.78:0.96);
  cityWorld.updateTraffic(dt);
+ cityWorld.updatePedestrians(dt);
  trafficImpactCooldown=Math.max(0,trafficImpactCooldown-dt);
  if(trafficImpactCooldown<=0){
   for(const vehicle of cityWorld.traffic){
