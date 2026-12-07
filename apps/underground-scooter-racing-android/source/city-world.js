@@ -152,6 +152,11 @@ export function buildCityWorld(THREE,config){
   add(new THREE.BoxGeometry(2.1,1.7,.1),homeMaterials.warm,-2.25,1.9,2.62,home);
   const houseSign=billboard(data.home||'BLOCKHAUS',data.accent||0x42eaff);houseSign.scale.set(6.6,1.45,1);houseSign.position.set(0,4.85,2.65);home.add(houseSign);
   root.add(home);
+  colliders.push(
+   {x:data.x,z:data.z-7.55,halfWidth:3.35,halfDepth:.22},
+   {x:data.x-3.4,z:data.z-4.8,halfWidth:.22,halfDepth:2.8},
+   {x:data.x+3.4,z:data.z-4.8,halfWidth:.22,halfDepth:2.8}
+  );
   const group=new THREE.Group();
   const clothing=new THREE.MeshLambertMaterial({color:data.color||0xff48bc});
   const accent=new THREE.MeshLambertMaterial({color:data.accent||0x42eaff,emissive:data.accent||0x42eaff,emissiveIntensity:.18});
