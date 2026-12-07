@@ -1,6 +1,6 @@
 
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { buildCityWorld } from './city-world.js?v=20261207g1';
+import { buildCityWorld } from './city-world.js?v=20261207g2';
 import { CHARACTER_ART, CHARACTER_ART_GALLERY } from './art-assets.js';
 
 const $=id=>document.getElementById(id);
