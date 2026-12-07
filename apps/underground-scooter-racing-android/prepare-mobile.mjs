@@ -20,12 +20,14 @@ const sourceGame = await readFile(resolve(source,'game.js'),'utf8');
 const lines = sourceGame.trimStart().split(/\r?\n/);
 const imports = [];
 while (lines.length && /^import\s/.test(lines[0])) imports.push(lines.shift());
-if (imports.length !== 2) throw new Error('Expected exactly two game entry imports before bundling.');
-const threeCdn = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-if (!imports[0].includes(threeCdn) || !imports[1].includes('./city-world.js')) {
+if (imports.length !== 3) throw new Error('Expected three game entry imports: Three.js, city-world.js, and art-assets.js.');
+if (!imports[0].includes(threeCdn) || !imports[1].includes('./city-world.js') || !imports[2].includes('./art-assets.js')) {
   throw new Error('Unexpected game import graph; refusing to build an incomplete Android bundle.');
 }
 imports[0] = imports[0].replace(threeCdn,'three');
+// Cache-busting query strings are for browser ESM loading, not filesystem paths in the offline bundle.
+imports[1] = imports[1].replace(/(\.\/city-world\.js)\?[^'"]+(?=['"])/, '$1');
+imports[2] = imports[2].replace(/(\.\/art-assets\.js)\?[^'"]+(?=['"])/, '$1');
 
 const wrappedEntry = imports.join('\n') + '\n\nwindow.__USR_BOOT_STAGE__ = "initializing-game";\nasync function startGame(){\n' +
   lines.join('\n') + '\n}\n' +

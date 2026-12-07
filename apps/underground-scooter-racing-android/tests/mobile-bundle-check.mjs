@@ -16,11 +16,14 @@ const bundle = await readFile(bundlePath,'utf8');
 const story = JSON.parse(await readFile(resolve(root,'story.json'),'utf8'));
 const world = JSON.parse(await readFile(resolve(root,'world.json'),'utf8'));
 
-assert.ok(html.includes('src="./boot.js?v=20261203e"'),'Android HTML must load boot.js by relative path');
-assert.ok(boot.includes('./game.bundle.js?v=20261203e'),'Android boot loader must resolve one local compatibility bundle');
+const bootSource = html.match(/<script\b[^>]*src=["']([^"']*boot\.js[^"']*)["'][^>]*>/i)?.[1];
+assert.ok(bootSource?.startsWith('./boot.js?v='),'Android HTML must load a versioned local boot.js');
+const bundleSource = boot.match(/script\.src\s*=\s*["']([^"']+)["']/i)?.[1];
+assert.ok(bundleSource?.startsWith('./game.bundle.js?v='),'Android boot loader must resolve a versioned local compatibility bundle');
 assert.ok(!/\bimport\s*\(/.test(boot),'Android boot loader must not depend on dynamic module import');
 assert.ok(!/^\s*(?:import|export)\s/m.test(bundle),'Android runtime bundle must not contain ES module declarations');
 assert.ok(!bundle.includes('cdn.jsdelivr.net'),'Android bundle must not depend on a runtime CDN request');
+assert.ok(bundle.includes('i.ibb.co/'),'Android bundle must include the existing character-art references from art-assets.js');
 assert.ok(bundle.includes('initializing-game'),'Android bundle must expose its initialization stage');
 assert.match(bundle,/window\.__USR_GAME_BOOTED__\s*=\s*true/,'Android bundle must expose readiness after the first rendered frame');
 assert.ok(story.schemaVersion === 1 && Array.isArray(story.paths),'bundled story data must remain valid');

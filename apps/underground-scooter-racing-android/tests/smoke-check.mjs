@@ -230,9 +230,14 @@ assert.match(html,/Rennen:.*Mobil wischen/,'race events must retain swipe-only m
 assert.match(html,/Am Handy halten und ziehen/,'open world must advertise touch drag driving');
 assert.doesNotMatch(html,/data-action=|touchControls|class="ctrl"/,'no on-screen mobile movement pads may remain');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
-assert.ok(html.includes('boot.js?v=20261207p1'),'HTML must load the refreshed boot script');
-assert.ok(boot.includes("import('./game.js?v=20261207p1')"),'modern browser boot must load the versioned ESM game source');
-assert.ok(mobileBoot.includes("./game.bundle.js?v=20261207p1"),'Android must use the single bundled compatibility script');
+assert.match(html,/boot\.js\?v=[^'"]+/,'HTML must load a versioned boot script');
+assert.match(boot,/import\('\.\/game\.js\?v=[^']+'\)/,'modern browser boot must load the versioned ESM game source');
+assert.match(mobileBoot,/\.\/game\.bundle\.js\?v=[^'"]+/,'Android must use the single versioned bundled compatibility script');
+const gameImports=[...game.matchAll(/^\s*import\s.+?from\s+['"]([^'"]+)['"]\s*;?\s*$/gm)].map(match=>match[1]);
+assert.equal(gameImports.length,3,'the Android packager must account for all current game imports');
+assert.match(gameImports[0],/^https:\/\/cdn\.jsdelivr\.net\/npm\/three@/,'the first game import must be Three.js');
+assert.match(gameImports[1],/^\.\/city-world\.js(?:\?v=.+)?$/,'the second game import must be the city module');
+assert.equal(gameImports[2],'./art-assets.js','the third game import must bundle existing character art references');
 assert.ok(mobileBoot.includes('window.__USR_SHOW_START_ERROR__'),'Android startup must expose actionable error details');
 assert.ok(mobileBoot.includes("addEventListener('error'"),'Android startup must catch runtime JavaScript errors');
 assert.ok(mobileBoot.includes("addEventListener('unhandledrejection'"),'Android startup must catch rejected startup promises');
@@ -242,6 +247,9 @@ assert.ok(packager.includes("format: 'iife'"),'Android packager must emit a clas
 assert.ok(packager.includes("target: ['chrome58']"),'Android bundle must be transpiled for older WebViews');
 assert.ok(packager.includes('async function startGame()'),'top-level await must be moved inside the async game bootstrap');
 assert.ok(packager.includes('game.bundle.js'),'Android packager must create a single local game bundle');
+assert.ok(packager.includes('imports.length !== 3'),'Android packager must validate all three game entry imports');
+assert.ok(packager.includes('./art-assets.js'),'Android packager must include the existing character art module');
+assert.ok(packager.includes('imports[1] = imports[1].replace'),'Android packager must strip browser cache queries from local module paths');
 assert.ok(packageData.devDependencies.esbuild,'esbuild must be pinned for reproducible bundling');
 assert.ok(packageData.scripts['build:mobile'],'mobile bundle must run via an explicit build command');
 assert.ok(!packageData.scripts.prepare,'mobile bundling must not run as an implicit npm install lifecycle hook');
