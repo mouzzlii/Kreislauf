@@ -363,6 +363,48 @@ export function buildCityWorld(THREE,config){
    for(const wheel of spec.wheels)wheel.rotation.x+=dt*spec.speed/.19;
   }
  };
+ // Small, low-poly pedestrians add life to sidewalks without expensive character rigs.
+ const pedestrians=[];
+ const pedestrianClothes=[0x243b52,0x6a344b,0x315b4b,0x665238,0x394b70,0x5c5b62].map(color=>new THREE.MeshStandardMaterial({color,roughness:.86}));
+ const pedestrianSkin=new THREE.MeshStandardMaterial({color:0xb98568,roughness:.92});
+ const pedestrianHair=new THREE.MeshStandardMaterial({color:0x20232b,roughness:.95});
+ const pedestrianLimbGeo=new THREE.CylinderGeometry(.075,.09,.58,6);
+ const pedestrianLegGeo=new THREE.CylinderGeometry(.085,.105,.62,6);
+ const pedestrianHeadGeo=new THREE.SphereGeometry(.17,8,7);
+ const pedestrianTorsoGeo=new THREE.CapsuleGeometry(.22,.48,3,6);
+ for(let i=0;i<8;i++){
+  const axis=i<4?'z':'x',side=i%2===0?-1:1,road=Math.floor(i/2)%2-0;
+  const vehicle=new THREE.Group();vehicle.name='City_Pedestrian_'+(i+1);
+  const clothes=pedestrianClothes[i%pedestrianClothes.length];
+  const torso=new THREE.Mesh(pedestrianTorsoGeo,clothes);torso.position.y=1.12;vehicle.add(torso);
+  const head=new THREE.Mesh(pedestrianHeadGeo,pedestrianSkin);head.position.y=1.72;vehicle.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.174,8,5,0,Math.PI*2,0,Math.PI*.52),pedestrianHair);hair.position.y=1.75;vehicle.add(hair);
+  const arms=[],legs=[];
+  for(const sign of [-1,1]){
+   const arm=new THREE.Group();arm.position.set(sign*.27,1.39,0);
+   const upperArm=new THREE.Mesh(pedestrianLimbGeo,clothes);upperArm.position.y=-.28;arm.add(upperArm);vehicle.add(arm);arms.push(arm);
+   const leg=new THREE.Group();leg.position.set(sign*.115,.79,0);
+   const lowerLeg=new THREE.Mesh(pedestrianLegGeo,pedestrianHair);lowerLeg.position.y=-.3;leg.add(lowerLeg);vehicle.add(leg);legs.push(leg);
+  }
+  const spec={axis,side,position:-92+i*23,direction:i%2===0?1:-1,speed:1.05+(i%3)*.18,arms,legs,phase:i*.9};
+  if(axis==='z')vehicle.position.set(-60+road*120+side*(width/2+4.4),0,spec.position);
+  else vehicle.position.set(spec.position,0,-60+road*120+side*(width/2+4.4));
+  vehicle.rotation.y=axis==='z'?(spec.direction>0?0:Math.PI):(spec.direction>0?Math.PI/2:-Math.PI/2);
+  vehicle.userData=spec;root.add(vehicle);pedestrians.push(vehicle);
+ }
+ const updatePedestrians=dt=>{
+  for(const pedestrian of pedestrians){
+   const spec=pedestrian.userData,limit=bounds+8;
+   spec.position+=spec.direction*spec.speed*dt;
+   if(spec.position>limit)spec.position=-limit;
+   else if(spec.position< -limit)spec.position=limit;
+   if(spec.axis==='z')pedestrian.position.z=spec.position;else pedestrian.position.x=spec.position;
+   spec.phase+=dt*spec.speed*5;
+   const stride=Math.sin(spec.phase)*.42;
+   spec.legs[0].rotation.x=stride;spec.legs[1].rotation.x=-stride;
+   spec.arms[0].rotation.x=-stride*.72;spec.arms[1].rotation.x=stride*.72;
+  }
+ };
  const steel=new THREE.MeshStandardMaterial({color:0x61758b,metalness:.62,roughness:.34});
  const lampGlow=new THREE.MeshStandardMaterial({color:0xa6f1ff,emissive:0x45dfff,emissiveIntensity:1.9});
  const binMat=new THREE.MeshStandardMaterial({color:0x247e69,roughness:.65});
@@ -395,5 +437,5 @@ export function buildCityWorld(THREE,config){
   const beacon=new THREE.PointLight(color,2.2,15,2);beacon.position.y=2.2;group.add(beacon);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
- return {group:root,hotspots,colliders,traffic,updateTraffic,buildingCount:buildings.length,locations,chargers,easterEggs};
+ return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,buildingCount:buildings.length,locations,chargers,easterEggs};
 }
