@@ -1,6 +1,6 @@
 
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { buildCityWorld } from './city-world.js?v=20261207g3';
+import { buildCityWorld } from './city-world.js?v=20261207g5';
 import { CHARACTER_ART, CHARACTER_ART_GALLERY } from './art-assets.js';
 
 const $=id=>document.getElementById(id);
@@ -144,7 +144,7 @@ function applyChapterWin(save,chapter){
  return chapter.reward;
 }
 let gameMode='free',activeChapter=null,activeEventRace=null,selectedChapterId=1,botRacers=[];
-let openWorldBatteryCharge=100,nearbyChargeStation=null,nearbyGarage=null,activeGarage=null,isInGarage=false,garageReturnPosition=null,nearbyQuestGiver=null,currentQuestGiver=null,worldHudTimer=0,runTrickScore=0;
+let openWorldBatteryCharge=100,nearbyChargeStation=null,nearbyGarage=null,activeGarage=null,isInGarage=false,garageReturnPosition=null,nearbyQuestGiver=null,currentQuestGiver=null,nearbyVenue=null,activeVenue=null,activeMarketVenue=null,worldHudTimer=0,runTrickScore=0;
 let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldSteer=0,openWorldBrake=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0,navigationTargetId=null;
 let returnWorldPosition=null,openWorldAirTime=0,openWorldAirDuration=0,openWorldTheftTimer=0,openWorldStolenTimer=0;
 const openWorldKeys=new Set(),cityWorldPickups=[];
@@ -972,6 +972,7 @@ function renderWorldMap(){
  for(const encounter of cityWorld.encounters||[]){const x=(encounter.data.x+b)/(2*b)*w,y=(encounter.data.z+b)/(2*b)*h;ctx.fillStyle='#ff526d';ctx.fillRect(x-2,y-2,4,4);}
  for(const resident of cityWorld.questGivers||[]){if(!resident.group.visible)continue;const x=(resident.data.x+b)/(2*b)*w,y=(resident.data.z+b)/(2*b)*h;ctx.fillStyle=getQuestState(resident.data.questId).status==='complete'?'#65ffc4':'#ffd36b';ctx.beginPath();ctx.arc(x,y,4.4,0,Math.PI*2);ctx.fill();}
  for(const item of cityWorld.questItems||[]){if(!item.group.visible)continue;const x=(item.data.x+b)/(2*b)*w,y=(item.data.z+b)/(2*b)*h;ctx.fillStyle='#ffdc79';ctx.fillRect(x-2.2,y-2.2,4.4,4.4);}
+ for(const venue of cityWorld.venues||[]){const x=(venue.accessX+b)/(2*b)*w,y=(venue.accessZ+b)/(2*b)*h;ctx.fillStyle=venue.data.type==='social-market'?'#42f0a8':venue.data.type==='scooter-shop'?'#42eaff':venue.data.type==='burger-shop'?'#ff8b45':'#c18bff';ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.closePath();ctx.fill();}
  const px=(player.position.x+b)/(2*b)*w,py=(player.position.z+b)/(2*b)*h;
  ctx.save();ctx.translate(px,py);ctx.rotate(-openWorldHeading);
  ctx.fillStyle='#5bffcf';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
@@ -1256,6 +1257,7 @@ function updateQuestWorld(dt){
  for(const resident of cityWorld.questGivers||[]){
   if(!resident.group.visible)continue;
   resident.doorRing.rotation.z+=dt*.42;
+  if(resident.outerRing){resident.outerRing.rotation.z-=dt*.24;const pulse=1+Math.sin(clock.elapsedTime*2.15)*.045;resident.outerRing.scale.setScalar(pulse);}
   const distance=Math.hypot(player.position.x-resident.interactionX,player.position.z-resident.interactionZ);
   if(distance<nearest){nearest=distance;nearbyQuestGiver=resident}
  }
@@ -1270,7 +1272,9 @@ function updateQuestWorld(dt){
  for(const item of cityWorld.questItems||[]){
   if(!item.group.visible)continue;
   item.ring.rotation.z+=dt*.9;item.gem.rotation.y+=dt*1.6;
-  if(Math.hypot(player.position.x-item.data.x,player.position.z-item.data.z)<2.5)collectQuestItem(item);
+  const entryX=Number.isFinite(item.data.entryX)?item.data.entryX:item.data.x;
+  const entryZ=Number.isFinite(item.data.entryZ)?item.data.entryZ:item.data.z;
+  if(Math.hypot(player.position.x-entryX,player.position.z-entryZ)<3.65)collectQuestItem(item);
  }
 }
 function openQuestJournal(){
@@ -1397,7 +1401,7 @@ function openMainMenuFromWorld(){
  }else returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
  if(!returnWorldPosition)returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
  fromOpenWorld=true;openWorldSpeed=0;speed=0;paused=true;openWorldTouch=null;openWorldKeys.clear();
- $('garagePanel').style.display='none';$('garagePrompt').style.display='none';$('hotspotPrompt').style.display='none';$('questPrompt').style.display='none';
+ $('garagePanel').style.display='none';$('garagePrompt').style.display='none';$('hotspotPrompt').style.display='none';$('questPrompt').style.display='none';$('venuePanel').style.display='none';$('venuePrompt').style.display='none';activeVenue=null;
  $('startBtn').textContent='STADT FORTSETZEN';$('menu').classList.add('show');
 }
 function updateOpenWorld(dt){
@@ -1523,7 +1527,16 @@ function updateOpenWorld(dt){
   $('garageSubtitlePrompt').textContent=unlocked?'Scooter-Service und Akku laden':'Freischaltung nach '+nearbyGarage.data.unlockWins+' Rennsiegen';
   $('garageEnterBtn').disabled=!unlocked;$('garageEnterBtn').textContent=unlocked?'GARAGE BETRETEN':'GESPERRT';
  }else $('garagePrompt').style.display='none';
- if(!nearbyQuestGiver&&!atGarage&&nearbyHotspot&&nearest<14){
+ nearbyVenue=null;let nearestVenue=Infinity;
+ for(const venue of cityWorld.venues||[]){const distance=Math.hypot(player.position.x-venue.accessX,player.position.z-venue.accessZ);if(distance<nearestVenue){nearestVenue=distance;nearbyVenue=venue;}}
+ const atVenue=!!nearbyVenue&&nearestVenue<12;
+ if(atVenue&&!atGarage&&!nearbyQuestGiver){
+  $('venuePrompt').style.display='flex';
+  $('venuePromptTitle').textContent=nearbyVenue.data.name;
+  $('venuePromptSub').textContent=nearbyVenue.data.type==='fake-hasch-shop'?'Achtung: Hier verlierst du nur Spielgeld.':nearbyVenue.data.type==='burger-shop'?'Burger mit kurzem Turbo-Bonus':nearbyVenue.data.type==='scooter-shop'?'Scooter, Motoren und Tuningteile':'Kleidung, Helme und Fundstücke';
+  $('venueOpenBtn').textContent='GESCHÄFT ÖFFNEN';
+ }else $('venuePrompt').style.display='none';
+ if(!nearbyQuestGiver&&!atGarage&&!atVenue&&nearbyHotspot&&nearest<14){
   $('hotspotPrompt').style.display='flex';
   const unlocked=isHotspotUnlocked(nearbyHotspot.data);
   $('hotspotTitle').textContent=nearbyHotspot.data.title+' · '+nearbyHotspot.data.district;
@@ -1544,7 +1557,7 @@ function startOpenWorld(){
  const spawn=WORLD_CONFIG.spawn||{x:0,z:100,heading:0};
  player.position.set(resume?.x??spawn.x??0,0,resume?.z??spawn.z??100);openWorldHeading=Number(resume?.heading??spawn.heading)||0;openWorldSpeed=0;
  if(!resume)openWorldBatteryCharge=100;nearbyChargeStation=null;nearbyGarage=null;activeGarage=null;isInGarage=false;garageReturnPosition=null;openWorldSteer=0;openWorldBrake=0;openWorldTouch=null;openWorldKeys.clear();
- returnWorldPosition=null;$('garagePanel').style.display='none';$('garagePrompt').style.display='none';$('startBtn').textContent='NEONSTADT · OPEN WORLD ERKUNDEN';
+ returnWorldPosition=null;$('garagePanel').style.display='none';$('garagePrompt').style.display='none';$('venuePanel').style.display='none';$('venuePrompt').style.display='none';activeVenue=null;$('startBtn').textContent='NEONSTADT · OPEN WORLD ERKUNDEN';
  player.rotation.y=-openWorldHeading;player.rotation.z=0;
  $('worldMap').style.display='block';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('worldStatus').style.display='flex';$('questTracker').style.display='block';$('questPrompt').style.display='none';
  refreshQuestWorld();renderQuestTracker();
@@ -1595,7 +1608,7 @@ function startStoryRace(chapterId){
  fromOpenWorld=gameMode==='openworld'||fromOpenWorld;
  if(gameMode==='openworld')returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
  cityWorld.group.visible=false;setRunnerRoadVisible(true);
- $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('garagePanel').style.display='none';openWorldTouch=null;openWorldKeys.clear();
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('garagePanel').style.display='none';$('venuePrompt').style.display='none';$('venuePanel').style.display='none';activeVenue=null;openWorldTouch=null;openWorldKeys.clear();
  gameMode='story';activeChapter=getStoryChapter(chapter);setupRaceBots(activeChapter);resetRun();
  $('raceHud').style.display='block';$('raceLabel').textContent='KAPITEL '+chapter.id+' · '+activeChapter.title;
  updateRaceHUD();
@@ -1605,7 +1618,7 @@ function startEventRace(event){
  fromOpenWorld=gameMode==='openworld'||fromOpenWorld||save.story.discoveredHotspots.includes(event.id);
  if(gameMode==='openworld')returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
  cityWorld.group.visible=false;setRunnerRoadVisible(true);
- $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('garagePanel').style.display='none';openWorldTouch=null;openWorldKeys.clear();
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('garagePanel').style.display='none';$('venuePrompt').style.display='none';$('venuePanel').style.display='none';activeVenue=null;openWorldTouch=null;openWorldKeys.clear();
  gameMode='event';activeChapter=null;activeEventRace={...event,bots:event.bots||[]};
  setupRaceBots(activeEventRace);resetRun();
  $('raceHud').style.display='block';
@@ -1615,7 +1628,7 @@ function startEventRace(event){
 }
 function startFreeRun(){
  fromOpenWorld=false;gameMode='free';activeChapter=null;activeEventRace=null;clearRaceBots();cityWorld.group.visible=false;setRunnerRoadVisible(true);
- $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('garagePanel').style.display='none';$('raceHud').style.display='none';resetRun();
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('garagePanel').style.display='none';$('venuePrompt').style.display='none';$('venuePanel').style.display='none';activeVenue=null;$('raceHud').style.display='none';resetRun();
 }
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;clearSmashEffects();
@@ -1753,6 +1766,7 @@ function openMarket(){
  renderMarket();
 }
 function closeMarket(){
+ activeMarketVenue=null;
  $('market').classList.remove('show');
  if(marketReturn==='game'&&running){paused=false;return}
  if(marketReturn==='gameover'){$('gameover').classList.add('show');return}
@@ -1888,12 +1902,16 @@ function shopItemArtwork(item){
 }
 
 function renderMarket(){
+ const scooterOnly=activeMarketVenue?.data?.type==='scooter-shop';
+ $('marketHeading').textContent=scooterOnly?'🛴 Scooter-Shop · Tuning':'♻ Sozialmarkt';
+ $('marketIntro').textContent=scooterOnly?'Scooter, Decks, Motoren, Akkus, Helme und Rollen. Kaufe und rüste Teile mit fiktivem lokalem Spielgeld aus.':'Hier findest du Kleidung, Helme und Scooter-Zubehör. Pfand bringt dir 0,25 € Spielgeld pro Flasche oder Dose. Alle Beträge sind fiktive Spielwerte ohne realen Geldwert.';
  $('marketPoints').textContent=formatGameCoins(save.gameCoins);
  const upgrade=getSpeedUpgrade();
  $('marketFoot').textContent='Aktuelles Tuning: +'+upgrade.toFixed(1)+' km/h Höchsttempo. Flasche oder Dose bringen 0,25 € Spielgeld. Alle €-Beträge sind nur fiktive Spielwerte ohne realen Geldwert und können nicht ausgezahlt werden. Spielstand und Käufe werden ausschließlich lokal auf diesem Gerät gespeichert. Keine Konten, keine Cloud-Synchronisierung und keine Echtgeldkäufe in dieser Testversion.';
  $('shopItems').innerHTML='';
  const slotNames={helmet:'Kopfbedeckung',jacket:'Oberteil',pants:'Hose',deck:'Scooter-Deck',scooter:'Scooter',motor:'Motor',battery:'Akku',wheels:'Rennrollen'};
- for(const item of catalog){
+ const visibleCatalog=scooterOnly?catalog.filter(item=>['helmet','deck','scooter','motor','battery','wheels'].includes(item.slot)):catalog;
+ for(const item of visibleCatalog){
   const owned=save.owned.includes(item.id),equipped=save.equipped[item.slot]===item.id,unlocked=(item.unlockChapter||1)<=save.story.unlockedChapter;
   const row=document.createElement('div');row.className='shopitem';
   const icon=document.createElement('div');icon.className='shopicon';icon.innerHTML=shopItemArtwork(item);icon.setAttribute('aria-label',item.name);row.dataset.slot=item.slot;row.style.setProperty('--item-accent','#'+Number(item.color||0x42eaff).toString(16).padStart(6,'0'));
@@ -1917,6 +1935,48 @@ function renderMarket(){
    showToast(item.name+' AUSGERÜSTET');
   });
   row.append(icon,meta,btn);$('shopItems').append(row);
+ }
+}
+function openVenuePanel(venue){
+ if(gameMode!=='openworld'||!venue)return;
+ activeVenue=venue;paused=true;openWorldSpeed=0;speed=0;openWorldTouch=null;openWorldKeys.clear();
+ $('venuePrompt').style.display='none';
+ $('venueTitle').textContent=venue.data.name||'GESCHÄFT';
+ $('venueDescription').textContent=venue.data.description||'Willkommen in Neonstadt.';
+ const type=venue.data.type;
+ $('venueActionBtn').disabled=false;
+ $('venueActionBtn').textContent=type==='social-market'?'SOZIALMARKT ÖFFNEN':type==='scooter-shop'?'TUNING & TEILE ANSEHEN':type==='burger-shop'?'BURGER KAUFEN · 4,50 €':'LEERE TÜTE KAUFEN · 6,66 €';
+ $('venuePanel').style.display='flex';
+}
+function closeVenuePanel(){
+ $('venuePanel').style.display='none';activeVenue=null;
+ if(gameMode==='openworld'&&running)paused=false;
+}
+function useVenue(){
+ const venue=activeVenue;if(!venue)return;
+ const type=venue.data.type;
+ if(type==='social-market'||type==='scooter-shop'){
+  activeMarketVenue=venue;activeVenue=null;$('venuePanel').style.display='none';openMarket();return;
+ }
+ if(type==='burger-shop'){
+  const cost=450;
+  if(save.gameCoins<cost){showToast('NEON BURGER: Dafür fehlen dir '+formatGameCoins(cost-save.gameCoins)+' Spielgeld.');return;}
+  save.gameCoins-=cost;openWorldBatteryCharge=Math.min(100,openWorldBatteryCharge+15);boostTime=Math.max(boostTime,8);
+  persist();updateHUD();updateWorldProgressHud();closeVenuePanel();
+  showToast('🍔 DOUBLE-CHEESE-TURBO! +15% AKKU · 8 SEKUNDEN BOOST');return;
+ }
+ if(type==='fake-hasch-shop'){
+  const cost=666;
+  if(save.gameCoins<cost){showToast('FAKE-HASCH-SHOP: Nicht einmal genug Spielgeld für heiße Luft.');return;}
+  save.gameCoins-=cost;persist();updateHUD();closeVenuePanel();
+  const jokes=[
+   'Du kaufst Premium-Luft. Tüte leer, Verkäufer weg. −6,66 €!',
+   'Glückwunsch! 6,66 € in Luft aufgelöst. Nicht einmal Rauchzeichen.',
+   'Original-Attrappe! 100 % nichts drin. 0 % Wiederverkaufswert.',
+   'Der Händler prüft deine Münzen: echt. Das Produkt: nur Luft.',
+   'Du erhältst einen Beleg über deine eigene Naivität. −6,66 €!'
+  ];
+  showToast('🫙 '+jokes[Math.floor(Math.random()*jokes.length)]);
  }
 }
 function renderCharacterGallery(){
@@ -1943,6 +2003,9 @@ $('brandMenuBtn').addEventListener('click',openMainMenuFromWorld);
 $('garageEnterBtn').addEventListener('click',()=>{if(nearbyGarage)enterGarage(nearbyGarage)});
 $('garageChargeBtn').addEventListener('click',chargeBatteryInGarage);
 $('garageExitBtn').addEventListener('click',leaveGarage);
+$('venueOpenBtn').addEventListener('click',()=>{if(nearbyVenue)openVenuePanel(nearbyVenue)});
+$('venueActionBtn').addEventListener('click',useVenue);
+$('venueCloseBtn').addEventListener('click',closeVenuePanel);
 $('cancelNavigation').addEventListener('click',cancelNavigation);
 
 $('storyEditOpenBtn').addEventListener('click',openStoryEditor);
@@ -1980,8 +2043,10 @@ const keys={},openWorldCodes=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowD
 const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'};
 addEventListener('keydown',e=>{
  if(e.code==='Escape'&&$('questDialog').classList.contains('show')){e.preventDefault();closeQuestDialog();return}
- if(gameMode==='openworld'&&!paused&&e.code==='KeyE'&&!e.repeat&&nearbyGarage){e.preventDefault();enterGarage(nearbyGarage);return}
-  if(gameMode==='openworld'&&!paused&&e.code==='KeyE'&&!e.repeat&&nearbyQuestGiver){e.preventDefault();interactWithQuestGiver(nearbyQuestGiver);return}
+ if(e.code==='Escape'&&$('venuePanel').style.display==='flex'){e.preventDefault();closeVenuePanel();return}
+ if(gameMode==='openworld'&&!paused&&e.code==='KeyE'&&!e.repeat&&nearbyGarage&&Math.hypot(player.position.x-nearbyGarage.accessX,player.position.z-nearbyGarage.accessZ)<13){e.preventDefault();enterGarage(nearbyGarage);return}
+ if(gameMode==='openworld'&&!paused&&e.code==='KeyE'&&!e.repeat&&nearbyQuestGiver){e.preventDefault();interactWithQuestGiver(nearbyQuestGiver);return}
+ if(gameMode==='openworld'&&!paused&&e.code==='KeyE'&&!e.repeat&&nearbyVenue){e.preventDefault();openVenuePanel(nearbyVenue);return}
  if(gameMode==='openworld'&&openWorldCodes.has(e.code)){openWorldKeys.add(e.code);e.preventDefault();return}
  const action=keyMap[e.code];if(!action||e.repeat)return;e.preventDefault();
  if(action==='left')changeLane(-1);else if(action==='right')changeLane(1);else if(action==='jump')registerVerticalGesture('up');else if(action==='slide')registerVerticalGesture('down');
