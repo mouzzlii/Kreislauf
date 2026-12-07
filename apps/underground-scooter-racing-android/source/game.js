@@ -425,6 +425,15 @@ function addRoad(){
 }addRoad();
 const cityWorld=buildCityWorld(THREE,WORLD_CONFIG);
 scene.add(cityWorld.group);cityWorld.group.visible=false;
+let shaderWarmupRequested=false;
+function warmCityShaders(){
+ if(shaderWarmupRequested||typeof renderer.compileAsync!=='function')return;
+ shaderWarmupRequested=true;
+ const wasVisible=cityWorld.group.visible;cityWorld.group.visible=true;
+ Promise.resolve(renderer.compileAsync(scene,camera)).catch(()=>{}).finally(()=>{
+  if(gameMode!=='openworld')cityWorld.group.visible=wasVisible;
+ });
+}
 function setRunnerRoadVisible(visible){for(const object of roadObjects)object.visible=visible}
 function scrollWorld(amount){
  if(amount<=0)return;
