@@ -168,7 +168,7 @@ assert.match(game,/returnCityBtn/,'race results must offer return to the city');
 assert.match(cityWorld,/export function buildCityWorld/,'city world must be a separate reusable module');
 assert.match(cityWorld,/batch\.count=0/,'building instances must be populated from an empty batch');
 assert.match(cityWorld,/const makeAccessibleInterior=/,'selected city buildings must contain walk-in interiors');
-assert.match(cityWorld,/const doorSide=clearX<clearZ/,'building entrances must face the nearest street');
+assert.match(cityWorld,/const doorSide=clearX<clearZ\?\(x>roadX\?'west':'east'\):\(z>roadZ\?'north':'south'\)/,'door side must face the nearest street on all four sides');
 assert.match(cityWorld,/if\\(doorSide!=='north'\\)addLocationCollider\\(x,backZ,w,wall\\)/,'the north-facing doorway must leave the north wall open');
 assert.match(cityWorld,/if\\(doorSide!=='south'\\)addLocationCollider\\(x,frontZ,w,wall\\)/,'the south-facing doorway must leave the south wall open');
 assert.match(cityWorld,/const doorZ=doorSide==='north'\\?backZ:frontZ/,'the door frame must be built on the selected north or south facade');

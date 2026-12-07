@@ -71,7 +71,8 @@ export function buildCityWorld(THREE,config){
   const group=new THREE.Group();group.name='Building_Interior_'+location.id;group.position.set(x,0,z);root.add(group);
   const roadX=Math.round(x/spacing)*spacing,roadZ=Math.round(z/spacing)*spacing;
   const clearX=Math.abs(x-roadX)-w/2,clearZ=Math.abs(z-roadZ)-d/2;
-  const doorSide=clearX<clearZ?(x>roadX?'west':'east'):(z>roadZ?'south':'north');
+  // +Z is south: if the building lies south of its road, its entrance must face north.
+  const doorSide=clearX<clearZ?(x>roadX?'west':'east'):(z>roadZ?'north':'south');
   const doorAlongX=doorSide==='north'||doorSide==='south';
   const doorSpan=doorAlongX?w:d,doorWidth=Math.min(7.7,doorSpan*.58),panelSpan=(doorSpan-doorWidth)/2,wall=.58;
   const roomHeight=Math.min(6.1,Math.max(5.2,h-1.2));
