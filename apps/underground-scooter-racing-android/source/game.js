@@ -131,9 +131,9 @@ const catalog=[
  {id:'scooter_chrome',slot:'scooter',name:'Chrom-Rakete',icon:'⚡',price:5200,desc:'Leichter Rahmen mit Rennoptik',color:0xd9e6f4,speedBonus:2.0},
  {id:'motor_stage1',slot:'motor',name:'Tuningmotor Stage 1',icon:'⚙️',price:3600,desc:'Mehr Durchzug und +2 km/h Spitze',color:0xff9a32,speedBonus:2.0},
  {id:'motor_stage2',slot:'motor',name:'Tuningmotor Stage 2',icon:'🔥',price:6400,desc:'Starker Motor und +3,5 km/h Spitze',color:0xff4a59,speedBonus:3.5},
- {id:'battery_boost',slot:'battery',name:'Power-Akku',icon:'🔋',price:3200,desc:'Mehr Leistung, +1,8 km/h Spitze, ein Zusatzleben und +2,6 km Reichweite',color:0x4eff9b,speedBonus:1.8,extraLives:1,rangeBonus:260},
- {id:'battery_touring',slot:'battery',name:'Touring-Akku',icon:'🔋',price:5600,desc:'Großer Langstrecken-Akku · +5,2 km Reichweite',color:0x50cfff,rangeBonus:520,unlockChapter:3},
- {id:'battery_solar',slot:'battery',name:'Solar-Reserveakku',icon:'☀️',price:9800,desc:'Premium-Akku mit +9 km Reichweite',color:0xffd35b,rangeBonus:900,unlockChapter:5},
+ {id:'battery_boost',slot:'battery',name:'Power-Akku',icon:'🔋',price:3200,desc:'Mehr Leistung, +1,8 km/h Spitze, ein Zusatzleben und +2,6 km Reichweite',color:0x4eff9b,speedBonus:1.8,extraLives:1,rangeBonus:2600},
+ {id:'battery_touring',slot:'battery',name:'Touring-Akku',icon:'🔋',price:5600,desc:'Großer Langstrecken-Akku · +5,2 km Reichweite',color:0x50cfff,rangeBonus:5200,unlockChapter:3},
+ {id:'battery_solar',slot:'battery',name:'Solar-Reserveakku',icon:'☀️',price:9800,desc:'Premium-Akku mit +9 km Reichweite',color:0xffd35b,rangeBonus:9000,unlockChapter:5},
  {id:'wheels_race',slot:'wheels',name:'Rennrollen',icon:'🛞',price:2200,desc:'Leichte Rollen, +1,2 km/h und schnellere Spurwechsel',color:0x52dfff,speedBonus:1.2,handlingBonus:0.045},
  {id:'pants_patch',slot:'pants',name:'Flicken-Jogger',icon:'👖',price:1000,desc:'Abgetragene Hose mit bunten Flicken',color:0x6a7280},
  {id:'pants_red',slot:'pants',name:'Rote Trainingshose',icon:'👖',price:1400,desc:'Knallige Trainingshose',color:0xb83f50},
@@ -987,7 +987,7 @@ function updateWorldProgressHud(){
  $('batteryFill').style.background=charge<15?'linear-gradient(90deg,#ff4b66,#ffb34e)':'linear-gradient(90deg,#35efb1,#42eaff)';
  $('batteryPercent').textContent=Math.round(charge)+'%';
  $('batteryRange').textContent=(remaining/1000).toFixed(1).replace('.',',')+' km Reichweite';
- $('worldRadiusText').textContent=Math.round(getWorldReachRadius()*10)+' m freigeschaltet · '+getOpenWorldWins()+' Siege';
+ $('worldRadiusText').textContent=Math.round(getWorldReachRadius())+' m freigeschaltet · '+getOpenWorldWins()+' Siege';
  $('chargeHint').textContent=nearbyChargeStation?(Math.abs(openWorldSpeed)<1.2?'Lädt an '+nearbyChargeStation.data.name:'Zum Laden anhalten · '+nearbyChargeStation.data.name):charge<12?'NOTLAUF · nächste Ladestation suchen':'Rekuperation aktiv · beim Bremsen Energie zurückgewinnen';
 }
 function discoverExplorationSite(site){
@@ -995,7 +995,7 @@ function discoverExplorationSite(site){
  save.story.discoveredSites.push(id);
  openWorldBatteryCharge=Math.min(100,openWorldBatteryCharge+12);
  persist();renderWorldMap();renderMenuRaces();updateWorldProgressHud();
- showToast('KARTE ERWEITERT · '+site.data.name.toUpperCase()+' · +120 m REICHWEITE');
+ showToast('KARTE ERWEITERT · '+site.data.name.toUpperCase()+' · +12 m REICHWEITE');
 }
 function launchDiscoveredRace(chapterId,hotspotId){
  const hotspot=cityWorld.hotspots.find(spot=>spot.data.id===hotspotId);
@@ -1563,7 +1563,11 @@ function renderMarket(){
  }
 }
 $('storyBtn').addEventListener('click',openStory);
-$('hotspotStartBtn').addEventListener('click',()=>{if(nearbyHotspot&&nearbyHotspot.data.chapter<=save.story.unlockedChapter)startStoryRace(nearbyHotspot.data.chapter)});
+$('hotspotStartBtn').addEventListener('click',()=>{
+ if(!nearbyHotspot||!isHotspotUnlocked(nearbyHotspot.data))return;
+ if(nearbyHotspot.data.raceMode)startEventRace(nearbyHotspot.data);
+ else startStoryRace(nearbyHotspot.data.chapter);
+});
 $('returnCityBtn').addEventListener('click',startOpenWorld);
 $('cancelNavigation').addEventListener('click',cancelNavigation);
 
@@ -1579,7 +1583,7 @@ $('storyImportFile').addEventListener('change',async event=>{await importStoryFi
 $('storyResetDefault').addEventListener('click',resetStoryData);
 
 $('startBtn').addEventListener('click',startOpenWorld);
-$('againBtn').addEventListener('click',()=>gameMode==='story'&&activeChapter?startStoryRace(activeChapter.id):startFreeRun());
+$('againBtn').addEventListener('click',()=>gameMode==='story'&&activeChapter?startStoryRace(activeChapter.id):gameMode==='event'&&activeEventRace?startEventRace(activeEventRace):startFreeRun());
 $('chapterStartBtn').addEventListener('click',()=>startStoryRace(selectedChapterId));
 $('storyBackBtn').addEventListener('click',()=>{$('story').classList.remove('show');$('menu').classList.add('show')});
 $('storyMarketBtn').addEventListener('click',openMarket);
