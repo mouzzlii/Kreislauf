@@ -8,7 +8,7 @@ const LEGACY_SAVE_KEY='usr-social-run-save-v2';
 const OLDER_SAVE_KEY='usr-social-run-save-v1';
 // All balances, chapter rewards and shop prices are integer euro cents; each legacy SP unit maps 1:1 to one cent.
 const STORY_CONFIG_KEY='usr-social-run-story-config-v1';
-const DEFAULT_SAVE={gameCoins:0,unbankedPfandCents:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[],openWorldWins:0,discoveredSites:[]},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const DEFAULT_SAVE={gameCoins:0,unbankedPfandCents:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[],openWorldWins:0,discoveredSites:[],quests:{},questItems:[],respect:0},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 function migrateSave(old){
  const migrated={...DEFAULT_SAVE,...old};
  migrated.gameCoins=Math.max(0,Math.floor(Number(old.gameCoins??old.pfandCents??((Number(old.points)||0)*5))||0));
@@ -22,6 +22,9 @@ function migrateSave(old){
  migrated.story.discoveredHotspots=Array.isArray(migrated.story.discoveredHotspots)?[...new Set(migrated.story.discoveredHotspots.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,80):[];
  migrated.story.openWorldWins=Math.max(0,Math.min(50,Math.floor(Number(migrated.story.openWorldWins)||0)));
  migrated.story.discoveredSites=Array.isArray(migrated.story.discoveredSites)?[...new Set(migrated.story.discoveredSites.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,20):[];
+ migrated.story.quests=migrated.story.quests&&typeof migrated.story.quests==='object'&&!Array.isArray(migrated.story.quests)?Object.fromEntries(Object.entries(migrated.story.quests).filter(([id,state])=>/^[a-z0-9_-]{2,40}$/i.test(id)&&state&&typeof state==='object').map(([id,state])=>[id,{status:['active','complete'].includes(state.status)?state.status:'active',step:Math.max(0,Math.min(20,Math.floor(Number(state.step)||0))),choice:typeof state.choice==='string'?state.choice:null,deliveredTo:Array.isArray(state.deliveredTo)?[...new Set(state.deliveredTo.filter(x=>typeof x==='string'&&/^[a-z0-9_-]{2,40}$/i.test(x)))].slice(0,10):[]}])):{};
+ migrated.story.questItems=Array.isArray(migrated.story.questItems)?[...new Set(migrated.story.questItems.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,100):[];
+ migrated.story.respect=Math.max(0,Math.min(999,Math.floor(Number(migrated.story.respect)||0)));
  migrated.unbankedPfandCents=Math.max(0,Math.floor(Number(migrated.unbankedPfandCents)||0));
  delete migrated.pfandCents;delete migrated.points;
  return migrated;
@@ -60,7 +63,7 @@ async function loadWorldConfig(){
  const response=await fetch('./world.json',{cache:'no-store'});
  if(!response.ok)throw new Error('world.json konnte nicht geladen werden: '+response.status);
  const value=await response.json();
- if(value.schemaVersion!==1||!Array.isArray(value.hotspots)||value.hotspots.length<5||!Array.isArray(value.pickups)||!Array.isArray(value.stuntAreas)||value.stuntAreas.length<3||!Array.isArray(value.encounters)||value.encounters.length<3)throw new Error('Ungültige Open-World-Karte.');
+ if(value.schemaVersion!==1||!Array.isArray(value.hotspots)||value.hotspots.length<5||!Array.isArray(value.pickups)||!Array.isArray(value.stuntAreas)||value.stuntAreas.length<3||!Array.isArray(value.encounters)||value.encounters.length<3||!Array.isArray(value.questGivers)||value.questGivers.length<4||!Array.isArray(value.questItems)||value.questItems.length<6)throw new Error('Ungültige Open-World-Karte oder Questdaten.');
  return value;
 }
 const WORLD_CONFIG=await loadWorldConfig();
@@ -87,6 +90,30 @@ function getOpenWorldBatteryRange(){
 }
 function isHotspotUnlocked(data){
  return (!data.chapter||data.chapter<=save.story.unlockedChapter)&&getOpenWorldWins()>=(data.winsRequired||0);
+}
+function getQuestState(id){
+ return save.story.quests[id]||{status:'not-started',step:0,choice:null,deliveredTo:[]};
+}
+function getQuestItems(id){return WORLD_CONFIG.questItems.filter(item=>item.questId===id)}
+function getQuestCollectedCount(id){const collected=new Set(save.story.questItems);return getQuestItems(id).filter(item=>collected.has(item.id)).length}
+function getQuestStatusLabel(id){
+ const state=getQuestState(id);
+ return state.status==='complete'?'ABGESCHLOSSEN':state.status==='active'?'AKTIV':'NEU';
+}
+function getQuestTaskText(id){
+ const state=getQuestState(id);
+ if(state.status==='complete')return 'Abgeschlossen · '+(id==='kobalt-respect'?'Kobalt hat seinen Respekt zurück.':id==='baba-parts'?'Baba hat seine Garage wieder flott.':id==='leni-mural'?'Das Wandbild gehört jetzt dem ganzen Kiez.':'Alle Briefe sind angekommen.');
+ if(state.status!=='active')return 'Noch nicht angenommen';
+ if(id==='kobalt-respect'){
+  if(state.step===1)return 'Sammle die drei Demo-Splitter ('+getQuestCollectedCount(id)+'/3)';
+  if(state.step===2)return 'Sprich mit DJ Mira im Frequenzraum';
+  if(state.step===3)return 'Finde Rex und kläre die Sache ohne Gewalt';
+  if(state.step===4)return 'Bring Kobalt die Wahrheit zurück und entscheide über das Comeback';
+ }
+ if(id==='baba-parts')return state.step===1?'Finde drei brauchbare Scooter-Teile ('+getQuestCollectedCount(id)+'/3)':'Bring die Teile zu Baba Turbo';
+ if(id==='leni-mural')return state.step===1?'Finde drei Sprühkappen ('+getQuestCollectedCount(id)+'/3)':'Kehre mit den Farben zu Leni zurück';
+ if(id==='nora-delivery')return state.step===1?'Bring die Briefe zu Mira, Baba und Rex ('+(state.deliveredTo||[]).length+'/3)':'Melde dich bei Nora zurück';
+ return 'Finde den nächsten Hinweis';
 }
 function getStoryChapter(chapter){
  const path=getSelectedStoryPath();
