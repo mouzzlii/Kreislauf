@@ -538,6 +538,9 @@ assert.match(game,/smashEffects\.push\(\{mesh:shard/,'obstacle fragments must ha
 assert.match(game,/Math\.PI\*2\*progress/,'tricks must animate a complete rotation');
 
 assert.match(cityWorld,/City_Traffic_Scooter_/,'Neonstadt must contain lightweight moving scooter traffic');
+assert.match(cityWorld,/City_Traffic_Car_/,'Neonstadt must contain lightweight moving car traffic');
+assert.match(cityWorld,/const carTrafficSpecs=/,'car traffic must use a bounded, explicit traffic roster');
+assert.match(game,/impactRadius=vehicle\.name\.startsWith\('City_Traffic_Car_'/,'cars must use an appropriate soft collision radius');
 assert.match(cityWorld,/City_Pedestrian_/,'Neonstadt must contain animated sidewalk pedestrians');
 assert.match(cityWorld,/const updatePedestrians=dt=>/,'pedestrians must animate using frame delta');
 assert.match(cityWorld,/pedestrians,updatePedestrians/,'pedestrian objects and their update hook must be exposed');
