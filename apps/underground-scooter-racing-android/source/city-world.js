@@ -78,12 +78,12 @@ export function buildCityWorld(THREE,config){
   const roomBox=(width,height,depth,material,px,py,pz)=>add(new THREE.BoxGeometry(width,height,depth),material,px,py,pz,group);
   roomBox(w-.25,.18,d-.25,interiorFloorMat,0,.09,0);
   const backZ=z-d/2+wall/2,frontZ=z+d/2-wall/2,leftX=x-w/2+wall/2,rightX=x+w/2-wall/2;
-  if(doorSide!=='south')addLocationCollider(x,backZ,w,wall);
+  if(doorSide!=='north')addLocationCollider(x,backZ,w,wall);
   if(doorSide!=='west')addLocationCollider(leftX,z,wall,d);
   if(doorSide!=='east')addLocationCollider(rightX,z,wall,d);
-  if(doorSide!=='north')addLocationCollider(x,frontZ,w,wall);
+  if(doorSide!=='south')addLocationCollider(x,frontZ,w,wall);
   if(doorAlongX){
-   const doorZ=doorSide==='north'?frontZ:backZ;
+   const doorZ=doorSide==='north'?backZ:frontZ;
    roomBox(panelSpan,roomHeight,wall,interiorWallMat,-(doorWidth/2+panelSpan/2),roomHeight/2,doorZ);
    roomBox(panelSpan,roomHeight,wall,interiorWallMat,doorWidth/2+panelSpan/2,roomHeight/2,doorZ);
    addLocationCollider(x-(doorWidth/2+panelSpan/2),doorZ,panelSpan,wall);
@@ -102,8 +102,8 @@ export function buildCityWorld(THREE,config){
   let entry,interior,chargerLocal;
   const doorwayClearance=doorAlongX?clearZ:clearX;
   const sidewalkOffset=Math.max(width/2+.6,Math.min(width/2+1.3,doorwayClearance-.9));
-  if(doorSide==='north'){entry={x,z:roadZ-sidewalkOffset};interior={x,z:z+d/2-2.15};chargerLocal={x:0,z:d/2-2.6};}
-  else if(doorSide==='south'){entry={x,z:roadZ+sidewalkOffset};interior={x,z:z-d/2+2.15};chargerLocal={x:0,z:-d/2+2.6};}
+  if(doorSide==='north'){entry={x,z:roadZ+sidewalkOffset};interior={x,z:z-d/2+2.15};chargerLocal={x:0,z:-d/2+2.6};}
+  else if(doorSide==='south'){entry={x,z:roadZ-sidewalkOffset};interior={x,z:z+d/2-2.15};chargerLocal={x:0,z:d/2-2.6};}
   else if(doorSide==='east'){entry={x:roadX-sidewalkOffset,z};interior={x:x+w/2-2.15,z};chargerLocal={x:w/2-2.6,z:0};}
   else{entry={x:roadX+sidewalkOffset,z};interior={x:x-w/2+2.15,z};chargerLocal={x:-w/2+2.6,z:0};}
   if(location.type==='garage'){

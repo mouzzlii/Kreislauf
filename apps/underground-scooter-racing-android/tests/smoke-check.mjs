@@ -169,6 +169,11 @@ assert.match(cityWorld,/export function buildCityWorld/,'city world must be a se
 assert.match(cityWorld,/batch\.count=0/,'building instances must be populated from an empty batch');
 assert.match(cityWorld,/const makeAccessibleInterior=/,'selected city buildings must contain walk-in interiors');
 assert.match(cityWorld,/const doorSide=clearX<clearZ/,'building entrances must face the nearest street');
+assert.match(cityWorld,/if\\(doorSide!=='north'\\)addLocationCollider\\(x,backZ,w,wall\\)/,'the north-facing doorway must leave the north wall open');
+assert.match(cityWorld,/if\\(doorSide!=='south'\\)addLocationCollider\\(x,frontZ,w,wall\\)/,'the south-facing doorway must leave the south wall open');
+assert.match(cityWorld,/const doorZ=doorSide==='north'\\?backZ:frontZ/,'the door frame must be built on the selected north or south facade');
+assert.match(cityWorld,/if\\(doorSide==='north'\\)\\{entry=\\{x,z:roadZ\\+sidewalkOffset\\};interior=\\{x,z:z-d\\/2\\+2\\.15\\};chargerLocal=\\{x:0,z:-d\\/2\\+2\\.6\\};\\}/,'north-facing entrances, interiors and chargers must use the north side');
+assert.match(cityWorld,/else if\\(doorSide==='south'\\)\\{entry=\\{x,z:roadZ-sidewalkOffset\\};interior=\\{x,z:z\\+d\\/2-2\\.15\\};chargerLocal=\\{x:0,z:d\\/2-2\\.6\\};\\}/,'south-facing entrances, interiors and chargers must use the south side');
 assert.match(cityWorld,/doorwayClearance/,'building access must account for wall clearance before placing a sidewalk marker');
 assert.match(cityWorld,/addLocationCollider/,'interior walls must block driving except at the doorway');
 assert.match(cityWorld,/Garage_Battery_Charger_/,'garage interiors must contain visible charging stations');
