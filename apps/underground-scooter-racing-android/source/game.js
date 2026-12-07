@@ -998,14 +998,16 @@ function enterBuilding(locationId){
  const location=cityWorld.locations.find(item=>item.data.id===locationId);
  if(!location)return;
  activeInteriorId=locationId;nearbyLocation=null;openWorldSpeed=0;openWorldSteer=0;openWorldBrake=0;
- player.position.set(location.interior.x,0,location.interior.z);openWorldHeading=0;player.rotation.y=0;
+ const inwardHeading=location.doorSide==='north'?0:location.doorSide==='south'?Math.PI:location.doorSide==='east'?-Math.PI/2:Math.PI/2;
+ player.position.set(location.interior.x,0,location.interior.z);openWorldHeading=inwardHeading;player.rotation.y=-openWorldHeading;
  $('servicePrompt').style.display='none';$('hotspotPrompt').style.display='none';
  showToast(location.data.type==='garage'?'GARAGE BETRETEN':'GEBÄUDE BETRETEN');
 }
 function leaveBuilding(){
  const location=cityWorld.locations.find(item=>item.data.id===activeInteriorId);
  if(!location){activeInteriorId=null;return}
- player.position.set(location.exit.x,0,location.exit.z+2.1);openWorldHeading=0;player.rotation.y=0;
+ const outwardHeading=location.doorSide==='north'?Math.PI:location.doorSide==='south'?0:location.doorSide==='east'?Math.PI/2:-Math.PI/2;
+ player.position.set(location.exit.x,0,location.exit.z);openWorldHeading=outwardHeading;player.rotation.y=-openWorldHeading;
  openWorldSpeed=0;openWorldSteer=0;activeInteriorId=null;nearbyLocation=null;
  $('servicePrompt').style.display='none';showToast('ZURÜCK IN NEONSTADT');
 }
@@ -1183,6 +1185,7 @@ function startOpenWorld(){
   $('worldLogoMenuBtn').classList.add('visible');
  activeInteriorId=null;nearbyLocation=null;$('servicePrompt').style.display='none';
  const resume=fromOpenWorld?returnWorldPosition:null;
+ activeInteriorId=resume?.interiorId||null;nearbyLocation=null;$('servicePrompt').style.display='none';
  navigationTargetId=null;
  if(!save.story.path)save.story.path=storyData.paths[0]?.id||'simple';
  persist();gameMode='openworld';activeChapter=null;fromOpenWorld=false;clearRaceBots();
@@ -1202,7 +1205,7 @@ function returnToMainMenu(){
  $('gestureHint').style.display='none';$('raceControls').classList.remove('visible');resetRaceJoystick();
  $('worldJoystick').classList.remove('visible');resetWorldJoystick();
  $('worldActionControls').classList.remove('visible');worldJumpTime=0;worldSlideTime=0;worldActionStartedAt=0;worldLastAction=null;worldTrickType=null;worldTrickElapsed=0;player.position.y=0;rider.position.y=.8;rider.rotation.x=0;rider.rotation.y=0;
- $('worldLogoMenuBtn').classList.remove('visible');$('worldMap').style.display='none';$('hotspotPrompt').style.display='none';$('servicePrompt').style.display='none';activeInteriorId=null;nearbyLocation=null;
+ $('worldLogoMenuBtn').classList.remove('visible');$('worldMap').style.display='none';$('hotspotPrompt').style.display='none';$('servicePrompt').style.display='none';activeInteriorId=null;nearbyLocation=null;persist();
  $('navigationGuide').style.display='none';navigationTargetId=null;nearbyHotspot=null;
  $('hud').classList.remove('open-world-active');cityWorld.group.visible=false;setRunnerRoadVisible(true);
  openWorldTouch=null;openWorldKeys.clear();openWorldSpeed=0;openWorldSteer=0;openWorldBrake=0;
@@ -1252,12 +1255,12 @@ function startStoryRace(chapterId){
   $('worldJoystick').classList.remove('visible');
   $('worldActionControls').classList.remove('visible');
   worldJumpTime=0;worldSlideTime=0;worldActionStartedAt=0;worldLastAction=null;worldTrickType=null;worldTrickElapsed=0;player.position.y=0;rider.position.y=.8;rider.rotation.x=0;rider.rotation.y=0;
-  $('worldLogoMenuBtn').classList.remove('visible');
+  $('worldLogoMenuBtn').classList.remove('visible');$('servicePrompt').style.display='none';
   resetWorldJoystick();
  const chapter=chapters.find(c=>c.id===chapterId);
  if(!chapter||chapter.id>save.story.unlockedChapter||!save.story.path)return;
  fromOpenWorld=gameMode==='openworld'||fromOpenWorld;
- if(gameMode==='openworld')returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
+ if(gameMode==='openworld'){returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading,interiorId:activeInteriorId};persist();}
  cityWorld.group.visible=false;setRunnerRoadVisible(true);
  $('worldMap').style.display='none';$('hotspotPrompt').style.display='none';openWorldTouch=null;openWorldKeys.clear();
  gameMode='story';activeChapter=getStoryChapter(chapter);setupRaceBots(activeChapter);resetRun();
@@ -1269,7 +1272,7 @@ function startFreeRun(){
   $('worldJoystick').classList.remove('visible');
   $('worldActionControls').classList.remove('visible');
   worldJumpTime=0;worldSlideTime=0;worldActionStartedAt=0;worldLastAction=null;worldTrickType=null;worldTrickElapsed=0;player.position.y=0;rider.position.y=.8;rider.rotation.x=0;rider.rotation.y=0;
-  $('worldLogoMenuBtn').classList.remove('visible');
+  $('worldLogoMenuBtn').classList.remove('visible');$('servicePrompt').style.display='none';
   resetWorldJoystick();
  fromOpenWorld=false;gameMode='free';activeChapter=null;clearRaceBots();cityWorld.group.visible=false;setRunnerRoadVisible(true);
  $('worldMap').style.display='none';$('hotspotPrompt').style.display='none';$('raceHud').style.display='none';resetRun();
@@ -1288,7 +1291,7 @@ function resetRun(){
 function finishRun(reason='failed'){
   $('hud').classList.remove('open-world-active');
   $('worldJoystick').classList.remove('visible');
-  $('worldLogoMenuBtn').classList.remove('visible');
+  $('worldLogoMenuBtn').classList.remove('visible');$('servicePrompt').style.display='none';
   resetWorldJoystick();
  if(!running)return;
  running=false;paused=false;stopMotionSession();$('gestureHint').style.display='none';$('raceControls').classList.remove('visible');resetRaceJoystick();
