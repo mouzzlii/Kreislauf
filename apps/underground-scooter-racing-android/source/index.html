@@ -155,6 +155,23 @@ button{font:inherit;cursor:pointer}
  #questPrompt strong{font-size:10px}#questPrompt small{font-size:9px}#questInteractBtn{padding:9px 8px;font-size:9px}
  #questDialogText{font-size:12px}.questDialogActions button{min-width:100%;flex-basis:100%}
 }
+/* Open-world service controls */
+#worldMenuBtn{display:none;position:fixed;z-index:5;left:14px;top:calc(66px + env(safe-area-inset-top));pointer-events:auto;padding:9px 13px;border:1px solid #53eaffaa;border-radius:12px;background:linear-gradient(120deg,#0b3042ed,#101a35ed);color:#e2fbff;font-size:10px;font-weight:1000;letter-spacing:.55px;box-shadow:0 6px 22px #000b}
+#garagePrompt{display:none;position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;align-items:center;gap:14px;padding:12px 14px;border:1px solid #55f0c2aa;border-radius:16px;background:#061b1aed;box-shadow:0 10px 32px #000b;min-width:min(90vw,340px);pointer-events:auto}
+#garagePrompt strong{display:block;color:#a7ffdc;font-size:12px}#garagePrompt small{display:block;color:#c0d0df;font-size:10px;margin-top:3px}
+#garageEnterBtn{font-size:10px;padding:10px 12px;white-space:nowrap}#garageEnterBtn:disabled{opacity:.5}
+#garagePanel{display:none;position:fixed;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,360px);padding:22px;border:1px solid #53efc5aa;border-radius:20px;background:linear-gradient(145deg,#071d2cf2,#081324f2);box-shadow:0 18px 60px #000d,0 0 34px #37eab922;align-items:stretch;flex-direction:column;gap:11px;text-align:center;pointer-events:auto}
+#garagePanel .eyebrow{margin-bottom:5px;color:#70f5ca}
+#garageTitle{font-size:21px;font-weight:1000;letter-spacing:1px;color:#eafff8}
+#garageSubtitle{font-size:11px;line-height:1.5;color:#b9d1da;margin-bottom:4px}
+#garageChargeBtn{background:linear-gradient(110deg,#16b98d,#147aa0);border:1px solid #73ffd3;color:#f2fffc}
+#garageExitBtn{width:100%}
+@media(max-width:480px){
+ #worldMenuBtn{left:8px;top:calc(62px + env(safe-area-inset-top));padding:8px 9px;font-size:9px}
+ #garagePrompt{bottom:calc(55px + env(safe-area-inset-bottom));width:92vw;min-width:0;gap:8px;padding:9px}
+ #garagePrompt strong{font-size:10px}#garagePrompt small{font-size:9px}#garageEnterBtn{padding:9px 8px;font-size:9px}
+ #garagePanel{padding:18px;width:min(90vw,330px)}
+}
 </style>
 </head>
 <body>
@@ -170,6 +187,7 @@ button{font:inherit;cursor:pointer}
    <button id="marketHud">SOZIALMARKT</button>
   </div>
  </div>
+ <button id="worldMenuBtn" type="button" aria-label="Zum Hauptmenü">☰ HAUPTMENÜ</button>
  <div id="toast"></div>
  <div id="gestureHint">← / → SPURWECHSEL · ↑ SPRINGEN · ↓ DUCKEN</div>
  <section id="worldStatus" aria-label="Scooter-Akku und Kartenfortschritt">
@@ -186,6 +204,14 @@ button{font:inherit;cursor:pointer}
  <div id="questPrompt"><div><strong id="questPromptName"></strong><small id="questPromptRole"></small></div><button id="questInteractBtn" class="primary" type="button">SPRECHEN / AUFTRAG</button></div>
  <div id="navigationGuide"><span id="navigationArrow">↑</span><div class="navigationMeta"><strong id="navigationTitle">Renn-Hotspot</strong><small id="navigationDistance">0 m</small></div><button id="cancelNavigation" type="button" aria-label="Navigation beenden">×</button></div>
  <div id="hotspotPrompt"><div><strong id="hotspotTitle"></strong><small id="hotspotSubtitle"></small></div><button id="hotspotStartBtn" class="primary">RENNEN STARTEN</button></div>
+ <div id="garagePrompt"><div><strong id="garageTitlePrompt">NEON GARAGE</strong><small id="garageSubtitlePrompt">Scooter-Service und Akku laden</small></div><button id="garageEnterBtn" class="primary" type="button">GARAGE BETRETEN</button></div>
+ <section id="garagePanel" aria-label="Garagen-Service">
+  <div class="eyebrow">NEONSTADT · SCOOTER SERVICE</div>
+  <div id="garageTitle">NEON TUNING GARAGE</div>
+  <div id="garageSubtitle">Scooter-Service · Kostenlose Akku-Vollladung</div>
+  <button id="garageChargeBtn" class="primary" type="button">AKKU VOLL LADEN</button>
+  <button id="garageExitBtn" class="secondary" type="button">GARAGE VERLASSEN</button>
+ </section>
  <div id="raceHud" class="raceHud"><strong id="raceLabel">KAPITELRENNEN</strong><div class="raceNumbers"><span id="raceRank">1. PLATZ / 2</span><span id="raceProgressText">0 / 0 m</span></div><div class="raceMeter"><span id="raceProgressFill"></span></div><div class="raceNumbers"><span id="raceLeader">Du liegst vorne</span></div></div>
 </div>
 
