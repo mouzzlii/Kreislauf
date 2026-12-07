@@ -239,6 +239,30 @@ assert.ok(sof>=0,'app icon must contain a valid JPEG frame');
 assert.equal(appIcon.readUInt16BE(sof+5),144,'launcher logo must be 144 pixels high');
 assert.equal(appIcon.readUInt16BE(sof+7),144,'launcher logo must be 144 pixels wide');
 assert.ok(appIcon.length>=4000,'launcher logo must retain enough visual detail');
+
+assert.ok(Array.isArray(world.stuntAreas)&&world.stuntAreas.length>=4,'open world must include a skatepark and multiple street kicker ramps');
+assert.ok(world.stuntAreas.some(area=>area.type==='skatepark'),'a dedicated skatepark must exist in the city');
+assert.ok(world.stuntAreas.filter(area=>area.type==='street-ramp').length>=3,'street jump ramps must be distributed across the map');
+assert.ok(Array.isArray(world.encounters)&&world.encounters.length>=3,'open world must include recurring risk encounters');
+assert.ok(world.encounters.some(event=>event.type==='bottle-snatcher'),'a crossing street snatcher must be present');
+assert.ok(world.encounters.some(event=>event.type==='fake-workshop'),'a fraudulent scooter workshop must be present');
+assert.ok(world.encounters.some(event=>event.type==='scooter-thief'),'a scooter theft encounter must be present');
+assert.match(cityWorld,/const stuntZones=\[\]/,'city world must build dedicated stunt geometry');
+assert.match(cityWorld,/const encounters=\[\]/,'city world must build visible street encounters');
+assert.match(cityWorld,/stuntZones,encounters/,'city world must expose stunt and encounter zones');
+assert.match(game,/unbankedPfandCents/,'collected pfand must be stored as unbanked value');
+assert.match(game,/function bankPendingPfand\(\)/,'pending pfand must have a dedicated bank-on-win function');
+assert.match(game,/const securedPfand=bankPendingPfand\(\)/,'only a race victory must secure pending pfand');
+assert.match(game,/Ungesichertes Pfand:/,'a failed race must explain that pending pfand is still unsecured');
+assert.match(game,/function updateOpenWorldStunts\(dt\)/,'open world must trigger automatic stunt jumps');
+assert.match(game,/function updateOpenWorldEncounters\(dt\)/,'open world must process street risk encounters');
+assert.match(game,/openWorldTheftTimer/,'the scooter theft must have an escape/recovery sequence');
+assert.match(game,/getRenderPixelRatio\(\)/,'render resolution must adapt to device performance');
+assert.match(game,/renderer\.setPixelRatio\(getRenderPixelRatio\(\)\)/,'HD render scale must apply at startup and resize');
+assert.match(html,/id="pendingPfand"/,'HUD must show unbanked pfand separately from real game balance');
+for(const area of world.stuntAreas)assert.ok(Math.abs(area.x)<world.bounds&&Math.abs(area.z)<world.bounds,'stunt zone must stay within city bounds');
+for(const event of world.encounters)assert.ok(Math.abs(event.x)<world.bounds&&Math.abs(event.z)<world.bounds,'street encounter must stay within city bounds');
+
 console.log('PASS: open-world city, 5 race hotspots, editable stories, euro economy, scooter/rider upgrades, swipe racing controls and round app icon.');
 
 assert.doesNotMatch(html,/ENERGIE|boostbar|boostbox/,'the distracting unused energy meter must be removed');
