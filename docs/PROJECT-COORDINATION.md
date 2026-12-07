@@ -1,12 +1,25 @@
 # Gemeinsame Projektsteuerung
 
-**Stand:** 27.11.2026
+**Grundstand:** 27.11.2026  
+**Aktualitätsnachtrag:** 07.12.2026
 
-Diese Datei ist die kurze operative Koordinationsseite für die Projektfamilie. Die globale Arbeitsverfassung ist ausschließlich [MAINPROMPT 3.0.5](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/MAINPROMPT.md). Die chatbasierte Projekt- und Entscheidungsreferenz liegt in [CHAT-PROJECT-BASELINE.md](CHAT-PROJECT-BASELINE.md); sie bündelt bestätigte Ziele, Repository-Zuordnungen, Statusgrenzen und offene Punkte. Die folgenden Regeln sind zusätzliche Projektfamilien-Vorgaben, keine zweite globale Arbeitsverfassung.
+Diese Datei ist die kurze operative Koordinationsseite für die Projektfamilie. Die globale Arbeitsverfassung ist ausschließlich [MAINPROMPT 3.0.8](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/MAINPROMPT.md). Die chatbasierte Projekt- und Entscheidungsreferenz liegt in [CHAT-PROJECT-BASELINE.md](CHAT-PROJECT-BASELINE.md); sie bündelt bestätigte Ziele, Repository-Zuordnungen, Statusgrenzen und offene Punkte. Die folgenden Regeln sind zusätzliche Projektfamilien-Vorgaben, keine zweite globale Arbeitsverfassung.
+
+## Aktueller Read-back – 07.12.2026
+
+Diese Ergänzung überschreibt veraltete Status-/Versionsangaben in der nachfolgenden historischen Koordinationsansicht. Die alte PR-/CI-Historie bleibt zur Recherche erhalten.
+
+- **KREISLAUF und Menschheitsfamilie:** ein gemeinsames Produkt. KREISLAUF ist der kanonische Produkt-/Repository-Anker, Menschheitsfamilie die soziale Ebene; Yspertal/B36 bleibt Pilot. Zusammenführungs-Draft [PR #65](https://github.com/mouzzlii/Kreislauf/pull/65) ist offen und ungemergt. Die Plattform bleibt Demo/Entwicklungsstand.
+- **TRAKUNA 3.0:** aktuelle Android-Neuentwicklung im [Pakete-Scanner PR #44](https://github.com/mouzzlii/Pakete-Scanner/pull/44), Draft und ungemergt. Exakter Head `a7ae645ecf8a19b70bfcf6c6f0d521969ea966d3`; [Actions #47774749552](https://github.com/mouzzlii/Pakete-Scanner/actions/runs/47774749552) vollständig erfolgreich, einschließlich 6 Emulator-Keystore-Tests. Test-APK 3.0.1-test / versionCode 42 liegt als Artefakt vor. Kein physischer Shop-/Pixeltest, keine reale Carrier- oder Druckerabnahme.
+- **TRAKUNA-Altstände:** ältere PRs #18/#19/#29/#41/#42/#43 bleiben gezielte Quellen für GLS/ShipIT, Etiketten, IPP/WLAN-Druck und Carrier-Regeln; sie gelten nicht automatisch als in TRAKUNA 3.0 integriert. Die frühere PR-#30-Linie ist nicht mehr der aktuelle Clean-Start-Testbuild.
+- **UNDERGROUND SCOOTER RACING:** eigenständiges Spielmodul im Repository KREISLAUF unter `apps/underground-scooter-racing-android` und `public/underground-scooter-racing`. Android-PR #69 und Browser-PR #72 sind Drafts; CI Android #47646159793, Pages #47646321292 und Web-Parität #47646321297 erfolgreich. Pixel-10-Pro-Sensor-/Performance-Praxisabnahme bleibt offen. Spiel und KREISLAUF-Plattform bleiben getrennte Produkte.
+- **KI-Council:** kein Live-Council-Lauf behauptet. Die Schutzänderung [PR #62](https://github.com/mouzzlii/Kreislauf/pull/62) ist offen/Draft; main-Workflows zeigten am 06.12. `skipped`. Zusatzbudget bleibt 0 EUR; keine Provideraufrufe ohne Freigabe und harte Kostenkontrolle.
+- **Handelswerkzeuge:** ALL-SCAN ist auf Branch `develop` weiterentwickelt (Stand Head `8a078d271b916afc5ff039bfbec59c0b0833f3f1`); SCAN-PROFIT 2.0.66 und INSERAT-PROFI AI bleiben getrennte Anwendungen. Der gemeinsame [Produktdaten- und Übergabevertrag v0.1](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/DOUBLEYOU/PRODUCT-DATA-INTEROP-CONTRACT-v0.1.md) ist bisher nur spezifiziert, nicht implementiert.
+- **Zentrale Quellen:** [Aktueller Archiv-/Konsolidierungsindex](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/ARCHIVE-AND-CONSOLIDATION-INDEX-2026-12-07.md), [Projektkatalog](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/app/project-catalog.json), [Produktdatenvertrag](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/DOUBLEYOU/PRODUCT-DATA-INTEROP-CONTRACT-v0.1.md).
 
 ## Zusätzliche Projektfamilien-Regeln
 
-Die globale Arbeitsweise, GitHub-Schutzregeln, Kosten-/Freigabegrenzen, Sicherheits- und Teststatussprache stehen im MAINPROMPT 3.0.5. Für diese Projektfamilie gelten ergänzend:
+Die globale Arbeitsweise, GitHub-Schutzregeln, Kosten-/Freigabegrenzen, Sicherheits- und Teststatussprache stehen im MAINPROMPT 3.0.8. Für diese Projektfamilie gelten ergänzend:
 - Keine parallelen Änderungen an denselben Dateien ohne Abstimmung; TRAKUNA bearbeitet genau ein priorisiertes Ticket gleichzeitig.
 - KREISLAUF, Menschheitsfamilie, TRAKUNA, SCAN-PROFIT, INSERAT-PROFI AI und CHRONOS behalten getrennte Daten-, Berechtigungs- und Produktgrenzen.
 - Projektübergreifende Module erst nach eigenständigen Tests, Sicherheitsprüfung und belegtem Wiederverwendungsnutzen übernehmen.
@@ -17,7 +30,7 @@ Die globale Arbeitsweise, GitHub-Schutzregeln, Kosten-/Freigabegrenzen, Sicherhe
 
 | Projekt | Kanonische Quelle | Aktueller bestätigter Fokus / Grenze |
 |---|---|---|
-| TRAKUNA | [Android-Testbuild](https://github.com/mouzzlii/Pakete-Scanner) · [Gateway](https://github.com/mouzzlii/multi-carrier-gateway) | TRAKUNA 2.0 V4 TEST ONLY: App PR #30 (Draft, Head `6147616ea51cce2de821429d02313685c094730d`) basiert auf Drucker-PR #29; Gateway PR #9 (Draft, Head `17cf07c9e4fbd249e86f40c93bfa23fdca27a38f`) auf `main`. Keine echten Portal-/Carrier-Aufrufe oder Druckerabnahme; Ziel bleibt ein Drucker über WLAN/Bluetooth. |
+| TRAKUNA | [Android-Neuentwicklung PR #44](https://github.com/mouzzlii/Pakete-Scanner/pull/44) · [Gateway-Architektur](https://github.com/mouzzlii/multi-carrier-gateway) | TRAKUNA 3.0 Clean Start, Draft PR #44; exakter Head `a7ae645ecf8a19b70bfcf6c6f0d521969ea966d3`; Actions #47774749552 vollständig erfolgreich einschließlich 6 Emulator-Keystore-Tests. Testmodus; physischer Shop-/Drucker-/Carrier-Test bleibt offen. |
 | KREISLAUF | [mouzzlii/Kreislauf](https://github.com/mouzzlii/Kreislauf) | Demo-/Entwicklungsbasis. Marktplatz, Tausch, Punkte, inseratgebundene Nachrichten, Moderation und Treuhand-Zielbild. Preview-Funktionen nicht als Main-/Produktionsabnahme ausgeben; Supabase ist nicht automatisch angebunden. |
 | SCAN-PROFIT | [mouzzlii/SCAN-PROFIT](https://github.com/mouzzlii/SCAN-PROFIT) | Version 2.0.66; Release-Dokumentation belegt 155/155 Tests und Vercel READY für den dokumentierten Commit. Direkte aktuelle HTTP-Prüfung und Android-Praxistest bleiben offen. |
 | INSERAT-PROFI AI | [mouzzlii/INSERAT-PROFI-AI](https://github.com/mouzzlii/INSERAT-PROFI-AI) | Eigenständige Next.js-PWA; lokale Foto-/Entwurfsverwaltung und optionale serverseitige KI. Keine automatische willhaben-Veröffentlichung oder bestätigte Import-API. |
