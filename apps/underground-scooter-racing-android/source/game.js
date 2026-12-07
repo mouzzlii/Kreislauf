@@ -8,7 +8,7 @@ const LEGACY_SAVE_KEY='usr-social-run-save-v2';
 const OLDER_SAVE_KEY='usr-social-run-save-v1';
 // All balances, chapter rewards and shop prices are integer euro cents; each legacy SP unit maps 1:1 to one cent.
 const STORY_CONFIG_KEY='usr-social-run-story-config-v1';
-const DEFAULT_SAVE={gameCoins:0,unbankedPfandCents:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[],openWorldWins:0,discoveredSites:[],quests:{},questItems:[],respect:0},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const DEFAULT_SAVE={gameCoins:0,unbankedPfandCents:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[],openWorldWins:0,discoveredSites:[],quests:{},questItems:[],respect:0,batteryRangeBonus:0},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 function migrateSave(old){
  const migrated={...DEFAULT_SAVE,...old};
  migrated.gameCoins=Math.max(0,Math.floor(Number(old.gameCoins??old.pfandCents??((Number(old.points)||0)*5))||0));
@@ -25,6 +25,7 @@ function migrateSave(old){
  migrated.story.quests=migrated.story.quests&&typeof migrated.story.quests==='object'&&!Array.isArray(migrated.story.quests)?Object.fromEntries(Object.entries(migrated.story.quests).filter(([id,state])=>/^[a-z0-9_-]{2,40}$/i.test(id)&&state&&typeof state==='object').map(([id,state])=>[id,{status:['active','complete'].includes(state.status)?state.status:'active',step:Math.max(0,Math.min(20,Math.floor(Number(state.step)||0))),choice:typeof state.choice==='string'?state.choice:null,deliveredTo:Array.isArray(state.deliveredTo)?[...new Set(state.deliveredTo.filter(x=>typeof x==='string'&&/^[a-z0-9_-]{2,40}$/i.test(x)))].slice(0,10):[]}])):{};
  migrated.story.questItems=Array.isArray(migrated.story.questItems)?[...new Set(migrated.story.questItems.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,100):[];
  migrated.story.respect=Math.max(0,Math.min(999,Math.floor(Number(migrated.story.respect)||0)));
+ migrated.story.batteryRangeBonus=Math.max(0,Math.min(5000,Math.floor(Number(migrated.story.batteryRangeBonus)||0)));
  migrated.unbankedPfandCents=Math.max(0,Math.floor(Number(migrated.unbankedPfandCents)||0));
  delete migrated.pfandCents;delete migrated.points;
  return migrated;
@@ -86,7 +87,7 @@ function getWorldReachRadius(){
 }
 function getOpenWorldBatteryRange(){
  const battery=catalog.find(item=>item.id===save.equipped.battery);
- return 720+(battery?.rangeBonus||0)+Math.min(4,getOpenWorldWins())*45;
+ return 720+(battery?.rangeBonus||0)+(save.story.batteryRangeBonus||0)+Math.min(4,getOpenWorldWins())*45;
 }
 function isHotspotUnlocked(data){
  return (!data.chapter||data.chapter<=save.story.unlockedChapter)&&getOpenWorldWins()>=(data.winsRequired||0);
@@ -142,7 +143,7 @@ function applyChapterWin(save,chapter){
  return chapter.reward;
 }
 let gameMode='free',activeChapter=null,activeEventRace=null,selectedChapterId=1,botRacers=[];
-let openWorldBatteryCharge=100,nearbyChargeStation=null,worldHudTimer=0,runTrickScore=0;
+let openWorldBatteryCharge=100,nearbyChargeStation=null,nearbyQuestGiver=null,currentQuestGiver=null,worldHudTimer=0,runTrickScore=0;
 let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldSteer=0,openWorldBrake=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0,navigationTargetId=null;
 let returnWorldPosition=null,openWorldAirTime=0,openWorldAirDuration=0,openWorldTheftTimer=0,openWorldStolenTimer=0;
 const openWorldKeys=new Set(),cityWorldPickups=[];
