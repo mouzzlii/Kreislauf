@@ -857,7 +857,9 @@
       "kind": "tape",
       "x": 39,
       "z": 103.5,
-      "color": 16730472
+      "color": 16730472,
+      "entryX": 51.6,
+      "entryZ": 103.5
     },
     {
       "id": "kobalt-tape-2",
@@ -866,7 +868,9 @@
       "kind": "tape",
       "x": 43.5,
       "z": 99.5,
-      "color": 16730472
+      "color": 16730472,
+      "entryX": 51.6,
+      "entryZ": 103.5
     },
     {
       "id": "kobalt-tape-3",
@@ -875,7 +879,9 @@
       "kind": "tape",
       "x": 43.5,
       "z": 107.5,
-      "color": 16730472
+      "color": 16730472,
+      "entryX": 51.6,
+      "entryZ": 103.5
     },
     {
       "id": "baba-part-1",
@@ -884,7 +890,9 @@
       "kind": "part",
       "x": -81,
       "z": 43.5,
-      "color": 4388095
+      "color": 4388095,
+      "entryX": -68.4,
+      "entryZ": 43.5
     },
     {
       "id": "baba-part-2",
@@ -893,7 +901,9 @@
       "kind": "part",
       "x": -76.5,
       "z": 39.5,
-      "color": 4388095
+      "color": 4388095,
+      "entryX": -68.4,
+      "entryZ": 43.5
     },
     {
       "id": "baba-part-3",
@@ -902,7 +912,9 @@
       "kind": "part",
       "x": -76.5,
       "z": 47.5,
-      "color": 4388095
+      "color": 4388095,
+      "entryX": -68.4,
+      "entryZ": 43.5
     },
     {
       "id": "leni-cap-1",
@@ -911,7 +923,9 @@
       "kind": "paint",
       "x": 99,
       "z": 43.5,
-      "color": 16730472
+      "color": 16730472,
+      "entryX": 111.6,
+      "entryZ": 43.5
     },
     {
       "id": "leni-cap-2",
@@ -920,7 +934,9 @@
       "kind": "paint",
       "x": 103.5,
       "z": 39.5,
-      "color": 16730472
+      "color": 16730472,
+      "entryX": 111.6,
+      "entryZ": 43.5
     },
     {
       "id": "leni-cap-3",
@@ -929,7 +945,9 @@
       "kind": "paint",
       "x": 103.5,
       "z": 47.5,
-      "color": 16760913
+      "color": 16760913,
+      "entryX": 111.6,
+      "entryZ": 43.5
     }
   ]
 }
