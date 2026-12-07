@@ -20,6 +20,7 @@ const sourceGame = await readFile(resolve(source,'game.js'),'utf8');
 const lines = sourceGame.trimStart().split(/\r?\n/);
 const imports = [];
 while (lines.length && /^import\s/.test(lines[0])) imports.push(lines.shift());
+const threeCdn = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 if (imports.length !== 3) throw new Error('Expected three game entry imports: Three.js, city-world.js, and art-assets.js.');
 if (!imports[0].includes(threeCdn) || !imports[1].includes('./city-world.js') || !imports[2].includes('./art-assets.js')) {
   throw new Error('Unexpected game import graph; refusing to build an incomplete Android bundle.');

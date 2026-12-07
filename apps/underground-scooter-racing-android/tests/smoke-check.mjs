@@ -248,6 +248,7 @@ assert.ok(packager.includes("target: ['chrome58']"),'Android bundle must be tran
 assert.ok(packager.includes('async function startGame()'),'top-level await must be moved inside the async game bootstrap');
 assert.ok(packager.includes('game.bundle.js'),'Android packager must create a single local game bundle');
 assert.ok(packager.includes('imports.length !== 3'),'Android packager must validate all three game entry imports');
+assert.ok(packager.includes("const threeCdn = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';"),'Android packager must define the exact Three.js CDN import before rewriting it');
 assert.ok(packager.includes('./art-assets.js'),'Android packager must include the existing character art module');
 assert.ok(packager.includes('imports[1] = imports[1].replace'),'Android packager must strip browser cache queries from local module paths');
 assert.ok(packageData.devDependencies.esbuild,'esbuild must be pinned for reproducible bundling');
