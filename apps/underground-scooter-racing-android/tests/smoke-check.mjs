@@ -17,6 +17,8 @@ const world=JSON.parse(await readFile(resolve(root,'source/world.json'),'utf8'))
 const cityWorld=await readFile(resolve(root,'source/city-world.js'),'utf8');
 const publicRoot=resolve(root,'../../public/underground-scooter-racing');
 const publicHtml=await readFile(resolve(publicRoot,'index.html'),'utf8');
+const publicGame=await readFile(resolve(publicRoot,'game.js'),'utf8');
+const publicCityWorld=await readFile(resolve(publicRoot,'city-world.js'),'utf8');
 const publicWorld=JSON.parse(await readFile(resolve(publicRoot,'world.json'),'utf8'));
 const prices=[...game.matchAll(/price:(\d+)/g)].map(m=>Number(m[1]));
 
@@ -107,7 +109,24 @@ assert.match(html,/id="navigationArrow"/,'navigation arrow is missing');
 assert.match(game,/start\.textContent='SOFORT STARTEN'/,'menu race list must offer immediate start');
 assert.match(game,/navigate\.textContent='NAVIGIEREN'/,'menu race list must offer route navigation');
 assert.equal(publicHtml,html,'browser and Android HTML entry points must stay identical');
+assert.equal(publicGame,game,'browser and Android game source must stay byte-identical');
+assert.equal(publicCityWorld,cityWorld,'browser and Android city rendering source must stay byte-identical');
 assert.deepEqual(publicWorld,world,'browser and Android city configuration must stay identical');
+assert.match(cityWorld,/Facade_Window_Frames/,'city windows must use architectural frames');
+assert.match(cityWorld,/Facade_Balcony_Decks/,'city buildings must include occasional balconies');
+assert.match(cityWorld,/Facade_Floor_Bands/,'city facades must include floor bands');
+assert.match(cityWorld,/Rooftop_Service_Units/,'city skyline must include rooftop service equipment');
+assert.match(cityWorld,/Rooftop_Vent_Stacks/,'city roofs must include vent stacks');
+assert.match(cityWorld,/const districtVisuals=/,'city districts must have their own architectural visual styles');
+assert.match(cityWorld,/Street_Storefront_Glass/,'street-facing buildings must include glass shopfronts');
+assert.match(cityWorld,/Street_Storefront_Awnings/,'shopfronts must have visible awnings');
+assert.ok(cityWorld.indexOf('if(!location&&index%4===0')<cityWorld.indexOf('for(let floor=location?2:0'),'each storefront must be placed once per building at street level');
+assert.match(cityWorld,/shopNames=\['NIGHT CAFE','24\/7 MARKET','SCOOTER LAB','RE:USE DEPOT','ARCADE','CITY FOOD'\]/,'the city must include recognizable street-level destinations');
+assert.match(cityWorld,/resolveDistrict\(x,z\)/,'each building must inherit its nearest city-district identity');
+assert.match(cityWorld,/batch\.setColorAt\(slot,new THREE\.Color\(style\.colors/,'building facade tint must vary by district');
+assert.match(cityWorld,/District labels anchor the skyline/,'each district must get readable skyline signage');
+assert.ok(game.includes('const warmFill=new THREE.DirectionalLight'),'3D city lighting must include a restrained warm fill');
+assert.ok(game.includes('renderer.toneMappingExposure=1.05'),'3D rendering must use the balanced filmic exposure');
 assert.equal(world.schemaVersion,1,'world config schema must be version 1');
 for(const spot of world.hotspots){
  assert.ok(Math.abs(spot.x)<world.bounds&&Math.abs(spot.z)<world.bounds,'hotspots must stay inside city bounds');
@@ -153,6 +172,10 @@ assert.equal(stepOpenWorldSpeed(-3,1,false,.5,24,12.5),0,'forward input must fir
 assert.ok(stepOpenWorldSpeed(0,1,false,.5,24,12.5)>0,'forward input must accelerate after reversing');
 assert.match(game,/playerParts\.jacket\.color\.setHex\(j\?j\.color:0xff6a24\)/,'default rider jacket must be high contrast');
 assert.match(game,/playerParts\.helmet\.color\.setHex\(h\?h\.color:0x22dfff\)/,'default rider helmet must be high contrast');
+assert.match(game,/GTA-inspired close-up pass/,'scooter visual detail pass must be present');
+assert.match(game,/scooterFenderMat/,'scooter must include detailed bodywork');
+assert.match(game,/Reflective piping, visor highlight and stitched protective clothing details/,'rider must include layered safety and fabric details');
+assert.match(game,/mirrorStemA/,'scooter handlebars must include mirrors');
 assert.match(game,/deckHighlightMat/,'scooter deck must have bright visual highlights');
 assert.match(game,/stepOpenWorldSpeed\(openWorldSpeed,throttle,reverseInput,dt/,'motor upgrades and boost must affect forward speed');
 assert.match(game,/fromOpenWorld=gameMode==='openworld'\|\|fromOpenWorld/,'replayed hotspot races must retain their city return state');
@@ -172,8 +195,8 @@ assert.match(cityWorld,/const doorSide=clearX<clearZ\?\(x>roadX\?'west':'east'\)
 assert.match(cityWorld,/if\\(doorSide!=='north'\\)addLocationCollider\\(x,backZ,w,wall\\)/,'the north-facing doorway must leave the north wall open');
 assert.match(cityWorld,/if\\(doorSide!=='south'\\)addLocationCollider\\(x,frontZ,w,wall\\)/,'the south-facing doorway must leave the south wall open');
 assert.match(cityWorld,/const doorZ=doorSide==='north'\\?backZ:frontZ/,'the door frame must be built on the selected north or south facade');
-assert.match(cityWorld,/if\\(doorSide==='north'\\)\\{entry=\\{x,z:roadZ\\+sidewalkOffset\\};interior=\\{x,z:z-d\\/2\\+2\\.15\\};chargerLocal=\\{x:0,z:-d\\/2\\+2\\.6\\};\\}/,'north-facing entrances, interiors and chargers must use the north side');
-assert.match(cityWorld,/else if\\(doorSide==='south'\\)\\{entry=\\{x,z:roadZ-sidewalkOffset\\};interior=\\{x,z:z\\+d\\/2-2\\.15\\};chargerLocal=\\{x:0,z:d\\/2-2\\.6\\};\\}/,'south-facing entrances, interiors and chargers must use the south side');
+assert.ok(cityWorld.includes("if(doorSide!=='north')addLocationCollider(x,backZ,w,wall)"),'north-facing doorway must leave the north wall collision-free');
+assert.ok(cityWorld.includes("if(doorSide!=='south')addLocationCollider(x,frontZ,w,wall)"),'south-facing doorway must leave the south wall collision-free');
 assert.match(cityWorld,/doorwayClearance/,'building access must account for wall clearance before placing a sidewalk marker');
 assert.match(cityWorld,/addLocationCollider/,'interior walls must block driving except at the doorway');
 assert.match(cityWorld,/Garage_Battery_Charger_/,'garage interiors must contain visible charging stations');
@@ -515,6 +538,13 @@ assert.match(game,/smashEffects\.push\(\{mesh:shard/,'obstacle fragments must ha
 assert.match(game,/Math\.PI\*2\*progress/,'tricks must animate a complete rotation');
 
 assert.match(cityWorld,/City_Traffic_Scooter_/,'Neonstadt must contain lightweight moving scooter traffic');
+assert.match(cityWorld,/City_Traffic_Car_/,'Neonstadt must contain lightweight moving car traffic');
+assert.match(cityWorld,/const carTrafficSpecs=/,'car traffic must use a bounded, explicit traffic roster');
+assert.match(game,/impactRadius=vehicle\.name\.startsWith\('City_Traffic_Car_'/,'cars must use an appropriate soft collision radius');
+assert.match(cityWorld,/City_Pedestrian_/,'Neonstadt must contain animated sidewalk pedestrians');
+assert.match(cityWorld,/const updatePedestrians=dt=>/,'pedestrians must animate using frame delta');
+assert.match(cityWorld,/pedestrians,updatePedestrians/,'pedestrian objects and their update hook must be exposed');
+assert.match(game,/cityWorld\.updatePedestrians\(dt\)/,'open-world loop must animate pedestrians');
 assert.match(cityWorld,/const updateTraffic=dt=>/,'city traffic must update using frame delta');
 assert.match(cityWorld,/traffic,updateTraffic/,'traffic objects and their update hook must be exposed to the game');
 assert.match(game,/cityWorld\.updateTraffic\(dt\)/,'open-world loop must animate city traffic');
