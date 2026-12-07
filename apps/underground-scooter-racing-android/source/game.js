@@ -1231,14 +1231,27 @@ function startStoryRace(chapterId){
  fromOpenWorld=gameMode==='openworld'||fromOpenWorld;
  if(gameMode==='openworld')returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
  cityWorld.group.visible=false;setRunnerRoadVisible(true);
- $('worldMap').style.display='none';$('hotspotPrompt').style.display='none';openWorldTouch=null;openWorldKeys.clear();
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('hotspotPrompt').style.display='none';openWorldTouch=null;openWorldKeys.clear();
  gameMode='story';activeChapter=getStoryChapter(chapter);setupRaceBots(activeChapter);resetRun();
  $('raceHud').style.display='block';$('raceLabel').textContent='KAPITEL '+chapter.id+' · '+activeChapter.title;
  updateRaceHUD();
 }
+function startEventRace(event){
+ if(!event||!isHotspotUnlocked(event))return;
+ fromOpenWorld=gameMode==='openworld'||fromOpenWorld||save.story.discoveredHotspots.includes(event.id);
+ if(gameMode==='openworld')returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
+ cityWorld.group.visible=false;setRunnerRoadVisible(true);
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('hotspotPrompt').style.display='none';openWorldTouch=null;openWorldKeys.clear();
+ gameMode='event';activeChapter=null;activeEventRace={...event,bots:event.bots||[]};
+ setupRaceBots(activeEventRace);resetRun();
+ $('raceHud').style.display='block';
+ $('raceLabel').textContent=(event.type||event.raceMode.toUpperCase())+' · '+event.title;
+ $('raceLeader').textContent=event.description||event.subtitle||'Erreiche dein persönliches Rennziel';
+ updateRaceHUD();showToast('EVENT START · '+event.raceMode.toUpperCase());
+}
 function startFreeRun(){
  fromOpenWorld=false;gameMode='free';activeChapter=null;activeEventRace=null;clearRaceBots();cityWorld.group.visible=false;setRunnerRoadVisible(true);
- $('worldMap').style.display='none';$('hotspotPrompt').style.display='none';$('raceHud').style.display='none';resetRun();
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('hotspotPrompt').style.display='none';$('raceHud').style.display='none';resetRun();
 }
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;clearSmashEffects();
