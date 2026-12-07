@@ -8,7 +8,7 @@ const LEGACY_SAVE_KEY='usr-social-run-save-v2';
 const OLDER_SAVE_KEY='usr-social-run-save-v1';
 // All balances, chapter rewards and shop prices are integer euro cents; each legacy SP unit maps 1:1 to one cent.
 const STORY_CONFIG_KEY='usr-social-run-story-config-v1';
-const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[]},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const DEFAULT_SAVE={gameCoins:0,unbankedPfandCents:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[]},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 function migrateSave(old){
  const migrated={...DEFAULT_SAVE,...old};
  migrated.gameCoins=Math.max(0,Math.floor(Number(old.gameCoins??old.pfandCents??((Number(old.points)||0)*5))||0));
@@ -20,6 +20,7 @@ function migrateSave(old){
  migrated.story.wonChapters=Array.isArray(migrated.story.wonChapters)?[...new Set(migrated.story.wonChapters.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=5))]:[];
  migrated.story.path=typeof migrated.story.path==='string'?migrated.story.path:(migrated.story.unlockedChapter>1?'simple':null);
  migrated.story.discoveredHotspots=Array.isArray(migrated.story.discoveredHotspots)?[...new Set(migrated.story.discoveredHotspots.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,40):[];
+ migrated.unbankedPfandCents=Math.max(0,Math.floor(Number(migrated.unbankedPfandCents)||0));
  delete migrated.pfandCents;delete migrated.points;
  return migrated;
 }
@@ -57,7 +58,7 @@ async function loadWorldConfig(){
  const response=await fetch('./world.json',{cache:'no-store'});
  if(!response.ok)throw new Error('world.json konnte nicht geladen werden: '+response.status);
  const value=await response.json();
- if(value.schemaVersion!==1||!Array.isArray(value.hotspots)||value.hotspots.length<5||!Array.isArray(value.pickups))throw new Error('Ungültige Open-World-Karte.');
+ if(value.schemaVersion!==1||!Array.isArray(value.hotspots)||value.hotspots.length<5||!Array.isArray(value.pickups)||!Array.isArray(value.stuntAreas)||value.stuntAreas.length<3||!Array.isArray(value.encounters)||value.encounters.length<3)throw new Error('Ungültige Open-World-Karte.');
  return value;
 }
 const WORLD_CONFIG=await loadWorldConfig();
@@ -99,7 +100,7 @@ function applyChapterWin(save,chapter){
 }
 let gameMode='free',activeChapter=null,selectedChapterId=1,botRacers=[];
 let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldSteer=0,openWorldBrake=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0,navigationTargetId=null;
-let returnWorldPosition=null;
+let returnWorldPosition=null,openWorldAirTime=0,openWorldAirDuration=0,openWorldTheftTimer=0,openWorldStolenTimer=0;
 const openWorldKeys=new Set(),cityWorldPickups=[];
 
 const catalog=[
@@ -125,6 +126,12 @@ const catalog=[
  {id:'scooter_rally',slot:'scooter',name:'Neon Rally Edition',icon:'🏎️',price:7600,desc:'Rallye-Verkleidung und Unterbodenlicht · ab Kapitel 5',color:0xff6a45,unlockChapter:5}
 ];
 
+function getRenderPixelRatio(){
+ const dpr=window.devicePixelRatio||1;
+ const memory=Number(navigator.deviceMemory)||4,cores=Number(navigator.hardwareConcurrency)||4;
+ const cap=innerWidth>=900?1.55:(memory<=4||cores<=4?1.18:1.42);
+ return Math.min(dpr,cap);
+}
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x080d1b);
 scene.fog=new THREE.FogExp2(0x0a1020,.0105);
@@ -132,8 +139,8 @@ const camera=new THREE.PerspectiveCamera(innerWidth<innerHeight?65:58,innerWidth
 camera.position.set(0,4.35,innerWidth<innerHeight?10.7:9.6);
 let renderer;
 try{
- renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+ renderer.setPixelRatio(getRenderPixelRatio());
  renderer.setSize(innerWidth,innerHeight);
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -143,7 +150,7 @@ try{
  // A missing / blocked WebGL context must never stop menu actions or game logic.
  console.warn('WebGL unavailable; switching to 2D fallback renderer.',webglError);
  window.__USR_RENDER_MODE__='2D';
- let ratio=Math.min(window.devicePixelRatio||1,1.35);
+ let ratio=getRenderPixelRatio();
  const fallbackCanvas=document.createElement('canvas');
  const fallbackContext=fallbackCanvas.getContext('2d',{alpha:false});
  if(!fallbackContext)throw new Error('Neither WebGL nor Canvas2D is available');
@@ -152,7 +159,7 @@ try{
   outputColorSpace:THREE.SRGBColorSpace,
   toneMapping:THREE.ACESFilmicToneMapping,
   toneMappingExposure:1,
-  setPixelRatio(value){ratio=Math.max(1,Math.min(Number(value)||1,1.35));},
+  setPixelRatio(value){ratio=Math.max(1,Math.min(Number(value)||1,1.55));},
   setSize(width,height){
    fallbackCanvas.width=Math.max(1,Math.floor(width*ratio));
    fallbackCanvas.height=Math.max(1,Math.floor(height*ratio));
@@ -805,6 +812,56 @@ function setupCityPickups(){
   cityWorld.group.add(pickup);cityWorldPickups.push(pickup);
  });
 }
+function updateOpenWorldStunts(dt){
+ for(const stunt of cityWorld.stuntZones||[]){
+  const data=stunt.data||{};
+  if(openWorldAirTime>0)break;
+  if(clock.elapsedTime<(stunt.nextTriggerAt||0))continue;
+  const distance=Math.hypot(player.position.x-data.x,player.position.z-data.z);
+  if(distance>(data.radius||6)||Math.abs(openWorldSpeed)<(data.minSpeed||8))continue;
+  openWorldAirDuration=data.type==='skatepark'?1.12:.88;openWorldAirTime=openWorldAirDuration;
+  stunt.nextTriggerAt=clock.elapsedTime+(data.cooldown||3.5);
+  showToast(data.type==='skatepark'?'🛹 NEON SKATEPARK · BIG AIR!':'🛴 STRASSEN-KICKER · SPRUNG!');
+  break;
+ }
+}
+function updateOpenWorldEncounters(dt){
+ for(const encounter of cityWorld.encounters||[]){
+  const data=encounter.data||{},group=encounter.group;
+  if(data.crossingAxis&&group){
+   const offset=Math.sin(clock.elapsedTime*(data.crossingSpeed||.8)+(data.phase||0))*(data.crossingRange||5);
+   group.position[data.crossingAxis]=(data[data.crossingAxis]||0)+offset;
+   group.rotation.y=Math.cos(clock.elapsedTime*(data.crossingSpeed||.8)+(data.phase||0))>0?Math.PI/2:-Math.PI/2;
+  }
+  if(clock.elapsedTime<(encounter.nextTriggerAt||0))continue;
+  const x=group?.position.x??data.x,z=group?.position.z??data.z;
+  const distance=Math.hypot(player.position.x-x,player.position.z-z);
+  if(distance>(data.radius||6))continue;
+  if(data.type==='fake-workshop'&&Math.abs(openWorldSpeed)>9)continue;
+  if(data.type==='scooter-thief'&&Math.abs(openWorldSpeed)>7)continue;
+  encounter.nextTriggerAt=clock.elapsedTime+(data.cooldown||45);
+  if(data.type==='bottle-snatcher'){
+   const available=Math.floor((save.unbankedPfandCents||0)/25);
+   const lost=Math.min(available,2+Math.floor(Math.random()*3));
+   if(lost>0)showToast('😠 SCHNORRER! '+lost+' Pfandflaschen weg.');
+   else if(save.gameCoins>0){const fee=Math.min(save.gameCoins,100+Math.floor(Math.random()*150));save.gameCoins-=fee;showToast('😠 SCHNORRER verlangt '+formatGameCoins(fee)+'!');}
+   else showToast('😠 SCHNORRER! Du hast nichts dabei – diesmal bleibt alles bei dir.');
+   if(lost>0)save.unbankedPfandCents-=lost*25;
+   persist();updateHUD();
+  }else if(data.type==='fake-workshop'){
+   const fee=Math.min(save.gameCoins,300+Math.floor(Math.random()*401));
+   if(fee>0){save.gameCoins-=fee;showToast('⚠ WERKSTATT-BETRUG! '+formatGameCoins(fee)+' für eine NICHTS-Reparatur verloren.');}
+   else{
+    const available=Math.floor((save.unbankedPfandCents||0)/25),lost=Math.min(available,1+Math.floor(Math.random()*2));
+    if(lost>0){save.unbankedPfandCents-=lost*25;showToast('⚠ FAKE-WERKSTATT! '+lost+' Pfandflaschen verschwunden.');}
+    else showToast('⚠ FAKE-WERKSTATT! Du bist rechtzeitig weitergefahren.');
+   }
+   persist();updateHUD();
+  }else if(data.type==='scooter-thief'){
+   openWorldTheftTimer=2.4;showToast('🛵 SCOOTER-DIEB! Schnell beschleunigen und ausweichen!');
+  }
+ }
+}
 function renderWorldMap(){
  const canvas=$('worldMap');if(!canvas||!canvas.getContext)return;
  const ctx=canvas.getContext('2d');if(!ctx)return;
@@ -832,6 +889,8 @@ function renderWorldMap(){
   ctx.fillStyle=found?(unlocked?'#ff4bb8':'#d18bff'):'#657488';
   ctx.beginPath();ctx.arc(x,y,found?4.5:3.2,0,Math.PI*2);ctx.fill();
  }
+ for(const stunt of cityWorld.stuntZones||[]){const x=(stunt.data.x+b)/(2*b)*w,y=(stunt.data.z+b)/(2*b)*h;ctx.fillStyle=stunt.data.type==='skatepark'?'#ffd35b':'#44eaff';ctx.beginPath();ctx.arc(x,y,4.2,0,Math.PI*2);ctx.fill();}
+ for(const encounter of cityWorld.encounters||[]){const x=(encounter.data.x+b)/(2*b)*w,y=(encounter.data.z+b)/(2*b)*h;ctx.fillStyle='#ff526d';ctx.fillRect(x-2,y-2,4,4);}
  const px=(player.position.x+b)/(2*b)*w,py=(player.position.z+b)/(2*b)*h;
  ctx.save();ctx.translate(px,py);ctx.rotate(-openWorldHeading);
  ctx.fillStyle='#5bffcf';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
@@ -959,9 +1018,20 @@ function updateOpenWorld(dt){
  const keyBack=openWorldKeys.has('ArrowDown')||openWorldKeys.has('KeyS');
  const steerTarget=openWorldTouch?openWorldTouch.steer:(keyLeft?-1:keyRight?1:0);
  const reverseInput=openWorldTouch?openWorldTouch.reverse>0:keyBack;
- const throttle=openWorldTouch?openWorldTouch.throttle:(keyForward?1:0);
+ const throttle=openWorldStolenTimer>0?0:(openWorldTouch?openWorldTouch.throttle:(keyForward?1:0));
  openWorldBrake=reverseInput&&openWorldSpeed>0?1:0;
  openWorldSpeed=stepOpenWorldSpeed(openWorldSpeed,throttle,reverseInput,dt,(boostTime>0?42:24)+getSpeedUpgrade(),boostTime>0?22:12.5);
+ if(openWorldTheftTimer>0){
+  openWorldTheftTimer=Math.max(0,openWorldTheftTimer-dt);
+  if(Math.abs(openWorldSpeed)>16){openWorldTheftTimer=0;showToast('🛵 SCOOTER VERTEIDIGT! Der Dieb gibt auf.');}
+  else if(openWorldTheftTimer<=0){
+   openWorldStolenTimer=3.2;openWorldSpeed=0;player.visible=false;
+   const fee=Math.min(save.gameCoins,250);save.gameCoins-=fee;
+   if(fee===0){const available=Math.floor((save.unbankedPfandCents||0)/25),lost=Math.min(available,3);save.unbankedPfandCents-=lost*25;}
+   persist();updateHUD();showToast('🚨 SCOOTER GEKLAUT! Rückholung läuft – kurz warten.');
+  }
+ }
+ if(openWorldStolenTimer>0){openWorldStolenTimer=Math.max(0,openWorldStolenTimer-dt);openWorldSpeed=0;if(openWorldStolenTimer===0){player.visible=true;showToast('🛴 Scooter zurück! Pass besser auf.');}}
  openWorldSteer=THREE.MathUtils.lerp(openWorldSteer,steerTarget,1-Math.exp(-dt*(Math.abs(steerTarget)>.02?24:16)));
  const turnRate=.24+Math.min(Math.abs(openWorldSpeed),32)*.075;
  const travelDirection=openWorldSpeed<-.15||(Math.abs(openWorldSpeed)<=.15&&reverseInput)?-1:1;
@@ -978,10 +1048,14 @@ function updateOpenWorld(dt){
  const lean=openWorldSteer*travelDirection*(.045+speedFactor*.19);
  player.rotation.y=-openWorldHeading;
  player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,-lean,1-Math.exp(-dt*19));
- player.rotation.x=THREE.MathUtils.lerp(player.rotation.x,openWorldBrake>0?-.045:throttle>.5?.018:0,1-Math.exp(-dt*5));
+ if(openWorldAirTime<=0){player.rotation.x=THREE.MathUtils.lerp(player.rotation.x,openWorldBrake>0?-.045:throttle>.5?.018:0,1-Math.exp(-dt*5));rider.rotation.x=THREE.MathUtils.lerp(rider.rotation.x,openWorldBrake*.045,1-Math.exp(-dt*6));}
  rider.rotation.z=THREE.MathUtils.lerp(rider.rotation.z,-openWorldSteer*travelDirection*(.025+speedFactor*.15),1-Math.exp(-dt*17));
- rider.rotation.x=THREE.MathUtils.lerp(rider.rotation.x,openWorldBrake*.045,1-Math.exp(-dt*6));
- player.position.y=Math.sin(clock.elapsedTime*7)*.018*(openWorldSpeed/24);
+ updateOpenWorldStunts(dt);
+ if(openWorldAirTime>0)openWorldAirTime=Math.max(0,openWorldAirTime-dt);
+ const airProgress=openWorldAirDuration>0?1-openWorldAirTime/openWorldAirDuration:1;
+ const airHeight=openWorldAirTime>0?Math.sin(airProgress*Math.PI)*1.65:0;
+ player.position.y=airHeight+Math.sin(clock.elapsedTime*7)*.018*(openWorldSpeed/24);
+ if(openWorldAirTime>0){player.rotation.x=airProgress*Math.PI*2;rider.rotation.x=player.rotation.x*.72;}
  for(const wheel of playerWheels)wheel.rotation.x-=distance/.32;
  playerParts.brakeLampMat.emissiveIntensity=openWorldBrake>0?.2+openWorldBrake*2.2:.42;
  playerParts.brakeLight.intensity=openWorldBrake>0?3.4:.35;
@@ -1004,7 +1078,7 @@ function updateOpenWorld(dt){
   pickup.rotation.y+=dt*2.2;pickup.position.y=.75+Math.sin(clock.elapsedTime*3+pickup.userData.spawnIndex)*.10;
   if(Math.hypot(player.position.x-pickup.position.x,player.position.z-pickup.position.z)<2.15){
    if(pickup.userData.type==='energy')activateEnergyBoost();
-   else{addGameCoins(25);showToast('♻ +0,25 € PFAND GESAMMELT');}
+   else{addGameCoins(25);showToast('♻ +0,25 € PFAND · ERST NACH RENN-SIEG GESICHERT');}
    pickup.visible=false;pickup.userData.respawnAt=clock.elapsedTime+18;
   }
  }
@@ -1015,7 +1089,7 @@ function updateOpenWorld(dt){
  }
  if(nearbyHotspot&&nearest<28)discoverHotspot(nearbyHotspot);
  if(navigationTargetId&&nearbyHotspot?.data?.id===navigationTargetId&&nearest<9){showToast('RENN-HOTSPOT ERREICHT');navigationTargetId=null;}
- updateNavigationGuide();
+ updateNavigationGuide();updateOpenWorldEncounters(dt);
  if(nearbyHotspot&&nearest<14){
   $('hotspotPrompt').style.display='flex';
   const unlocked=nearbyHotspot.data.chapter<=save.story.unlockedChapter;
@@ -1064,11 +1138,19 @@ function updateHUD(){
  $('distance').textContent=Math.floor(scoreDistance)+' m';
  $('points').textContent=formatGameCoins(save.gameCoins);
  $('menuPoints').textContent=formatGameCoins(save.gameCoins);
+ if($('pendingPfand'))$('pendingPfand').textContent=formatGameCoins(save.unbankedPfandCents)+' ungesichert';
  $('lives').textContent='♥ '.repeat(Math.max(0,lives)).trim()||'0';
  updateRaceHUD();
 }
 function addGameCoins(coins){
- save.gameCoins=Math.max(0,save.gameCoins+Math.floor(coins));runEarnedCoins+=Math.floor(coins);persist();updateHUD();
+ const amount=Math.max(0,Math.floor(Number(coins)||0));if(!amount)return;
+ save.unbankedPfandCents=Math.max(0,Math.floor(Number(save.unbankedPfandCents)||0))+amount;
+ persist();updateHUD();
+}
+function bankPendingPfand(){
+ const amount=Math.max(0,Math.floor(Number(save.unbankedPfandCents)||0));
+ if(amount>0){save.unbankedPfandCents=0;save.gameCoins+=amount;runEarnedCoins+=amount;persist();updateHUD();}
+ return amount;
 }
 function startStoryRace(chapterId){
  const chapter=chapters.find(c=>c.id===chapterId);
@@ -1107,7 +1189,8 @@ function finishRun(reason='failed'){
   won=reason==='race-end'&&rank===1;
   if(won){
    const reward=applyChapterWin(save,activeChapter);runEarnedCoins+=reward;
-   resultText='Kapitel '+activeChapter.id+' geschafft! '+activeChapter.story+' Dein Sieg bringt '+formatGameCoins(reward)+' Preisgeld.';
+   const securedPfand=bankPendingPfand();
+   resultText='Kapitel '+activeChapter.id+' geschafft! '+activeChapter.story+' Dein Sieg bringt '+formatGameCoins(reward)+' Preisgeld.'+(securedPfand>0?' Das zuvor gesammelte Pfand von '+formatGameCoins(securedPfand)+' ist jetzt sicher gutgeschrieben.':'');
   }else if(reason==='race-end')resultText='Platz '+rank+'. Die Rivalen waren diesmal schneller. Rüste deinen Scooter gezielt auf und versuche es erneut.';
   else resultText='Das Rennen ist noch nicht gewonnen. Du kannst dein Setup im Sozialmarkt verbessern und erneut antreten.';
   $('resultHeading').textContent=won?'KAPITEL GESCHAFFT':reason==='race-end'?'KNAPP VERPASST':'RENNEN BEENDET';
@@ -1119,6 +1202,7 @@ function finishRun(reason='failed'){
   $('resultHeading').textContent='GUTE FAHRT!';$('finalDistance').textContent=Math.floor(scoreDistance)+' m';
   $('nextChapterBtn').style.display='none';$('storyMenuBtn').style.display='none';$('againBtn').textContent='NOCH EINE RUNDE';
  }
+ if(!won&&save.unbankedPfandCents>0)resultText+=' Ungesichertes Pfand: '+formatGameCoins(save.unbankedPfandCents)+' – erst ein Rennsieg zahlt es dir aus.';
  persist();renderMenuRaces();$('resultStory').textContent=resultText;
  $('earnedPoints').textContent=formatGameCoins(runEarnedCoins);$('endTotal').textContent=formatGameCoins(save.gameCoins);
  $('returnCityBtn').style.display=fromOpenWorld?'inline-flex':'none';
@@ -1489,7 +1573,7 @@ function handleObjects(dt){
     if(o.userData.type==='energy')activateEnergyBoost();
     else{
      addGameCoins(25);
-     showToast(o.userData.type==='sandwich'?'🥪 BONUS +0,25 €':'♻ +0,25 € SPIELGELD');
+     showToast(o.userData.type==='sandwich'?'🥪 BONUS +0,25 € · NACH SIEG GESICHERT':'♻ +0,25 € PFAND · NACH SIEG GESICHERT');
     }
     scene.remove(o);objects.splice(i,1);continue;
    }else if(boostTime>0&&o.userData.kind==='hazard'){
@@ -1548,7 +1632,7 @@ function animate(){
 }
 addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?65:58;camera.position.y=4.35;camera.position.z=innerWidth<innerHeight?10.7:9.6;camera.updateProjectionMatrix();
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(getRenderPixelRatio());renderer.setSize(innerWidth,innerHeight);
 });
 window.__USR_BOOT_STAGE__='building-menu';
 renderMenuRaces();updateHUD();window.__USR_BOOT_STAGE__='first-render';animate();
