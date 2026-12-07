@@ -184,10 +184,10 @@ export function buildCityWorld(THREE,config){
   add(new THREE.BoxGeometry(b.width*.5,.34,.18),garageMetalMat,0,2.15,-sign*(b.depth/2-.35),garage);
   const interiorSign=billboard('TUNING BAY',0x42eaff);interiorSign.scale.set(4.8,1.0,1);interiorSign.position.set(0,5.25,-sign*(b.depth/2-.2));garage.add(interiorSign);
   root.add(garage);
-  const sign=billboard(String(data.name||'GARAGE').toUpperCase(),data.color||0x42eaff);
-  sign.scale.set(6.6,1.25,1);
-  if(axis==='z')sign.position.set(b.x,8.35,b.z+sign*b.depth/2);
-  else sign.position.set(b.x+sign*b.width/2,8.35,b.z);
+  const buildingSign=billboard(String(data.name||'GARAGE').toUpperCase(),data.color||0x42eaff);
+  buildingSign.scale.set(6.6,1.25,1);
+  if(axis==='z')buildingSign.position.set(b.x,8.35,b.z+sign*b.depth/2);
+  else buildingSign.position.set(b.x+sign*b.width/2,8.35,b.z);
   root.add(sign);
   const accessX=axis==='x'?b.x+sign*(b.width/2+4.2):b.x;
   const accessZ=axis==='z'?b.z+sign*(b.depth/2+4.2):b.z;
