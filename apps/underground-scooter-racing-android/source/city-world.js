@@ -188,7 +188,7 @@ export function buildCityWorld(THREE,config){
   buildingSign.scale.set(6.6,1.25,1);
   if(axis==='z')buildingSign.position.set(b.x,8.35,b.z+sign*b.depth/2);
   else buildingSign.position.set(b.x+sign*b.width/2,8.35,b.z);
-  root.add(sign);
+  root.add(buildingSign);
   const accessX=axis==='x'?b.x+sign*(b.width/2+4.2):b.x;
   const accessZ=axis==='z'?b.z+sign*(b.depth/2+4.2):b.z;
   const access=new THREE.Group();access.name='Garage_Access_'+data.id;access.position.set(accessX,.08,accessZ);
