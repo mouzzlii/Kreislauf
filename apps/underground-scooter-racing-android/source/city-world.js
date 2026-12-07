@@ -222,5 +222,5 @@ export function buildCityWorld(THREE,config){
   const beacon=add(new THREE.SphereGeometry(.38,10,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.86}),0,2.2,0,group);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
- return {group:root,hotspots,colliders,stuntZones,encounters,buildingCount:buildings.length,staticBatchCount:17};
+ return {group:root,hotspots,colliders,stuntZones,encounters,buildingCount:buildings.length,staticBatchCount:25};
 }
