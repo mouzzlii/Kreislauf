@@ -399,7 +399,7 @@ assert.equal(questMigration.story.respect,7,'respect points must survive save mi
 assert.equal(questMigration.story.batteryRangeBonus,850,'permanent battery improvements must survive save migration');
 
 const questFunctionNames=['getQuestState','getQuestItems','getQuestCollectedCount','collectQuestItem'];
-const questFunctionSources=questFunctionNames.map(name=>game.match(new RegExp('function '+name+'\\\\([^\\\\n]*\\\\)\\\\{[\\\\s\\\\S]*?\\\\n\\\\}'))?.[0]);
+const questFunctionSources=questFunctionNames.map(name=>game.match(new RegExp(String.raw`function ${name}\([^\n]*\)\{[\s\S]*?\n\}`))?.[0]);
 assert.ok(questFunctionSources.every(Boolean),'quest collection functions must be extractable for behavior tests');
 const questSave={gameCoins:0,story:{quests:{'kobalt-respect':{status:'active',step:1,choice:null,deliveredTo:[]}},questItems:[],respect:0,batteryRangeBonus:0}};
 const questRuntime=new Function('save','WORLD_CONFIG','QUEST_META','persist','refreshQuestWorld','renderWorldMap','showToast',
@@ -411,21 +411,24 @@ assert.equal(questRuntime.getQuestCollectedCount('kobalt-respect'),3,'all three 
 assert.equal(questSave.story.quests['kobalt-respect'].step,2,'collecting the final fragment must advance the main quest to DJ Mira');
 assert.deepEqual(questSave.story.questItems,tapes.map(item=>item.id),'each collected demo fragment must persist exactly once');
 
-const interactionSource=game.match(/function interactWithQuestGiver\\(giver\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
+const interactionSource=game.match(/function interactWithQuestGiver\(giver\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(interactionSource,'Nora delivery interaction function must be extractable');
 const deliverySave={story:{quests:{'nora-delivery':{status:'active',step:1,deliveredTo:[]}}}};
+const stateSource=game.match(/function getQuestState\(id\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(stateSource,'quest state helper must be extractable');
 const deliveryRuntime=new Function('save','persist','renderQuestTracker','refreshQuestWorld','showToast','showQuestDialogue','closeQuestAction','openQuestDialog',
- interactionSource+';return interactWithQuestGiver;'
+ stateSource+';'+interactionSource+';return interactWithQuestGiver;'
+)(deliverySave,()=>{},()=>{},()=>{},()=>{},()=>{},()=>({label:'close'}),()=>{});
 )(deliverySave,()=>{},()=>{},()=>{},()=>{},()=>{},()=>({label:'close'}),()=>{});
 for(const id of ['dj-mira','baba-turbo','rex'])deliveryRuntime({data:{id,name:id,role:'resident',home:'room'}});
 assert.deepEqual(deliverySave.story.quests['nora-delivery'].deliveredTo,['dj-mira','baba-turbo','rex'],'Nora deliveries must record the three correct recipients');
 assert.equal(deliverySave.story.quests['nora-delivery'].step,2,'the final delivery must unlock Nora return dialogue');
 
-const questRewardSource=game.match(/function questReward\\(questId,reward,respect,ending\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
+const questRewardSource=game.match(/function questReward\(questId,reward,respect,ending\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(questRewardSource,'quest reward handler must be extractable for reward tests');
 const rewardSave={gameCoins:100,story:{quests:{'baba-parts':{status:'active',step:2}},respect:0,batteryRangeBonus:0}};
 const rewardRuntime=new Function('save','refreshQuestWorld','updateHUD','renderWorldMap','showQuestDialogue','showToast','currentQuestGiver','formatGameCoins','closeQuestAction',
- 'let openWorldBatteryCharge=23;'+questRewardSource+';return {questReward,getCharge:()=>openWorldBatteryCharge};'
+ 'let openWorldBatteryCharge=23;'+stateSource+';'+questRewardSource+';return {questReward,getCharge:()=>openWorldBatteryCharge};'
 )(rewardSave,()=>{},()=>{},()=>{},(giver,text,actions)=>{rewardSave.dialogActions=actions},()=>{},null,cents=>String(cents),()=>({label:'ZURÜCK'}));
 rewardRuntime.questReward('baba-parts',950,2,'Baba baut den Touring-Akku.');
 assert.equal(rewardSave.gameCoins,1050,'quest rewards must be secured immediately as game currency');
