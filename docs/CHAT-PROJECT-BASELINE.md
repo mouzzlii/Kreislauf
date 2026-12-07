@@ -1,17 +1,18 @@
 # Projektportfolio und chatbasierter Projektkontext
 
-**Stand:** 02.12.2026  
+**Ursprünglicher Baseline-Stand:** 02.12.2026
+**Aktualitätsnachtrag:** 07.12.2026  
 **Zweck:** Diese Übersicht bündelt bestätigte Projektentscheidungen, kanonische Repositories, Abhängigkeiten, Statusnachweise und offene Aufgaben. Sie ist ein Navigations- und Koordinationsdokument, keine globale Arbeitsverfassung und kein Ersatz für projektspezifische Spezifikationen, Quellcode, Tests oder Freigaben.
 
-**Aktualitätsregel:** Am 02.12.2026 wurden die MAINPROMPT-Referenz sowie TRAKUNA- und JOBPLATTFORM-Status anhand der tatsächlichen Repository-/PR-Stände aktualisiert. Andere Projektabschnitte behalten ihren zuletzt dokumentierten Stand und gelten nicht automatisch als erneut geprüft.
+**Aktualitätsregel:** Die Abschnitte mit Stichtag 02.12.2026 und früher sind historische Projekt- und Entscheidungsstände. Für den aktuellen cross-project Read-back gelten der zentrale [Archiv- und Konsolidierungsindex vom 07.12.2026](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/ARCHIVE-AND-CONSOLIDATION-INDEX-2026-12-07.md) und der [maschinenlesbare Projektkatalog](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/app/project-catalog.json). Dieser KREISLAUF-Text bleibt die KREISLAUF-spezifische Entscheidungs- und Historienquelle; seine älteren Projektstatus-Aussagen sind nicht automatisch erneut geprüft.
 
 ## 1. Rolle dieser Projektbaseline und Abgrenzung zum MAINPROMPT
 
-Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 3.0.6** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
+Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 3.0.8** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
 
 Diese Datei ist dagegen die **KREISLAUF-Projekt- und Portfolio-Baseline**. Sie dokumentiert bestätigte Projektentscheidungen, Repository-Zuordnungen, Abhängigkeiten, Statusnachweise und offene Punkte. Sie ist keine zweite globale Arbeitsverfassung und überschreibt den MAINPROMPT nicht.
 
-Die DOUBLEYOU-Governance und das ergänzende Technologie-/Innovationsregister liegen im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz) unter `docs/DOUBLEYOU/`. Diese Baseline bleibt die kanonische cross-project Status- und Navigationsquelle; das W-PHONE-Inventar und der App-Katalog sind Detail-/Anwendungssichten.
+Die DOUBLEYOU-Governance und das ergänzende Technologie-/Innovationsregister liegen im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz) unter `docs/DOUBLEYOU/`. Diese Baseline bleibt die KREISLAUF-spezifische Status- und Entscheidungsquelle. Der aktuelle cross-project Status und die Such-/Herkunftsdokumentation liegen ergänzend im zentralen KI-Arbeitsplatz-Index; der App-Katalog ist die maschinenlesbare Anwendungssicht.
 
 Für Arbeiten an KREISLAUF gilt:
 - Diese Baseline und anschließend die jeweils betroffenen KREISLAUF-Spezifikationen, Aufgaben, Issues/PRs und tatsächlichen Quellstände prüfen.
@@ -20,6 +21,16 @@ Für Arbeiten an KREISLAUF gilt:
 - Produktanforderungen, Vorschläge, vorhandene Implementierung, automatisierte Tests, externe Prüfungen und Produktionsfreigaben strikt auseinanderhalten.
 - Keine Projektfunktion, Anbieterintegration, KI-Antwort, Datenbankverbindung oder Geräteprüfung ohne tatsächlichen Nachweis als vorhanden bezeichnen.
 
+## 1.1 Aktualitätsnachtrag – Read-back vom 07.12.2026
+
+Dieser Abschnitt hat Vorrang vor älteren, datierten Statusangaben weiter unten. Die Detailhistorie bleibt zur Recherche erhalten und wird nicht stillschweigend umgeschrieben.
+
+- **Globale Arbeitsverfassung:** MAINPROMPT 3.0.8, 05.12.2026, in `mouzzlii/KI-Arbeitsplatz/docs/MAINPROMPT.md`. Frühere Hinweise auf MAINPROMPT 3.0.5 oder 3.0.6 in älteren Abschnitten sind historische Versionen, nicht die aktuelle Regelquelle.
+- **KREISLAUF / Menschheitsfamilie:** ein gemeinsames Produkt; KREISLAUF ist der kanonische Produkt-/Repository-Anker, Menschheitsfamilie die soziale Community-Ebene, Yspertal/B36 der Pilot. Der Dokumentations-Draft [PR #65](https://github.com/mouzzlii/Kreislauf/pull/65) ist offen/Draft/ungemergt. Die Plattform bleibt Demo-/Entwicklungsstand, keine öffentliche Produktionsfreigabe.
+- **UNDERGROUND SCOOTER RACING:** eigenständiges Spielmodul im selben Repository unter `apps/underground-scooter-racing-android` und `public/underground-scooter-racing`; nicht mit Marktplatz-/Punktefunktionen von KREISLAUF zusammenlegen. Android-Draft [PR #69](https://github.com/mouzzlii/Kreislauf/pull/69), Browser-Draft [PR #72](https://github.com/mouzzlii/Kreislauf/pull/72); Android-/Pages-/Web-Paritäts-CI vom 06.12. erfolgreich. Der Pixel-10-Pro-Praxistest bleibt offen.
+- **TRAKUNA:** die aktuelle Entwicklungsrichtung ist TRAKUNA 3.0 Clean Start in [Pakete-Scanner PR #44](https://github.com/mouzzlii/Pakete-Scanner/pull/44), nicht mehr PR #30 als aktiver Testbuild. Korrigierter Head `a7ae645ecf8a19b70bfcf6c6f0d521969ea966d3`; Actions [#47774749552](https://github.com/mouzzlii/Pakete-Scanner/actions/runs/47774749552) vollständig erfolgreich: Unit-Tests, Lint, Debug-APK, APK-Prüfung und 6 Emulator-Keystore-Tests. Der reale Shop-/Pixel-Gerätetest und Drucker-/Carrier-Abnahme bleiben offen. Frühere PRs #18/#19/#29/#41/#42/#43 sind Funktions-/Integrationsreferenzen, nicht automatisch integrierte Features.
+- **KI-Council:** kein Live-Council-Lauf behauptet. Die alte Relay-Schutzänderung [PR #62](https://github.com/mouzzlii/Kreislauf/pull/62) ist offen/Draft; main-Workflows zeigten am 06.12. `skipped`. Kostenfreigabe bleibt 0 EUR; keine Provideraufrufe ohne Freigabe und harte Kostenkontrolle.
+- **Gemeinsame Handelsdaten:** die drei Apps ALL-SCAN, SCAN-PROFIT und INSERAT-PROFI AI bleiben eigenständig. Der neue [Produktdaten- und Übergabevertrag v0.1](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/DOUBLEYOU/PRODUCT-DATA-INTEROP-CONTRACT-v0.1.md) ist eine Dokumentationsspezifikation, keine implementierte App-Verbindung.
 ## 1.1 Hosting-Inventar – verifizierter Stand 29.11.2026
 
 **Vercel / SCAN-PROFIT**
