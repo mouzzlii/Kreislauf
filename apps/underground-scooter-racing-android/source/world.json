@@ -793,6 +793,21 @@
       "unlockWins": 2,
       "questId": "nora-delivery",
       "marker": "✉"
+    },
+    {
+      "id": "vanessa-velvet",
+      "name": "Vanessa „Vee“ Velvet",
+      "role": "Nachtleben · Ex-Performerin",
+      "archetype": "glamour",
+      "personality": "Vanessa ist 28, blond, blauäugig und liebt Glamour, Aufmerksamkeit und ein luxuriöses Leben. Früher stand sie im Nachtclub auf der Bühne. Sie hält dich als aufstrebenden Talahon-Rennfahrer für den großen Fang. Hinter ihrem selbstbewussten Flirt hat sie eigene Träume und möchte ernst genommen werden.",
+      "x": -180,
+      "z": -120,
+      "home": "Neonboulevard · Velvet Lounge",
+      "color": 16730472,
+      "accent": 16760913,
+      "unlockWins": 1,
+      "questId": "vanessa-meet",
+      "marker": "♥"
     }
   ],
   "questItems": [

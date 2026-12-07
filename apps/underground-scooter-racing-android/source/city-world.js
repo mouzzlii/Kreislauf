@@ -189,6 +189,10 @@ export function buildCityWorld(THREE,config){
   }else if(data.archetype==='messenger'){
    add(new THREE.BoxGeometry(.48,.52,.2),accent,-.42,1.12,-.16,group);
    add(new THREE.BoxGeometry(.18,.22,.11),homeMaterials.warm,.48,1.05,.03,group);
+  }else if(data.archetype==='glamour'){
+   add(new THREE.BoxGeometry(.36,.25,.13),accent,.48,1.03,.12,group);
+   const handle=add(new THREE.TorusGeometry(.13,.025,6,14),homeMaterials.warm,.48,1.22,.12,group);handle.scale.set(1,.75,1);
+   add(new THREE.SphereGeometry(.055,8,8),homeMaterials.warm,-.22,1.88,.18,group);
   }else{
    add(new THREE.BoxGeometry(.72,.72,.12),accent,0,1.55,-.2,group);
   }
@@ -202,7 +206,31 @@ export function buildCityWorld(THREE,config){
   const group=new THREE.Group();group.position.set(data.x,.12,data.z);group.visible=false;
   const color=new THREE.Color(data.color||0x42eaff);
   const ring=add(new THREE.TorusGeometry(.9,.075,7,24),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95}),0,0,0,group);ring.rotation.x=Math.PI/2;
-  const gem=add(new THREE.OctahedronGeometry(.42,0),new THREE.MeshBasicMaterial({color,emissive:color,emissiveIntensity:.45}),0,.75,0,group);
+  const itemArt=new THREE.Group();itemArt.position.y=.72;group.add(itemArt);
+  const dark=new THREE.MeshStandardMaterial({color:0x172638,metalness:.45,roughness:.36});
+  const trim=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.28,metalness:.34,roughness:.3});
+  const silver=new THREE.MeshStandardMaterial({color:0xb8c9d4,metalness:.82,roughness:.22});
+  if(data.kind==='tape'){
+   add(new THREE.BoxGeometry(.72,.46,.13),dark,0,0,0,itemArt);
+   add(new THREE.BoxGeometry(.61,.34,.025),trim,0,0,.078,itemArt);
+   for(const x of [-.17,.17]){
+    const reel=add(new THREE.CylinderGeometry(.105,.105,.055,16),silver,x,0,.105,itemArt);reel.rotation.x=Math.PI/2;
+    const hub=add(new THREE.CylinderGeometry(.035,.035,.06,10),dark,x,0,.112,itemArt);hub.rotation.x=Math.PI/2;
+   }
+   add(new THREE.BoxGeometry(.18,.025,.018),silver,0,-.12,.105,itemArt);
+  }else if(data.kind==='part'){
+   add(new THREE.TorusGeometry(.24,.085,8,18),silver,0,0,0,itemArt);
+   const hub=add(new THREE.CylinderGeometry(.13,.13,.13,16),trim,0,0,.04,itemArt);hub.rotation.x=Math.PI/2;
+   for(let i=0;i<8;i++){const a=i*Math.PI/4;const tooth=add(new THREE.BoxGeometry(.12,.12,.12),silver,Math.cos(a)*.29,Math.sin(a)*.29,0,itemArt);tooth.rotation.z=a;}
+   const hole=add(new THREE.CylinderGeometry(.055,.055,.15,12),dark,0,0,.105,itemArt);hole.rotation.x=Math.PI/2;
+  }else if(data.kind==='paint'){
+   add(new THREE.CylinderGeometry(.19,.19,.52,16),trim,0,0,0,itemArt);
+   add(new THREE.CylinderGeometry(.19,.19,.055,16),silver,0,.28,0,itemArt);
+   add(new THREE.CylinderGeometry(.075,.075,.09,10),dark,0,.35,0,itemArt);
+   add(new THREE.BoxGeometry(.25,.13,.025),silver,0,.01,.19,itemArt);
+  }else{
+   add(new THREE.BoxGeometry(.5,.36,.08),trim,0,0,0,itemArt);
+  }
   const label=billboard(data.label||'GEHEIMNIS',data.color||0x42eaff);label.scale.set(4.0,.95,1);label.position.y=1.8;group.add(label);
   root.add(group);questItems.push({group,ring,gem,data});
  }

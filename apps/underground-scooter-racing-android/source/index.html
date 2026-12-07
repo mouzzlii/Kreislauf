@@ -126,7 +126,24 @@ button{font:inherit;cursor:pointer}
 #questPrompt strong{display:block;color:#ffdc91;font-size:12px}
 #questPrompt small{display:block;color:#c0d0df;font-size:10px;margin-top:3px}
 #questInteractBtn{font-size:10px;padding:10px 12px;white-space:nowrap}
-#questDialogCard{text-align:left;max-width:620px}
+#questDialogCard{text-align:left;max-width:720px}
+.questDialogHeader{display:flex;align-items:center;gap:15px;margin-bottom:8px;min-height:92px}
+#questDialogPortrait{display:none;width:84px;height:104px;flex:none;object-fit:cover;object-position:center 25%;border-radius:14px;border:1px solid #6beaff88;box-shadow:0 6px 24px #0009,0 0 18px #25dfff22;background:#0b1c2f}
+.questDialogName{min-width:0}.questDialogName h2{margin:4px 0 0}
+.artGalleryGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0;max-height:min(62vh,660px);overflow:auto;padding:2px}
+.artGalleryCard{display:flex;flex-direction:column;gap:7px;min-width:0;padding:8px;border:1px solid #36556e;border-radius:14px;background:linear-gradient(145deg,#10243a,#091523);color:#eaf8ff;text-align:left}
+.artGalleryCard img{width:100%;height:160px;object-fit:cover;object-position:center 25%;border-radius:9px;background:#0a1422}
+.artGalleryCard span{font-size:10px;font-weight:900;letter-spacing:.35px}
+.artGalleryCard img.is-missing{visibility:hidden}
+#charactersCard{max-width:900px}
+.shopitem{position:relative;overflow:hidden;padding:11px;border-color:#41617a;background:linear-gradient(125deg,#0b1a2b 0%,#102a41 52%,#0a1425 100%);box-shadow:inset 0 1px #ffffff12,0 8px 20px #0003}
+.shopitem:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--item-accent,#42eaff);box-shadow:0 0 18px var(--item-accent,#42eaff)}
+.shopicon{width:82px;height:86px;border:1px solid var(--item-accent,#42eaff);border-radius:14px;background:radial-gradient(circle at 50% 35%,#16405a,#071321 76%);font-size:0;box-shadow:inset 0 1px #ffffff1a,0 0 20px #25dfff22}
+.shopicon svg{width:72px;height:72px;filter:drop-shadow(0 5px 8px #0009)}
+.shopmeta strong{font-size:14px;letter-spacing:.15px}.shopmeta small{line-height:1.35}
+.shopprice{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;margin-top:7px;border-radius:20px;background:#071e1c;border:1px solid #51dba35c}
+@media(min-width:700px){.artGalleryGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.questDialogHeader{gap:10px;min-height:76px}#questDialogPortrait{width:68px;height:82px}.artGalleryCard img{height:130px}.shopicon{width:68px;height:76px}.shopicon svg{width:60px;height:60px}.shopitem{gap:9px;padding:9px}.shopmeta strong{font-size:12px}.shopbtn{min-width:72px;padding:8px 7px;font-size:9px}}
 #questDialogEyebrow{color:#ffcf77}
 #questDialogText{color:#d4e4ee;line-height:1.65;font-size:13px;white-space:pre-line;margin:13px 0 18px}
 .questDialogActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:9px}
@@ -182,6 +199,7 @@ button{font:inherit;cursor:pointer}
    <button id="storyBtn" class="primary">STORYMODUS · KAPITEL STARTEN</button>
    <button id="startBtn" class="secondary">NEONSTADT · OPEN WORLD ERKUNDEN</button>
    <button id="menuMarket" class="secondary">♻ SOZIALMARKT ÖFFNEN</button>
+   <button id="charactersBtn" class="secondary">CHARAKTERE & ARTWORK</button>
   </div>
   <section class="menuRaceDirectory" aria-label="Entdeckte Rennen">
    <div class="menuRaceHeading"><strong>DEINE ENTDECKTEN RENNEN</strong><span id="menuRaceCount">0 / 5 entdeckt</span></div>
@@ -252,6 +270,15 @@ button{font:inherit;cursor:pointer}
  </div>
 </section>
 
+<section id="characterGallery" class="overlay"><div class="card" id="charactersCard">
+ <div class="marketTop"><div><div class="eyebrow">NEONSTADT · CHARAKTER-ARCHIV</div><h2>Charaktere & Artwork</h2></div><div class="marketPoints">18 Bilder</div></div>
+ <p class="lead" style="text-align:left;margin-top:0">Deine hochgeladenen Gemini-Bilder sind hier gesammelt. Die ersten sieben Referenzen werden außerdem in den Bewohnerdialogen verwendet.</p>
+ <div id="characterArtGrid" class="artGalleryGrid"></div><div class="rowbuttons"><button id="closeCharacterGallery" class="primary">ZURÜCK</button></div>
+</div></section>
+<section id="artPreview" class="overlay"><div class="card" style="max-width:780px">
+ <div class="marketTop"><div><div class="eyebrow" id="artPreviewLabel">CHARAKTER-REFERENZ</div><h2>Artwork ansehen</h2></div><button id="closeArtPreview" class="secondary">SCHLIESSEN</button></div>
+ <img id="artPreviewImage" alt="Charakter-Artwork" style="display:block;width:100%;max-height:72vh;object-fit:contain;border-radius:14px;background:#071321"/>
+</div></section>
 <section id="gameover" class="overlay">
  <div class="card">
   <div class="eyebrow">DEIN RENNBERICHT</div>
@@ -264,8 +291,7 @@ button{font:inherit;cursor:pointer}
 </section>
 <section id="questDialog" class="overlay">
  <div class="card" id="questDialogCard">
-  <div class="eyebrow" id="questDialogEyebrow">NEONSTADT · BEWOHNER</div>
-  <h2 id="questDialogTitle">Gespräch</h2>
+  <div class="questDialogHeader"><img id="questDialogPortrait" alt="" /><div class="questDialogName"><div class="eyebrow" id="questDialogEyebrow">NEONSTADT · BEWOHNER</div><h2 id="questDialogTitle">Gespräch</h2></div></div>
   <p id="questDialogText"></p>
   <div id="questDialogActions" class="questDialogActions"></div>
  </div>

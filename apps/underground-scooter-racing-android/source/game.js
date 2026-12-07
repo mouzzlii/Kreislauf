@@ -1,6 +1,7 @@
 
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { buildCityWorld } from './city-world.js';
+import { CHARACTER_ART, CHARACTER_ART_GALLERY } from './art-assets.js';
 
 const $=id=>document.getElementById(id);
 const SAVE_KEY='usr-social-run-save-v3';
@@ -1032,7 +1033,8 @@ const QUEST_META={
  'kobalt-respect':{name:'Der verlorene Respekt',giver:'mc-kobalt',itemKind:'tape'},
  'baba-parts':{name:'Babas Akku-Wunder',giver:'baba-turbo',itemKind:'part'},
  'leni-mural':{name:'Eine Wand für alle',giver:'leni-pixel',itemKind:'paint'},
- 'nora-delivery':{name:'Briefe, die verbinden',giver:'nora-night',itemKind:'letter'}
+ 'nora-delivery':{name:'Briefe, die verbinden',giver:'nora-night',itemKind:'letter'},
+ 'vanessa-meet':{name:'Vanessas großer Fang',giver:'vanessa-velvet',itemKind:null}
 };
 function refreshQuestWorld(){
  if(!cityWorld?.questGivers)return;
@@ -1087,6 +1089,9 @@ function showQuestDialogue(giver,copy,actions=[]){
  currentQuestGiver=giver;paused=true;
  $('questDialogEyebrow').textContent=giver.data.role+' · '+giver.data.home;
  $('questDialogTitle').textContent=giver.data.name;
+ const portrait=$('questDialogPortrait'),art=CHARACTER_ART[giver.data.id];
+ if(art?.portrait){portrait.src=art.portrait;portrait.alt=art.name;portrait.style.display='block';portrait.onerror=()=>{portrait.style.display='none';};}
+ else{portrait.removeAttribute('src');portrait.alt='';portrait.style.display='none';}
  $('questDialogText').textContent=copy;
  const list=$('questDialogActions');list.replaceChildren();
  for(const action of actions){
@@ -1130,6 +1135,15 @@ function openQuestDialog(giver){
    ]);return;
   }
   showQuestDialogue(giver,'Der Clip ist draußen, der Track läuft im Block. Zum ersten Mal seit Wochen kann ich wieder vor die Tür, ohne mich erklären zu müssen. Respekt ist nicht, wenn alle Angst haben – sondern wenn sie dir zuhören.',[closeQuestAction()]);return;
+ }
+ if(id==='vanessa-velvet'){
+  if(state.status==='not-started'){
+   showQuestDialogue(giver,'Na, Talahon. Du siehst aus, als würdest du hier noch richtig durchstarten. Ich kenne das Nachtleben – früher stand ich selbst im Rampenlicht. Ich suche keinen Retter, sondern jemanden, der mithalten kann. Vielleicht bist du ja der große Fang, für den ich dich halte.\n\nErzähl mir lieber nicht nur, was du irgendwann besitzen willst. Zeig mir, wer du heute bist.',[
+    {label:'ICH ZEIGE DIR, WAS ICH DRAUFHABE',primary:true,run:()=>startQuest('vanessa-meet')},
+    closeQuestAction()
+   ]);return;
+  }
+  showQuestDialogue(giver,'Vanessa grinst. „Ich mag große Pläne – aber noch mehr mag ich Menschen, die zu ihrem Wort stehen. Wir sehen uns, Rennfahrer.“',[closeQuestAction()]);return;
  }
  if(id==='dj-mira'){
   const main=getQuestState('kobalt-respect');
@@ -1791,6 +1805,23 @@ function resetStoryData(){
  persist();$('storyPathSelect').dataset.selected=storyData.paths[0].id;
  renderStory();renderStoryEditor();showToast('Standardgeschichte wiederhergestellt.');
 }
+function shopItemArtwork(item){
+ const accent='#'+Math.max(0,Number(item.color)||0x42eaff).toString(16).padStart(6,'0').slice(-6);
+ const start='<svg viewBox="0 0 100 100" role="img" aria-label="'+String(item.name).replace(/[&<>"']/g,'')+'"><defs><linearGradient id="ia" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset=".45" stop-color="'+accent+'"/><stop offset="1" stop-color="#172638"/></linearGradient><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+accent+'" stop-opacity=".9"/><stop offset="1" stop-color="'+accent+'" stop-opacity=".18"/></linearGradient></defs>';
+ const art={
+ helmet:'<path d="M17 56a33 33 0 0 1 66 0v8H29l-12-8Z" fill="url(#ig)" stroke="url(#ia)" stroke-width="5"/><path d="M29 56c3-17 14-27 30-27 11 0 19 5 24 15" fill="none" stroke="#f4fbff" stroke-width="4" stroke-linecap="round"/><path d="M18 64h63" stroke="#dcecf5" stroke-width="5" stroke-linecap="round"/>',
+ jacket:'<path d="M35 18 18 29 9 67l17 7 8-20v29h32V54l8 20 17-7-9-38-17-11-8 9H43l-8-9Z" fill="url(#ig)" stroke="url(#ia)" stroke-width="4" stroke-linejoin="round"/><path d="M50 29v52M38 40h24" stroke="#f4fbff" stroke-width="3" opacity=".8"/>',
+ pants:'<path d="M25 16h50l-5 30 8 38H55l-5-28-5 28H22l8-38-5-30Z" fill="url(#ig)" stroke="url(#ia)" stroke-width="4" stroke-linejoin="round"/><path d="M50 17v39M31 43h38" stroke="#fff" stroke-width="3" opacity=".8"/>',
+ deck:'<circle cx="27" cy="68" r="10" fill="#0b1421" stroke="#dcecf5" stroke-width="4"/><circle cx="75" cy="68" r="10" fill="#0b1421" stroke="#dcecf5" stroke-width="4"/><path d="M17 54h69l-6 10H23l-6-10Z" fill="url(#ig)" stroke="url(#ia)" stroke-width="4"/><path d="M42 53V22h8v31M50 22h23" stroke="#e8f7ff" stroke-width="5" stroke-linecap="round"/>',
+ scooter:'<circle cx="25" cy="72" r="12" fill="#0b1421" stroke="#dcecf5" stroke-width="4"/><circle cx="76" cy="72" r="12" fill="#0b1421" stroke="#dcecf5" stroke-width="4"/><path d="M19 54h63l-8 10H25l-6-10Z" fill="url(#ig)" stroke="url(#ia)" stroke-width="4"/><path d="M59 53V20h8v33M67 20h18" stroke="#e8f7ff" stroke-width="5" stroke-linecap="round"/>',
+ motor:'<circle cx="50" cy="51" r="29" fill="url(#ig)" stroke="url(#ia)" stroke-width="5"/><circle cx="50" cy="51" r="12" fill="#0b1421" stroke="#f5fbff" stroke-width="4"/><path d="M50 16v12M50 74v12M15 51h12M73 51h12M26 27l9 9M65 66l9 9M74 27l-9 9M35 66l-9 9" stroke="#e8f7ff" stroke-width="5" stroke-linecap="round"/>',
+ battery:'<rect x="22" y="24" width="56" height="58" rx="9" fill="url(#ig)" stroke="url(#ia)" stroke-width="5"/><path d="M41 16h18v8H41z" fill="#eaf7ff"/><path d="m55 32-17 25h13l-6 17 20-29H52l3-13Z" fill="#fff"/>',
+ wheels:'<circle cx="50" cy="50" r="31" fill="#0a1422" stroke="url(#ia)" stroke-width="10"/><circle cx="50" cy="50" r="13" fill="url(#ig)" stroke="#f5fbff" stroke-width="5"/><path d="M50 15v20M50 65v20M15 50h20M65 50h20M25 25l14 14M61 61l14 14M75 25 61 39M39 61 25 75" stroke="#e8f7ff" stroke-width="4" stroke-linecap="round"/>'
+ };
+ const key=['helmet','jacket','pants','deck','scooter','motor','battery'].includes(item.slot)?item.slot:'wheels';
+ return start+art[key]+'</svg>';
+}
+
 function renderMarket(){
  $('marketPoints').textContent=formatGameCoins(save.gameCoins);
  const upgrade=getSpeedUpgrade();
@@ -1800,7 +1831,7 @@ function renderMarket(){
  for(const item of catalog){
   const owned=save.owned.includes(item.id),equipped=save.equipped[item.slot]===item.id,unlocked=(item.unlockChapter||1)<=save.story.unlockedChapter;
   const row=document.createElement('div');row.className='shopitem';
-  const icon=document.createElement('div');icon.className='shopicon';icon.textContent=item.icon;
+  const icon=document.createElement('div');icon.className='shopicon';icon.innerHTML=shopItemArtwork(item);icon.setAttribute('aria-label',item.name);row.dataset.slot=item.slot;row.style.setProperty('--item-accent','#'+Number(item.color||0x42eaff).toString(16).padStart(6,'0'));
   const meta=document.createElement('div');meta.className='shopmeta';
   const title=document.createElement('strong');title.textContent=item.name;
   const desc=document.createElement('small');desc.textContent=slotNames[item.slot]+' · '+item.desc;
@@ -1823,6 +1854,19 @@ function renderMarket(){
   row.append(icon,meta,btn);$('shopItems').append(row);
  }
 }
+function renderCharacterGallery(){
+ const grid=$('characterArtGrid');if(!grid)return;grid.replaceChildren();
+ for(const art of CHARACTER_ART_GALLERY){
+  const card=document.createElement('button');card.type='button';card.className='artGalleryCard';
+  const img=document.createElement('img');img.src=art.src;img.alt=art.label;img.loading='lazy';img.onerror=()=>img.classList.add('is-missing');
+  const label=document.createElement('span');label.textContent=art.label;card.append(img,label);
+  card.addEventListener('click',()=>{$('artPreviewLabel').textContent=art.label;$('artPreviewImage').src=art.src;$('artPreview').classList.add('show');});
+  grid.append(card);
+ }
+}
+function openCharacterGallery(){renderCharacterGallery();$('characterGallery').classList.add('show');}
+function closeCharacterGallery(){$('characterGallery').classList.remove('show');}
+
 $('storyBtn').addEventListener('click',openStory);
 $('hotspotStartBtn').addEventListener('click',()=>{
  if(!nearbyHotspot||!isHotspotUnlocked(nearbyHotspot.data))return;
@@ -1846,6 +1890,10 @@ $('storyResetDefault').addEventListener('click',resetStoryData);
 $('questInteractBtn').addEventListener('click',()=>{if(nearbyQuestGiver)interactWithQuestGiver(nearbyQuestGiver)});
 $('questJournalBtn').addEventListener('click',openQuestJournal);
 $('questDialog').addEventListener('click',event=>{if(event.target===$('questDialog'))closeQuestDialog()});
+$('charactersBtn').addEventListener('click',openCharacterGallery);
+$('closeCharacterGallery').addEventListener('click',closeCharacterGallery);
+$('artPreview').addEventListener('click',event=>{if(event.target===$('artPreview'))$('artPreview').classList.remove('show')});
+$('closeArtPreview').addEventListener('click',()=>$('artPreview').classList.remove('show'));
 $('startBtn').addEventListener('click',startOpenWorld);
 $('againBtn').addEventListener('click',()=>gameMode==='story'&&activeChapter?startStoryRace(activeChapter.id):gameMode==='event'&&activeEventRace?startEventRace(activeEventRace):startFreeRun());
 $('chapterStartBtn').addEventListener('click',()=>startStoryRace(selectedChapterId));
