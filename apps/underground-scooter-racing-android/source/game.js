@@ -144,7 +144,7 @@ function applyChapterWin(save,chapter){
  return chapter.reward;
 }
 let gameMode='free',activeChapter=null,activeEventRace=null,selectedChapterId=1,botRacers=[];
-let openWorldBatteryCharge=100,nearbyChargeStation=null,nearbyQuestGiver=null,currentQuestGiver=null,worldHudTimer=0,runTrickScore=0;
+let openWorldBatteryCharge=100,nearbyChargeStation=null,nearbyGarage=null,activeGarage=null,isInGarage=false,garageReturnPosition=null,nearbyQuestGiver=null,currentQuestGiver=null,worldHudTimer=0,runTrickScore=0;
 let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldSteer=0,openWorldBrake=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0,navigationTargetId=null;
 let returnWorldPosition=null,openWorldAirTime=0,openWorldAirDuration=0,openWorldTheftTimer=0,openWorldStolenTimer=0;
 const openWorldKeys=new Set(),cityWorldPickups=[];
@@ -1019,7 +1019,7 @@ function updateWorldProgressHud(){
  $('batteryPercent').textContent=Math.round(charge)+'%';
  $('batteryRange').textContent=(remaining/1000).toFixed(1).replace('.',',')+' km Reichweite';
  $('worldRadiusText').textContent=Math.round(getWorldReachRadius())+' m freigeschaltet · '+getOpenWorldWins()+' Siege';
- $('chargeHint').textContent=nearbyChargeStation?(Math.abs(openWorldSpeed)<1.2?'Lädt an '+nearbyChargeStation.data.name:'Zum Laden anhalten · '+nearbyChargeStation.data.name):charge<12?'NOTLAUF · nächste Ladestation suchen':'Rekuperation aktiv · beim Bremsen Energie zurückgewinnen';
+ $('chargeHint').textContent=isInGarage?'In der Garage · Akku kann vollständig geladen werden':nearbyChargeStation?(Math.abs(openWorldSpeed)<1.2?'Lädt an '+nearbyChargeStation.data.name:'Zum Laden an '+nearbyChargeStation.data.name):charge<12?'NOTLAUF · nächste Garage ansteuern':'Rekuperation beim Bremsen · Vollladung in einer Garage';
 }
 function discoverExplorationSite(site){
  const id=site?.data?.id;if(!id||save.story.discoveredSites.includes(id))return;
@@ -1361,7 +1361,55 @@ function resolveOpenWorldMotion(x,z,dx,dz,colliders,bounds){
  }
  return {x,z,blockedX,blockedZ};
 }
+function enterGarage(garage){
+ if(!garage||gameMode!=='openworld'||isInGarage)return;
+ if((garage.data.unlockWins||0)>getOpenWorldWins()){showToast('GARAGE GESPERRT · '+garage.data.unlockWins+' RENNSIEGE ERFORDERLICH');return;}
+ activeGarage=garage;isInGarage=true;
+ garageReturnPosition={x:garage.exitX,z:garage.exitZ,heading:garage.exitHeading};
+ player.position.set(garage.entryX,0,garage.entryZ);openWorldHeading=garage.heading;openWorldSpeed=0;speed=0;
+ openWorldTouch=null;openWorldKeys.clear();player.visible=true;player.rotation.set(0,-openWorldHeading,0);
+ camera.position.set(player.position.x-Math.sin(openWorldHeading)*4.8,3.8,player.position.z+Math.cos(openWorldHeading)*4.8);
+ camera.lookAt(player.position.x+Math.sin(openWorldHeading)*3.2,1.35,player.position.z-Math.cos(openWorldHeading)*3.2);
+ nearbyGarage=null;nearbyChargeStation=cityWorld.chargingStations.find(station=>station.data.id===garage.data.id)||null;
+ $('garagePrompt').style.display='none';$('hotspotPrompt').style.display='none';$('questPrompt').style.display='none';$('garagePanel').style.display='flex';
+ $('garageTitle').textContent=garage.data.name||'NEON GARAGE';$('garageSubtitle').textContent='Scooter-Service · Kostenlose Akku-Vollladung';
+ $('garageChargeBtn').textContent=openWorldBatteryCharge>=99?'AKKU IST VOLL':'AKKU VOLL LADEN';
+ updateWorldProgressHud();showToast((garage.data.name||'GARAGE')+' · WILLKOMMEN');
+}
+function chargeBatteryInGarage(){
+ if(!isInGarage||!activeGarage)return;
+ const alreadyFull=openWorldBatteryCharge>=99;openWorldBatteryCharge=100;updateWorldProgressHud();
+ $('garageChargeBtn').textContent='AKKU IST VOLL';$('garageSubtitle').textContent='Akku vollständig geladen · Gute Fahrt!';
+ showToast(alreadyFull?'AKKU BEREITS VOLL':'AKKU VOLL AUFGELADEN · 100%');
+}
+function leaveGarage(){
+ if(!isInGarage||!activeGarage)return;
+ const exit=garageReturnPosition||{x:activeGarage.exitX,z:activeGarage.exitZ,heading:activeGarage.exitHeading};
+ player.position.set(exit.x,0,exit.z);openWorldHeading=exit.heading;openWorldSpeed=0;speed=0;player.rotation.set(0,-openWorldHeading,0);
+ isInGarage=false;activeGarage=null;garageReturnPosition=null;nearbyChargeStation=null;$('garagePanel').style.display='none';
+ updateWorldProgressHud();showToast('ZURÜCK IN NEONSTADT');
+}
+function openMainMenuFromWorld(){
+ if(gameMode!=='openworld')return;
+ if(isInGarage&&activeGarage){
+  const exit=garageReturnPosition||{x:activeGarage.exitX,z:activeGarage.exitZ,heading:activeGarage.exitHeading};
+  player.position.set(exit.x,0,exit.z);openWorldHeading=exit.heading;isInGarage=false;activeGarage=null;garageReturnPosition=null;
+ }else returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
+ if(!returnWorldPosition)returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
+ fromOpenWorld=true;openWorldSpeed=0;speed=0;paused=true;openWorldTouch=null;openWorldKeys.clear();
+ $('garagePanel').style.display='none';$('garagePrompt').style.display='none';$('hotspotPrompt').style.display='none';$('questPrompt').style.display='none';$('worldMenuBtn').style.display='none';
+ $('startBtn').textContent='STADT FORTSETZEN';$('menu').classList.add('show');
+}
 function updateOpenWorld(dt){
+ if(isInGarage){
+  openWorldSpeed=0;speed=0;player.position.y=0;player.rotation.y=-openWorldHeading;
+  camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x-Math.sin(openWorldHeading)*4.8,1-Math.exp(-dt*8));
+  camera.position.z=THREE.MathUtils.lerp(camera.position.z,player.position.z+Math.cos(openWorldHeading)*4.8,1-Math.exp(-dt*8));
+  camera.position.y=THREE.MathUtils.lerp(camera.position.y,3.8,1-Math.exp(-dt*8));
+  camera.lookAt(player.position.x+Math.sin(openWorldHeading)*3.2,1.35,player.position.z-Math.cos(openWorldHeading)*3.2);
+  for(const station of cityWorld.chargingStations||[])station.ring.rotation.z+=dt*.32;
+  return;
+ }
  const keyLeft=openWorldKeys.has('ArrowLeft')||openWorldKeys.has('KeyA');
  const keyRight=openWorldKeys.has('ArrowRight')||openWorldKeys.has('KeyD');
  const keyForward=openWorldKeys.has('ArrowUp')||openWorldKeys.has('KeyW');
@@ -1441,6 +1489,7 @@ function updateOpenWorld(dt){
   if(!save.story.discoveredSites.includes(site.data.id)&&Math.hypot(player.position.x-site.data.x,player.position.z-site.data.z)<(site.data.radius||10))discoverExplorationSite(site);
  }
  for(const station of cityWorld.chargingStations||[])station.ring.rotation.z+=dt*.32;
+ for(const garage of cityWorld.garageAccesses||[]){garage.ring.rotation.z+=dt*.42;garage.beacon.material.opacity=.13+Math.sin(clock.elapsedTime*2.7)*.045;}
  for(const pickup of cityWorldPickups){
   if(!pickup.visible&&clock.elapsedTime>=pickup.userData.respawnAt){
    const candidates=pickup.userData.type==='energy'?ENERGY_CAN_LOCATIONS:WORLD_CONFIG.pickups.filter(spec=>spec.type===pickup.userData.type);
@@ -1464,7 +1513,17 @@ function updateOpenWorld(dt){
  if(nearbyHotspot&&nearest<28)discoverHotspot(nearbyHotspot);
  if(navigationTargetId&&nearbyHotspot?.data?.id===navigationTargetId&&nearest<9){showToast('RENN-HOTSPOT ERREICHT');navigationTargetId=null;}
  updateNavigationGuide();updateOpenWorldEncounters(dt);updateQuestWorld(dt);
- if(!nearbyQuestGiver&&nearbyHotspot&&nearest<14){
+ nearbyGarage=null;let nearestGarage=Infinity;
+ for(const garage of cityWorld.garageAccesses||[]){const distance=Math.hypot(player.position.x-garage.accessX,player.position.z-garage.accessZ);if(distance<nearestGarage){nearestGarage=distance;nearbyGarage=garage;}}
+ const atGarage=!!nearbyGarage&&nearestGarage<13;
+ if(atGarage){
+  $('garagePrompt').style.display='flex';
+  const unlocked=(nearbyGarage.data.unlockWins||0)<=getOpenWorldWins();
+  $('garageTitlePrompt').textContent=nearbyGarage.data.name||'GARAGE';
+  $('garageSubtitlePrompt').textContent=unlocked?'Scooter-Service und Akku laden':'Freischaltung nach '+nearbyGarage.data.unlockWins+' Rennsiegen';
+  $('garageEnterBtn').disabled=!unlocked;$('garageEnterBtn').textContent=unlocked?'GARAGE BETRETEN':'GESPERRT';
+ }else $('garagePrompt').style.display='none';
+ if(!nearbyQuestGiver&&!atGarage&&nearbyHotspot&&nearest<14){
   $('hotspotPrompt').style.display='flex';
   const unlocked=isHotspotUnlocked(nearbyHotspot.data);
   $('hotspotTitle').textContent=nearbyHotspot.data.title+' · '+nearbyHotspot.data.district;
@@ -1484,10 +1543,10 @@ function startOpenWorld(){
  setRunnerRoadVisible(false);cityWorld.group.visible=true;setupCityPickups();
  const spawn=WORLD_CONFIG.spawn||{x:0,z:100,heading:0};
  player.position.set(resume?.x??spawn.x??0,0,resume?.z??spawn.z??100);openWorldHeading=Number(resume?.heading??spawn.heading)||0;openWorldSpeed=0;
- if(!resume)openWorldBatteryCharge=100;nearbyChargeStation=null;openWorldSteer=0;openWorldBrake=0;openWorldTouch=null;openWorldKeys.clear();
- returnWorldPosition=null;
+ if(!resume)openWorldBatteryCharge=100;nearbyChargeStation=null;nearbyGarage=null;activeGarage=null;isInGarage=false;garageReturnPosition=null;openWorldSteer=0;openWorldBrake=0;openWorldTouch=null;openWorldKeys.clear();
+ returnWorldPosition=null;$('garagePanel').style.display='none';$('garagePrompt').style.display='none';$('worldMenuBtn').style.display='inline-flex';$('startBtn').textContent='NEONSTADT · OPEN WORLD ERKUNDEN';
  player.rotation.y=-openWorldHeading;player.rotation.z=0;
- $('worldMap').style.display='block';$('hotspotPrompt').style.display='none';$('worldStatus').style.display='flex';$('questTracker').style.display='block';$('questPrompt').style.display='none';
+ $('worldMap').style.display='block';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('worldStatus').style.display='flex';$('questTracker').style.display='block';$('questPrompt').style.display='none';
  refreshQuestWorld();renderQuestTracker();
  $('gestureHint').textContent='ZIEHEN · LINKS/RECHTS LENKEN · HOCH = VORWÄRTS · RUNTER = BREMSEN / RÜCKWÄRTS';
  updateWorldProgressHud();updateOpenWorld(0);showToast('NEONSTADT · ERKUNDE, GEWINNE UND ERWEITERE DIE KARTE');
@@ -1536,7 +1595,7 @@ function startStoryRace(chapterId){
  fromOpenWorld=gameMode==='openworld'||fromOpenWorld;
  if(gameMode==='openworld')returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
  cityWorld.group.visible=false;setRunnerRoadVisible(true);
- $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';openWorldTouch=null;openWorldKeys.clear();
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('garagePanel').style.display='none';$('worldMenuBtn').style.display='none';openWorldTouch=null;openWorldKeys.clear();
  gameMode='story';activeChapter=getStoryChapter(chapter);setupRaceBots(activeChapter);resetRun();
  $('raceHud').style.display='block';$('raceLabel').textContent='KAPITEL '+chapter.id+' · '+activeChapter.title;
  updateRaceHUD();
@@ -1546,7 +1605,7 @@ function startEventRace(event){
  fromOpenWorld=gameMode==='openworld'||fromOpenWorld||save.story.discoveredHotspots.includes(event.id);
  if(gameMode==='openworld')returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
  cityWorld.group.visible=false;setRunnerRoadVisible(true);
- $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';openWorldTouch=null;openWorldKeys.clear();
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('garagePanel').style.display='none';$('worldMenuBtn').style.display='none';openWorldTouch=null;openWorldKeys.clear();
  gameMode='event';activeChapter=null;activeEventRace={...event,bots:event.bots||[]};
  setupRaceBots(activeEventRace);resetRun();
  $('raceHud').style.display='block';
@@ -1556,7 +1615,7 @@ function startEventRace(event){
 }
 function startFreeRun(){
  fromOpenWorld=false;gameMode='free';activeChapter=null;activeEventRace=null;clearRaceBots();cityWorld.group.visible=false;setRunnerRoadVisible(true);
- $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('raceHud').style.display='none';resetRun();
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('garagePanel').style.display='none';$('worldMenuBtn').style.display='none';$('raceHud').style.display='none';resetRun();
 }
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;clearSmashEffects();
@@ -1880,6 +1939,10 @@ $('hotspotStartBtn').addEventListener('click',()=>{
  else startStoryRace(nearbyHotspot.data.chapter);
 });
 $('returnCityBtn').addEventListener('click',startOpenWorld);
+$('worldMenuBtn').addEventListener('click',openMainMenuFromWorld);
+$('garageEnterBtn').addEventListener('click',()=>{if(nearbyGarage)enterGarage(nearbyGarage)});
+$('garageChargeBtn').addEventListener('click',chargeBatteryInGarage);
+$('garageExitBtn').addEventListener('click',leaveGarage);
 $('cancelNavigation').addEventListener('click',cancelNavigation);
 
 $('storyEditOpenBtn').addEventListener('click',openStoryEditor);
@@ -1917,7 +1980,8 @@ const keys={},openWorldCodes=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowD
 const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'};
 addEventListener('keydown',e=>{
  if(e.code==='Escape'&&$('questDialog').classList.contains('show')){e.preventDefault();closeQuestDialog();return}
- if(gameMode==='openworld'&&!paused&&e.code==='KeyE'&&!e.repeat&&nearbyQuestGiver){e.preventDefault();interactWithQuestGiver(nearbyQuestGiver);return}
+ if(gameMode==='openworld'&&!paused&&e.code==='KeyE'&&!e.repeat&&nearbyGarage){e.preventDefault();enterGarage(nearbyGarage);return}
+  if(gameMode==='openworld'&&!paused&&e.code==='KeyE'&&!e.repeat&&nearbyQuestGiver){e.preventDefault();interactWithQuestGiver(nearbyQuestGiver);return}
  if(gameMode==='openworld'&&openWorldCodes.has(e.code)){openWorldKeys.add(e.code);e.preventDefault();return}
  const action=keyMap[e.code];if(!action||e.repeat)return;e.preventDefault();
  if(action==='left')changeLane(-1);else if(action==='right')changeLane(1);else if(action==='jump')registerVerticalGesture('up');else if(action==='slide')registerVerticalGesture('down');
