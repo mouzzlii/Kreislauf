@@ -16,6 +16,10 @@ canvas{display:block;touch-action:none}button{touch-action:manipulation}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:3}
 .topbar{display:flex;justify-content:space-between;align-items:flex-start;padding:calc(14px + env(safe-area-inset-top)) 18px 0;gap:12px}
 .brandbox,.statbox{background:linear-gradient(145deg,#071426ed,#0c1e34df);border:1px solid #45dfff78;border-radius:15px;padding:10px 14px;box-shadow:0 8px 30px #0009,0 0 18px #00d9ff13;backdrop-filter:blur(12px)}
+.brandMenuButton{appearance:none;display:inline-flex;align-items:center;text-align:left;font:inherit;color:inherit;cursor:pointer;pointer-events:auto;transition:filter .15s,transform .15s}
+.brandMenuButton:hover{filter:brightness(1.18);transform:translateY(-1px)}
+.brandMenuButton:focus-visible{outline:2px solid #7af3ff;outline-offset:3px}
+.brandMenuButton:active{transform:scale(.98)}
 .brand{font-weight:1000;font-size:15px;letter-spacing:2px;color:#75efff;text-shadow:0 0 18px #00cfff}
 .brand small{display:block;font-size:9px;letter-spacing:2.5px;color:#a8bed0}
 .statbox{display:flex;gap:18px;text-align:right;font-size:10px;color:#b9cede;align-items:center}
@@ -156,7 +160,6 @@ button{font:inherit;cursor:pointer}
  #questDialogText{font-size:12px}.questDialogActions button{min-width:100%;flex-basis:100%}
 }
 /* Open-world service controls */
-#worldMenuBtn{display:none;position:fixed;z-index:5;left:14px;top:calc(66px + env(safe-area-inset-top));pointer-events:auto;padding:9px 13px;border:1px solid #53eaffaa;border-radius:12px;background:linear-gradient(120deg,#0b3042ed,#101a35ed);color:#e2fbff;font-size:10px;font-weight:1000;letter-spacing:.55px;box-shadow:0 6px 22px #000b}
 #garagePrompt{display:none;position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;align-items:center;gap:14px;padding:12px 14px;border:1px solid #55f0c2aa;border-radius:16px;background:#061b1aed;box-shadow:0 10px 32px #000b;min-width:min(90vw,340px);pointer-events:auto}
 #garagePrompt strong{display:block;color:#a7ffdc;font-size:12px}#garagePrompt small{display:block;color:#c0d0df;font-size:10px;margin-top:3px}
 #garageEnterBtn{font-size:10px;padding:10px 12px;white-space:nowrap}#garageEnterBtn:disabled{opacity:.5}
@@ -168,7 +171,6 @@ button{font:inherit;cursor:pointer}
 #garageChargeBtn{background:linear-gradient(110deg,#16b98d,#147aa0);border:1px solid #73ffd3;color:#f2fffc}
 #garageExitBtn{width:100%}
 @media(max-width:480px){
- #worldMenuBtn{left:8px;top:calc(62px + env(safe-area-inset-top));padding:8px 9px;font-size:9px}
  #garagePrompt{bottom:calc(55px + env(safe-area-inset-bottom));width:92vw;min-width:0;gap:8px;padding:9px}
  #garagePrompt strong{font-size:10px}#garagePrompt small{font-size:9px}#garageEnterBtn{padding:9px 8px;font-size:9px}
  #worldStatus{top:calc(96px + env(safe-area-inset-top))}
@@ -180,7 +182,7 @@ button{font:inherit;cursor:pointer}
 <div id="game"></div>
 <div id="hud">
  <div class="topbar">
-  <div class="brandbox"><div class="brand">UNDERGROUND<small>SCOOTER RACING</small></div></div>
+  <button id="brandMenuBtn" class="brandbox brandMenuButton" type="button" aria-label="Hauptmenü öffnen" title="Hauptmenü öffnen"><span class="brand">UNDERGROUND<small>SCOOTER RACING</small></span></button>
   <div class="statbox">
    <div><span>TEMPO</span><b id="speed">0</b></div>
    <div><span>STRECKE</span><b id="distance">0 m</b></div>
@@ -189,7 +191,6 @@ button{font:inherit;cursor:pointer}
    <button id="marketHud">SOZIALMARKT</button>
   </div>
  </div>
- <button id="worldMenuBtn" type="button" aria-label="Zum Hauptmenü">☰ HAUPTMENÜ</button>
  <div id="toast"></div>
  <div id="gestureHint">← / → SPURWECHSEL · ↑ SPRINGEN · ↓ DUCKEN</div>
  <section id="worldStatus" aria-label="Scooter-Akku und Kartenfortschritt">
@@ -325,6 +326,6 @@ button{font:inherit;cursor:pointer}
  </div>
 </section>
 
-<script src="./boot.js?v=20261207p3"></script>
+<script src="./boot.js?v=20261207p4"></script>
 </body>
 </html>
