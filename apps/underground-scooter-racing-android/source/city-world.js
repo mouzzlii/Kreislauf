@@ -220,6 +220,8 @@ export function buildCityWorld(THREE,config){
   const axis=data.frontAxis==='z'?'z':'x',sign=Number(data.frontSign)<0?-1:1;
   const wallHeight=Math.max(9,Number(b.height)||9),wallT=.42;
   const span=axis==='x'?b.depth:b.width,doorWidth=Math.min(4.8,span*.4),segment=(span-doorWidth)/2,doorHeight=5.2;
+  const facadeTint=new THREE.Color(data.accent||0x42eaff).multiplyScalar(.28);
+  const venueFacadeMat=new THREE.MeshStandardMaterial({color:facadeTint,emissive:new THREE.Color(data.accent||0x42eaff).multiplyScalar(.055),emissiveIntensity:.42,metalness:.24,roughness:.72});
   const home=new THREE.Group();home.name='Resident_Interior_'+data.id;home.position.set(b.x,0,b.z);
   add(new THREE.BoxGeometry(b.width,.22,b.depth),homeMaterials.floor,0,.02,0,home);
   if(axis==='x'){
@@ -227,7 +229,7 @@ export function buildCityWorld(THREE,config){
    add(new THREE.BoxGeometry(b.width,wallHeight,wallT),homeMaterials.wall,0,wallHeight/2,-b.depth/2,home);
    add(new THREE.BoxGeometry(b.width,wallHeight,wallT),homeMaterials.wall,0,wallHeight/2,b.depth/2,home);
    for(const side of [-1,1]){
-    add(new THREE.BoxGeometry(wallT,wallHeight,segment),homeMaterials.wall,sign*b.width/2,wallHeight/2,side*(doorWidth/2+segment/2),home);
+    add(new THREE.BoxGeometry(wallT,wallHeight,segment),venueFacadeMat,sign*b.width/2,wallHeight/2,side*(doorWidth/2+segment/2),home);
     add(new THREE.BoxGeometry(wallT,2.55,Math.max(1.2,segment*.52)),homeMaterials.glass,sign*(b.width/2+.035),3.15,side*(doorWidth/2+segment*.5),home);
    }
    add(new THREE.BoxGeometry(wallT,wallHeight-doorHeight,doorWidth),homeMaterials.wall,sign*b.width/2,(wallHeight+doorHeight)/2,0,home);
@@ -237,12 +239,13 @@ export function buildCityWorld(THREE,config){
     {x:b.x,z:b.z+b.depth/2,halfWidth:b.width/2,halfDepth:wallT}
    );
    for(const side of [-1,1])colliders.push({x:b.x+sign*b.width/2,z:b.z+side*(doorWidth/2+segment/2),halfWidth:wallT,halfDepth:segment/2});
+   colliders.push({x:b.x+sign*b.width/2,z:b.z,halfWidth:wallT,halfDepth:doorWidth/2});
   }else{
    add(new THREE.BoxGeometry(b.width,wallHeight,wallT),homeMaterials.wall,0,wallHeight/2,-sign*b.depth/2,home);
    add(new THREE.BoxGeometry(wallT,wallHeight,b.depth),homeMaterials.wall,-b.width/2,wallHeight/2,0,home);
    add(new THREE.BoxGeometry(wallT,wallHeight,b.depth),homeMaterials.wall,b.width/2,wallHeight/2,0,home);
    for(const side of [-1,1]){
-    add(new THREE.BoxGeometry(segment,wallHeight,wallT),homeMaterials.wall,side*(doorWidth/2+segment/2),wallHeight/2,sign*b.depth/2,home);
+    add(new THREE.BoxGeometry(segment,wallHeight,wallT),venueFacadeMat,side*(doorWidth/2+segment/2),wallHeight/2,sign*b.depth/2,home);
     add(new THREE.BoxGeometry(Math.max(1.2,segment*.52),2.55,wallT),homeMaterials.glass,side*(doorWidth/2+segment*.5),3.15,sign*(b.depth/2+.035),home);
    }
    add(new THREE.BoxGeometry(doorWidth,wallHeight-doorHeight,wallT),homeMaterials.wall,0,(wallHeight+doorHeight)/2,sign*b.depth/2,home);
@@ -252,12 +255,23 @@ export function buildCityWorld(THREE,config){
     {x:b.x+b.width/2,z:b.z,halfWidth:wallT,halfDepth:b.depth/2}
    );
    for(const side of [-1,1])colliders.push({x:b.x+side*(doorWidth/2+segment/2),z:b.z+sign*b.depth/2,halfWidth:segment/2,halfDepth:wallT});
+   colliders.push({x:b.x,z:b.z+sign*b.depth/2,halfWidth:doorWidth/2,halfDepth:wallT});
   }
   add(new THREE.BoxGeometry(b.width+.5,.28,b.depth+.5),roofMat,0,wallHeight+.14,0,home);
   const accessX=axis==='x'?b.x+sign*(b.width/2+1.1):b.x;
   const accessZ=axis==='z'?b.z+sign*(b.depth/2+1.1):b.z;
   const insideX=axis==='x'?b.x+sign*(b.width/2-3.2):b.x;
   const insideZ=axis==='z'?b.z+sign*(b.depth/2-3.2):b.z;
+  const facadeGlow=new THREE.MeshStandardMaterial({color:new THREE.Color(data.accent||0x42eaff),emissive:new THREE.Color(data.accent||0x42eaff),emissiveIntensity:.42,metalness:.55,roughness:.3});
+  if(axis==='x'){
+   add(new THREE.BoxGeometry(.20,.24,b.depth*.92),facadeGlow,sign*(b.width/2+.065),wallHeight-.82,0,home);
+   for(const side of [-1,1])add(new THREE.BoxGeometry(.20,5.7,.22),facadeGlow,sign*(b.width/2+.085),2.85,side*(doorWidth/2+.22),home);
+   add(new THREE.BoxGeometry(.20,.18,doorWidth+.5),facadeGlow,sign*(b.width/2+.085),5.35,0,home);
+  }else{
+   add(new THREE.BoxGeometry(b.width*.92,.24,.20),facadeGlow,0,wallHeight-.82,sign*(b.depth/2+.065),home);
+   for(const side of [-1,1])add(new THREE.BoxGeometry(.22,5.7,.20),facadeGlow,side*(doorWidth/2+.22),2.85,sign*(b.depth/2+.085),home);
+   add(new THREE.BoxGeometry(doorWidth+.5,.18,.20),facadeGlow,0,5.35,sign*(b.depth/2+.085),home);
+  }
   const signboard=billboard(String(data.home||'NEONSTADT').toUpperCase(),data.accent||0x42eaff);
   signboard.scale.set(6.2,1.25,1);
   signboard.position.set(axis==='x'?sign*(b.width/2+.12):0,7.15,axis==='z'?sign*(b.depth/2+.12):0);
@@ -319,8 +333,16 @@ export function buildCityWorld(THREE,config){
   group.position.set(insideX,0,insideZ);root.add(group);
   const nameplate=billboard(data.name,data.accent||0x42eaff);nameplate.scale.set(5.5,1.15,1);nameplate.position.set(insideX,3.65,insideZ);root.add(nameplate);
   const marker=billboard(data.marker||'!',data.color||0xffd35b);marker.scale.set(1.45,1.45,1);marker.position.set(accessX,5.05,accessZ);root.add(marker);
-  const doorRing=add(new THREE.TorusGeometry(1.05,.07,6,22),new THREE.MeshBasicMaterial({color:data.accent||0x42eaff,transparent:true,opacity:.65}),accessX,.08,accessZ,root);doorRing.rotation.x=Math.PI/2;
-  questGivers.push({group,home,nameplate,marker,doorRing,data,interactionX:accessX,interactionZ:accessZ});
+  const entryMaterial=new THREE.MeshBasicMaterial({color:data.accent||0x42eaff,transparent:true,opacity:.94});
+  const outerRing=add(new THREE.TorusGeometry(1.82,.12,8,40),entryMaterial,accessX,.09,accessZ,root);outerRing.rotation.x=Math.PI/2;
+  const doorRing=add(new THREE.TorusGeometry(1.16,.065,7,32),new THREE.MeshBasicMaterial({color:0xffd35b,transparent:true,opacity:.96}),accessX,.10,accessZ,root);doorRing.rotation.x=Math.PI/2;
+  add(new THREE.CircleGeometry(.84,28),new THREE.MeshBasicMaterial({color:data.accent||0x42eaff,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false}),accessX,.035,accessZ,root).rotation.x=-Math.PI/2;
+  for(let tick=0;tick<8;tick++){
+   const angle=tick*Math.PI/4;
+   const dot=add(new THREE.SphereGeometry(.085,8,6),entryMaterial,accessX+Math.cos(angle)*2.02,.16,accessZ+Math.sin(angle)*2.02,root);
+   dot.name='Building_Entry_Tick_'+data.id+'_'+tick;
+  }
+  questGivers.push({group,home,nameplate,marker,doorRing,outerRing,data,interactionX:accessX,interactionZ:accessZ});
  }
  for(const data of config.questItems||[]){
   const group=new THREE.Group();group.position.set(data.x,.12,data.z);group.visible=false;
