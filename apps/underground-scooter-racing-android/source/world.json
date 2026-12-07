@@ -540,15 +540,6 @@
   ],
   "encounters": [
     {
-      "id": "shady-workshop",
-      "type": "fake-workshop",
-      "name": "Tuning Garage",
-      "x": 9,
-      "z": 88,
-      "radius": 8,
-      "cooldown": 55
-    },
-    {
       "id": "street-schnorrer",
       "type": "bottle-snatcher",
       "name": "Straßen-Schnorrer",
@@ -660,47 +651,67 @@
   "chargeStations": [
     {
       "id": "home-garage",
-      "name": "Heim-Garage",
-      "x": 0,
-      "z": 105,
+      "name": "NEON TUNING GARAGE",
+      "x": 18.5,
+      "z": 102,
       "type": "garage",
-      "chargeRate": 15
+      "chargeRate": 15,
+      "buildingX": 16.5,
+      "buildingZ": 103.5,
+      "frontAxis": "z",
+      "frontSign": 1
     },
     {
       "id": "canal-charge",
-      "name": "Kanal-Ladestation",
-      "x": 168,
-      "z": 0,
+      "name": "KANAL-GARAGE",
+      "x": 194.5,
+      "z": 16.5,
       "type": "fast",
       "chargeRate": 22,
-      "unlockWins": 1
+      "unlockWins": 1,
+      "buildingX": 196.5,
+      "buildingZ": 16.5,
+      "frontAxis": "z",
+      "frontSign": -1
     },
     {
       "id": "woodline-charge",
-      "name": "Waldkanten-Solarplatz",
-      "x": -150,
-      "z": -120,
+      "name": "WALDKANTEN-GARAGE",
+      "x": -134.5,
+      "z": -103.5,
       "type": "solar",
       "chargeRate": 18,
-      "unlockWins": 2
+      "unlockWins": 2,
+      "buildingX": -136.5,
+      "buildingZ": -103.5,
+      "frontAxis": "x",
+      "frontSign": 1
     },
     {
       "id": "windpark-charge",
-      "name": "Windpark-Schnelllader",
-      "x": -190,
-      "z": -150,
+      "name": "WINDPARK-GARAGE",
+      "x": -194.5,
+      "z": -163.5,
       "type": "fast",
       "chargeRate": 24,
-      "unlockWins": 3
+      "unlockWins": 3,
+      "buildingX": -196.5,
+      "buildingZ": -163.5,
+      "frontAxis": "x",
+      "frontSign": 1
     },
     {
       "id": "airfield-charge",
-      "name": "Flugfeld-Energiehub",
-      "x": 240,
-      "z": 90,
+      "name": "FLUGFELD-GARAGE",
+      "x": 254.5,
+      "z": 76.5,
       "type": "fast",
       "chargeRate": 25,
-      "unlockWins": 4
+      "unlockWins": 4,
+      "buildingX": 256.5,
+      "buildingZ": 76.5,
+      "frontAxis": "z",
+      "frontSign": -1
     }
   ],
   "questGivers": [
