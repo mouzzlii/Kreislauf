@@ -15,6 +15,11 @@ const game=await readFile(resolve(root,'source/game.js'),'utf8');
 const story=JSON.parse(await readFile(resolve(root,'source/story.json'),'utf8'));
 const world=JSON.parse(await readFile(resolve(root,'source/world.json'),'utf8'));
 const cityWorld=await readFile(resolve(root,'source/city-world.js'),'utf8');
+const publicRoot=resolve(root,'../../public/underground-scooter-racing');
+const publicHtml=await readFile(resolve(publicRoot,'index.html'),'utf8');
+const publicGame=await readFile(resolve(publicRoot,'game.js'),'utf8');
+const publicCityWorld=await readFile(resolve(publicRoot,'city-world.js'),'utf8');
+const publicWorld=JSON.parse(await readFile(resolve(publicRoot,'world.json'),'utf8'));
 const prices=[...game.matchAll(/price:(\d+)/g)].map(m=>Number(m[1]));
 
 function assertJavaScriptParses(source,label,module=false){
@@ -103,6 +108,21 @@ assert.match(html,/id="navigationGuide"/,'navigation HUD is missing');
 assert.match(html,/id="navigationArrow"/,'navigation arrow is missing');
 assert.match(game,/start\.textContent='SOFORT STARTEN'/,'menu race list must offer immediate start');
 assert.match(game,/navigate\.textContent='NAVIGIEREN'/,'menu race list must offer route navigation');
+assert.equal(publicHtml,html,'browser and Android HTML entry points must stay identical');
+assert.equal(publicGame,game,'browser and Android game source must stay byte-identical');
+assert.equal(publicCityWorld,cityWorld,'browser and Android city rendering source must stay byte-identical');
+assert.deepEqual(publicWorld,world,'browser and Android city configuration must stay identical');
+assert.match(cityWorld,/Facade_Window_Frames/,'city windows must use architectural frames');
+assert.match(cityWorld,/Facade_Balcony_Decks/,'city buildings must include occasional balconies');
+assert.match(cityWorld,/Facade_Floor_Bands/,'city facades must include floor bands');
+assert.match(cityWorld,/Rooftop_Service_Units/,'city skyline must include rooftop service equipment');
+assert.match(cityWorld,/Rooftop_Vent_Stacks/,'city roofs must include vent stacks');
+assert.match(cityWorld,/const districtVisuals=/,'city districts must have their own architectural visual styles');
+assert.match(cityWorld,/resolveDistrict\(x,z\)/,'each building must inherit its nearest city-district identity');
+assert.match(cityWorld,/batch\.setColorAt\(slot,new THREE\.Color\(style\.colors/,'building facade tint must vary by district');
+assert.match(cityWorld,/District labels anchor the skyline/,'each district must get readable skyline signage');
+assert.ok(game.includes('const warmFill=new THREE.DirectionalLight'),'3D city lighting must include a restrained warm fill');
+assert.ok(game.includes('renderer.toneMappingExposure=1.05'),'3D rendering must use the balanced filmic exposure');
 assert.equal(world.schemaVersion,1,'world config schema must be version 1');
 for(const spot of world.hotspots){
  assert.ok(Math.abs(spot.x)<world.bounds&&Math.abs(spot.z)<world.bounds,'hotspots must stay inside city bounds');
@@ -114,6 +134,18 @@ for(const pickup of world.pickups){
 }
 
 assert.ok(world.hotspots.length>=5,'open world must include five race hotspots');
+assert.ok(Array.isArray(world.locations),'the city map must define building locations');
+assert.equal(world.locations.length,5,'the first service release must define two garages and three hidden buildings');
+assert.equal(new Set(world.locations.map(location=>location.id)).size,world.locations.length,'building location IDs must be unique');
+assert.equal(new Set(world.locations.map(location=>location.buildingIndex)).size,world.locations.length,'each service location must use a different building');
+assert.equal(world.locations.filter(location=>location.type==='garage').length,2,'two garages must be available inside city buildings');
+assert.equal(world.locations.filter(location=>location.type==='easteregg').length,3,'three Easter eggs must be placed inside buildings');
+for(const location of world.locations){
+ assert.ok(Number.isInteger(location.buildingIndex)&&location.buildingIndex>=0&&location.buildingIndex<64,'building location must point to an existing procedural building');
+ assert.ok(location.title&&location.district,'building location needs a visible name and district');
+ if(location.type==='easteregg')assert.ok(Number.isInteger(location.rewardCents)&&location.rewardCents>=0,'Easter eggs must award integer cents');
+ else assert.equal(location.charger,true,'each garage must provide a battery charger');
+}
 assert.ok(world.districts.length>=4,'open world must include several city districts');
 assert.ok(world.pickups.length>=10,'open world must include collectible deposit containers');
 assert.match(game,/function startOpenWorld\(\)/,'open world must be playable from the main menu');
@@ -139,7 +171,7 @@ assert.match(game,/playerParts\.helmet\.color\.setHex\(h\?h\.color:0x22dfff\)/,'
 assert.match(game,/deckHighlightMat/,'scooter deck must have bright visual highlights');
 assert.match(game,/stepOpenWorldSpeed\(openWorldSpeed,throttle,reverseInput,dt/,'motor upgrades and boost must affect forward speed');
 assert.match(game,/fromOpenWorld=gameMode==='openworld'\|\|fromOpenWorld/,'replayed hotspot races must retain their city return state');
-assert.match(game,/returnWorldPosition=\{x:player\.position\.x,z:player\.position\.z,heading:openWorldHeading\}/,'hotspot races must remember the exact city return location');
+assert.match(game,/returnWorldPosition=\{x:player\.position\.x,z:player\.position\.z,heading:openWorldHeading,interiorId:activeInteriorId\}/,'hotspot races must remember the city position and active building interior');
 assert.match(game,/discoveredHotspots\.includes\(spot\.data\.id\)/,'discovery status must be stored for each race hotspot');
 assert.match(game,/camera\.position\.set\(0,4\.35,innerWidth<innerHeight\?10\.7:9\.6\)/,'starting a race must reset the runner camera');
 assert.match(game,/resume\?\.x\?\?spawn\.x/,'returning from a hotspot must resume the same city coordinates');
@@ -150,6 +182,18 @@ assert.match(game,/cityWorld\.colliders/,'city driving must avoid building colli
 assert.match(game,/returnCityBtn/,'race results must offer return to the city');
 assert.match(cityWorld,/export function buildCityWorld/,'city world must be a separate reusable module');
 assert.match(cityWorld,/batch\.count=0/,'building instances must be populated from an empty batch');
+assert.match(cityWorld,/const makeAccessibleInterior=/,'selected city buildings must contain walk-in interiors');
+assert.match(cityWorld,/const doorSide=clearX<clearZ\?\(x>roadX\?'west':'east'\):\(z>roadZ\?'north':'south'\)/,'door side must face the nearest street on all four sides');
+assert.match(cityWorld,/if\\(doorSide!=='north'\\)addLocationCollider\\(x,backZ,w,wall\\)/,'the north-facing doorway must leave the north wall open');
+assert.match(cityWorld,/if\\(doorSide!=='south'\\)addLocationCollider\\(x,frontZ,w,wall\\)/,'the south-facing doorway must leave the south wall open');
+assert.match(cityWorld,/const doorZ=doorSide==='north'\\?backZ:frontZ/,'the door frame must be built on the selected north or south facade');
+assert.ok(cityWorld.includes("if(doorSide!=='north')addLocationCollider(x,backZ,w,wall)"),'north-facing doorway must leave the north wall collision-free');
+assert.ok(cityWorld.includes("if(doorSide!=='south')addLocationCollider(x,frontZ,w,wall)"),'south-facing doorway must leave the south wall collision-free');
+assert.match(cityWorld,/doorwayClearance/,'building access must account for wall clearance before placing a sidewalk marker');
+assert.match(cityWorld,/addLocationCollider/,'interior walls must block driving except at the doorway');
+assert.match(cityWorld,/Garage_Battery_Charger_/,'garage interiors must contain visible charging stations');
+assert.match(cityWorld,/Hidden_Easter_Egg_/,'Easter eggs must be created inside building interiors');
+assert.match(cityWorld,/locations,chargers,easterEggs/,'the city must expose its service locations to the game');
 assert.match(game,/scooter_rally/,'late-game scooter body kit is missing');
 assert.match(game,/helmet_fullface/,'full-face rider helmet is missing');
 assert.match(game,/jacket_racing/,'rider race jacket is missing');
@@ -500,9 +544,29 @@ assert.match(game,/Math\.exp\(-dt\*\(Math\.abs\(steerTarget\)>\.02\?24:16\)\)/,'
 assert.match(game,/laneCooldown=Math\.max\(\.045,\.085-getHandlingBonus\(\)\*\.35\)/,'race lane changes must have a short lockout');
 assert.match(game,/Math\.exp\(-dt\*25\)/,'race rider must move rapidly into a new lane');
 assert.match(game,/openWorldTouch\.steer=THREE\.MathUtils\.clamp\(dx\/62,-1,1\)/,'legacy drag steering must remain available');
-assert.match(html,/id="returnMenuBtn" class="worldMenuButton"[^>]*>ZURÜCK ZUM MENÜ</,'Open World must provide a visible return-to-menu button');
+assert.match(html,/id="worldLogoMenuBtn" class="worldLogoMenuButton"/,'Open World must use the existing UNDERGROUND logo as the menu button');
+assert.match(html,/id="worldLogoMenuBtn"[^>]*><img src="\.\/app-icon\.jpg"/,'the Open World menu button must reuse the existing application logo asset');
+assert.doesNotMatch(html,/id="returnMenuBtn"|ZURÜCK ZUM MENÜ/,'the old text-based return-to-menu button must be removed');
+assert.match(html,/id="batteryHud"/,'the Open World HUD must show the vehicle battery');
+assert.match(html,/id="batteryPct"/,'the battery HUD must show the battery percentage');
+assert.match(html,/id="batteryBar"/,'the battery HUD must show a readable remaining-charge bar');
+assert.match(html,/id="servicePrompt"/,'city buildings must provide an interaction prompt');
+assert.match(html,/id="serviceActionBtn"/,'building access and charging must have a clear action button');
 assert.match(game,/function returnToMainMenu\(\)/,'Open World return button must have a dedicated menu transition');
-assert.match(game,/\$\('returnMenuBtn'\)\.addEventListener\('click',returnToMainMenu\)/,'return-to-menu button must invoke the menu transition');
+assert.match(game,/\$\('worldLogoMenuBtn'\)\.addEventListener\('click',returnToMainMenu\)/,'the logo menu button must invoke the menu transition');
+assert.doesNotMatch(game,/returnMenuBtn/,'the removed text menu button must not remain in the game code');
+assert.match(game,/vehicleBattery:100/,'new saves must begin with a full vehicle battery');
+assert.match(game,/migrated\.vehicleBattery=Math\.max\(0,Math\.min\(100,storedBattery\)\)/,'existing saves must safely preserve and clamp the vehicle battery');
+assert.match(game,/function updateBatteryHUD\(\)/,'battery status must be refreshed in the HUD');
+assert.match(game,/save\.vehicleBattery=Math\.max\(0,save\.vehicleBattery-\(/,'battery charge must drain while the scooter is driven');
+assert.match(game,/const batteryEmpty=save\.vehicleBattery<=0/,'an empty battery must be detected');
+assert.match(game,/function enterBuilding\(locationId\)/,'the player must be able to enter a selected building');
+assert.match(game,/function leaveBuilding\(\)/,'the player must be able to leave a building');
+assert.match(game,/function chargeVehicleBattery\(\)/,'the garage charger must restore the vehicle battery');
+assert.match(game,/function updateBuildingInteraction\(\)/,'building and charger interaction must be distance-aware');
+assert.match(game,/function handleServiceAction\(\)/,'the building action button must perform its selected action');
+assert.match(game,/save\.story\.discoveredEasterEggs/,'discovered Easter eggs must be saved locally');
+assert.match(game,/save\.story\.discoveredEasterEggs\.push\(egg\.data\.id\)/,'each Easter egg must be rewarded only once');
 assert.match(game,/function updateWorldJoystick\(event\)/,'Open World joystick must translate touch position into driving input');
 assert.match(game,/function getWorldJoystickInput\(horizontal,vertical\)/,'Open World joystick input mapping must be testable');
 assert.match(html,/id="worldActionControls"/,'Open World must expose separate jump and duck buttons');

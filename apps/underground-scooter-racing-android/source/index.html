@@ -38,7 +38,31 @@ canvas{display:block;touch-action:none}button{touch-action:manipulation}
 .worldActionControls button:active{transform:scale(.94);filter:brightness(1.35)}
 @media(max-width:390px){.worldActionControls{right:9px;gap:6px}.worldActionControls button{width:64px;height:54px}}
 @media(pointer:fine){.worldJoystick.visible,.worldActionControls.visible{display:none}}
-.worldMenuButton{display:none;position:fixed;left:14px;top:calc(86px + env(safe-area-inset-top));z-index:5;padding:10px 13px;border:1px solid #8cecffaa;border-radius:12px;background:linear-gradient(145deg,#102b45ee,#071426f2);color:#eaffff;font-size:10px;font-weight:950;letter-spacing:.5px;box-shadow:0 5px 22px #0009;touch-action:manipulation}.worldMenuButton.visible{display:block}@media(max-width:480px){.worldMenuButton{left:8px;top:calc(92px + env(safe-area-inset-top));padding:9px 10px;font-size:9px}}
+.worldLogoMenuButton{display:none;position:fixed;left:14px;top:calc(12px + env(safe-area-inset-top));z-index:8;width:58px;height:58px;padding:0;overflow:hidden;border:2px solid #75efff;border-radius:50%;background:#071426;box-shadow:0 5px 22px #000b,0 0 18px #42eaff55;touch-action:manipulation;pointer-events:auto}
+.worldLogoMenuButton.visible{display:grid;place-items:center}
+.worldLogoMenuButton img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+#hud.open-world-active .brandbox{visibility:hidden}
+.batteryStat{min-width:58px;text-align:left}
+.batteryStat span{font-size:8px}
+.batteryStat b{font-size:13px}
+.batteryMeter{width:50px;height:5px;margin-top:3px;overflow:hidden;border-radius:8px;background:#183048}
+.batteryMeter i{display:block;width:100%;height:100%;border-radius:8px;background:#78ffc0;transition:width .25s ease,background .25s ease}
+.batteryStat[data-level=medium] .batteryMeter i{background:#ffd35b}
+.batteryStat[data-level=low] .batteryMeter i{background:#ff657a}
+#servicePrompt{display:none;position:fixed;left:auto;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:5;align-items:center;gap:8px;width:min(250px,calc(100vw - 172px));min-width:0;padding:10px;border:1px solid #7dffd0aa;border-radius:15px;background:#061b1aed;box-shadow:0 10px 32px #000b;pointer-events:auto}
+#servicePrompt strong{display:block;color:#a8ffd5;font-size:11px}
+#servicePrompt small{display:block;margin-top:3px;color:#c0d0df;font-size:9px;line-height:1.35}
+#serviceActionBtn{flex:0 0 auto;padding:9px 10px;font-size:9px;white-space:nowrap}
+#serviceActionBtn:disabled{opacity:.5}
+@media(max-width:480px){
+ .worldLogoMenuButton{left:8px;top:calc(8px + env(safe-area-inset-top));width:48px;height:48px}
+ .batteryStat{min-width:44px}
+ .batteryMeter{width:40px}
+ #hud.open-world-active #servicePrompt{right:8px;bottom:calc(96px + env(safe-area-inset-bottom));width:calc(100vw - 150px);gap:6px;padding:8px}
+ #servicePrompt strong{font-size:9px}
+ #servicePrompt small{font-size:8px}
+ #serviceActionBtn{padding:8px 7px;font-size:8px}
+}
 #hud.open-world-active #hotspotPrompt{left:auto;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));transform:none;width:min(220px,calc(100vw - 172px));min-width:0;gap:7px;padding:9px 10px}
 #hud.open-world-active #hotspotPrompt strong{font-size:10px}#hud.open-world-active #hotspotPrompt small{font-size:9px}#hud.open-world-active #hotspotStartBtn{font-size:9px;padding:8px 9px}
 @media(pointer:coarse){.raceControls.visible{display:flex}#gestureHint{bottom:calc(88px + env(safe-area-inset-bottom))}}
@@ -150,6 +174,7 @@ button{font:inherit;cursor:pointer}
    <div><span>TEMPO</span><b id="speed">0</b></div>
    <div><span>STRECKE</span><b id="distance">0 m</b></div>
    <div><span>LEBEN</span><b id="lives">♥ ♥ ♥</b></div>
+   <div id="batteryHud" class="batteryStat" data-level="normal"><span>AKKU</span><b id="batteryPct">100 %</b><div class="batteryMeter"><i id="batteryBar" style="width:100%"></i></div></div>
    <div class="currency"><span>GUTHABEN (€)</span><b id="points">0,00 €</b></div>
    <button id="marketHud">SOZIALMARKT</button>
   </div>
@@ -157,9 +182,10 @@ button{font:inherit;cursor:pointer}
  <div id="toast"></div>
  <div id="gestureHint">← / → SPURWECHSEL · ↑ SPRINGEN · ↓ DUCKEN</div>
  <canvas id="worldMap" width="160" height="160" aria-label="Minikarte der Neonstadt"></canvas>
- <button id="returnMenuBtn" class="worldMenuButton" type="button">ZURÜCK ZUM MENÜ</button>
+ <button id="worldLogoMenuBtn" class="worldLogoMenuButton" type="button" aria-label="Zurück zum Hauptmenü"><img src="./app-icon.jpg" alt="UNDERGROUND SCOOTER RACING Logo"></button>
  <div id="navigationGuide"><span id="navigationArrow">↑</span><div class="navigationMeta"><strong id="navigationTitle">Renn-Hotspot</strong><small id="navigationDistance">0 m</small></div><button id="cancelNavigation" type="button" aria-label="Navigation beenden">×</button></div>
  <div id="hotspotPrompt"><div><strong id="hotspotTitle"></strong><small id="hotspotSubtitle"></small></div><button id="hotspotStartBtn" class="primary">RENNEN STARTEN</button></div>
+ <div id="servicePrompt"><div><strong id="serviceTitle"></strong><small id="serviceSubtitle"></small></div><button id="serviceActionBtn" class="primary" type="button">GARAGE BETRETEN</button></div>
  <div id="raceHud" class="raceHud"><strong id="raceLabel">KAPITELRENNEN</strong><div class="raceNumbers"><span id="raceRank">1. PLATZ / 2</span><span id="raceProgressText">0 / 0 m</span></div><div class="raceNumbers"><span id="raceLeader">Du liegst vorne</span></div></div>
  <div id="worldJoystick" class="worldJoystick" role="group" aria-label="Virtueller Joystick zur freien Bewegung in der Open World"><div id="worldJoystickKnob" class="worldJoystickKnob"></div></div>
  <div id="worldActionControls" class="worldActionControls" aria-label="Sprung- und Ducksteuerung in der Open World"><button type="button" class="worldJump" id="worldJumpBtn" aria-label="In der Stadt springen">SPRINGEN ↑</button><button type="button" class="worldDuck" id="worldDuckBtn" aria-label="In der Stadt ducken">DUCKEN ↓</button></div>

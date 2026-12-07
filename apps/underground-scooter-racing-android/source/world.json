@@ -189,5 +189,52 @@
       "z": 118,
       "type": "bottle"
     }
+  ],
+  "locations": [
+    {
+      "id": "garage-station",
+      "type": "garage",
+      "buildingIndex": 9,
+      "title": "BAHNHOF-GARAGE",
+      "district": "Bahnhofsviertel",
+      "color": 4471039,
+      "charger": true
+    },
+    {
+      "id": "garage-industrial",
+      "type": "garage",
+      "buildingIndex": 38,
+      "title": "HAFEN-GARAGE",
+      "district": "Industriehafen",
+      "color": 16730472,
+      "charger": true
+    },
+    {
+      "id": "easteregg-toolcase",
+      "type": "easteregg",
+      "buildingIndex": 21,
+      "title": "VERGESSENER WERKZEUGKASTEN",
+      "district": "Altstadt",
+      "color": 16760913,
+      "rewardCents": 250
+    },
+    {
+      "id": "easteregg-neon-token",
+      "type": "easteregg",
+      "buildingIndex": 45,
+      "title": "ALTES NEON-ABZEICHEN",
+      "district": "Neonviertel",
+      "color": 8375295,
+      "rewardCents": 500
+    },
+    {
+      "id": "easteregg-racing-crest",
+      "type": "easteregg",
+      "buildingIndex": 60,
+      "title": "UNDERGROUND-RENNABZEICHEN",
+      "district": "Neonviertel",
+      "color": 16730295,
+      "rewardCents": 750
+    }
   ]
 }

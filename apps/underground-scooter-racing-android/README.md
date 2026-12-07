@@ -120,3 +120,12 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 ## Testversion 0.9.2
 
 - Neue, gut erreichbare Touch-Steuerung für Rennen: Links/Rechts zum Spurwechsel sowie getrennte Sprung- und Ducktasten. Zweimaliges Tippen auf dieselbe Aktion verlängert sie auf die doppelte Dauer. Die Steuerknöpfe werden nur in Rennen angezeigt, nicht in der offenen Stadt.
+
+
+## Visuelle Überarbeitung der Open World – 07.12.2026
+
+- Architektur-Pass mit tiefen Fensterrahmen, sichtbaren Fensterstegen und Fensterbänken, Geschossbändern, ausgewählten Glasbalkonen und technischen Dachaufbauten.
+- Material-Pass: differenzierte PBR-Werte für dunkle, leicht spiegelnde Fahrbahn, Gehsteige, Metallkanten, Glas und Dachtechnik; Fensteremissionen wurden für bessere Lesbarkeit zurückgenommen.
+- Licht-Pass: ausgewogenere Hemisphären-/Mondbeleuchtung, dezentes warmes Fülllicht, geringere überstrahlende Neon-Punktlichter und angepasste filmische Belichtung/Nebeldichte.
+- Die neuen Architekturdetails verwenden Instanced-Mesh-Batches statt vieler einzelner Draw Calls; es werden keine externen Bild-/Texturdateien oder Runtime-CDNs ergänzt.
+- **Abnahmegrenze:** Quelländerungen sind auf einem isolierten Koordinationszweig vorbereitet. Android-/Browser-Build, Node-Smoke-Test, FPS-Messung, echte Geräteansicht und visuelle Abnahme stehen noch aus.
