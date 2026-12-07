@@ -1146,7 +1146,8 @@ function updateOpenWorld(dt){
  trafficImpactCooldown=Math.max(0,trafficImpactCooldown-dt);
  if(trafficImpactCooldown<=0){
   for(const vehicle of cityWorld.traffic){
-   if(Math.hypot(player.position.x-vehicle.position.x,player.position.z-vehicle.position.z)<2.05){
+   const impactRadius=vehicle.name.startsWith('City_Traffic_Car_')?2.45:2.05;
+   if(Math.hypot(player.position.x-vehicle.position.x,player.position.z-vehicle.position.z)<impactRadius){
     openWorldSpeed*=.58;trafficImpactCooldown=1.1;showToast('ACHTUNG · GEGENVERKEHR');break;
    }
   }
