@@ -367,6 +367,26 @@ for(const questId of ['kobalt-respect','baba-parts','leni-mural']){
  assert.equal(world.questItems.filter(item=>item.questId===questId).length,3,'each collectible quest must contain exactly three items');
 }
 assert.ok(world.questItems.every(item=>Math.abs(item.x)<world.bounds&&Math.abs(item.z)<world.bounds),'hidden quest objects must stay inside the generated city');
+
+assert.ok(Array.isArray(world.venues)&&world.venues.length===4,'the city must contain all four commercial venues');
+assert.deepEqual([...new Set(world.venues.map(venue=>venue.type))].sort(),['burger-shop','fake-hasch-shop','scooter-shop','social-market'],'each commercial venue must have its own correct business type');
+const specialBuildings=[...world.chargeStations,...world.questGivers,...world.venues];
+const buildingPlots=specialBuildings.map(building=>${building.buildingX},${building.buildingZ});
+assert.equal(new Set(buildingPlots).size,buildingPlots.length,'garages, residents and shops must never occupy the same building plot');
+for(const item of world.questItems){
+ assert.ok(Number.isFinite(item.entryX)&&Number.isFinite(item.entryZ),'every indoor quest collectible must have a marked outdoor approach point');
+ assert.ok(Math.hypot(item.entryX-item.x,item.entryZ-item.z)>8,'quest collectibles must remain inside buildings, away from the outdoor interaction point');
+}
+assert.match(cityWorld,/const commercialVenues=\[\]/,'commercial venue builder must be initialized');
+assert.match(cityWorld,/Commercial_Venue_/,'shops must be built as dedicated commercial interiors');
+assert.match(cityWorld,/venues:commercialVenues/,'the city builder must expose all shops to the game');
+assert.match(game,/player\.position\.x-entryX,player\.position\.z-entryZ\)<3\.65/,'indoor quest items must be collected from their outdoor entry points');
+assert.match(game,/function chargeBatteryInGarage\(\)/,'the garage must have a direct battery charging action');
+assert.match(game,/openWorldBatteryCharge=100/,'garage charging must restore a full battery');
+assert.match(html,/id="brandMenuBtn"/,'the UNDERGROUND brand must be the main-menu button');
+assert.doesNotMatch(html+game,/worldMenuBtn/,'the old separate world-menu button must stay removed');
+assert.match(game,/const cost=450/,'the burger shop must charge its fictional game-currency price');
+assert.match(game,/const cost=666/,'the fake shop must charge its fictional joke price');
 assert.match(cityWorld,/for\(const data of config\.questGivers\|\|\[\]\)/,'resident homes must be built from world data');
 assert.match(cityWorld,/homeMaterials/,'residents must have actual home/interior geometry');
 assert.match(cityWorld,/data\.archetype==='rapper'/,'MC Kobalt must get his own character model');
