@@ -131,6 +131,14 @@ const catalog=[
  {id:'scooter_rally',slot:'scooter',name:'Neon Rally Edition',icon:'🏎️',price:7600,desc:'Rallye-Verkleidung und Unterbodenlicht · ab Kapitel 5',color:0xff6a45,unlockChapter:5}
 ];
 
+const deviceMemory=Number(navigator.deviceMemory)||4;
+const logicalCores=Number(navigator.hardwareConcurrency)||4;
+const lowPowerDevice=deviceMemory<=4||logicalCores<=4;
+let renderQualityScale=lowPowerDevice?.84:.96;
+function getRenderPixelRatio(){
+ return Math.max(.65,Math.min(1,renderQualityScale));
+}
+
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x080d1b);
 scene.fog=new THREE.FogExp2(0x0a1020,.0105);
@@ -139,7 +147,7 @@ camera.position.set(0,4.35,innerWidth<innerHeight?10.7:9.6);
 let renderer;
 try{
  renderer=new THREE.WebGLRenderer({antialias:false,alpha:false});
- renderer.setPixelRatio(1);
+ renderer.setPixelRatio(getRenderPixelRatio());
  renderer.setSize(innerWidth,innerHeight);
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -149,7 +157,7 @@ try{
  // A missing / blocked WebGL context must never stop menu actions or game logic.
  console.warn('WebGL unavailable; switching to 2D fallback renderer.',webglError);
  window.__USR_RENDER_MODE__='2D';
- let ratio=1;
+ let ratio=getRenderPixelRatio();
  const fallbackCanvas=document.createElement('canvas');
  const fallbackContext=fallbackCanvas.getContext('2d',{alpha:false});
  if(!fallbackContext)throw new Error('Neither WebGL nor Canvas2D is available');
@@ -158,7 +166,7 @@ try{
   outputColorSpace:THREE.SRGBColorSpace,
   toneMapping:THREE.ACESFilmicToneMapping,
   toneMappingExposure:1,
-  setPixelRatio(){ratio=1;},
+  setPixelRatio(value){ratio=Math.max(.65,Math.min(1,Number(value)||1));},
   setSize(width,height){
    fallbackCanvas.width=Math.max(1,Math.floor(width*ratio));
    fallbackCanvas.height=Math.max(1,Math.floor(height*ratio));
@@ -324,7 +332,7 @@ try{
  renderer=fallbackRenderer;
 }
 $('game').appendChild(renderer.domElement);
-renderer.setPixelRatio(1);
+renderer.setPixelRatio(getRenderPixelRatio());
 renderer.setSize(innerWidth,innerHeight);
 scene.add(new THREE.HemisphereLight(0xc3e1ff,0x18111f,2.25));
 const moon=new THREE.DirectionalLight(0xb4dcff,2.0);moon.position.set(-12,25,8);scene.add(moon);
@@ -1820,6 +1828,24 @@ function handleObjects(dt){
 let animationFrameId=0;
 let lifecycleSuspended=document.visibilityState==='hidden';
 let lastFrameAt=0;
+let hudRefreshTimer=0;
+let qualitySampleAt=0,qualityFrameCount=0,qualityFrameTotal=0;
+function adaptRenderQuality(now,frameMs){
+ if(!running||paused||document.hidden){
+  qualitySampleAt=now;qualityFrameCount=0;qualityFrameTotal=0;return;
+ }
+ if(frameMs>0&&frameMs<250){qualityFrameCount++;qualityFrameTotal+=frameMs;}
+ if(!qualitySampleAt)qualitySampleAt=now;
+ if(now-qualitySampleAt<1800||qualityFrameCount<6)return;
+ const averageFrameMs=qualityFrameTotal/qualityFrameCount,previous=renderQualityScale;
+ if(averageFrameMs>26)renderQualityScale=Math.max(.65,renderQualityScale-.085);
+ else if(averageFrameMs>22)renderQualityScale=Math.max(.65,renderQualityScale-.045);
+ else if(averageFrameMs<17.3)renderQualityScale=Math.min(1,renderQualityScale+.02);
+ if(Math.abs(renderQualityScale-previous)>.012){
+  renderer.setPixelRatio(getRenderPixelRatio());renderer.setSize(innerWidth,innerHeight);
+ }
+ qualitySampleAt=now;qualityFrameCount=0;qualityFrameTotal=0;
+}
 function scheduleAnimationFrame(){
  if(!lifecycleSuspended&&!animationFrameId)animationFrameId=requestAnimationFrame(animate);
 }
@@ -1843,14 +1869,16 @@ function animate(timestamp){
  const active=running&&!paused;
  const frameInterval=active?1000/60:1000/30;
  if(lastFrameAt&&timestamp-lastFrameAt<frameInterval-1){scheduleAnimationFrame();return;}
+ const frameMs=lastFrameAt?timestamp-lastFrameAt:1000/60;
  const dt=lastFrameAt?Math.min((timestamp-lastFrameAt)/1000,.033):0;
+ adaptRenderQuality(timestamp,frameMs);
  lastFrameAt=timestamp;
  clock.elapsedTime+=dt;
  if(running&&!paused){
   if(boostTime>0)boostTime=Math.max(0,boostTime-dt);
   updateBoostVisual(dt);
   if(gameMode==='openworld'){
-   gameTime+=dt;updateOpenWorld(dt);updateHUD();
+   gameTime+=dt;updateOpenWorld(dt);
   }else{
   gameTime+=dt;laneCooldown=Math.max(0,laneCooldown-dt);hitCooldown=Math.max(0,hitCooldown-dt);
   const modeStartBoost=gameMode==='story'&&[1,5].includes(activeChapter?.id)&&gameTime<2?6:0;
@@ -1878,8 +1906,9 @@ function animate(timestamp){
   if(pedestrianTimer<=0){spawnPedestrian(Math.floor(Math.random()*3),-122-Math.random()*12);const pedestrianBase=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:5.0;pedestrianTimer=Math.max(4.5,pedestrianBase+Math.random()*2.5);}
   camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x*.22,.045);
   camera.lookAt(player.position.x*.12,1.65,-4.8);
-  updateHUD();
   }
+  hudRefreshTimer-=dt;
+  if(hudRefreshTimer<=0){updateHUD();hudRefreshTimer=.10;}
   if(smashEffects.length>0)updateSmashEffects(dt);
  }
  if(toastTimer>0){toastTimer=Math.max(0,toastTimer-dt);if(toastTimer===0)$('toast').style.display='none'}
@@ -1889,7 +1918,7 @@ function animate(timestamp){
 }
 addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?65:58;camera.position.y=4.35;camera.position.z=innerWidth<innerHeight?10.7:9.6;camera.updateProjectionMatrix();
- renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(getRenderPixelRatio());renderer.setSize(innerWidth,innerHeight);
 });
 window.__USR_BOOT_STAGE__='building-menu';
 renderMenuRaces();updateHUD();

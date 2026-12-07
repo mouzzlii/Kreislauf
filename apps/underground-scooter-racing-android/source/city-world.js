@@ -4,6 +4,14 @@ export function buildCityWorld(THREE,config){
  const bounds=config.bounds||132,spacing=config.roadSpacing||60,width=config.roadWidth||14,length=bounds*2+30;
  const colliders=[],hotspots=[],dummy=new THREE.Object3D();
  const add=(geometry,material,x,y,z,parent=root)=>{const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);parent.add(mesh);return mesh};
+ const place=(mesh,index,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{
+  dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();
+  mesh.setMatrixAt(index,dummy.matrix);
+ };
+ const makeBatch=(name,geometry,material,count,parent=root)=>{
+  const mesh=new THREE.InstancedMesh(geometry,material,count);mesh.name=name;mesh.count=0;parent.add(mesh);return mesh;
+ };
+ const finish=(mesh,count)=>{mesh.count=count;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere?.();return mesh;};
  const groundMat=new THREE.MeshStandardMaterial({color:0x0b1521,roughness:1});
  const roadMat=new THREE.MeshStandardMaterial({color:0x151d2b,roughness:.92,metalness:.04});
  const walkMat=new THREE.MeshStandardMaterial({color:0x3c4657,roughness:.85});
@@ -11,17 +19,23 @@ export function buildCityWorld(THREE,config){
  const lineMat=new THREE.MeshStandardMaterial({color:0x8bc4d5,emissive:0x236277,emissiveIntensity:.8});
  add(new THREE.PlaneGeometry(length,length),groundMat,0,-.16,0).rotation.x=-Math.PI/2;
  const roads=new THREE.Group();roads.name='Road_Network';root.add(roads);
+ const roadUnit=new THREE.BoxGeometry(1,1,1);
+ const roadBatch=makeBatch('Road_Surface_Batch',roadUnit,roadMat,10,roads);
+ const sidewalkBatch=makeBatch('Sidewalk_Batch',roadUnit,walkMat,20,roads);
+ const curbBatch=makeBatch('Curb_Batch',roadUnit,curbMat,20,roads);
+ let roadCount=0,sidewalkCount=0,curbCount=0;
  for(let n=-2;n<=2;n++){
   const p=n*spacing;
-  add(new THREE.BoxGeometry(width,.08,length),roadMat,p,-.04,0,roads);
-  add(new THREE.BoxGeometry(length,.08,width),roadMat,0,-.04,p,roads);
+  place(roadBatch,roadCount++,p,-.04,0,0,0,0,width,.08,length);
+  place(roadBatch,roadCount++,0,-.04,p,0,0,0,length,.08,width);
   for(const s of [-1,1]){
-   add(new THREE.BoxGeometry(2.6,.18,length),walkMat,p+s*(width/2+1.3),-.01,0,roads);
-   add(new THREE.BoxGeometry(.16,.22,length),curbMat,p+s*(width/2+2.55),.02,0,roads);
-   add(new THREE.BoxGeometry(length,.18,2.6),walkMat,0,-.01,p+s*(width/2+1.3),roads);
-   add(new THREE.BoxGeometry(length,.22,.16),curbMat,0,.02,p+s*(width/2+2.55),roads);
+   place(sidewalkBatch,sidewalkCount++,p+s*(width/2+1.3),-.01,0,0,0,0,2.6,.18,length);
+   place(curbBatch,curbCount++,p+s*(width/2+2.55),.02,0,0,0,0,.16,.22,length);
+   place(sidewalkBatch,sidewalkCount++,0,-.01,p+s*(width/2+1.3),0,0,0,length,.18,2.6);
+   place(curbBatch,curbCount++,0,.02,p+s*(width/2+2.55),0,0,0,length,.22,.16);
   }
  }
+ finish(roadBatch,roadCount);finish(sidewalkBatch,sidewalkCount);finish(curbBatch,curbCount);
  const dashGeo=new THREE.BoxGeometry(.22,.035,6),dashes=new THREE.InstancedMesh(dashGeo,lineMat,180);let dashCount=0;
  for(let n=-2;n<=2;n++){const p=n*spacing;for(let v=-bounds;v<=bounds;v+=18){
   dummy.position.set(p,-.005,v);dummy.rotation.set(0,0,0);dummy.updateMatrix();dashes.setMatrixAt(dashCount++,dummy.matrix);
@@ -66,9 +80,20 @@ export function buildCityWorld(THREE,config){
  cool.count=coolCount;cool.instanceMatrix.needsUpdate=true;root.add(cool);
  warm.count=warmCount;warm.instanceMatrix.needsUpdate=true;root.add(warm);
  const roofMat=new THREE.MeshStandardMaterial({color:0x26374a,metalness:.38,roughness:.55});
- for(let i=0;i<buildings.length;i++){const b=buildings[i];add(new THREE.BoxGeometry(b.width+.4,.28,b.depth+.4),roofMat,b.x,b.height+.12,b.z);
-  if(i%4===0){const color=i%2?0xff47bb:0x43e8ff;const m=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.8});add(new THREE.BoxGeometry(2.8,.18,.25),m,b.x,b.height+.42,b.z)}
+ const roofUnit=new THREE.BoxGeometry(1,1,1);
+ const roofBatch=makeBatch('Building_Roofs',roofUnit,roofMat,buildings.length);
+ const cyanRoof=makeBatch('Cyan_Rooftop_Neon',roofUnit,new THREE.MeshStandardMaterial({color:0x43e8ff,emissive:0x43e8ff,emissiveIntensity:1.8}),buildings.length);
+ const pinkRoof=makeBatch('Pink_Rooftop_Neon',roofUnit,new THREE.MeshStandardMaterial({color:0xff47bb,emissive:0xff47bb,emissiveIntensity:1.8}),buildings.length);
+ let roofCount=0,cyanRoofCount=0,pinkRoofCount=0;
+ for(let i=0;i<buildings.length;i++){
+  const b=buildings[i];
+  place(roofBatch,roofCount++,b.x,b.height+.12,b.z,0,0,0,b.width+.4,.28,b.depth+.4);
+  if(i%4===0){
+   if(i%2===0)place(cyanRoof,cyanRoofCount++,b.x,b.height+.42,b.z,0,0,0,2.8,.18,.25);
+   else place(pinkRoof,pinkRoofCount++,b.x,b.height+.42,b.z,0,0,0,2.8,.18,.25);
+  }
  }
+ finish(roofBatch,roofCount);finish(cyanRoof,cyanRoofCount);finish(pinkRoof,pinkRoofCount);
  const billboard=(label,color)=>{
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');
   ctx.fillStyle='rgba(4,10,24,.9)';ctx.fillRect(6,8,500,112);const hex='#'+color.toString(16).padStart(6,'0');
@@ -121,14 +146,25 @@ export function buildCityWorld(THREE,config){
  const steel=new THREE.MeshStandardMaterial({color:0x61758b,metalness:.62,roughness:.34});
  const lampGlow=new THREE.MeshStandardMaterial({color:0xa6f1ff,emissive:0x45dfff,emissiveIntensity:1.9});
  const binMat=new THREE.MeshStandardMaterial({color:0x247e69,roughness:.65});
+ const poleBatch=makeBatch('Street_Lamp_Poles',new THREE.CylinderGeometry(.075,.12,5.5,9),steel,30);
+ const armBatch=makeBatch('Street_Lamp_Arms',new THREE.BoxGeometry(.12,.12,1.4),steel,30);
+ const headBatch=makeBatch('Street_Lamp_Heads',new THREE.BoxGeometry(.55,.14,.7),lampGlow,30);
+ const binBodyBatch=makeBatch('Street_Bin_Bodies',new THREE.BoxGeometry(.72,.92,.66),binMat,20);
+ const binLidBatch=makeBatch('Street_Bin_Lids',new THREE.BoxGeometry(.78,.12,.72),steel,20);
+ let poleCount=0,armCount=0,headCount=0,binBodyCount=0,binLidCount=0;
  for(let road=-2;road<=2;road++)for(const side of [-1,1])for(let offset=-1;offset<=1;offset++){
-  const z=road*spacing+offset*18,x=road*spacing+side*(width/2+4.4),pole=new THREE.Group();
-  add(new THREE.CylinderGeometry(.075,.12,5.5,9),steel,0,2.75,0,pole);
-  add(new THREE.BoxGeometry(.12,.12,1.4),steel,0,5.35,-.55,pole);
-  add(new THREE.BoxGeometry(.55,.14,.7),lampGlow,0,5.25,-1.15,pole);
-  pole.position.set(x,0,z);root.add(pole);
-  if(offset!==0){const bin=new THREE.Group();add(new THREE.BoxGeometry(.72,.92,.66),binMat,0,.48,0,bin);add(new THREE.BoxGeometry(.78,.12,.72),steel,0,.98,0,bin);bin.position.set(road*spacing+side*(width/2+3.3),0,z+7);root.add(bin)}
+  const z=road*spacing+offset*18,x=road*spacing+side*(width/2+4.4);
+  place(poleBatch,poleCount++,x,2.75,z);
+  place(armBatch,armCount++,x,5.35,z-.55);
+  place(headBatch,headCount++,x,5.25,z-1.15);
+  if(offset!==0){
+   const binX=road*spacing+side*(width/2+3.3),binZ=z+7;
+   place(binBodyBatch,binBodyCount++,binX,.48,binZ);
+   place(binLidBatch,binLidCount++,binX,.98,binZ);
+  }
  }
+ finish(poleBatch,poleCount);finish(armBatch,armCount);finish(headBatch,headCount);
+ finish(binBodyBatch,binBodyCount);finish(binLidBatch,binLidCount);
  for(const spot of config.hotspots||[]){
   const group=new THREE.Group();group.position.set(spot.x,.08,spot.z);group.userData={...spot};const color=new THREE.Color(spot.color);
   const ringMat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:2,metalness:.35,roughness:.32,transparent:true,opacity:.95});

@@ -462,8 +462,17 @@ assert.match(game,/row\.dataset\.equipped=equipped\?'true':'false'/,'shop must c
 assert.match(game,/function performScooterSpin\(\)/,'spin helper remains available independently of double tap');
 assert.match(game,/function activateEnergyBoost\(\)/,'full energy cans must activate a temporary boost');
 assert.match(game,/new THREE\.WebGLRenderer\(\{antialias:false,alpha:false\}\)/,'mobile renderer must disable expensive multisample antialiasing');
-assert.match(game,/renderer\.setPixelRatio\(1\)/,'mobile rendering must cap device pixel ratio at one to limit GPU load');
+assert.match(game,/function getRenderPixelRatio\(\)/,'mobile rendering must use a controlled device-independent pixel ratio');
+assert.match(game,/return Math\.max\(\.65,Math\.min\(1,renderQualityScale\)\)/,'adaptive rendering must never exceed the original 1x pixel ratio');
+assert.match(game,/function adaptRenderQuality\(now,frameMs\)/,'game must adapt render resolution using measured frame time');
+assert.match(game,/averageFrameMs>26/,'slow frames must reduce render resolution');
+assert.match(game,/qualitySampleAt/,'render quality sampling must use a bounded measurement window');
+assert.match(game,/hudRefreshTimer=\.10/,'HUD updates must be throttled instead of rewriting DOM every frame');
 assert.doesNotMatch(game,/setPixelRatio\(Math\.min\(window\.devicePixelRatio/,'no renderer path may restore a high device pixel ratio');
+assert.match(cityWorld,/Road_Surface_Batch/,'static road surfaces must be instanced');
+assert.match(cityWorld,/Building_Roofs/,'static roof geometry must be instanced');
+assert.match(cityWorld,/Street_Lamp_Poles/,'street lamps must use shared instance batches');
+assert.match(cityWorld,/Street_Bin_Bodies/,'street bins must use shared instance batches');
 assert.match(game,/document\.addEventListener\('visibilitychange'/,'game loop must react to Android WebView visibility changes');
 assert.match(game,/cancelAnimationFrame\(animationFrameId\)/,'backgrounding the app must cancel the active render frame');
 assert.match(game,/window\.addEventListener\('pagehide'/,'page hide must stop the game loop even if visibility events are missed');
