@@ -469,6 +469,10 @@ for(const z of [-.65,.65]){
  }
 }
 const alloyMat=new THREE.MeshStandardMaterial({color:0xaab8c6,metalness:.82,roughness:.24});
+const frameMat=new THREE.MeshStandardMaterial({color:0x253343,metalness:.48,roughness:.34});
+const deckGripMat=mat(0x0d1520,.02,.94);
+const brakeLampMat=new THREE.MeshStandardMaterial({color:0x8f1b30,emissive:0x5d0619,emissiveIntensity:.42,roughness:.3});
+const headLampMat=new THREE.MeshStandardMaterial({color:0xc9f7ff,emissive:0x48dfff,emissiveIntensity:2.1,roughness:.18});
 // GTA-inspired close-up pass: layered bodywork, controls, mirrors and safety hardware.
 const scooterFenderMat=new THREE.MeshStandardMaterial({color:0x202c3b,metalness:.48,roughness:.3});
 const scooterSignalMat=new THREE.MeshStandardMaterial({color:0xffb35c,emissive:0xff7a20,emissiveIntensity:1.35,roughness:.28});
@@ -507,10 +511,6 @@ rearReflector.material=new THREE.MeshStandardMaterial({color:0x9ff5ff,emissive:0
 const forkBadge=addBox(player,new THREE.BoxGeometry(.12,.22,.025),deckHighlightMat,0,.72,-.49);
 forkBadge.rotation.x=-.12;
 
-const frameMat=new THREE.MeshStandardMaterial({color:0x253343,metalness:.48,roughness:.34});
-const deckGripMat=mat(0x0d1520,.02,.94);
-const brakeLampMat=new THREE.MeshStandardMaterial({color:0x8f1b30,emissive:0x5d0619,emissiveIntensity:.42,roughness:.3});
-const headLampMat=new THREE.MeshStandardMaterial({color:0xc9f7ff,emissive:0x48dfff,emissiveIntensity:2.1,roughness:.18});
 addBox(player,new THREE.BoxGeometry(.38,.055,1.38),frameMat,0,.70,0);
 addBox(player,new THREE.BoxGeometry(.29,.025,1.18),deckGripMat,0,.738,0);
 const deckHighlightMat=new THREE.MeshStandardMaterial({color:0x9cffff,emissive:0x19eaff,emissiveIntensity:1.25,metalness:.25,roughness:.3});
