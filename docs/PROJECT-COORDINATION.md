@@ -21,7 +21,7 @@ Diese Ergänzung überschreibt veraltete Status-/Versionsangaben in der nachfolg
 
 Die globale Arbeitsweise, GitHub-Schutzregeln, Kosten-/Freigabegrenzen, Sicherheits- und Teststatussprache stehen im MAINPROMPT 3.0.8. Für diese Projektfamilie gelten ergänzend:
 - Keine parallelen Änderungen an denselben Dateien ohne Abstimmung; TRAKUNA bearbeitet genau ein priorisiertes Ticket gleichzeitig.
-- KREISLAUF, Menschheitsfamilie, TRAKUNA, SCAN-PROFIT, INSERAT-PROFI AI und CHRONOS behalten getrennte Daten-, Berechtigungs- und Produktgrenzen.
+- KREISLAUF–Menschheitsfamilie ist ein gemeinsames Produkt; innerhalb der Plattform bleiben Nutzer-, Organisations- und Vorgangsdaten sauber getrennt. TRAKUNA, SCAN-PROFIT, INSERAT-PROFI AI und CHRONOS behalten jeweils eigene Daten-, Berechtigungs- und Produktgrenzen.
 - Projektübergreifende Module erst nach eigenständigen Tests, Sicherheitsprüfung und belegtem Wiederverwendungsnutzen übernehmen.
 - Für TRAKUNA bleiben echte Carrier-Buchungen, Labelkäufe und verbindliche Auftragsübermittlungen bis zur jeweiligen Betreiber-/Carrier-Freigabe gesperrt.
 - Für KREISLAUF bleiben echte Nutzerkonten, produktive Punkte-/Treuhandvorgänge und externe Transaktionen bis zur gesonderten Abnahme und Freigabe gesperrt.
@@ -31,11 +31,13 @@ Die globale Arbeitsweise, GitHub-Schutzregeln, Kosten-/Freigabegrenzen, Sicherhe
 | Projekt | Kanonische Quelle | Aktueller bestätigter Fokus / Grenze |
 |---|---|---|
 | TRAKUNA | [Android-Neuentwicklung PR #44](https://github.com/mouzzlii/Pakete-Scanner/pull/44) · [Gateway-Architektur](https://github.com/mouzzlii/multi-carrier-gateway) | TRAKUNA 3.0 Clean Start, Draft PR #44; exakter Head `a7ae645ecf8a19b70bfcf6c6f0d521969ea966d3`; Actions #47774749552 vollständig erfolgreich einschließlich 6 Emulator-Keystore-Tests. Testmodus; physischer Shop-/Drucker-/Carrier-Test bleibt offen. |
-| KREISLAUF | [mouzzlii/Kreislauf](https://github.com/mouzzlii/Kreislauf) | Demo-/Entwicklungsbasis. Marktplatz, Tausch, Punkte, inseratgebundene Nachrichten, Moderation und Treuhand-Zielbild. Preview-Funktionen nicht als Main-/Produktionsabnahme ausgeben; Supabase ist nicht automatisch angebunden. |
+| KREISLAUF–Menschheitsfamilie | [mouzzlii/Kreislauf](https://github.com/mouzzlii/Kreislauf) · Zusammenführungs-Draft PR #65 | Ein gemeinsames regionales Tausch-, Punkte- und Gemeinschaftsprodukt; Yspertal/B36 als Pilot. Demo-/Entwicklungsbasis, keine öffentliche Produktionsabnahme. Supabase ist nicht automatisch angebunden. |
+| UNDERGROUND SCOOTER RACING | [Android-PR #69](https://github.com/mouzzlii/Kreislauf/pull/69) · [Web-PR #72](https://github.com/mouzzlii/Kreislauf/pull/72) | Eigenständiges Spielmodul im Repository KREISLAUF; Android 0.9.11, Android-/Pages-/Web-CI erfolgreich. Physischer Pixel-10-Pro-Test bleibt offen; kein Teil der Tauschplattform. |
+| ALL-SCAN | [mouzzlii/ALL-SCAN develop](https://github.com/mouzzlii/ALL-SCAN/tree/develop) | Eigenständige Schnäppchen-Community mit Produktcheck/Preisbeobachtung; aktueller Default-Branch ist develop. Händlerdaten-Import, öffentliche Mehrnutzerfunktion und Datenrechte je Quelle bleiben begrenzt. |
 | SCAN-PROFIT | [mouzzlii/SCAN-PROFIT](https://github.com/mouzzlii/SCAN-PROFIT) | Version 2.0.66; Release-Dokumentation belegt 155/155 Tests und Vercel READY für den dokumentierten Commit. Direkte aktuelle HTTP-Prüfung und Android-Praxistest bleiben offen. |
 | INSERAT-PROFI AI | [mouzzlii/INSERAT-PROFI-AI](https://github.com/mouzzlii/INSERAT-PROFI-AI) | Eigenständige Next.js-PWA; lokale Foto-/Entwurfsverwaltung und optionale serverseitige KI. Keine automatische willhaben-Veröffentlichung oder bestätigte Import-API. |
 | CHRONOS | [mouzzlii/CHRONOS](https://github.com/mouzzlii/CHRONOS) | Privates lokales Fotoarchiv, Milestone 0.5. Desktop und Android getrennt; keine Sync-/Produktionsfreigabe. Nicht mit KRONOS 01 verwechseln. |
-| KI-Arbeitsplatz | [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz) | Zentrales Agent-/Koordinationsziel. GitHub-main enthält beim Audit nur das v1.0.0-ZIP und .github; kein editierbarer Quellbaum oder funktionierender Android-Agent nachgewiesen. |
+| KI-Arbeitsplatz | [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz) | Zentrale Koordination mit MAINPROMPT 3.0.8, PWA-Arbeitsplatz, 33-Einträge-Projektkatalog und Archiv-/Konsolidierungsindex. Kein live aktiver kostenpflichtiger Council-Aufruf nachgewiesen; Zusatzbudget 0 EUR. |
 | Menschheitsfamilie | [mouzzlii/Gemeinwohl](https://github.com/mouzzlii/Gemeinwohl) | Eigenständige Community-Konzeption; Repo enthält derzeit ZIP-Artefakt, kein verifizierter vollständiger Quellbaum. Daten-/Berechtigungsgrenzen zu KREISLAUF bleiben getrennt. |
 
 Weitere Konzept- und Forschungsstränge (KRONOS 01, KREISLAUF ReFlex/VacMail, VR-SCENT, KREISLAUF AIRLESS und Implosionsmotor) sind in der Projektbaseline aufgeführt. Vertrauliche technische Erfindungsdetails gehören nicht in dieses öffentliche Repository.
