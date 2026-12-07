@@ -118,6 +118,9 @@ assert.match(cityWorld,/Facade_Floor_Bands/,'city facades must include floor ban
 assert.match(cityWorld,/Rooftop_Service_Units/,'city skyline must include rooftop service equipment');
 assert.match(cityWorld,/Rooftop_Vent_Stacks/,'city roofs must include vent stacks');
 assert.match(cityWorld,/const districtVisuals=/,'city districts must have their own architectural visual styles');
+assert.match(cityWorld,/Street_Storefront_Glass/,'street-facing buildings must include glass shopfronts');
+assert.match(cityWorld,/Street_Storefront_Awnings/,'shopfronts must have visible awnings');
+assert.match(cityWorld,/shopNames=\['NIGHT CAFE','24\/7 MARKET','SCOOTER LAB','RE:USE DEPOT','ARCADE','CITY FOOD'\]/,'the city must include recognizable street-level destinations');
 assert.match(cityWorld,/resolveDistrict\(x,z\)/,'each building must inherit its nearest city-district identity');
 assert.match(cityWorld,/batch\.setColorAt\(slot,new THREE\.Color\(style\.colors/,'building facade tint must vary by district');
 assert.match(cityWorld,/District labels anchor the skyline/,'each district must get readable skyline signage');
