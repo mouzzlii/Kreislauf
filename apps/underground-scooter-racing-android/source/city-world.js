@@ -69,23 +69,42 @@ export function buildCityWorld(THREE,config){
  const addLocationCollider=(x,z,w,d)=>colliders.push({x,z,halfWidth:w/2+.52,halfDepth:d/2+.52});
  const makeAccessibleInterior=(location,index,x,z,w,d,h)=>{
   const group=new THREE.Group();group.name='Building_Interior_'+location.id;group.position.set(x,0,z);root.add(group);
-  const wall=.58,roomHeight=Math.min(6.1,Math.max(5.2,h-1.2)),doorWidth=Math.min(7.7,w*.58),panelWidth=(w-doorWidth)/2,frontZ=d/2-wall/2;
+  const roadX=Math.round(x/spacing)*spacing,roadZ=Math.round(z/spacing)*spacing;
+  const clearX=Math.abs(x-roadX)-w/2,clearZ=Math.abs(z-roadZ)-d/2;
+  const doorSide=clearX<clearZ?(x>roadX?'west':'east'):(z>roadZ?'north':'south');
+  const doorAlongX=doorSide==='north'||doorSide==='south';
+  const doorSpan=doorAlongX?w:d,doorWidth=Math.min(7.7,doorSpan*.58),panelSpan=(doorSpan-doorWidth)/2,wall=.58;
+  const roomHeight=Math.min(6.1,Math.max(5.2,h-1.2));
   const roomBox=(width,height,depth,material,px,py,pz)=>add(new THREE.BoxGeometry(width,height,depth),material,px,py,pz,group);
   roomBox(w-.25,.18,d-.25,interiorFloorMat,0,.09,0);
-  roomBox(w,roomHeight,wall,interiorWallMat,0,roomHeight/2,-d/2+wall/2);
-  roomBox(wall,roomHeight,d,interiorWallMat,-w/2+wall/2,roomHeight/2,0);
-  roomBox(wall,roomHeight,d,interiorWallMat,w/2-wall/2,roomHeight/2,0);
-  roomBox(panelWidth,roomHeight,wall,interiorWallMat,-(doorWidth/2+panelWidth/2),roomHeight/2,frontZ);
-  roomBox(panelWidth,roomHeight,wall,interiorWallMat,doorWidth/2+panelWidth/2,roomHeight/2,frontZ);
-  roomBox(doorWidth,.72,wall,interiorTrimMat,0,roomHeight-.36,frontZ);
+  const backZ=z-d/2+wall/2,frontZ=z+d/2-wall/2,leftX=x-w/2+wall/2,rightX=x+w/2-wall/2;
+  if(doorSide!=='south')addLocationCollider(x,backZ,w,wall);
+  if(doorSide!=='west')addLocationCollider(leftX,z,wall,d);
+  if(doorSide!=='east')addLocationCollider(rightX,z,wall,d);
+  if(doorSide!=='north')addLocationCollider(x,frontZ,w,wall);
+  if(doorAlongX){
+   const doorZ=doorSide==='north'?frontZ:backZ;
+   const panelSign=doorSide==='north'?1:-1;
+   roomBox(panelSpan,roomHeight,wall,-(doorWidth/2+panelSpan/2),roomHeight/2,doorZ);
+   roomBox(panelSpan,roomHeight,wall,doorWidth/2+panelSpan/2,roomHeight/2,doorZ);
+   addLocationCollider(x-(doorWidth/2+panelSpan/2),doorZ,panelSpan,wall);
+   addLocationCollider(x+(doorWidth/2+panelSpan/2),doorZ,panelSpan,wall);
+   roomBox(doorWidth,.72,wall,interiorTrimMat,0,roomHeight-.36,doorZ);
+  }else{
+   const doorX=doorSide==='east'?rightX:leftX;
+   roomBox(wall,roomHeight,panelSpan,interiorWallMat,doorX,roomHeight/2,-(doorWidth/2+panelSpan/2));
+   roomBox(wall,roomHeight,panelSpan,interiorWallMat,doorX,roomHeight/2,doorWidth/2+panelSpan/2);
+   addLocationCollider(doorX,z-(doorWidth/2+panelSpan/2),wall,panelSpan);
+   addLocationCollider(doorX,z+(doorWidth/2+panelSpan/2),wall,panelSpan);
+   roomBox(wall,.72,doorWidth,interiorTrimMat,doorX,roomHeight-.36,0);
+  }
   roomBox(w,.25,d,interiorWallMat,0,roomHeight,0);
-  roomBox(doorWidth,.12,.18,garagePadMat,0,.2,d/2+.02);
-  addLocationCollider(x,z-d/2+wall/2,w,wall);
-  addLocationCollider(x-w/2+wall/2,z,wall,d);
-  addLocationCollider(x+w/2-wall/2,z,wall,d);
-  addLocationCollider(x-(doorWidth/2+panelWidth/2),z+d/2-wall/2,panelWidth,wall);
-  addLocationCollider(x+(doorWidth/2+panelWidth/2),z+d/2-wall/2,panelWidth,wall);
   if(h>roomHeight+1.1)roomBox(w,h-roomHeight,d,facadeMats[index%facadeMats.length],0,roomHeight+(h-roomHeight)/2,0);
+  let entry,interior,chargerLocal;
+  if(doorSide==='north'){entry={x,z:z+d/2+5.1};interior={x,z:z+d/2-2.15};chargerLocal={x:0,z:d/2-2.6};}
+  else if(doorSide==='south'){entry={x,z:z-d/2-5.1};interior={x,z:z-d/2+2.15};chargerLocal={x:0,z:-d/2+2.6};}
+  else if(doorSide==='east'){entry={x:x+w/2+5.1,z};interior={x:x+w/2-2.15,z};chargerLocal={x:w/2-2.6,z:0};}
+  else{entry={x:x-w/2-5.1,z};interior={x:x-w/2+2.15,z};chargerLocal={x:-w/2+2.6,z:0};}
   if(location.type==='garage'){
    const liftZ=-d*.13;
    roomBox(4.4,.15,3.8,garagePadMat,0,.24,liftZ);
@@ -93,13 +112,12 @@ export function buildCityWorld(THREE,config){
    roomBox(.22,2.1,.22,interiorTrimMat,2.05,1.2,liftZ-.95);
    roomBox(2.7,.12,.5,interiorTrimMat,-w*.27,.8,-d*.22);
    roomBox(2.7,.12,.5,interiorTrimMat,w*.27,.8,-d*.22);
-   const chargerX=x+w*.25,chargerZ=z+d/2-3.1;
-   const chargerGroup=new THREE.Group();chargerGroup.name='Garage_Battery_Charger_'+location.id;chargerGroup.position.set(w*.25,0,d/2-3.1);group.add(chargerGroup);
+   const chargerGroup=new THREE.Group();chargerGroup.name='Garage_Battery_Charger_'+location.id;chargerGroup.position.set(chargerLocal.x,0,chargerLocal.z);group.add(chargerGroup);
    add(new THREE.BoxGeometry(.66,1.25,.48),interiorTrimMat,0,.68,0,chargerGroup);
    add(new THREE.BoxGeometry(.4,.55,.045),chargerGlowMat,0,.82,.26,chargerGroup);
    add(new THREE.CylinderGeometry(.23,.23,.08,18),chargerGlowMat,0,.11,0,chargerGroup);
    const chargerLight=new THREE.PointLight(0x35ffb1,1.15,5,2);chargerLight.position.set(0,1.15,.42);chargerGroup.add(chargerLight);
-   chargers.push({locationId:location.id,position:{x:chargerX,z:chargerZ},group:chargerGroup,light:chargerLight});
+   chargers.push({locationId:location.id,position:{x:x+chargerLocal.x,z:z+chargerLocal.z},group:chargerGroup,light:chargerLight});
   }else{
    roomBox(.9,.95,.9,interiorTrimMat,0,.56,-d*.18);
    const eggGroup=new THREE.Group();eggGroup.name='Hidden_Easter_Egg_'+location.id;eggGroup.position.set(0,1.55,-d*.18);group.add(eggGroup);
@@ -109,7 +127,7 @@ export function buildCityWorld(THREE,config){
    const eggLight=new THREE.PointLight(location.color||0xffca58,1.25,7,2);eggLight.position.y=.4;eggGroup.add(eggLight);
    easterEggs.push({data:location,group:eggGroup,mesh:egg,position:{x,z:z-d*.18}});
   }
-  locations.push({data:location,buildingIndex:index,x,z,width:w,depth:d,entrance:{x,z:z+d/2+5.1},interior:{x,z:z+d/2-2.15},exit:{x,z:z+d/2+5.1},group});
+  locations.push({data:location,buildingIndex:index,x,z,width:w,depth:d,doorSide,entrance:entry,interior,exit:{...entry},group});
  };
  for(let bx=-2;bx<=1;bx++)for(let bz=-2;bz<=1;bz++){
   const blockX=bx*spacing+spacing/2,blockZ=bz*spacing+spacing/2;
