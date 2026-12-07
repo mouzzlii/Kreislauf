@@ -294,7 +294,7 @@ for(const event of world.encounters)assert.ok(Math.abs(event.x)<world.bounds&&Ma
 
 assert.match(game,/fullHdScale/,'renderer should supersample toward 1920x1080 where the device can handle it');
 assert.match(game,/openWorldStolenTimer=0;player\.visible=true;/,'starting a fresh run must restore the scooter after a theft event');
-console.log('PASS: expanded Neonstadt, win-gated exploration, battery range and charging, six race formats, editable stories, euro economy, scooter/rider upgrades and mobile controls.');
+// Quest regression checks run below; final success is logged at the end.
 
 assert.doesNotMatch(html,/boostbar|boostbox/,'the old unused boost meter must stay removed');
 assert.match(game,/current-28\*dt/,'reverse input must strongly brake before reversing');
@@ -339,3 +339,62 @@ assert.match(cityWorld,/Cyan_Facade_Trim/,'buildings need extra neon facade deta
 assert.doesNotMatch(cityWorld,/new THREE\.PointLight/,'hotspots should not add many per-object point lights');
 assert.doesNotMatch(game,/new THREE\.PointLight\(side<0/,'racing street lamps must not create one point light per lamp');
 assert.match(cityWorld,/staticBatchCount:25/,'static city geometry should be consolidated into batches');
+
+
+assert.ok(Array.isArray(world.questGivers)&&world.questGivers.length>=6,'the expanded city must contain six named residents');
+assert.ok(Array.isArray(world.questItems)&&world.questItems.length>=9,'hidden quest collectibles must be placed across the districts');
+const residentIds=world.questGivers.map(resident=>resident.id);
+assert.equal(new Set(residentIds).size,residentIds.length,'every resident must have a unique ID');
+assert.ok(world.questGivers.some(resident=>resident.id==='mc-kobalt'&&resident.archetype==='rapper'),'the lost-respect quest must have its block rapper');
+assert.ok(world.questGivers.some(resident=>resident.id==='dj-mira'&&resident.archetype==='dj'),'the main quest must include the beatmaker');
+assert.ok(world.questGivers.some(resident=>resident.id==='rex'&&resident.archetype==='rival'),'the main quest must include the rival who knows the full story');
+assert.ok(world.questGivers.some(resident=>resident.id==='baba-turbo'&&resident.archetype==='mechanic'),'the mechanic must live in an inhabited garage');
+assert.ok(world.questGivers.some(resident=>resident.id==='leni-pixel'&&resident.archetype==='artist'),'the artist must have an independent mural quest');
+assert.ok(world.questGivers.some(resident=>resident.id==='nora-night'&&resident.archetype==='messenger'),'the night messenger must have a delivery quest');
+for(const resident of world.questGivers){
+ assert.ok(Math.abs(resident.x)<world.bounds&&Math.abs(resident.z)<world.bounds,'resident interactions must be inside city bounds');
+ assert.ok(resident.name&&resident.role&&resident.home&&resident.personality,'every resident must have a name, role, home and personality');
+}
+for(const questId of ['kobalt-respect','baba-parts','leni-mural']){
+ assert.equal(world.questItems.filter(item=>item.questId===questId).length,3,'each collectible quest must contain exactly three items');
+}
+assert.ok(world.questItems.every(item=>Math.abs(item.x)<world.bounds&&Math.abs(item.z)<world.bounds),'hidden quest objects must stay inside the generated city');
+assert.match(cityWorld,/for\\(const data of config\\.questGivers\\|\\|\\[\\]\\)/,'resident homes must be built from world data');
+assert.match(cityWorld,/homeMaterials/,'residents must have actual home/interior geometry');
+assert.match(cityWorld,/data\\.archetype==='rapper'/,'MC Kobalt must get his own character model');
+assert.match(cityWorld,/data\\.archetype==='dj'/,'DJ Mira must get her own character model');
+assert.match(cityWorld,/data\\.archetype==='mechanic'/,'Baba Turbo must get mechanic props');
+assert.match(cityWorld,/questItems\\.push/,'hidden collectible objects must be part of the 3D city');
+assert.match(cityWorld,/questGivers,questItems/,'city builder must return resident and quest objects');
+assert.match(game,/function getQuestState\\(id\\)/,'quest progress must have a dedicated persistent state');
+assert.match(game,/function startQuest\\(questId\\)/,'residents must be able to give quests');
+assert.match(game,/function collectQuestItem\\(item\\)/,'quest objects must be collected during free driving');
+assert.match(game,/function interactWithQuestGiver\\(giver\\)/,'resident conversations must be reachable in the open world');
+assert.match(game,/function openQuestJournal\\(\\)/,'players must have a quest journal');
+assert.match(game,/function updateQuestWorld\\(dt\\)/,'resident prompts and collectibles must update with open-world movement');
+assert.match(game,/function questReward\\(questId,reward,respect,ending\\)/,'quest rewards must be granted only on completion');
+assert.match(game,/save\\.story\\.respected|save\\.story\\.respect/,'respect progression must be stored with the game save');
+assert.match(game,/GEMEINSAMER TRACK · RESPEKT TEILEN/,'Kobalt finale must offer a cooperative outcome');
+assert.match(game,/KOBALT BEKOMMT DEN SOLO-CREDIT/,'Kobalt finale must offer a meaningful alternative');
+assert.match(game,/ÖFFENTLICHER FREESTYLE · OHNE DROHUNGEN/,'the rivalry must be resolved through a non-violent creative challenge');
+assert.match(game,/batteryRangeBonus/,'Baba must be able to improve the scooter battery range');
+assert.match(game,/\\['dj-mira','baba-turbo','rex'\\]/,'Nora must route letters to the three actual residents');
+assert.match(game,/e\\.code==='KeyE'/,'desktop residents must respond to the E interaction key');
+assert.match(game,/$('questInteractBtn')\\.addEventListener/,'touch users must have an explicit conversation button');
+assert.match(game,/$('questJournalBtn')\\.addEventListener/,'the quest journal button must be interactive');
+assert.match(html,/id="questTracker"/,'active quest tracker must be visible in the open world');
+assert.match(html,/id="questPrompt"/,'resident proximity prompt must exist');
+assert.match(html,/id="questDialog"/,'resident dialogue and choices must have a dedicated interface');
+assert.match(html,/id="questJournalBtn"/,'quest journal action must be present in the interface');
+const questMigration=migrateSave({story:{
+ unlockedChapter:2,wonChapters:[1],openWorldWins:1,
+ quests:{'kobalt-respect':{status:'active',step:3,choice:'shared-credit',deliveredTo:['dj-mira','dj-mira','INVALID ID!']},'baba-parts':{status:'complete',step:99}},
+ questItems:['kobalt-tape-1','kobalt-tape-1','INVALID ID!'],respect:7,batteryRangeBonus:850
+}});
+assert.equal(questMigration.story.quests['kobalt-respect'].step,3,'multi-stage quest progress must survive save migration');
+assert.deepEqual(questMigration.story.quests['kobalt-respect'].deliveredTo,['dj-mira'],'delivery recipients must be de-duplicated');
+assert.equal(questMigration.story.quests['baba-parts'].status,'complete','completed side quests must remain completed');
+assert.deepEqual(questMigration.story.questItems,['kobalt-tape-1'],'collected quest objects must be de-duplicated');
+assert.equal(questMigration.story.respect,7,'respect points must survive save migration');
+assert.equal(questMigration.story.batteryRangeBonus,850,'permanent battery improvements must survive save migration');
+console.log('PASS: expanded Neonstadt, battery progression, six race modes, six inhabited residents, branching quests, hidden collectibles, persistent respect and mobile/PC interaction.');
