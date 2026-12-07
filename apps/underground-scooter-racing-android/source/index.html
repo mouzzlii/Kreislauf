@@ -117,6 +117,27 @@ button{font:inherit;cursor:pointer}
 .worldStatusFoot{display:flex;justify-content:space-between;gap:8px;color:#b8cfdf;font-size:9px}
 #chargeHint{color:#83f4d0;font-size:9px;line-height:1.35}
 @media(max-width:480px){#worldStatus{left:8px;top:calc(96px + env(safe-area-inset-top));width:154px;padding:7px 8px;gap:5px;border-radius:11px}.worldStatusHead{font-size:8px}.worldStatusHead b{font-size:10px}.worldStatusFoot{font-size:8px}#chargeHint{font-size:8px}}
+#questTracker{display:none;position:fixed;left:14px;bottom:calc(62px + env(safe-area-inset-bottom));z-index:4;width:min(370px,54vw);padding:11px 13px;border:1px solid #ffca6c88;border-radius:15px;background:#101522ef;box-shadow:0 7px 24px #000b;pointer-events:auto}
+.questTrackerTop{display:flex;justify-content:space-between;align-items:center;gap:9px;color:#ffd88c;font-size:10px;font-weight:1000;letter-spacing:1px}
+#questTrackerCount{color:#8fffc6;font-size:9px}
+#questTrackerText{color:#d7e5ef;font-size:10px;line-height:1.45;margin-top:6px}
+#questJournalBtn{padding:5px 8px;border:1px solid #6c8499;border-radius:8px;background:#172b3f;color:#e4faff;font-size:8px;font-weight:950}
+#questPrompt{display:none;position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;align-items:center;gap:13px;padding:11px 14px;border:1px solid #ffca6caa;border-radius:16px;background:#131a2aef;box-shadow:0 10px 32px #000b;min-width:min(90vw,360px);pointer-events:auto}
+#questPrompt strong{display:block;color:#ffdc91;font-size:12px}
+#questPrompt small{display:block;color:#c0d0df;font-size:10px;margin-top:3px}
+#questInteractBtn{font-size:10px;padding:10px 12px;white-space:nowrap}
+#questDialogCard{text-align:left;max-width:620px}
+#questDialogEyebrow{color:#ffcf77}
+#questDialogText{color:#d4e4ee;line-height:1.65;font-size:13px;white-space:pre-line;margin:13px 0 18px}
+.questDialogActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:9px}
+.questDialogActions button{min-width:150px;flex:1}
+@media(max-width:560px){
+ #questTracker{left:8px;bottom:calc(58px + env(safe-area-inset-bottom));width:min(230px,58vw);padding:8px 9px;border-radius:12px}
+ .questTrackerTop{font-size:8px}#questTrackerText{font-size:9px}#questJournalBtn{font-size:7px;padding:4px 6px}
+ #questPrompt{bottom:calc(55px + env(safe-area-inset-bottom));width:92vw;min-width:0;gap:8px;padding:9px}
+ #questPrompt strong{font-size:10px}#questPrompt small{font-size:9px}#questInteractBtn{padding:9px 8px;font-size:9px}
+ #questDialogText{font-size:12px}.questDialogActions button{min-width:100%;flex-basis:100%}
+}
 </style>
 </head>
 <body>
@@ -140,7 +161,12 @@ button{font:inherit;cursor:pointer}
   <div class="worldStatusFoot"><span id="batteryRange">0,7 km Reichweite</span><span id="worldRadiusText">132 m offen · 0 Siege</span></div>
   <div id="chargeHint">Rekuperation aktiv · beim Bremsen Energie zurückgewinnen</div>
  </section>
+ <section id="questTracker" aria-label="Aktive Aufträge">
+  <div class="questTrackerTop"><span>DEIN AUFTRAG</span><span id="questTrackerCount">0 / 4 erledigt</span><button id="questJournalBtn" type="button">JOURNAL</button></div>
+  <div id="questTrackerText">Finde Bewohner mit einem leuchtenden ! an ihrer Tür.</div>
+ </section>
  <canvas id="worldMap" width="160" height="160" aria-label="Minikarte der Neonstadt"></canvas>
+ <div id="questPrompt"><div><strong id="questPromptName"></strong><small id="questPromptRole"></small></div><button id="questInteractBtn" class="primary" type="button">SPRECHEN / AUFTRAG</button></div>
  <div id="navigationGuide"><span id="navigationArrow">↑</span><div class="navigationMeta"><strong id="navigationTitle">Renn-Hotspot</strong><small id="navigationDistance">0 m</small></div><button id="cancelNavigation" type="button" aria-label="Navigation beenden">×</button></div>
  <div id="hotspotPrompt"><div><strong id="hotspotTitle"></strong><small id="hotspotSubtitle"></small></div><button id="hotspotStartBtn" class="primary">RENNEN STARTEN</button></div>
  <div id="raceHud" class="raceHud"><strong id="raceLabel">KAPITELRENNEN</strong><div class="raceNumbers"><span id="raceRank">1. PLATZ / 2</span><span id="raceProgressText">0 / 0 m</span></div><div class="raceMeter"><span id="raceProgressFill"></span></div><div class="raceNumbers"><span id="raceLeader">Du liegst vorne</span></div></div>
@@ -150,7 +176,7 @@ button{font:inherit;cursor:pointer}
  <div class="card">
   <img class="appLogo" src="./app-icon.jpg" alt="UNDERGROUND SCOOTER RACING Logo"><div class="eyebrow">EIN UNDERGROUND-STORY-ABENTEUER</div>
   <h1>UNDERGROUND<br>SCOOTER RACING</h1>
-  <p class="lead">Fahre frei durch eine nächtliche Neonstadt. Sammle Pfandflaschen, entdecke Renn-Hotspots, gewinne Straßenrennen und verändere mit der Zeit deinen Scooter und deinen Rider.</p>
+  <p class="lead">Fahre frei durch eine belebte Neonstadt. Sprich mit Bewohnern, löse versteckte Aufgaben, sammle Pfand, entdecke Rennen und baue deinen Scooter für immer weitere Touren aus.</p>
   <div class="pointpill">♻ <span id="menuPoints">0,00 €</span> Euro-Spielgeld · lokal gespeichert</div>
   <div class="rowbuttons menuActions">
    <button id="storyBtn" class="primary">STORYMODUS · KAPITEL STARTEN</button>
@@ -234,6 +260,14 @@ button{font:inherit;cursor:pointer}
   <div class="resultbox">Strecke / Platz<br><strong id="finalDistance">0 m</strong><br><br>Spielgeld in diesem Lauf<br><strong id="earnedPoints">0,00 €</strong></div>
   <div class="pointpill">Guthaben: <span id="endTotal">0,00 €</span></div>
   <div class="rowbuttons"><button id="nextChapterBtn" class="primary" style="display:none">NÄCHSTES KAPITEL</button><button id="againBtn" class="secondary">NOCH EINE RUNDE</button><button id="storyMenuBtn" class="secondary" style="display:none">KAPITELAUSWAHL</button><button id="endMarket" class="secondary">SOZIALMARKT</button><button id="returnCityBtn" class="primary" style="display:none">ZURÜCK IN DIE STADT</button></div>
+ </div>
+</section>
+<section id="questDialog" class="overlay">
+ <div class="card" id="questDialogCard">
+  <div class="eyebrow" id="questDialogEyebrow">NEONSTADT · BEWOHNER</div>
+  <h2 id="questDialogTitle">Gespräch</h2>
+  <p id="questDialogText"></p>
+  <div id="questDialogActions" class="questDialogActions"></div>
  </div>
 </section>
 
