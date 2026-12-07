@@ -1,58 +1,87 @@
-// License-clean procedural neon city. Edit world.json to change districts and event hotspots.
+// License-clean procedural neon city. Static scenery is aggressively instanced for integrated GPUs.
 export function buildCityWorld(THREE,config){
  const root=new THREE.Group();root.name='Neonstadt_Open_World';
  const bounds=config.bounds||132,spacing=config.roadSpacing||60,width=config.roadWidth||14,length=bounds*2+30;
  const colliders=[],hotspots=[],dummy=new THREE.Object3D();
  const add=(geometry,material,x,y,z,parent=root)=>{const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);parent.add(mesh);return mesh};
- const groundMat=new THREE.MeshStandardMaterial({color:0x0b1521,roughness:1});
- const roadMat=new THREE.MeshStandardMaterial({color:0x151d2b,roughness:.92,metalness:.04});
- const walkMat=new THREE.MeshStandardMaterial({color:0x3c4657,roughness:.85});
- const curbMat=new THREE.MeshStandardMaterial({color:0x94a4b7,emissive:0x172b3b,emissiveIntensity:.3});
- const lineMat=new THREE.MeshStandardMaterial({color:0x8bc4d5,emissive:0x236277,emissiveIntensity:.8});
+ const place=(mesh,index,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{
+  dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);
+ };
+ const makeBatch=(name,geometry,material,count,parent=root)=>{
+  const mesh=new THREE.InstancedMesh(geometry,material,count);mesh.name=name;mesh.count=0;parent.add(mesh);return mesh;
+ };
+ const finish=(mesh,count)=>{mesh.count=count;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere?.();return mesh};
+ const groundMat=new THREE.MeshLambertMaterial({color:0x0b1521});
+ const roadMat=new THREE.MeshLambertMaterial({color:0x151d2b});
+ const walkMat=new THREE.MeshLambertMaterial({color:0x414d60});
+ const curbMat=new THREE.MeshLambertMaterial({color:0x8fa8ba,emissive:0x142b3b,emissiveIntensity:.42});
+ const lineMat=new THREE.MeshLambertMaterial({color:0x8bc4d5,emissive:0x236277,emissiveIntensity:.9});
  add(new THREE.PlaneGeometry(length,length),groundMat,0,-.16,0).rotation.x=-Math.PI/2;
+
+ // Long city surfaces are batched by material and geometry instead of dozens of separate meshes.
  const roads=new THREE.Group();roads.name='Road_Network';root.add(roads);
+ const roadBatch=makeBatch('Road_Surface_Batch',new THREE.BoxGeometry(width,.08,length),roadMat,10,roads);
+ const sidewalkBatch=makeBatch('Sidewalk_Batch',new THREE.BoxGeometry(2.6,.18,length),walkMat,20,roads);
+ const curbBatch=makeBatch('Curb_Batch',new THREE.BoxGeometry(.16,.22,length),curbMat,20,roads);
+ const edgeGlowBatch=makeBatch('Road_Edge_Neon_Batch',new THREE.BoxGeometry(.09,.035,length),lineMat,20,roads);
+ let roadCount=0,sidewalkCount=0,curbCount=0,edgeCount=0;
  for(let n=-2;n<=2;n++){
   const p=n*spacing;
-  add(new THREE.BoxGeometry(width,.08,length),roadMat,p,-.04,0,roads);
-  add(new THREE.BoxGeometry(length,.08,width),roadMat,0,-.04,p,roads);
+  place(roadBatch,roadCount++,p,-.04,0);
+  place(roadBatch,roadCount++,0,-.04,p,0,Math.PI/2);
   for(const s of [-1,1]){
-   add(new THREE.BoxGeometry(2.6,.18,length),walkMat,p+s*(width/2+1.3),-.01,0,roads);
-   add(new THREE.BoxGeometry(.16,.22,length),curbMat,p+s*(width/2+2.55),.02,0,roads);
-   add(new THREE.BoxGeometry(length,.18,2.6),walkMat,0,-.01,p+s*(width/2+1.3),roads);
-   add(new THREE.BoxGeometry(length,.22,.16),curbMat,0,.02,p+s*(width/2+2.55),roads);
+   const offset=s*(width/2+1.3),curbOffset=s*(width/2+2.55);
+   place(sidewalkBatch,sidewalkCount++,p+offset, -.01,0);
+   place(sidewalkBatch,sidewalkCount++,0,-.01,p+offset,0,Math.PI/2);
+   place(curbBatch,curbCount++,p+curbOffset,.02,0);
+   place(curbBatch,curbCount++,0,.02,p+curbOffset,0,Math.PI/2);
+   place(edgeGlowBatch,edgeCount++,p+curbOffset,.14,0);
+   place(edgeGlowBatch,edgeCount++,0,.14,p+curbOffset,0,Math.PI/2);
   }
  }
- const dashGeo=new THREE.BoxGeometry(.22,.035,6),dashes=new THREE.InstancedMesh(dashGeo,lineMat,180);let dashCount=0;
+ finish(roadBatch,roadCount);finish(sidewalkBatch,sidewalkCount);finish(curbBatch,curbCount);finish(edgeGlowBatch,edgeCount);
+
+ const dashGeo=new THREE.BoxGeometry(.22,.035,6),dashes=makeBatch('Lane_Dash_Batch',dashGeo,lineMat,180,roads);let dashCount=0;
  for(let n=-2;n<=2;n++){const p=n*spacing;for(let v=-bounds;v<=bounds;v+=18){
-  dummy.position.set(p,-.005,v);dummy.rotation.set(0,0,0);dummy.updateMatrix();dashes.setMatrixAt(dashCount++,dummy.matrix);
-  dummy.position.set(v,-.004,p);dummy.rotation.set(0,Math.PI/2,0);dummy.updateMatrix();dashes.setMatrixAt(dashCount++,dummy.matrix);
+  place(dashes,dashCount++,p,-.005,v);place(dashes,dashCount++,v,-.004,p,0,Math.PI/2);
  }}
- dashes.count=dashCount;dashes.instanceMatrix.needsUpdate=true;roads.add(dashes);
- const crossGeo=new THREE.BoxGeometry(1.15,.035,5.8),crossMat=new THREE.MeshStandardMaterial({color:0xa9bbc7,emissive:0x283c4c,emissiveIntensity:.35});
- const cross=new THREE.InstancedMesh(crossGeo,crossMat,400);let crossCount=0;
- for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){const cx=x*spacing,cz=z*spacing;for(let s=-3;s<=3;s++){
-  dummy.position.set(cx+s*1.65,-.005,cz-10.3);dummy.rotation.set(0,0,0);dummy.updateMatrix();cross.setMatrixAt(crossCount++,dummy.matrix);
- }}
- cross.count=crossCount;cross.instanceMatrix.needsUpdate=true;roads.add(cross);
+ finish(dashes,dashCount);
+ const crossGeo=new THREE.BoxGeometry(1.15,.035,5.8),crossMat=new THREE.MeshLambertMaterial({color:0xb8c9d5,emissive:0x283c4c,emissiveIntensity:.42});
+ const cross=makeBatch('Crosswalk_Batch',crossGeo,crossMat,400,roads);let crossCount=0;
+ for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){const cx=x*spacing,cz=z*spacing;for(let s=-3;s<=3;s++)place(cross,crossCount++,cx+s*1.65,-.005,cz-10.3)}
+ finish(cross,crossCount);
+
+ // Subtle wet-road patches create reflections without real-time reflection passes.
+ const puddleMat=new THREE.MeshBasicMaterial({color:0x1d526c,transparent:true,opacity:.27,depthWrite:false});
+ const puddles=makeBatch('Wet_Road_Reflection_Batch',new THREE.CircleGeometry(1,12),puddleMat,40,roads);let puddleCount=0;
+ for(let n=-2;n<=2;n++)for(const side of [-1,1]){
+  const p=n*spacing;
+  for(let k=-1;k<=1;k++){
+   const x=p+side*(2.5+(k+1)*.55),z=k*spacing+((n%2)?8:-8);
+   place(puddles,puddleCount++,x,.012,z,-Math.PI/2,0,0,2.1,.56,1);
+  }
+ }
+ finish(puddles,puddleCount);
+
  const palettes=[0x18263a,0x211d34,0x18313a,0x292439,0x172d42];
- const facadeMats=palettes.map(color=>new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.12}));
- const buildingBatches=facadeMats.map(material=>{const batch=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),material,24);batch.count=0;return batch;});
+ const facadeMats=palettes.map(color=>new THREE.MeshLambertMaterial({color}));
+ const buildingGeo=new THREE.BoxGeometry(1,1,1);
+ const buildingBatches=facadeMats.map((material,index)=>makeBatch('Building_Facades_'+index,buildingGeo,material,24));
  const windowGeo=new THREE.BoxGeometry(1.45,.95,.1),maxWindows=2400;
- const cool=new THREE.InstancedMesh(windowGeo,new THREE.MeshStandardMaterial({color:0x6deaff,emissive:0x25c9ff,emissiveIntensity:1.55,roughness:.35}),maxWindows);
- const warm=new THREE.InstancedMesh(windowGeo,new THREE.MeshStandardMaterial({color:0xffd08a,emissive:0xff8a37,emissiveIntensity:1.15,roughness:.4}),maxWindows);
+ const cool=makeBatch('Cool_Window_Lights',windowGeo,new THREE.MeshLambertMaterial({color:0x6deaff,emissive:0x25c9ff,emissiveIntensity:1.6}),maxWindows);
+ const warm=makeBatch('Warm_Window_Lights',windowGeo,new THREE.MeshLambertMaterial({color:0xffd08a,emissive:0xff8a37,emissiveIntensity:1.25}),maxWindows);
  let coolCount=0,warmCount=0,index=0;const buildings=[];
  const windowAt=(isWarm,x,y,z,rotation)=>{
-  dummy.position.set(x,y,z);dummy.rotation.set(0,rotation,0);dummy.scale.set(1,1,1);dummy.updateMatrix();
-  if(isWarm){if(warmCount<maxWindows)warm.setMatrixAt(warmCount++,dummy.matrix)}
-  else{if(coolCount<maxWindows)cool.setMatrixAt(coolCount++,dummy.matrix)}
+  if(isWarm)place(warm,warmCount++,x,y,z,0,rotation);
+  else place(cool,coolCount++,x,y,z,0,rotation);
  };
  for(let bx=-2;bx<=1;bx++)for(let bz=-2;bz<=1;bz++){
   const blockX=bx*spacing+spacing/2,blockZ=bz*spacing+spacing/2;
   for(const ox of [-13.5,13.5])for(const oz of [-13.5,13.5]){
    const w=13+(index*7)%4,d=13+(index*5)%4,h=10+(index*11)%25,x=blockX+ox,z=blockZ+oz,p=index%facadeMats.length;
-   const body=dummy;body.position.set(x,h/2,z);body.rotation.set(0,0,0);body.scale.set(w,h,d);body.updateMatrix();
-   const batch=buildingBatches[p],slot=batch.count;if(slot<24){batch.setMatrixAt(slot,body.matrix);batch.count=slot+1}
-   buildings.push({x,z,width:w,depth:d,height:h});colliders.push({x,z,halfWidth:w/2+1.4,halfDepth:d/2+1.4});
+   place(buildingBatches[p],buildingBatches[p].count,x,h/2,z,0,0,0,w,h,d);buildingBatches[p].count++;
+   buildings.push({x,z,width:w,depth:d,height:h});
+   colliders.push({x,z,halfWidth:w/2+1.4,halfDepth:d/2+1.4});
    for(let floor=0;floor<Math.floor(h/3.2);floor++){const y=2.2+floor*3.1;if(y>h-1.6)continue;
     for(let col=0;col<Math.floor(w/3.1);col++){const wx=x-w/2+2+col*3,warmSide=(index+floor+col)%5===0;
      windowAt(warmSide,wx,y,z+d/2+.065,0);windowAt(!warmSide,wx,y,z-d/2-.065,Math.PI);
@@ -62,13 +91,35 @@ export function buildCityWorld(THREE,config){
    index++;
   }
  }
- for(const batch of buildingBatches){batch.instanceMatrix.needsUpdate=true;root.add(batch)}
- cool.count=coolCount;cool.instanceMatrix.needsUpdate=true;root.add(cool);
- warm.count=warmCount;warm.instanceMatrix.needsUpdate=true;root.add(warm);
- const roofMat=new THREE.MeshStandardMaterial({color:0x26374a,metalness:.38,roughness:.55});
- for(let i=0;i<buildings.length;i++){const b=buildings[i];add(new THREE.BoxGeometry(b.width+.4,.28,b.depth+.4),roofMat,b.x,b.height+.12,b.z);
-  if(i%4===0){const color=i%2?0xff47bb:0x43e8ff;const m=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.8});add(new THREE.BoxGeometry(2.8,.18,.25),m,b.x,b.height+.42,b.z)}
+ for(const batch of buildingBatches)finish(batch,batch.count);
+ finish(cool,coolCount);finish(warm,warmCount);
+
+ // Roof slabs, rooftop equipment and facade neon strips use only a handful of draw calls.
+ const roofMat=new THREE.MeshLambertMaterial({color:0x26374a,emissive:0x101c2b,emissiveIntensity:.18});
+ const roofBatch=makeBatch('Building_Roofs',buildingGeo,roofMat,buildings.length);
+ const ventBatch=makeBatch('Rooftop_Vents',buildingGeo,new THREE.MeshLambertMaterial({color:0x536579}),buildings.length);
+ const cyanRoof=makeBatch('Cyan_Rooftop_Neon',buildingGeo,new THREE.MeshBasicMaterial({color:0x43e8ff}),buildings.length);
+ const pinkRoof=makeBatch('Pink_Rooftop_Neon',buildingGeo,new THREE.MeshBasicMaterial({color:0xff47bb}),buildings.length);
+ const trimGeo=new THREE.BoxGeometry(.18,1,.12);
+ const cyanFacade=makeBatch('Cyan_Facade_Trim',trimGeo,new THREE.MeshBasicMaterial({color:0x42eaff}),buildings.length);
+ const pinkFacade=makeBatch('Pink_Facade_Trim',trimGeo,new THREE.MeshBasicMaterial({color:0xff48bc}),buildings.length);
+ let roofCount=0,ventCount=0,cyanRoofCount=0,pinkRoofCount=0,cyanFacadeCount=0,pinkFacadeCount=0;
+ for(let i=0;i<buildings.length;i++){
+  const b=buildings[i];
+  place(roofBatch,roofCount++,b.x,b.height+.12,b.z,0,0,0,b.width+.4,.28,b.depth+.4);
+  if(i%3===0)place(ventBatch,ventCount++,b.x+(i%2?2:-2),b.height+.55,b.z,0,0,0,1.5,.55,1.1);
+  if(i%4===0){
+   if(i%2===0)place(cyanRoof,cyanRoofCount++,b.x,b.height+.42,b.z,0,0,0,2.8,.18,.25);
+   else place(pinkRoof,pinkRoofCount++,b.x,b.height+.42,b.z,0,0,0,2.8,.18,.25);
+  }
+  if(i%2===0){
+   place(cyanFacade,cyanFacadeCount++,b.x-b.width/2+.55,b.height*.5,b.z+b.depth/2+.13,0,0,0,1,b.height*.78,1);
+   place(pinkFacade,pinkFacadeCount++,b.x+b.width/2-.55,b.height*.5,b.z+b.depth/2+.13,0,0,0,1,b.height*.78,1);
+  }
  }
+ finish(roofBatch,roofCount);finish(ventBatch,ventCount);finish(cyanRoof,cyanRoofCount);finish(pinkRoof,pinkRoofCount);
+ finish(cyanFacade,cyanFacadeCount);finish(pinkFacade,pinkFacadeCount);
+
  const billboard=(label,color)=>{
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');
   ctx.fillStyle='rgba(4,10,24,.9)';ctx.fillRect(6,8,500,112);const hex='#'+color.toString(16).padStart(6,'0');
@@ -78,28 +129,42 @@ export function buildCityWorld(THREE,config){
  };
  const signs=['NACHTMARKT','PFAND 24/7','TUNING GARAGE','NEON CITY','OPEN ALL NIGHT'];
  for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0xffd35b,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);sign.position.set(b.x,b.height*.66,b.z+b.depth/2+.4);root.add(sign)}
- const steel=new THREE.MeshStandardMaterial({color:0x61758b,metalness:.62,roughness:.34});
- const lampGlow=new THREE.MeshStandardMaterial({color:0xa6f1ff,emissive:0x45dfff,emissiveIntensity:1.9});
- const binMat=new THREE.MeshStandardMaterial({color:0x247e69,roughness:.65});
+
+ const steel=new THREE.MeshLambertMaterial({color:0x72889a,emissive:0x142534,emissiveIntensity:.18});
+ const lampGlow=new THREE.MeshBasicMaterial({color:0xa6f1ff});
+ const binMat=new THREE.MeshLambertMaterial({color:0x247e69});
+ // Street furniture is instanced; 30 lamps and 20 bins no longer create hundreds of draw calls.
+ const poleBatch=makeBatch('Street_Lamp_Poles',new THREE.CylinderGeometry(.075,.12,5.5,8),steel,30);
+ const armBatch=makeBatch('Street_Lamp_Arms',new THREE.BoxGeometry(.12,.12,1.4),steel,30);
+ const headBatch=makeBatch('Street_Lamp_Heads',new THREE.BoxGeometry(.55,.14,.7),lampGlow,30);
+ const binBodyBatch=makeBatch('Street_Bin_Bodies',new THREE.BoxGeometry(.72,.92,.66),binMat,20);
+ const binLidBatch=makeBatch('Street_Bin_Lids',new THREE.BoxGeometry(.78,.12,.72),steel,20);
+ let poleCount=0,armCount=0,headCount=0,binBodyCount=0,binLidCount=0;
  for(let road=-2;road<=2;road++)for(const side of [-1,1])for(let offset=-1;offset<=1;offset++){
-  const z=road*spacing+offset*18,x=road*spacing+side*(width/2+4.4),pole=new THREE.Group();
-  add(new THREE.CylinderGeometry(.075,.12,5.5,9),steel,0,2.75,0,pole);
-  add(new THREE.BoxGeometry(.12,.12,1.4),steel,0,5.35,-.55,pole);
-  add(new THREE.BoxGeometry(.55,.14,.7),lampGlow,0,5.25,-1.15,pole);
-  pole.position.set(x,0,z);root.add(pole);
-  if(offset!==0){const bin=new THREE.Group();add(new THREE.BoxGeometry(.72,.92,.66),binMat,0,.48,0,bin);add(new THREE.BoxGeometry(.78,.12,.72),steel,0,.98,0,bin);bin.position.set(road*spacing+side*(width/2+3.3),0,z+7);root.add(bin)}
+  const z=road*spacing+offset*18,x=road*spacing+side*(width/2+4.4);
+  place(poleBatch,poleCount++,x,2.75,z);
+  place(armBatch,armCount++,x,5.35,z-.55);
+  place(headBatch,headCount++,x,5.25,z-1.15);
+  if(offset!==0){
+   const binX=road*spacing+side*(width/2+3.3),binZ=z+7;
+   place(binBodyBatch,binBodyCount++,binX,.48,binZ);
+   place(binLidBatch,binLidCount++,binX,.98,binZ);
+  }
  }
+ finish(poleBatch,poleCount);finish(armBatch,armCount);finish(headBatch,headCount);
+ finish(binBodyBatch,binBodyCount);finish(binLidBatch,binLidCount);
+
  const stuntZones=[];
- const stuntConcrete=new THREE.MeshStandardMaterial({color:0x384353,roughness:.88,metalness:.08});
- const stuntRampMat=new THREE.MeshStandardMaterial({color:0x28394d,roughness:.58,metalness:.22});
- const stuntGlowMat=new THREE.MeshStandardMaterial({color:0x56eaff,emissive:0x1bcbff,emissiveIntensity:1.7,metalness:.28,roughness:.32});
- const stuntRailMat=new THREE.MeshStandardMaterial({color:0xc3d2df,metalness:.82,roughness:.24});
+ const stuntConcrete=new THREE.MeshLambertMaterial({color:0x384353});
+ const stuntRampMat=new THREE.MeshStandardMaterial({color:0x344c62,roughness:.58,metalness:.18});
+ const stuntGlowMat=new THREE.MeshBasicMaterial({color:0x39dfff});
+ const stuntRailMat=new THREE.MeshStandardMaterial({color:0xc3d2df,metalness:.72,roughness:.28});
  for(const data of config.stuntAreas||[]){
   const group=new THREE.Group();group.position.set(data.x,.02,data.z);
   if(data.type==='skatepark'){
    const w=data.width||12,d=data.depth||12;
    add(new THREE.BoxGeometry(w,.24,d),stuntConcrete,0,-.08,0,group);
-   add(new THREE.BoxGeometry(w-.5,.06,d-.5),new THREE.MeshStandardMaterial({color:0x222e3d,roughness:.96}),0,.055,0,group);
+   add(new THREE.BoxGeometry(w-.5,.06,d-.5),new THREE.MeshLambertMaterial({color:0x222e3d}),0,.055,0,group);
    for(const side of [-1,1]){
     const bank=add(new THREE.BoxGeometry(3,.58,4),stuntRampMat,side*3,.34,0,group);bank.rotation.z=side*.19;
     const lip=add(new THREE.CylinderGeometry(.12,.12,3,10),stuntRailMat,side*3,.76,-1.7,group);lip.rotation.z=Math.PI/2;
@@ -121,13 +186,13 @@ export function buildCityWorld(THREE,config){
   root.add(group);stuntZones.push({group,data,nextTriggerAt:0});
  }
  const encounters=[];
- const jacketMat=new THREE.MeshStandardMaterial({color:0x9a6540,roughness:.88});
- const skinMat=new THREE.MeshStandardMaterial({color:0x9c7658,roughness:.85});
- const thiefMat=new THREE.MeshStandardMaterial({color:0x151b29,roughness:.9});
+ const jacketMat=new THREE.MeshLambertMaterial({color:0x9a6540});
+ const skinMat=new THREE.MeshLambertMaterial({color:0x9c7658});
+ const thiefMat=new THREE.MeshLambertMaterial({color:0x151b29});
  for(const data of config.encounters||[]){
   const group=new THREE.Group();
   if(data.type==='fake-workshop'){
-   add(new THREE.BoxGeometry(8.5,3.8,5.8),new THREE.MeshStandardMaterial({color:0x253448,roughness:.82,metalness:.12}),0,1.9,0,group);
+   add(new THREE.BoxGeometry(8.5,3.8,5.8),new THREE.MeshLambertMaterial({color:0x253448}),0,1.9,0,group);
    add(new THREE.BoxGeometry(8.9,.35,6.2),roofMat,0,3.95,0,group);
    add(new THREE.BoxGeometry(4.2,2.6,.12),stuntRailMat,0,1.45,2.96,group);
    const shopSign=billboard('TUNING GARAGE',0xff526d);shopSign.scale.set(7.5,1.8,1);shopSign.position.set(0,3.25,3.05);group.add(shopSign);
@@ -148,13 +213,14 @@ export function buildCityWorld(THREE,config){
  }
  for(const spot of config.hotspots||[]){
   const group=new THREE.Group();group.position.set(spot.x,.08,spot.z);group.userData={...spot};const color=new THREE.Color(spot.color);
-  const ringMat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:2,metalness:.35,roughness:.32,transparent:true,opacity:.95});
-  const ring=add(new THREE.TorusGeometry(3.35,.17,10,48),ringMat,0,0,0,group);ring.rotation.x=Math.PI/2;
-  const inner=add(new THREE.CircleGeometry(2.9,32),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.13,side:THREE.DoubleSide}),0,.025,0,group);inner.rotation.x=-Math.PI/2;
-  const beam=add(new THREE.CylinderGeometry(.08,.22,5.6,10,1,true),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.16,side:THREE.DoubleSide}),0,2.9,0,group);
+  const ringMat=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95});
+  const ring=add(new THREE.TorusGeometry(3.35,.17,8,40),ringMat,0,0,0,group);ring.rotation.x=Math.PI/2;
+  add(new THREE.CircleGeometry(2.9,28),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}),0,.025,0,group).rotation.x=-Math.PI/2;
+  const beam=add(new THREE.CylinderGeometry(.08,.22,5.6,8,1,true),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}),0,2.9,0,group);
   const label=billboard(spot.type,spot.color);label.scale.set(4.6,1.15,1);label.position.y=5.1;group.add(label);
-  const beacon=new THREE.PointLight(color,2.2,15,2);beacon.position.y=2.2;group.add(beacon);
+  // An emissive beacon keeps the hotspot readable without an expensive per-hotspot PointLight.
+  const beacon=add(new THREE.SphereGeometry(.38,10,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.86}),0,2.2,0,group);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
- return {group:root,hotspots,colliders,stuntZones,encounters,buildingCount:buildings.length};
+ return {group:root,hotspots,colliders,stuntZones,encounters,buildingCount:buildings.length,staticBatchCount:17};
 }
