@@ -1057,7 +1057,7 @@ function renderQuestTracker(){
  const tracker=$('questTracker');if(!tracker)return;
  const active=Object.entries(QUEST_META).filter(([id])=>getQuestState(id).status==='active');
  const finished=Object.entries(QUEST_META).filter(([id])=>getQuestState(id).status==='complete').length;
- $('questTrackerCount').textContent=finished+' / '+Object.keys(QUEST_META).length+' erledigt';
+ $('questTrackerCount').textContent=finished+' / '+Object.keys(QUEST_META).length+' · RESPEKT '+(save.story.respect||0);
  if(!active.length){
   $('questTrackerText').textContent='Finde Bewohner mit einem leuchtenden ! an ihrer Tür.';
   return;
