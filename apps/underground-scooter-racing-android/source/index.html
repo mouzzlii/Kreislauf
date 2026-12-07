@@ -20,7 +20,7 @@ canvas{display:block;touch-action:none}button{touch-action:manipulation}
 .brand small{display:block;font-size:9px;letter-spacing:2.5px;color:#a8bed0}
 .statbox{display:flex;gap:18px;text-align:right;font-size:10px;color:#b9cede;align-items:center}
 .statbox b{display:block;font-size:18px;color:#fff;line-height:1.2}
-.statbox .currency b{color:#8fffc0}
+.statbox .currency b{color:#8fffc0}.statbox .currency small{display:block;margin-top:2px;color:#ffd35b;font-size:8px;letter-spacing:.25px}
 #marketHud{pointer-events:auto;border:1px solid #ffd35bcc;background:linear-gradient(120deg,#45300b,#21170b);color:#ffe7a0;border-radius:13px;padding:11px 15px;font-weight:1000;font-size:11px;box-shadow:0 0 24px #ffb82a22}
 .bottomHud{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 #gestureHint{display:none;position:fixed;z-index:4;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 13px;border:1px solid #79eaff77;border-radius:20px;background:#061426e8;color:#d8f8ff;font-size:10px;font-weight:900;letter-spacing:.5px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 18px #0008}
@@ -120,7 +120,7 @@ button{font:inherit;cursor:pointer}
    <div><span>TEMPO</span><b id="speed">0</b></div>
    <div><span>STRECKE</span><b id="distance">0 m</b></div>
    <div><span>LEBEN</span><b id="lives">♥ ♥ ♥</b></div>
-   <div class="currency"><span>GUTHABEN (€)</span><b id="points">0,00 €</b></div>
+   <div class="currency"><span>GUTHABEN (€)</span><b id="points">0,00 €</b><small id="pendingPfand">0,00 € ungesichert</small></div>
    <button id="marketHud">SOZIALMARKT</button>
   </div>
  </div>
