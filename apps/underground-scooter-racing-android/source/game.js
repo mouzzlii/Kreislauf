@@ -126,16 +126,19 @@ const catalog=[
  {id:'scooter_rally',slot:'scooter',name:'Neon Rally Edition',icon:'🏎️',price:7600,desc:'Rallye-Verkleidung und Unterbodenlicht · ab Kapitel 5',color:0xff6a45,unlockChapter:5}
 ];
 
+const deviceMemory=Number(navigator.deviceMemory)||4;
+const logicalCores=Number(navigator.hardwareConcurrency)||4;
+const lowPowerDevice=deviceMemory<=8||logicalCores<=4;
+let renderQualityScale=lowPowerDevice?.84:.96;
 function getRenderPixelRatio(){
  const dpr=window.devicePixelRatio||1;
- const memory=Number(navigator.deviceMemory)||4,cores=Number(navigator.hardwareConcurrency)||4;
  const fullHdScale=Math.min(1920/Math.max(1,innerWidth),1080/Math.max(1,innerHeight));
- const cap=innerWidth>=900?1.55:(memory<=4||cores<=4?1.18:1.42);
- return Math.max(1,Math.min(Math.max(dpr,Math.min(fullHdScale,1.55)),cap));
+ const cap=lowPowerDevice?1.12:1.35;
+ return Math.max(.62,Math.min(dpr*renderQualityScale,cap,fullHdScale));
 }
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x080d1b);
-scene.fog=new THREE.FogExp2(0x0a1020,.0105);
+scene.fog=new THREE.FogExp2(0x0a1020,.0092);
 const camera=new THREE.PerspectiveCamera(innerWidth<innerHeight?65:58,innerWidth/innerHeight,.1,300);
 camera.position.set(0,4.35,innerWidth<innerHeight?10.7:9.6);
 let renderer;
@@ -326,12 +329,11 @@ try{
  renderer=fallbackRenderer;
 }
 $('game').appendChild(renderer.domElement);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));
+renderer.setPixelRatio(getRenderPixelRatio());
 renderer.setSize(innerWidth,innerHeight);
 scene.add(new THREE.HemisphereLight(0xc3e1ff,0x18111f,2.25));
 const moon=new THREE.DirectionalLight(0xb4dcff,2.0);moon.position.set(-12,25,8);scene.add(moon);
-const cityGlow=new THREE.PointLight(0x176fff,22,95,2);cityGlow.position.set(-8,10,-32);scene.add(cityGlow);
-const pinkGlow=new THREE.PointLight(0xff2eaa,13,70,2);pinkGlow.position.set(10,8,-52);scene.add(pinkGlow);
+// Neon facades and emissive road details provide city glow without two costly full-scene point lights.
 const mat=(color,emissive=0,roughness=.65)=>new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:emissive,roughness});
 const asphalt=mat(0x161e2e),laneLine=mat(0x5b7189,.12),cyan=mat(0x20dfff,1.25),pink=mat(0xff3ab8,1.25),white=mat(0xdce9f5,.05),dark=mat(0x080d18),rubber=mat(0x030507);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat(0x070c17));floor.rotation.x=-Math.PI/2;floor.position.y=-.16;scene.add(floor);
@@ -1066,7 +1068,9 @@ function updateOpenWorld(dt){
  camera.position.y=THREE.MathUtils.lerp(camera.position.y,4.9,cameraEase);
  camera.lookAt(player.position.x+Math.sin(openWorldHeading)*4.8,1.35,player.position.z-Math.cos(openWorldHeading)*4.8);
  for(const spot of cityWorld.hotspots){
-  spot.ring.rotation.z+=dt*.55;spot.beacon.intensity=2.0+Math.sin(clock.elapsedTime*2.7+spot.data.chapter)*.65;
+  spot.ring.rotation.z+=dt*.42;
+  spot.beacon.material.opacity=.78+Math.sin(clock.elapsedTime*2.7+spot.data.chapter)*.16;
+  const beaconScale=1+Math.sin(clock.elapsedTime*2.7+spot.data.chapter)*.08;spot.beacon.scale.setScalar(beaconScale);
   spot.beam.material.opacity=.12+Math.sin(clock.elapsedTime*2+spot.data.chapter)*.045;
  }
  for(const pickup of cityWorldPickups){
@@ -1590,14 +1594,33 @@ function handleObjects(dt){
   if(o.position.z>13){scene.remove(o);objects.splice(i,1)}
  }
 }
+let previousAnimationAt=0,lastRenderAt=0,hudRefreshTimer=0;
+let qualitySampleAt=performance.now(),qualityFrameCount=0,qualityFrameTotal=0;
+function adaptRenderQuality(now,frameMs){
+ if(!running||paused||document.hidden){
+  qualitySampleAt=now;qualityFrameCount=0;qualityFrameTotal=0;return;
+ }
+ if(frameMs>0&&frameMs<90){qualityFrameCount++;qualityFrameTotal+=frameMs}
+ if(now-qualitySampleAt<1800||qualityFrameCount<40)return;
+ const averageFrameMs=qualityFrameTotal/qualityFrameCount,previous=renderQualityScale;
+ if(averageFrameMs>26)renderQualityScale=Math.max(.62,renderQualityScale-.085);
+ else if(averageFrameMs>22)renderQualityScale=Math.max(.62,renderQualityScale-.045);
+ else if(averageFrameMs<17.3)renderQualityScale=Math.min(1.08,renderQualityScale+.025);
+ if(Math.abs(renderQualityScale-previous)>.012){
+  renderer.setPixelRatio(getRenderPixelRatio());renderer.setSize(innerWidth,innerHeight);
+ }
+ qualitySampleAt=now;qualityFrameCount=0;qualityFrameTotal=0;
+}
 function animate(){
  requestAnimationFrame(animate);
+ const now=performance.now(),frameMs=previousAnimationAt?now-previousAnimationAt:16.7;
+ previousAnimationAt=now;adaptRenderQuality(now,frameMs);
  const dt=Math.min(clock.getDelta(),.035);
  if(running&&!paused){
   if(boostTime>0)boostTime=Math.max(0,boostTime-dt);
   updateBoostVisual(dt);
   if(gameMode==='openworld'){
-   gameTime+=dt;updateOpenWorld(dt);updateHUD();
+   gameTime+=dt;updateOpenWorld(dt);
   }else{
   gameTime+=dt;laneCooldown=Math.max(0,laneCooldown-dt);hitCooldown=Math.max(0,hitCooldown-dt);
   speed=Math.min((boostTime>0?46:34)+getSpeedUpgrade(),22+gameTime*.10+getSpeedUpgrade()+(boostTime>0?18:0));
@@ -1623,13 +1646,16 @@ function animate(){
   if(pedestrianTimer<=0){spawnPedestrian(Math.floor(Math.random()*3),-122-Math.random()*12);const pedestrianBase=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:5.0;pedestrianTimer=Math.max(4.5,pedestrianBase+Math.random()*2.5);}
   camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x*.22,.045);
   camera.lookAt(player.position.x*.12,1.65,-4.8);
-  updateHUD();
   }
+  hudRefreshTimer-=dt;
+  if(hudRefreshTimer<=0){updateHUD();hudRefreshTimer=.10;}
  }
  updateSmashEffects(dt);
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none'}
- renderer.render(scene,camera);
- if(!window.__USR_GAME_BOOTED__){window.__USR_GAME_BOOTED__=true;window.__USR_BOOT_STAGE__='ready';}
+ if(!document.hidden&&((running&&!paused)||now-lastRenderAt>=1000/30)){
+  renderer.render(scene,camera);lastRenderAt=now;
+ }
+ if(!window.__USR_GAME_BOOTED__&&lastRenderAt>0){window.__USR_GAME_BOOTED__=true;window.__USR_BOOT_STAGE__='ready';}
 }
 addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?65:58;camera.position.y=4.35;camera.position.z=innerWidth<innerHeight?10.7:9.6;camera.updateProjectionMatrix();
