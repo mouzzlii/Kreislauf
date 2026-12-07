@@ -4,7 +4,7 @@ export function buildCityWorld(THREE,config){
  const bounds=config.bounds||312,spacing=config.roadSpacing||60,width=config.roadWidth||14,length=bounds*2+30;
  const gridLimit=config.gridRadius||Math.ceil(bounds/spacing),roadLineCount=gridLimit*2+1;
  const buildingBlockCount=gridLimit*2,buildingCapacity=buildingBlockCount*buildingBlockCount*4;
- const colliders=[],hotspots=[],explorationSites=[],chargingStations=[],dummy=new THREE.Object3D();
+ const colliders=[],hotspots=[],explorationSites=[],chargingStations=[],questGivers=[],questItems=[],dummy=new THREE.Object3D();
  const add=(geometry,material,x,y,z,parent=root)=>{const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);parent.add(mesh);return mesh};
  const place=(mesh,index,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{
   dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);
@@ -129,6 +129,78 @@ export function buildCityWorld(THREE,config){
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   return new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
  };
+ // Resident-owned spaces make the city feel inhabited: open-front rooms are attached to a doorway-facing street nook.
+ const homeMaterials={
+  wall:new THREE.MeshLambertMaterial({color:0x182b40}),
+  floor:new THREE.MeshLambertMaterial({color:0x293d4d}),
+  trim:new THREE.MeshBasicMaterial({color:0x42eaff}),
+  glass:new THREE.MeshBasicMaterial({color:0x245d70,transparent:true,opacity:.8}),
+  warm:new THREE.MeshBasicMaterial({color:0xffc36c})
+ };
+ for(const data of config.questGivers||[]){
+  const home=new THREE.Group();home.position.set(data.x,0,data.z-4.8);
+  add(new THREE.BoxGeometry(7,.18,5.6),homeMaterials.floor,0,.09,0,home);
+  add(new THREE.BoxGeometry(7,.18,5.6),homeMaterials.wall,0,3.8,0,home);
+  add(new THREE.BoxGeometry(.18,3.8,5.6),homeMaterials.wall,-3.5,1.9,0,home);
+  add(new THREE.BoxGeometry(.18,3.8,5.6),homeMaterials.wall,3.5,1.9,0,home);
+  add(new THREE.BoxGeometry(7,3.8,.18),homeMaterials.wall,0,1.9,-2.8,home);
+  for(const side of [-1,1]){
+   add(new THREE.BoxGeometry(.18,3.8,.18),homeMaterials.trim,side*3.35,1.9,2.65,home);
+  }
+  add(new THREE.BoxGeometry(2.3,.16,.18),homeMaterials.trim,0,3.25,2.65,home);
+  add(new THREE.BoxGeometry(2.0,1.6,.08),homeMaterials.glass,0,2.1,-2.68,home);
+  add(new THREE.BoxGeometry(2.1,1.7,.1),homeMaterials.warm,-2.25,1.9,2.62,home);
+  const houseSign=billboard(data.home||'BLOCKHAUS',data.accent||0x42eaff);houseSign.scale.set(6.6,1.45,1);houseSign.position.set(0,4.85,2.65);home.add(houseSign);
+  root.add(home);
+  const group=new THREE.Group();
+  const clothing=new THREE.MeshLambertMaterial({color:data.color||0xff48bc});
+  const accent=new THREE.MeshLambertMaterial({color:data.accent||0x42eaff,emissive:data.accent||0x42eaff,emissiveIntensity:.18});
+  const skin=new THREE.MeshLambertMaterial({color:0x9b7259});
+  const trousers=new THREE.MeshLambertMaterial({color:0x172333});
+  const torso=add(new THREE.BoxGeometry(.62,.86,.36),clothing,0,1.12,0,group);
+  torso.rotation.z=data.archetype==='rapper'?.06:0;
+  add(new THREE.CylinderGeometry(.13,.15,.68,8),trousers,-.18,.34,0,group);
+  add(new THREE.CylinderGeometry(.13,.15,.68,8),trousers,.18,.34,0,group);
+  add(new THREE.SphereGeometry(.27,12,10),skin,0,1.82,0,group);
+  const hair=add(new THREE.SphereGeometry(.28,12,8),accent,0,2.02,-.025,group);
+  hair.scale.set(data.archetype==='rapper'?1.1:.92,.55,.95);
+  for(const side of [-1,1]){
+   const arm=add(new THREE.CylinderGeometry(.095,.12,.66,8),clothing,side*.4,1.2,0,group);arm.rotation.z=side*.28;
+   add(new THREE.BoxGeometry(.12,.12,.13),skin,side*.43,.85,.04,group);
+  }
+  if(data.archetype==='rapper'){
+   add(new THREE.BoxGeometry(.58,.14,.08),accent,0,2.13,.02,group);
+   const mic=add(new THREE.CylinderGeometry(.055,.055,.34,8),accent,.52,1.52,-.03,group);mic.rotation.z=-.42;
+  }else if(data.archetype==='dj'){
+   const headphones=add(new THREE.TorusGeometry(.3,.055,8,18),accent,0,1.91,0,group);headphones.rotation.y=Math.PI/2;
+   add(new THREE.BoxGeometry(.75,.1,.42),accent,0,.73,.02,group);
+   add(new THREE.CylinderGeometry(.08,.08,.08,12),homeMaterials.warm,0,.81,.04,group);
+  }else if(data.archetype==='mechanic'){
+   add(new THREE.BoxGeometry(.3,.2,.12),accent,.23,1.23,.22,group);
+   const wrench=add(new THREE.TorusGeometry(.12,.045,6,12),accent,.51,1.28,0,group);wrench.scale.set(.65,1.25,1);
+  }else if(data.archetype==='artist'){
+   add(new THREE.CylinderGeometry(.19,.19,.12,10),accent,0,2.12,0,group);
+   const spray=add(new THREE.CylinderGeometry(.07,.07,.35,8),homeMaterials.warm,.48,1.08,-.03,group);spray.rotation.z=-.25;
+  }else if(data.archetype==='messenger'){
+   add(new THREE.BoxGeometry(.48,.52,.2),accent,-.42,1.12,-.16,group);
+   add(new THREE.BoxGeometry(.18,.22,.11),homeMaterials.warm,.48,1.05,.03,group);
+  }else{
+   add(new THREE.BoxGeometry(.72,.72,.12),accent,0,1.55,-.2,group);
+  }
+  group.position.set(data.x,0,data.z-3.1);root.add(group);
+  const nameplate=billboard(data.name,data.accent||0x42eaff);nameplate.scale.set(5.5,1.15,1);nameplate.position.set(data.x,3.45,data.z-3.1);root.add(nameplate);
+  const marker=billboard(data.marker||'!',data.color||0xffd35b);marker.scale.set(1.5,1.5,1);marker.position.set(data.x,4.6,data.z-3.1);root.add(marker);
+  const doorRing=add(new THREE.TorusGeometry(1.15,.07,6,22),new THREE.MeshBasicMaterial({color:data.accent||0x42eaff,transparent:true,opacity:.55}),data.x,.08,data.z,root);doorRing.rotation.x=Math.PI/2;
+  questGivers.push({group,home,nameplate,marker,doorRing,data,interactionX:data.x,interactionZ:data.z});
+ }
+ for(const data of config.questItems||[]){
+  const group=new THREE.Group();group.position.set(data.x,.12,data.z);group.visible=false;
+  const color=new THREE.Color(data.color||0x42eaff);
+  const ring=add(new THREE.TorusGeometry(.9,.075,7,24),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95}),0,0,0,group);ring.rotation.x=Math.PI/2;
+  const gem=add(new THREE.OctahedronGeometry(.42,0),new THREE.MeshBasicMaterial({color,emissive:color,emissiveIntensity:.45}),0,.75,0,group);
+  const label=billboard(data.label||'GEHEIMNIS',data.color||0x42eaff);label.scale.set(4.0,.95,1);label.position.y=1.8;group.add(label);
+  root.add(group);questItems.push({group,ring,gem,data});
+ }
  const signs=['NACHTMARKT','PFAND 24/7','TUNING GARAGE','NEON CITY','OPEN ALL NIGHT'];
  for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0xffd35b,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);sign.position.set(b.x,b.height*.66,b.z+b.depth/2+.4);root.add(sign)}
 
@@ -244,5 +316,5 @@ export function buildCityWorld(THREE,config){
   const label=billboard('E-CHARGE',0x40f0b5);label.scale.set(4.4,1.0,1);label.position.y=3.35;group.add(label);
   root.add(group);chargingStations.push({group,ring,data});
  }
- return {group:root,hotspots,colliders,stuntZones,encounters,explorationSites,chargingStations,buildingCount:buildings.length,staticBatchCount:25};
+ return {group:root,hotspots,colliders,stuntZones,encounters,explorationSites,chargingStations,questGivers,questItems,buildingCount:buildings.length,staticBatchCount:25};
 }
