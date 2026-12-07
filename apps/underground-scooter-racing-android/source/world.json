@@ -668,7 +668,7 @@
       "z": 16.5,
       "type": "fast",
       "chargeRate": 22,
-      "unlockWins": 1,
+      "unlockWins": 2,
       "buildingX": 196.5,
       "buildingZ": 16.5,
       "frontAxis": "z",
