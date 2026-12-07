@@ -371,7 +371,7 @@ assert.ok(world.questItems.every(item=>Math.abs(item.x)<world.bounds&&Math.abs(i
 assert.ok(Array.isArray(world.venues)&&world.venues.length===4,'the city must contain all four commercial venues');
 assert.deepEqual([...new Set(world.venues.map(venue=>venue.type))].sort(),['burger-shop','fake-hasch-shop','scooter-shop','social-market'],'each commercial venue must have its own correct business type');
 const specialBuildings=[...world.chargeStations,...world.questGivers,...world.venues];
-const buildingPlots=specialBuildings.map(building=>${building.buildingX},${building.buildingZ});
+const buildingPlots=specialBuildings.map(building=>String(building.buildingX)+','+String(building.buildingZ));
 assert.equal(new Set(buildingPlots).size,buildingPlots.length,'garages, residents and shops must never occupy the same building plot');
 for(const item of world.questItems){
  assert.ok(Number.isFinite(item.entryX)&&Number.isFinite(item.entryZ),'every indoor quest collectible must have a marked outdoor approach point');
