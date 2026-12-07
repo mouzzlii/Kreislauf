@@ -669,7 +669,7 @@
     {
       "id": "canal-charge",
       "name": "Kanal-Ladestation",
-      "x": 180,
+      "x": 168,
       "z": 0,
       "type": "fast",
       "chargeRate": 22,
@@ -687,8 +687,8 @@
     {
       "id": "windpark-charge",
       "name": "Windpark-Schnelllader",
-      "x": -210,
-      "z": -180,
+      "x": -190,
+      "z": -150,
       "type": "fast",
       "chargeRate": 24,
       "unlockWins": 3
