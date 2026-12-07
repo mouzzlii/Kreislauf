@@ -120,6 +120,7 @@ assert.match(cityWorld,/Rooftop_Vent_Stacks/,'city roofs must include vent stack
 assert.match(cityWorld,/const districtVisuals=/,'city districts must have their own architectural visual styles');
 assert.match(cityWorld,/Street_Storefront_Glass/,'street-facing buildings must include glass shopfronts');
 assert.match(cityWorld,/Street_Storefront_Awnings/,'shopfronts must have visible awnings');
+assert.ok(cityWorld.indexOf('if(!location&&index%4===0')<cityWorld.indexOf('for(let floor=location?2:0'),'each storefront must be placed once per building at street level');
 assert.match(cityWorld,/shopNames=\['NIGHT CAFE','24\/7 MARKET','SCOOTER LAB','RE:USE DEPOT','ARCADE','CITY FOOD'\]/,'the city must include recognizable street-level destinations');
 assert.match(cityWorld,/resolveDistrict\(x,z\)/,'each building must inherit its nearest city-district identity');
 assert.match(cityWorld,/batch\.setColorAt\(slot,new THREE\.Color\(style\.colors/,'building facade tint must vary by district');
