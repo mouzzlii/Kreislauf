@@ -232,7 +232,7 @@ export function buildCityWorld(THREE,config){
    add(new THREE.BoxGeometry(.5,.36,.08),trim,0,0,0,itemArt);
   }
   const label=billboard(data.label||'GEHEIMNIS',data.color||0x42eaff);label.scale.set(4.0,.95,1);label.position.y=1.8;group.add(label);
-  root.add(group);questItems.push({group,ring,gem,data});
+  root.add(group);questItems.push({group,ring,gem:itemArt,data});
  }
  const signs=['NACHTMARKT','PFAND 24/7','TUNING GARAGE','NEON CITY','OPEN ALL NIGHT'];
  for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0xffd35b,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);sign.position.set(b.x,b.height*.66,b.z+b.depth/2+.4);root.add(sign)}
