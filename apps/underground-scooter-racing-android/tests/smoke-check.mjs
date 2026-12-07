@@ -419,7 +419,6 @@ assert.ok(stateSource,'quest state helper must be extractable');
 const deliveryRuntime=new Function('save','persist','renderQuestTracker','refreshQuestWorld','showToast','showQuestDialogue','closeQuestAction','openQuestDialog',
  stateSource+';'+interactionSource+';return interactWithQuestGiver;'
 )(deliverySave,()=>{},()=>{},()=>{},()=>{},()=>{},()=>({label:'close'}),()=>{});
-)(deliverySave,()=>{},()=>{},()=>{},()=>{},()=>{},()=>({label:'close'}),()=>{});
 for(const id of ['dj-mira','baba-turbo','rex'])deliveryRuntime({data:{id,name:id,role:'resident',home:'room'}});
 assert.deepEqual(deliverySave.story.quests['nora-delivery'].deliveredTo,['dj-mira','baba-turbo','rex'],'Nora deliveries must record the three correct recipients');
 assert.equal(deliverySave.story.quests['nora-delivery'].step,2,'the final delivery must unlock Nora return dialogue');
