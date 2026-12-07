@@ -21,7 +21,7 @@ Für Arbeiten an KREISLAUF gilt:
 - Produktanforderungen, Vorschläge, vorhandene Implementierung, automatisierte Tests, externe Prüfungen und Produktionsfreigaben strikt auseinanderhalten.
 - Keine Projektfunktion, Anbieterintegration, KI-Antwort, Datenbankverbindung oder Geräteprüfung ohne tatsächlichen Nachweis als vorhanden bezeichnen.
 
-## 1.1 Aktualitätsnachtrag – Read-back vom 07.12.2026
+## Aktualitätsnachtrag – Read-back vom 07.12.2026
 
 Dieser Abschnitt hat Vorrang vor älteren, datierten Statusangaben weiter unten. Die Detailhistorie bleibt zur Recherche erhalten und wird nicht stillschweigend umgeschrieben.
 
