@@ -83,10 +83,11 @@ export function buildCityWorld(THREE,config){
    const w=13+(index*7)%4,d=13+(index*5)%4,h=10+(index*11)%25,x=blockX+ox,z=blockZ+oz,p=index%facadeMats.length;
    const garageData=(config.chargeStations||[]).find(station=>Math.abs((station.buildingX??NaN)-x)<.1&&Math.abs((station.buildingZ??NaN)-z)<.1);
    const residentData=(config.questGivers||[]).find(resident=>Math.abs((resident.buildingX??NaN)-x)<.1&&Math.abs((resident.buildingZ??NaN)-z)<.1);
-   if(!garageData&&!residentData){place(buildingBatches[p],buildingBatches[p].count,x,h/2,z,0,0,0,w,h,d);buildingBatches[p].count++;}
-   buildings.push({x,z,width:w,depth:d,height:h,garageData,residentData});
-   if(!garageData&&!residentData)colliders.push({x,z,halfWidth:w/2+1.4,halfDepth:d/2+1.4});
-   if(!garageData&&!residentData)for(let floor=0;floor<Math.floor(h/3.2);floor++){const y=2.2+floor*3.1;if(y>h-1.6)continue;
+   const venueData=(config.venues||[]).find(venue=>Math.abs((venue.buildingX??NaN)-x)<.1&&Math.abs((venue.buildingZ??NaN)-z)<.1);
+   if(!garageData&&!residentData&&!venueData){place(buildingBatches[p],buildingBatches[p].count,x,h/2,z,0,0,0,w,h,d);buildingBatches[p].count++;}
+   buildings.push({x,z,width:w,depth:d,height:h,garageData,residentData,venueData});
+   if(!garageData&&!residentData&&!venueData)colliders.push({x,z,halfWidth:w/2+1.4,halfDepth:d/2+1.4});
+   if(!garageData&&!residentData&&!venueData)for(let floor=0;floor<Math.floor(h/3.2);floor++){const y=2.2+floor*3.1;if(y>h-1.6)continue;
     for(let col=0;col<Math.floor(w/3.1);col++){const wx=x-w/2+2+col*3,warmSide=(index+floor+col)%5===0;
      windowAt(warmSide,wx,y,z+d/2+.065,0);windowAt(!warmSide,wx,y,z-d/2-.065,Math.PI);
      if(col<Math.floor(d/3.2)){const wz=z-d/2+2+col*3;windowAt(!warmSide,x+w/2+.065,y,wz,Math.PI/2);windowAt(warmSide,x-w/2-.065,y,wz,-Math.PI/2)}
@@ -110,7 +111,7 @@ export function buildCityWorld(THREE,config){
  let roofCount=0,ventCount=0,cyanRoofCount=0,pinkRoofCount=0,cyanFacadeCount=0,pinkFacadeCount=0;
  for(let i=0;i<buildings.length;i++){
   const b=buildings[i];
-  if(b.garageData||b.residentData)continue;
+  if(b.garageData||b.residentData||b.venueData)continue;
   place(roofBatch,roofCount++,b.x,b.height+.12,b.z,0,0,0,b.width+.4,.28,b.depth+.4);
   if(i%3===0)place(ventBatch,ventCount++,b.x+(i%2?2:-2),b.height+.55,b.z,0,0,0,1.5,.55,1.1);
   if(i%4===0){
@@ -202,6 +203,70 @@ export function buildCityWorld(THREE,config){
   const entryZ=axis==='z'?b.z+sign*2.6:b.z;
   const heading=axis==='z'?(sign>0?0:Math.PI):(sign>0?-Math.PI/2:Math.PI/2);
   garageAccesses.push({group:access,ring:accessRing,beacon:accessBeacon,data,accessX,accessZ,entryX,entryZ,heading,exitX:accessX,exitZ:accessZ,exitHeading:heading+Math.PI});
+ }
+ // Commercial venues use their own facade colors and pedestrian-only entry portals.
+ const commercialVenues=[];
+ const venueGlassMat=new THREE.MeshStandardMaterial({color:0x326779,emissive:0x0b2637,emissiveIntensity:.3,transparent:true,opacity:.58,metalness:.18,roughness:.18});
+ for(const b of buildings){
+  const data=b.venueData;if(!data)continue;
+  const axis=data.frontAxis==='z'?'z':'x',sign=Number(data.frontSign)<0?-1:1;
+  const wallHeight=Math.max(8,Number(b.height)||10),t=.42;
+  const facadeColor=new THREE.Color(data.color||0x42eaff);
+  const wallMat=new THREE.MeshStandardMaterial({color:facadeColor.clone().multiplyScalar(.20),roughness:.82,metalness:.16});
+  const facadeMat=new THREE.MeshStandardMaterial({color:facadeColor.clone().multiplyScalar(.36),emissive:facadeColor,emissiveIntensity:.22,roughness:.48,metalness:.24});
+  const trimMat=new THREE.MeshStandardMaterial({color:facadeColor,emissive:facadeColor,emissiveIntensity:.72,roughness:.24,metalness:.48});
+  const floorMat=new THREE.MeshStandardMaterial({color:0x25394b,roughness:.9});
+  const building=new THREE.Group();building.name='Commercial_Venue_'+data.id;building.position.set(b.x,0,b.z);
+  add(new THREE.BoxGeometry(b.width,.22,b.depth),floorMat,0,-.04,0,building);
+  add(new THREE.BoxGeometry(b.width,wallHeight,t),wallMat,0,wallHeight/2,-b.depth/2,building);
+  add(new THREE.BoxGeometry(b.width,wallHeight,t),wallMat,0,wallHeight/2,b.depth/2,building);
+  add(new THREE.BoxGeometry(t,wallHeight,b.depth),wallMat,-b.width/2,wallHeight/2,0,building);
+  add(new THREE.BoxGeometry(t,wallHeight,b.depth),wallMat,b.width/2,wallHeight/2,0,building);
+  if(axis==='x'){
+   // The front wall is visually split into windows and a centered doorway.
+   for(const side of [-1,1]){
+    add(new THREE.BoxGeometry(t,wallHeight,Math.max(2,(b.depth-5.2)/2)),facadeMat,sign*(b.width/2),wallHeight/2,side*(2.6+(b.depth-5.2)/4),building);
+    add(new THREE.BoxGeometry(.12,3.8,Math.max(2,(b.depth-5.2)/2-.8)),venueGlassMat,sign*(b.width/2+.07),3.0,side*(2.6+(b.depth-5.2)/4),building);
+   }
+   add(new THREE.BoxGeometry(t,wallHeight-5.0,5.2),facadeMat,sign*b.width/2,(wallHeight+5.0)/2,0,building);
+   add(new THREE.BoxGeometry(.18,5.05,.20),trimMat,sign*(b.width/2+.12),2.52,-2.62,building);
+   add(new THREE.BoxGeometry(.18,5.05,.20),trimMat,sign*(b.width/2+.12),2.52,2.62,building);
+   add(new THREE.BoxGeometry(.18,.22,5.45),trimMat,sign*(b.width/2+.12),5.12,0,building);
+  }else{
+   for(const side of [-1,1]){
+    add(new THREE.BoxGeometry(Math.max(2,(b.width-5.2)/2),wallHeight,t),facadeMat,side*(2.6+(b.width-5.2)/4),wallHeight/2,sign*b.depth/2,building);
+    add(new THREE.BoxGeometry(Math.max(2,(b.width-5.2)/2-.8),3.8,.12),venueGlassMat,side*(2.6+(b.width-5.2)/4),3.0,sign*(b.depth/2+.07),building);
+   }
+   add(new THREE.BoxGeometry(5.2,wallHeight-5.0,t),facadeMat,0,(wallHeight+5.0)/2,sign*b.depth/2,building);
+   add(new THREE.BoxGeometry(.20,5.05,.18),trimMat,-2.62,2.52,sign*(b.depth/2+.12),building);
+   add(new THREE.BoxGeometry(.20,5.05,.18),trimMat,2.62,2.52,sign*(b.depth/2+.12),building);
+   add(new THREE.BoxGeometry(5.45,.22,.18),trimMat,0,5.12,sign*(b.depth/2+.12),building);
+  }
+  add(new THREE.BoxGeometry(b.width+.5,.28,b.depth+.5),roofMat,0,wallHeight+.14,0,building);
+  const signboard=billboard(data.sign||data.name,data.color||0x42eaff);
+  signboard.scale.set(7.5,1.65,1);
+  signboard.position.set(axis==='x'?sign*(b.width/2+.2):0,wallHeight*.72,axis==='z'?sign*(b.depth/2+.2):0);
+  building.add(signboard);
+  // An extra category plaque makes the type recognizable from the street.
+  const categoryLabel=billboard(data.type==='social-market'?'♻ FUNDGRUBE':data.type==='scooter-shop'?'TUNING & TEILE':data.type==='burger-shop'?'BURGERS & FRIES':'NUR HEISSE LUFT',data.color||0x42eaff);
+  categoryLabel.scale.set(5.0,1.0,1);
+  categoryLabel.position.set(axis==='x'?sign*(b.width/2+.22):0,wallHeight*.52,axis==='z'?sign*(b.depth/2+.22):0);
+  building.add(categoryLabel);
+  root.add(building);
+  // Full footprint collision: the scooter remains on the road/sidewalk and never enters a shop.
+  colliders.push({x:b.x,z:b.z,halfWidth:b.width/2+.12,halfDepth:b.depth/2+.12});
+  const accessX=axis==='x'?b.x+sign*(b.width/2+1.1):b.x;
+  const accessZ=axis==='z'?b.z+sign*(b.depth/2+1.1):b.z;
+  const entryMat=new THREE.MeshBasicMaterial({color:data.color||0x42eaff,transparent:true,opacity:.96});
+  const outerRing=add(new THREE.TorusGeometry(1.95,.13,8,40),entryMat,accessX,.09,accessZ,root);outerRing.rotation.x=Math.PI/2;
+  const innerRing=add(new THREE.TorusGeometry(1.22,.075,8,32),new THREE.MeshBasicMaterial({color:0xffd35b,transparent:true,opacity:.98}),accessX,.10,accessZ,root);innerRing.rotation.x=Math.PI/2;
+  add(new THREE.CircleGeometry(.88,28),new THREE.MeshBasicMaterial({color:data.color||0x42eaff,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false}),accessX,.035,accessZ,root).rotation.x=-Math.PI/2;
+  for(let tick=0;tick<8;tick++){
+   const angle=tick*Math.PI/4;
+   const dot=add(new THREE.SphereGeometry(.085,8,6),entryMat,accessX+Math.cos(angle)*2.12,.16,accessZ+Math.sin(angle)*2.12,root);
+   dot.name='Commercial_Entry_Tick_'+data.id+'_'+tick;
+  }
+  commercialVenues.push({group:building,outerRing,innerRing,data,accessX,accessZ});
  }
  // Resident-owned venues replace ordinary building shells. Every entrance faces a sidewalk.
  const homeMaterials={
@@ -491,5 +556,5 @@ export function buildCityWorld(THREE,config){
   const label=billboard('E-CHARGE',0x40f0b5);label.scale.set(4.4,1.0,1);label.position.y=3.35;group.add(label);
   root.add(group);chargingStations.push({group,ring,data});
  }
- return {group:root,hotspots,colliders,stuntZones,encounters,explorationSites,chargingStations,garageAccesses,questGivers,questItems,buildingCount:buildings.length,staticBatchCount:25};
+ return {group:root,hotspots,colliders,stuntZones,encounters,explorationSites,chargingStations,garageAccesses,questGivers,questItems,venues:commercialVenues,buildingCount:buildings.length,staticBatchCount:25};
 }
