@@ -169,7 +169,7 @@ assert.ok(stepOpenWorldSpeed(0,1,false,.5,24,12.5)>0,'forward input must acceler
 assert.match(game,/playerParts\.jacket\.color\.setHex\(j\?j\.color:0xff6a24\)/,'default rider jacket must be high contrast');
 assert.match(game,/playerParts\.helmet\.color\.setHex\(h\?h\.color:0x22dfff\)/,'default rider helmet must be high contrast');
 assert.match(game,/GTA-inspired close-up pass/,'scooter visual detail pass must be present');
-assert.match(game,/Scooter_Realism_Details|Scooter_Fender/,'scooter must include detailed bodywork');
+assert.match(game,/scooterFenderMat/,'scooter must include detailed bodywork');
 assert.match(game,/Reflective piping, visor highlight and stitched protective clothing details/,'rider must include layered safety and fabric details');
 assert.match(game,/mirrorStemA/,'scooter handlebars must include mirrors');
 assert.match(game,/deckHighlightMat/,'scooter deck must have bright visual highlights');
