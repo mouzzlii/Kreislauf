@@ -828,8 +828,8 @@
       "questId": "baba-parts",
       "label": "MOTOR-KONTAKT",
       "kind": "part",
-      "x": -110,
-      "z": 20,
+      "x": -120,
+      "z": 0,
       "color": 4388095
     },
     {
@@ -837,8 +837,8 @@
       "questId": "baba-parts",
       "label": "AKKU-REGELER",
       "kind": "part",
-      "x": -60,
-      "z": -110,
+      "x": 0,
+      "z": -60,
       "color": 4388095
     },
     {
@@ -847,7 +847,7 @@
       "label": "ROLLENLAGER",
       "kind": "part",
       "x": 60,
-      "z": 110,
+      "z": 0,
       "color": 4388095
     },
     {
