@@ -28,6 +28,10 @@ export function buildCityWorld(THREE,config){
  const balconyGlassMat=new THREE.MeshStandardMaterial({color:0x50cde3,roughness:.2,metalness:.48,transparent:true,opacity:.66});
  const rooftopUnitMat=new THREE.MeshStandardMaterial({color:0x566879,roughness:.62,metalness:.6});
  const rooftopVentMat=new THREE.MeshStandardMaterial({color:0x9aacbb,roughness:.42,metalness:.72});
+ const storefrontFrameMat=new THREE.MeshStandardMaterial({color:0x101c29,roughness:.38,metalness:.58});
+ const storefrontGlassMat=new THREE.MeshStandardMaterial({color:0x65d9e8,roughness:.18,metalness:.28,transparent:true,opacity:.58,emissive:0x103542,emissiveIntensity:.42});
+ const storefrontDoorMat=new THREE.MeshStandardMaterial({color:0x263b4a,roughness:.3,metalness:.62});
+ const storefrontAwningMat=new THREE.MeshStandardMaterial({color:0x1b2b3c,roughness:.48,metalness:.38,emissive:0x102e3a,emissiveIntensity:.35});
  add(new THREE.PlaneGeometry(length,length),groundMat,0,-.16,0).rotation.x=-Math.PI/2;
  const roads=new THREE.Group();roads.name='Road_Network';root.add(roads);
  const roadUnit=new THREE.BoxGeometry(1,1,1);
@@ -90,6 +94,12 @@ export function buildCityWorld(THREE,config){
  const balconyPosts=makeBatch('Facade_Balcony_Posts',new THREE.BoxGeometry(1,1,1),facadeMetalMat,320);
  const rooftopUnits=makeBatch('Rooftop_Service_Units',new THREE.BoxGeometry(1,1,1),rooftopUnitMat,128);
  const rooftopVents=makeBatch('Rooftop_Vent_Stacks',new THREE.CylinderGeometry(.13,.16,1,8),rooftopVentMat,256);
+ const storefrontFrames=makeBatch('Street_Storefront_Frames',new THREE.BoxGeometry(1,1,1),storefrontFrameMat,20);
+ const storefrontGlass=makeBatch('Street_Storefront_Glass',new THREE.BoxGeometry(1,1,1),storefrontGlassMat,20);
+ const storefrontDoors=makeBatch('Street_Storefront_Doors',new THREE.BoxGeometry(1,1,1),storefrontDoorMat,20);
+ const storefrontAwnings=makeBatch('Street_Storefront_Awnings',new THREE.BoxGeometry(1,1,1),storefrontAwningMat,20);
+ let storefrontFrameCount=0,storefrontGlassCount=0,storefrontDoorCount=0,storefrontAwningCount=0;
+ const shopfronts=[];
  let coolCount=0,warmCount=0,frameCount=0,mullionCount=0,sillCount=0,bandCount=0;
  let balconyDeckCount=0,balconyRailCount=0,balconyPostCount=0,rooftopUnitCount=0,rooftopVentCount=0;
  let index=0;const buildings=[];
@@ -192,6 +202,20 @@ export function buildCityWorld(THREE,config){
     colliders.push({x,z,halfWidth:w/2+1.4,halfDepth:d/2+1.4});
    }
    for(let floor=location?2:0;floor<Math.floor(h/3.2);floor++){
+   if(!location&&index%4===0&&storefrontFrameCount<20){
+    const roadX=Math.round(x/spacing)*spacing,roadZ=Math.round(z/spacing)*spacing;
+    const clearX=Math.abs(x-roadX)-w/2,clearZ=Math.abs(z-roadZ)-d/2;
+    const side=clearX<clearZ?(x>roadX?'west':'east'):(z>roadZ?'north':'south');
+    const rotation=side==='north'?Math.PI:side==='south'?0:side==='east'?Math.PI/2:-Math.PI/2;
+    const normalX=Math.sin(rotation),normalZ=Math.cos(rotation),sideX=Math.cos(rotation),sideZ=-Math.sin(rotation);
+    const halfNormal=Math.abs(normalX)>.5?w/2:d/2;
+    const faceX=x+normalX*(halfNormal+.13),faceZ=z+normalZ*(halfNormal+.13);
+    place(storefrontFrames,storefrontFrameCount++,faceX,1.78,faceZ,0,rotation,0,5.8,2.55,.18);
+    place(storefrontGlass,storefrontGlassCount++,faceX+normalX*.13,1.78,faceZ+normalZ*.13,0,rotation,0,5.42,2.17,.08);
+    place(storefrontDoors,storefrontDoorCount++,faceX+sideX*1.92+normalX*.2,1.72,faceZ+sideZ*1.92+normalZ*.2,0,rotation,0,1.02,2.05,.1);
+    place(storefrontAwnings,storefrontAwningCount++,faceX+normalX*.56,3.18,faceZ+normalZ*.56,0,rotation,0,6.12,.2,1.08);
+    shopfronts.push({x:faceX+normalX*.34,y:4.05,z:faceZ+normalZ*.34,normalX,normalZ,sideX,sideZ,rotation,index});
+   }
     const y=2.2+floor*3.1;if(y>h-1.6)continue;
     if(bandCount+4<640){
      place(floorBands,bandCount++,x,y+1.52,z+d/2+.025,0,0,0,w,.085,.12);
@@ -222,6 +246,8 @@ export function buildCityWorld(THREE,config){
   }
  }
  for(const batch of buildingBatches){
+ finish(storefrontFrames,storefrontFrameCount);finish(storefrontGlass,storefrontGlassCount);
+ finish(storefrontDoors,storefrontDoorCount);finish(storefrontAwnings,storefrontAwningCount);
   batch.instanceMatrix.needsUpdate=true;
   if(batch.instanceColor)batch.instanceColor.needsUpdate=true;
   root.add(batch);
@@ -267,6 +293,11 @@ export function buildCityWorld(THREE,config){
   return new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
  };
  const signs=['NACHTMARKT','PFAND 24/7','TUNING','OPEN ALL NIGHT'];
+ const shopNames=['NIGHT CAFE','24/7 MARKET','SCOOTER LAB','RE:USE DEPOT','ARCADE','CITY FOOD'];
+ shopfronts.filter((shop,i)=>i%2===0).slice(0,shopNames.length).forEach((shop,i)=>{
+  const sign=billboard(shopNames[i],[0xffbd78,0x45dfff,0xff58c8,0x62dcff,0x8b7bff,0x55ffb1][i]);
+  sign.scale.set(4.5,1.05,1);sign.position.set(shop.x,shop.y,shop.z);sign.rotation.y=shop.rotation;root.add(sign);
+ });
  for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);sign.position.set(b.x,b.height*.66,b.z+b.depth/2+.4);root.add(sign)}
  // District labels anchor the skyline and make navigation readable from a distance.
  for(const district of config.districts||[]){
