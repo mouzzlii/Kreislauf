@@ -117,6 +117,10 @@ assert.match(cityWorld,/Facade_Balcony_Decks/,'city buildings must include occas
 assert.match(cityWorld,/Facade_Floor_Bands/,'city facades must include floor bands');
 assert.match(cityWorld,/Rooftop_Service_Units/,'city skyline must include rooftop service equipment');
 assert.match(cityWorld,/Rooftop_Vent_Stacks/,'city roofs must include vent stacks');
+assert.match(cityWorld,/const districtVisuals=/,'city districts must have their own architectural visual styles');
+assert.match(cityWorld,/resolveDistrict\(x,z\)/,'each building must inherit its nearest city-district identity');
+assert.match(cityWorld,/batch\.setColorAt\(slot,new THREE\.Color\(style\.colors/,'building facade tint must vary by district');
+assert.match(cityWorld,/District labels anchor the skyline/,'each district must get readable skyline signage');
 assert.ok(game.includes('const warmFill=new THREE.DirectionalLight'),'3D city lighting must include a restrained warm fill');
 assert.ok(game.includes('renderer.toneMappingExposure=1.05'),'3D rendering must use the balanced filmic exposure');
 assert.equal(world.schemaVersion,1,'world config schema must be version 1');

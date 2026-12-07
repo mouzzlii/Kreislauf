@@ -61,6 +61,22 @@ export function buildCityWorld(THREE,config){
  cross.count=crossCount;cross.instanceMatrix.needsUpdate=true;roads.add(cross);
  const palettes=[0x18263a,0x211d34,0x18313a,0x292439,0x172d42];
  const facadeMats=palettes.map(color=>new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.12}));
+ const districtVisuals={
+  station:{minHeight:16,maxHeight:38,colors:[0x506879,0x40596b,0x687b86,0x3d5365],signColor:0x45dfff,sign:'BAHNHOF'},
+  oldtown:{minHeight:8,maxHeight:19,colors:[0x846b58,0x947a63,0x69555b,0x9b8067],signColor:0xffbd78,sign:'ALTSTADT'},
+  industrial:{minHeight:9,maxHeight:27,colors:[0x596267,0x6d5948,0x485c68,0x7b5c42],signColor:0xff9a5c,sign:'INDUSTRIEHAFEN'},
+  harbor:{minHeight:10,maxHeight:25,colors:[0x3e6170,0x50717d,0x53616b,0x3b5664],signColor:0x62dcff,sign:'HAFENRING'},
+  neon:{minHeight:21,maxHeight:52,colors:[0x34304f,0x4b3562,0x273d5d,0x59406b],signColor:0xff58c8,sign:'NEON CITY'}
+ };
+ const resolveDistrict=(x,z)=>{
+  let nearest=null,best=Infinity;
+  for(const item of config.districts||[]){
+   const dx=x-item.center.x,dz=z-item.center.z,distance=dx*dx+dz*dz;
+   if(distance<best){best=distance;nearest=item}
+  }
+  const id=nearest?.id||'station';
+  return {id,visual:districtVisuals[id]||districtVisuals.station};
+ };
  const buildingBatches=facadeMats.map(material=>{const batch=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),material,24);batch.count=0;return batch;});
  const windowGeo=new THREE.BoxGeometry(1.45,.95,.1),maxWindows=2400;
  const cool=new THREE.InstancedMesh(windowGeo,new THREE.MeshStandardMaterial({color:0x8beaff,emissive:0x25c9ff,emissiveIntensity:1.18,roughness:.38,metalness:.12}),maxWindows);
@@ -159,13 +175,20 @@ export function buildCityWorld(THREE,config){
  for(let bx=-2;bx<=1;bx++)for(let bz=-2;bz<=1;bz++){
   const blockX=bx*spacing+spacing/2,blockZ=bz*spacing+spacing/2;
   for(const ox of [-13.5,13.5])for(const oz of [-13.5,13.5]){
-   const w=13+(index*7)%4,d=13+(index*5)%4,h=10+(index*11)%25,x=blockX+ox,z=blockZ+oz,p=index%facadeMats.length;
-   const location=locationByIndex.get(index)||null;
-   buildings.push({x,z,width:w,depth:d,height:h,index,location});
+   const x=blockX+ox,z=blockZ+oz,district=resolveDistrict(x,z),style=district.visual;
+   const w=13+(index*7)%4,d=13+(index*5)%4;
+   const h=style.minHeight+((index*11+Math.abs(bx*3+bz*5))%(style.maxHeight-style.minHeight+1));
+   const p=index%facadeMats.length,location=locationByIndex.get(index)||null;
+   buildings.push({x,z,width:w,depth:d,height:h,index,location,districtId:district.id});
    if(location)makeAccessibleInterior(location,index,x,z,w,d,h);
    else{
     const body=dummy;body.position.set(x,h/2,z);body.rotation.set(0,0,0);body.scale.set(w,h,d);body.updateMatrix();
-    const batch=buildingBatches[p],slot=batch.count;if(slot<24){batch.setMatrixAt(slot,body.matrix);batch.count=slot+1}
+    const batch=buildingBatches[p],slot=batch.count;
+    if(slot<24){
+     batch.setMatrixAt(slot,body.matrix);
+     batch.setColorAt(slot,new THREE.Color(style.colors[(index*3+Math.abs(bx+bz))%style.colors.length]));
+     batch.count=slot+1;
+    }
     colliders.push({x,z,halfWidth:w/2+1.4,halfDepth:d/2+1.4});
    }
    for(let floor=location?2:0;floor<Math.floor(h/3.2);floor++){
@@ -198,7 +221,11 @@ export function buildCityWorld(THREE,config){
    index++;
   }
  }
- for(const batch of buildingBatches){batch.instanceMatrix.needsUpdate=true;root.add(batch)}
+ for(const batch of buildingBatches){
+  batch.instanceMatrix.needsUpdate=true;
+  if(batch.instanceColor)batch.instanceColor.needsUpdate=true;
+  root.add(batch);
+ }
  for(const batch of [facadeWindowFrames,facadeWindowMullions,facadeSills,floorBands,balconyDecks,balconyRails,balconyPosts]){
   batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere?.();
  }
@@ -239,8 +266,19 @@ export function buildCityWorld(THREE,config){
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   return new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
  };
- const signs=['NACHTMARKT','PFAND 24/7','NEON CITY','OPEN ALL NIGHT'];
+ const signs=['NACHTMARKT','PFAND 24/7','TUNING','OPEN ALL NIGHT'];
  for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);sign.position.set(b.x,b.height*.66,b.z+b.depth/2+.4);root.add(sign)}
+ // District labels anchor the skyline and make navigation readable from a distance.
+ for(const district of config.districts||[]){
+  const building=buildings.filter(item=>item.districtId===district.id)
+   .sort((a,b)=>Math.hypot(a.x-district.center.x,a.z-district.center.z)-Math.hypot(b.x-district.center.x,b.z-district.center.z))[0];
+  const style=districtVisuals[district.id];
+  if(!building||!style)continue;
+  const sign=billboard(style.sign,style.signColor);
+  sign.scale.set(9.5,2.35,1);
+  sign.position.set(building.x,building.height*.72,building.z+building.depth/2+.55);
+  root.add(sign);
+ }
  for(const location of locations){
   const marker=new THREE.Group();marker.name='Building_Entry_'+location.data.id;marker.position.set(location.entrance.x,0,location.entrance.z);
   const color=new THREE.Color(location.data.color||0x43e8ff);
