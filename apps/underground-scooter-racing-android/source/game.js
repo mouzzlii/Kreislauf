@@ -8,7 +8,7 @@ const LEGACY_SAVE_KEY='usr-social-run-save-v2';
 const OLDER_SAVE_KEY='usr-social-run-save-v1';
 // All balances, chapter rewards and shop prices are integer euro cents; each legacy SP unit maps 1:1 to one cent.
 const STORY_CONFIG_KEY='usr-social-run-story-config-v1';
-const DEFAULT_SAVE={gameCoins:0,unbankedPfandCents:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[]},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const DEFAULT_SAVE={gameCoins:0,unbankedPfandCents:0,best:0,owned:[],story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[],openWorldWins:0,discoveredSites:[]},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 function migrateSave(old){
  const migrated={...DEFAULT_SAVE,...old};
  migrated.gameCoins=Math.max(0,Math.floor(Number(old.gameCoins??old.pfandCents??((Number(old.points)||0)*5))||0));
@@ -19,7 +19,9 @@ function migrateSave(old){
  migrated.story.unlockedChapter=Math.max(1,Math.min(5,Math.floor(Number(migrated.story.unlockedChapter)||1)));
  migrated.story.wonChapters=Array.isArray(migrated.story.wonChapters)?[...new Set(migrated.story.wonChapters.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=5))]:[];
  migrated.story.path=typeof migrated.story.path==='string'?migrated.story.path:(migrated.story.unlockedChapter>1?'simple':null);
- migrated.story.discoveredHotspots=Array.isArray(migrated.story.discoveredHotspots)?[...new Set(migrated.story.discoveredHotspots.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,40):[];
+ migrated.story.discoveredHotspots=Array.isArray(migrated.story.discoveredHotspots)?[...new Set(migrated.story.discoveredHotspots.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,80):[];
+ migrated.story.openWorldWins=Math.max(0,Math.min(50,Math.floor(Number(migrated.story.openWorldWins)||0)));
+ migrated.story.discoveredSites=Array.isArray(migrated.story.discoveredSites)?[...new Set(migrated.story.discoveredSites.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,20):[];
  migrated.unbankedPfandCents=Math.max(0,Math.floor(Number(migrated.unbankedPfandCents)||0));
  delete migrated.pfandCents;delete migrated.points;
  return migrated;
@@ -73,6 +75,19 @@ if(save.story.path&&!storyData.paths.some(path=>path.id===save.story.path)){
  persist();
 }
 function getSelectedStoryPath(){return storyData.paths.find(path=>path.id===save.story.path)||null}
+function getOpenWorldWins(){return Math.max(0,Number(save.story.openWorldWins)||0)}
+function getDiscoveredSiteCount(){return Array.isArray(save.story.discoveredSites)?save.story.discoveredSites.length:0}
+function getWorldReachRadius(){
+ const base=WORLD_CONFIG.startRadius||132;
+ return Math.min(WORLD_CONFIG.maxRadius||WORLD_CONFIG.bounds-4,base+Math.min(4,getOpenWorldWins())*34+Math.min(5,getDiscoveredSiteCount())*12);
+}
+function getOpenWorldBatteryRange(){
+ const battery=catalog.find(item=>item.id===save.equipped.battery);
+ return 720+(battery?.rangeBonus||0)+Math.min(4,getOpenWorldWins())*45;
+}
+function isHotspotUnlocked(data){
+ return (!data.chapter||data.chapter<=save.story.unlockedChapter)&&getOpenWorldWins()>=(data.winsRequired||0);
+}
 function getStoryChapter(chapter){
  const path=getSelectedStoryPath();
  const authored=path?.chapters?.[String(chapter.id)]||{};
@@ -95,10 +110,12 @@ const chapters=[
 function applyChapterWin(save,chapter){
  if(!save.story.wonChapters.includes(chapter.id))save.story.wonChapters.push(chapter.id);
  save.story.unlockedChapter=Math.max(save.story.unlockedChapter,Math.min(5,chapter.id+1));
+ save.story.openWorldWins=Math.max(0,Number(save.story.openWorldWins)||0)+1;
  save.gameCoins+=chapter.reward;
  return chapter.reward;
 }
-let gameMode='free',activeChapter=null,selectedChapterId=1,botRacers=[];
+let gameMode='free',activeChapter=null,activeEventRace=null,selectedChapterId=1,botRacers=[];
+let openWorldBatteryCharge=100,nearbyChargeStation=null,worldHudTimer=0,runTrickScore=0;
 let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldSteer=0,openWorldBrake=0,openWorldTouch=null,nearbyHotspot=null,worldMapTimer=0,navigationTargetId=null;
 let returnWorldPosition=null,openWorldAirTime=0,openWorldAirDuration=0,openWorldTheftTimer=0,openWorldStolenTimer=0;
 const openWorldKeys=new Set(),cityWorldPickups=[];
@@ -114,7 +131,9 @@ const catalog=[
  {id:'scooter_chrome',slot:'scooter',name:'Chrom-Rakete',icon:'⚡',price:5200,desc:'Leichter Rahmen mit Rennoptik',color:0xd9e6f4,speedBonus:2.0},
  {id:'motor_stage1',slot:'motor',name:'Tuningmotor Stage 1',icon:'⚙️',price:3600,desc:'Mehr Durchzug und +2 km/h Spitze',color:0xff9a32,speedBonus:2.0},
  {id:'motor_stage2',slot:'motor',name:'Tuningmotor Stage 2',icon:'🔥',price:6400,desc:'Starker Motor und +3,5 km/h Spitze',color:0xff4a59,speedBonus:3.5},
- {id:'battery_boost',slot:'battery',name:'Power-Akku',icon:'🔋',price:3200,desc:'Mehr Leistung, +1,8 km/h Spitze und ein Zusatzleben',color:0x4eff9b,speedBonus:1.8,extraLives:1},
+ {id:'battery_boost',slot:'battery',name:'Power-Akku',icon:'🔋',price:3200,desc:'Mehr Leistung, +1,8 km/h Spitze, ein Zusatzleben und +2,6 km Reichweite',color:0x4eff9b,speedBonus:1.8,extraLives:1,rangeBonus:260},
+ {id:'battery_touring',slot:'battery',name:'Touring-Akku',icon:'🔋',price:5600,desc:'Großer Langstrecken-Akku · +5,2 km Reichweite',color:0x50cfff,rangeBonus:520,unlockChapter:3},
+ {id:'battery_solar',slot:'battery',name:'Solar-Reserveakku',icon:'☀️',price:9800,desc:'Premium-Akku mit +9 km Reichweite',color:0xffd35b,rangeBonus:900,unlockChapter:5},
  {id:'wheels_race',slot:'wheels',name:'Rennrollen',icon:'🛞',price:2200,desc:'Leichte Rollen, +1,2 km/h und schnellere Spurwechsel',color:0x52dfff,speedBonus:1.2,handlingBonus:0.045},
  {id:'pants_patch',slot:'pants',name:'Flicken-Jogger',icon:'👖',price:1000,desc:'Abgetragene Hose mit bunten Flicken',color:0x6a7280},
  {id:'pants_red',slot:'pants',name:'Rote Trainingshose',icon:'👖',price:1400,desc:'Knallige Trainingshose',color:0xb83f50},
