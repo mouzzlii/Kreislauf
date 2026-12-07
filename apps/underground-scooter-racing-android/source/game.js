@@ -413,7 +413,7 @@ function addRoad(){
   addBox(g,new THREE.CylinderGeometry(.07,.1,5.1,10),steel,0,2.55,0);
   addBox(g,new THREE.BoxGeometry(.12,.12,1.5),steel,0,4.95,-.62);
   addBox(g,new THREE.BoxGeometry(.42,.12,.58),cyan,0,4.88,-1.3);
-  const glow=new THREE.PointLight(side<0?0x37dfff:0xff48bc,1.4,15,2);glow.position.set(0,4.72,-1.3);g.add(glow);
+  // The emissive lamp head keeps the neon look without 22 expensive per-lamp point lights.
   g.position.set(side*5.15,0,z);scene.add(g);roadObjects.push(g);
   if(z%40===0){
    const bin=new THREE.Group();addBox(bin,new THREE.BoxGeometry(.62,.85,.58),mat(0x286b66,.08),0,.43,0);
