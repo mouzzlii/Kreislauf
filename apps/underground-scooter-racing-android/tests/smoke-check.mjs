@@ -307,4 +307,5 @@ assert.match(cityWorld,/const poleBatch/,'street lamps must be instanced');
 assert.match(cityWorld,/Wet_Road_Reflection_Batch/,'wet road reflections should be batched');
 assert.match(cityWorld,/Cyan_Facade_Trim/,'buildings need extra neon facade detail');
 assert.doesNotMatch(cityWorld,/new THREE\.PointLight/,'hotspots should not add many per-object point lights');
+assert.doesNotMatch(game,/new THREE\.PointLight\(side<0/,'racing street lamps must not create one point light per lamp');
 assert.match(cityWorld,/staticBatchCount:25/,'static city geometry should be consolidated into batches');
