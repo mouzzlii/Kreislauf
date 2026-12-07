@@ -245,6 +245,19 @@
       "length": 5,
       "rotationY": 0,
       "color": 8388607
+    },
+    {
+      "id": "harbor-skatepark",
+      "type": "skatepark",
+      "name": "Hafen Skatepark",
+      "x": -90,
+      "z": 90,
+      "radius": 12,
+      "minSpeed": 7,
+      "cooldown": 5.5,
+      "width": 12,
+      "depth": 12,
+      "color": 4388095
     }
   ],
   "encounters": [
