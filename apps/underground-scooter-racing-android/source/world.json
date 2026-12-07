@@ -949,5 +949,55 @@
       "entryX": 111.6,
       "entryZ": 43.5
     }
+  ],
+  "venues": [
+    {
+      "id": "social-market-neon",
+      "type": "social-market",
+      "name": "SOZIALMARKT",
+      "sign": "SOZIALMARKT",
+      "description": "Fundgrube für Kleidung, Helme und Scooter-Zubehör. Bezahlt wird nur mit Spielgeld.",
+      "buildingX": -16.5,
+      "buildingZ": 103.5,
+      "frontAxis": "x",
+      "frontSign": 1,
+      "color": 3667625
+    },
+    {
+      "id": "scooter-shop-neon",
+      "type": "scooter-shop",
+      "name": "SCOOTER-SHOP",
+      "sign": "SCOOTER-SHOP",
+      "description": "Hier findest du Scooter, Decks, Motoren, Akkus und Rollen für dein nächstes Upgrade.",
+      "buildingX": -16.5,
+      "buildingZ": 76.5,
+      "frontAxis": "x",
+      "frontSign": 1,
+      "color": 4388095
+    },
+    {
+      "id": "burger-neon",
+      "type": "burger-shop",
+      "name": "NEON BURGER",
+      "sign": "NEON BURGER",
+      "description": "Double-Cheese-Burger mit Turbo-Kick. Macht nicht schneller satt, aber den Scooter kurz schneller.",
+      "buildingX": 16.5,
+      "buildingZ": 76.5,
+      "frontAxis": "x",
+      "frontSign": -1,
+      "color": 16738629
+    },
+    {
+      "id": "fake-hasch-neon",
+      "type": "fake-hasch-shop",
+      "name": "FAKE-HASCH-SHOP",
+      "sign": "FAKE-HASCH",
+      "description": "Der legendäre Laden für leere Tütchen, Premium-Luft und garantiert wirkungslose Attrappen.",
+      "buildingX": -43.5,
+      "buildingZ": 76.5,
+      "frontAxis": "x",
+      "frontSign": -1,
+      "color": 12615679
+    }
   ]
 }
