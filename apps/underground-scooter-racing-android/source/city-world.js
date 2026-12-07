@@ -100,7 +100,8 @@ export function buildCityWorld(THREE,config){
   roomBox(w,.25,d,interiorWallMat,0,roomHeight,0);
   if(h>roomHeight+1.1)roomBox(w,h-roomHeight,d,facadeMats[index%facadeMats.length],0,roomHeight+(h-roomHeight)/2,0);
   let entry,interior,chargerLocal;
-  const sidewalkOffset=width/2+1.3;
+  const doorwayClearance=doorAlongX?clearZ:clearX;
+  const sidewalkOffset=Math.max(width/2+.6,Math.min(width/2+1.3,doorwayClearance-.9));
   if(doorSide==='north'){entry={x,z:roadZ-sidewalkOffset};interior={x,z:z+d/2-2.15};chargerLocal={x:0,z:d/2-2.6};}
   else if(doorSide==='south'){entry={x,z:roadZ+sidewalkOffset};interior={x,z:z-d/2+2.15};chargerLocal={x:0,z:-d/2+2.6};}
   else if(doorSide==='east'){entry={x:roadX-sidewalkOffset,z};interior={x:x+w/2-2.15,z};chargerLocal={x:w/2-2.6,z:0};}
