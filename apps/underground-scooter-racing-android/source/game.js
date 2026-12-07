@@ -1,6 +1,6 @@
 
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { buildCityWorld } from './city-world.js?v=20261207g2';
+import { buildCityWorld } from './city-world.js?v=20261207g3';
 import { CHARACTER_ART, CHARACTER_ART_GALLERY } from './art-assets.js';
 
 const $=id=>document.getElementById(id);
@@ -471,7 +471,7 @@ function addRoad(){
   }
  }
 }addRoad();
-const cityWorld=buildCityWorld(THREE,WORLD_CONFIG);
+const cityWorld=buildCityWorld(THREE,{...WORLD_CONFIG,characterArt:CHARACTER_ART});
 scene.add(cityWorld.group);cityWorld.group.visible=false;
 let shaderWarmupRequested=false;
 function warmCityShaders(){
@@ -1397,7 +1397,7 @@ function openMainMenuFromWorld(){
  }else returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
  if(!returnWorldPosition)returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
  fromOpenWorld=true;openWorldSpeed=0;speed=0;paused=true;openWorldTouch=null;openWorldKeys.clear();
- $('garagePanel').style.display='none';$('garagePrompt').style.display='none';$('hotspotPrompt').style.display='none';$('questPrompt').style.display='none';$('worldMenuBtn').style.display='none';
+ $('garagePanel').style.display='none';$('garagePrompt').style.display='none';$('hotspotPrompt').style.display='none';$('questPrompt').style.display='none';
  $('startBtn').textContent='STADT FORTSETZEN';$('menu').classList.add('show');
 }
 function updateOpenWorld(dt){
@@ -1544,7 +1544,7 @@ function startOpenWorld(){
  const spawn=WORLD_CONFIG.spawn||{x:0,z:100,heading:0};
  player.position.set(resume?.x??spawn.x??0,0,resume?.z??spawn.z??100);openWorldHeading=Number(resume?.heading??spawn.heading)||0;openWorldSpeed=0;
  if(!resume)openWorldBatteryCharge=100;nearbyChargeStation=null;nearbyGarage=null;activeGarage=null;isInGarage=false;garageReturnPosition=null;openWorldSteer=0;openWorldBrake=0;openWorldTouch=null;openWorldKeys.clear();
- returnWorldPosition=null;$('garagePanel').style.display='none';$('garagePrompt').style.display='none';$('worldMenuBtn').style.display='inline-flex';$('startBtn').textContent='NEONSTADT · OPEN WORLD ERKUNDEN';
+ returnWorldPosition=null;$('garagePanel').style.display='none';$('garagePrompt').style.display='none';$('startBtn').textContent='NEONSTADT · OPEN WORLD ERKUNDEN';
  player.rotation.y=-openWorldHeading;player.rotation.z=0;
  $('worldMap').style.display='block';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('worldStatus').style.display='flex';$('questTracker').style.display='block';$('questPrompt').style.display='none';
  refreshQuestWorld();renderQuestTracker();
@@ -1595,7 +1595,7 @@ function startStoryRace(chapterId){
  fromOpenWorld=gameMode==='openworld'||fromOpenWorld;
  if(gameMode==='openworld')returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
  cityWorld.group.visible=false;setRunnerRoadVisible(true);
- $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('garagePanel').style.display='none';$('worldMenuBtn').style.display='none';openWorldTouch=null;openWorldKeys.clear();
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('garagePanel').style.display='none';openWorldTouch=null;openWorldKeys.clear();
  gameMode='story';activeChapter=getStoryChapter(chapter);setupRaceBots(activeChapter);resetRun();
  $('raceHud').style.display='block';$('raceLabel').textContent='KAPITEL '+chapter.id+' · '+activeChapter.title;
  updateRaceHUD();
@@ -1605,7 +1605,7 @@ function startEventRace(event){
  fromOpenWorld=gameMode==='openworld'||fromOpenWorld||save.story.discoveredHotspots.includes(event.id);
  if(gameMode==='openworld')returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
  cityWorld.group.visible=false;setRunnerRoadVisible(true);
- $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('garagePanel').style.display='none';$('worldMenuBtn').style.display='none';openWorldTouch=null;openWorldKeys.clear();
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('garagePanel').style.display='none';openWorldTouch=null;openWorldKeys.clear();
  gameMode='event';activeChapter=null;activeEventRace={...event,bots:event.bots||[]};
  setupRaceBots(activeEventRace);resetRun();
  $('raceHud').style.display='block';
@@ -1615,7 +1615,7 @@ function startEventRace(event){
 }
 function startFreeRun(){
  fromOpenWorld=false;gameMode='free';activeChapter=null;activeEventRace=null;clearRaceBots();cityWorld.group.visible=false;setRunnerRoadVisible(true);
- $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('garagePanel').style.display='none';$('worldMenuBtn').style.display='none';$('raceHud').style.display='none';resetRun();
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('garagePrompt').style.display='none';$('garagePanel').style.display='none';$('raceHud').style.display='none';resetRun();
 }
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;clearSmashEffects();
@@ -1939,7 +1939,7 @@ $('hotspotStartBtn').addEventListener('click',()=>{
  else startStoryRace(nearbyHotspot.data.chapter);
 });
 $('returnCityBtn').addEventListener('click',startOpenWorld);
-$('worldMenuBtn').addEventListener('click',openMainMenuFromWorld);
+$('brandMenuBtn').addEventListener('click',openMainMenuFromWorld);
 $('garageEnterBtn').addEventListener('click',()=>{if(nearbyGarage)enterGarage(nearbyGarage)});
 $('garageChargeBtn').addEventListener('click',chargeBatteryInGarage);
 $('garageExitBtn').addEventListener('click',leaveGarage);
