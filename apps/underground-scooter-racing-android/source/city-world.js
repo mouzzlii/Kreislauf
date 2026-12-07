@@ -2,7 +2,13 @@
 export function buildCityWorld(THREE,config){
  const root=new THREE.Group();root.name='Neonstadt_Open_World';
  const bounds=config.bounds||132,spacing=config.roadSpacing||60,width=config.roadWidth||14,length=bounds*2+30;
- const colliders=[],hotspots=[],dummy=new THREE.Object3D();
+ const colliders=[],hotspots=[],locations=[],chargers=[],easterEggs=[],dummy=new THREE.Object3D();
+ const locationByIndex=new Map((config.locations||[]).filter(item=>Number.isInteger(item.buildingIndex)&&typeof item.id==='string').map(item=>[item.buildingIndex,item]));
+ const interiorWallMat=new THREE.MeshStandardMaterial({color:0x263746,metalness:.28,roughness:.72});
+ const interiorFloorMat=new THREE.MeshStandardMaterial({color:0x303d48,metalness:.22,roughness:.78});
+ const interiorTrimMat=new THREE.MeshStandardMaterial({color:0x899aa8,metalness:.72,roughness:.3});
+ const garagePadMat=new THREE.MeshStandardMaterial({color:0x183a47,emissive:0x12647a,emissiveIntensity:.75,metalness:.35,roughness:.38});
+ const chargerGlowMat=new THREE.MeshStandardMaterial({color:0x7affbb,emissive:0x24ffad,emissiveIntensity:2,metalness:.25,roughness:.24});
  const add=(geometry,material,x,y,z,parent=root)=>{const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);parent.add(mesh);return mesh};
  const place=(mesh,index,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{
   dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();
@@ -60,14 +66,64 @@ export function buildCityWorld(THREE,config){
   if(isWarm){if(warmCount<maxWindows)warm.setMatrixAt(warmCount++,dummy.matrix)}
   else{if(coolCount<maxWindows)cool.setMatrixAt(coolCount++,dummy.matrix)}
  };
+ const addLocationCollider=(x,z,w,d)=>colliders.push({x,z,halfWidth:w/2+.52,halfDepth:d/2+.52});
+ const makeAccessibleInterior=(location,index,x,z,w,d,h)=>{
+  const group=new THREE.Group();group.name='Building_Interior_'+location.id;group.position.set(x,0,z);root.add(group);
+  const wall=.58,roomHeight=Math.min(6.1,Math.max(5.2,h-1.2)),doorWidth=Math.min(7.7,w*.58),panelWidth=(w-doorWidth)/2,frontZ=d/2-wall/2;
+  const roomBox=(width,height,depth,material,px,py,pz)=>add(new THREE.BoxGeometry(width,height,depth),material,px,py,pz,group);
+  roomBox(w-.25,.18,d-.25,interiorFloorMat,0,.09,0);
+  roomBox(w,roomHeight,wall,interiorWallMat,0,roomHeight/2,-d/2+wall/2);
+  roomBox(wall,roomHeight,d,interiorWallMat,-w/2+wall/2,roomHeight/2,0);
+  roomBox(wall,roomHeight,d,interiorWallMat,w/2-wall/2,roomHeight/2,0);
+  roomBox(panelWidth,roomHeight,wall,interiorWallMat,-(doorWidth/2+panelWidth/2),roomHeight/2,frontZ);
+  roomBox(panelWidth,roomHeight,wall,interiorWallMat,doorWidth/2+panelWidth/2,roomHeight/2,frontZ);
+  roomBox(doorWidth,.72,wall,interiorTrimMat,0,roomHeight-.36,frontZ);
+  roomBox(w,.25,d,interiorWallMat,0,roomHeight,0);
+  roomBox(doorWidth,.12,.18,garagePadMat,0,.2,d/2+.02);
+  addLocationCollider(x,-d/2+wall/2,w,wall);
+  addLocationCollider(x-w/2+wall/2,z,wall,d);
+  addLocationCollider(x+w/2-wall/2,z,wall,d);
+  addLocationCollider(x-(doorWidth/2+panelWidth/2),z+d/2-wall/2,panelWidth,wall);
+  addLocationCollider(x+(doorWidth/2+panelWidth/2),z+d/2-wall/2,panelWidth,wall);
+  if(h>roomHeight+1.1)roomBox(w,h-roomHeight,d,facadeMats[index%facadeMats.length],0,roomHeight+(h-roomHeight)/2,0);
+  if(location.type==='garage'){
+   const liftZ=-d*.13;
+   roomBox(4.4,.15,3.8,garagePadMat,0,.24,liftZ);
+   roomBox(.22,2.1,.22,interiorTrimMat,-2.05,1.2,liftZ-.95);
+   roomBox(.22,2.1,.22,interiorTrimMat,2.05,1.2,liftZ-.95);
+   roomBox(2.7,.12,.5,interiorTrimMat,-w*.27,.8,-d*.22);
+   roomBox(2.7,.12,.5,interiorTrimMat,w*.27,.8,-d*.22);
+   const chargerX=x+w*.25,chargerZ=z+d/2-3.1;
+   const chargerGroup=new THREE.Group();chargerGroup.name='Garage_Battery_Charger_'+location.id;chargerGroup.position.set(w*.25,0,d/2-3.1);group.add(chargerGroup);
+   add(new THREE.BoxGeometry(.66,1.25,.48),interiorTrimMat,0,.68,0,chargerGroup);
+   add(new THREE.BoxGeometry(.4,.55,.045),chargerGlowMat,0,.82,.26,chargerGroup);
+   add(new THREE.CylinderGeometry(.23,.23,.08,18),chargerGlowMat,0,.11,0,chargerGroup);
+   const chargerLight=new THREE.PointLight(0x35ffb1,1.15,5,2);chargerLight.position.set(0,1.15,.42);chargerGroup.add(chargerLight);
+   chargers.push({locationId:location.id,position:{x:chargerX,z:chargerZ},group:chargerGroup,light:chargerLight});
+  }else{
+   roomBox(.9,.95,.9,interiorTrimMat,0,.56,-d*.18);
+   const eggGroup=new THREE.Group();eggGroup.name='Hidden_Easter_Egg_'+location.id;eggGroup.position.set(0,1.55,-d*.18);group.add(eggGroup);
+   const eggMat=new THREE.MeshPhysicalMaterial({color:location.color||0xffd66b,emissive:location.color||0xffb52e,emissiveIntensity:1.55,metalness:.72,roughness:.18,clearcoat:1,clearcoatRoughness:.12});
+   const egg=new THREE.Mesh(new THREE.OctahedronGeometry(.48,1),eggMat);eggGroup.add(egg);
+   const halo=new THREE.Mesh(new THREE.TorusGeometry(.68,.045,8,32),chargerGlowMat);halo.rotation.x=Math.PI/2;eggGroup.add(halo);
+   const eggLight=new THREE.PointLight(location.color||0xffca58,1.25,7,2);eggLight.position.y=.4;eggGroup.add(eggLight);
+   easterEggs.push({data:location,group:eggGroup,mesh:egg,position:{x,z:z-d*.18}});
+  }
+  locations.push({data:location,buildingIndex:index,x,z,width:w,depth:d,entrance:{x,z:z+d/2+5.1},interior:{x,z:z+d/2-2.15},exit:{x,z:z+d/2+5.1},group});
+ };
  for(let bx=-2;bx<=1;bx++)for(let bz=-2;bz<=1;bz++){
   const blockX=bx*spacing+spacing/2,blockZ=bz*spacing+spacing/2;
   for(const ox of [-13.5,13.5])for(const oz of [-13.5,13.5]){
    const w=13+(index*7)%4,d=13+(index*5)%4,h=10+(index*11)%25,x=blockX+ox,z=blockZ+oz,p=index%facadeMats.length;
-   const body=dummy;body.position.set(x,h/2,z);body.rotation.set(0,0,0);body.scale.set(w,h,d);body.updateMatrix();
-   const batch=buildingBatches[p],slot=batch.count;if(slot<24){batch.setMatrixAt(slot,body.matrix);batch.count=slot+1}
-   buildings.push({x,z,width:w,depth:d,height:h});colliders.push({x,z,halfWidth:w/2+1.4,halfDepth:d/2+1.4});
-   for(let floor=0;floor<Math.floor(h/3.2);floor++){const y=2.2+floor*3.1;if(y>h-1.6)continue;
+   const location=locationByIndex.get(index)||null;
+   buildings.push({x,z,width:w,depth:d,height:h,index,location});
+   if(location)makeAccessibleInterior(location,index,x,z,w,d,h);
+   else{
+    const body=dummy;body.position.set(x,h/2,z);body.rotation.set(0,0,0);body.scale.set(w,h,d);body.updateMatrix();
+    const batch=buildingBatches[p],slot=batch.count;if(slot<24){batch.setMatrixAt(slot,body.matrix);batch.count=slot+1}
+    colliders.push({x,z,halfWidth:w/2+1.4,halfDepth:d/2+1.4});
+   }
+   for(let floor=location?2:0;floor<Math.floor(h/3.2);floor++){const y=2.2+floor*3.1;if(y>h-1.6)continue;
     for(let col=0;col<Math.floor(w/3.1);col++){const wx=x-w/2+2+col*3,warmSide=(index+floor+col)%5===0;
      windowAt(warmSide,wx,y,z+d/2+.065,0);windowAt(!warmSide,wx,y,z-d/2-.065,Math.PI);
      if(col<Math.floor(d/3.2)){const wz=z-d/2+2+col*3;windowAt(!warmSide,x+w/2+.065,y,wz,Math.PI/2);windowAt(warmSide,x-w/2-.065,y,wz,-Math.PI/2)}
@@ -101,8 +157,21 @@ export function buildCityWorld(THREE,config){
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   return new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
  };
- const signs=['NACHTMARKT','PFAND 24/7','TUNING GARAGE','NEON CITY','OPEN ALL NIGHT'];
- for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0xffd35b,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);sign.position.set(b.x,b.height*.66,b.z+b.depth/2+.4);root.add(sign)}
+ const signs=['NACHTMARKT','PFAND 24/7','NEON CITY','OPEN ALL NIGHT'];
+ for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);sign.position.set(b.x,b.height*.66,b.z+b.depth/2+.4);root.add(sign)}
+ for(const location of locations){
+  const marker=new THREE.Group();marker.name='Building_Entry_'+location.data.id;marker.position.set(location.entrance.x,0,location.entrance.z);
+  const color=new THREE.Color(location.data.color||0x43e8ff);
+  const ringMat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:location.data.type==='garage'?1.5:.6,metalness:.45,roughness:.3,transparent:true,opacity:.85});
+  const ring=add(new THREE.TorusGeometry(location.data.type==='garage'?2.15:1.35,.105,8,32),ringMat,0,.1,0,marker);ring.rotation.x=Math.PI/2;
+  const beacon=new THREE.PointLight(color,location.data.type==='garage'?1.2:.55,location.data.type==='garage'?10:6,2);beacon.position.y=1.35;marker.add(beacon);
+  if(location.data.type==='garage'){
+   const label=billboard('GARAGE',location.data.color||0x43e8ff);label.scale.set(3.4,.85,1);label.position.y=3.0;marker.add(label);
+  }else{
+   const markerCore=add(new THREE.IcosahedronGeometry(.24,0),chargerGlowMat,0,1.05,0,marker);markerCore.scale.set(.7,1.4,.7);
+  }
+  root.add(marker);location.marker={group:marker,ring,beacon};
+ }
  const traffic=[];
  const trafficBodyMat=[0x20bcd5,0xff4eaa,0xffb84a,0x6fe28d,0x9b83ff,0xe2e8f0].map(color=>new THREE.MeshStandardMaterial({color,metalness:.28,roughness:.5}));
  const trafficDark=new THREE.MeshStandardMaterial({color:0x111b28,metalness:.45,roughness:.6});
@@ -175,5 +244,5 @@ export function buildCityWorld(THREE,config){
   const beacon=new THREE.PointLight(color,2.2,15,2);beacon.position.y=2.2;group.add(beacon);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
- return {group:root,hotspots,colliders,traffic,updateTraffic,buildingCount:buildings.length};
+ return {group:root,hotspots,colliders,traffic,updateTraffic,buildingCount:buildings.length,locations,chargers,easterEggs};
 }
