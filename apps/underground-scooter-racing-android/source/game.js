@@ -430,9 +430,9 @@ function warmCityShaders(){
  if(shaderWarmupRequested||typeof renderer.compileAsync!=='function')return;
  shaderWarmupRequested=true;
  const wasVisible=cityWorld.group.visible;cityWorld.group.visible=true;
- Promise.resolve(renderer.compileAsync(scene,camera)).catch(()=>{}).finally(()=>{
-  if(gameMode!=='openworld')cityWorld.group.visible=wasVisible;
- });
+ const compilation=renderer.compileAsync(scene,camera);
+ cityWorld.group.visible=wasVisible;
+ Promise.resolve(compilation).catch(()=>{});
 }
 function setRunnerRoadVisible(visible){for(const object of roadObjects)object.visible=visible}
 function scrollWorld(amount){
