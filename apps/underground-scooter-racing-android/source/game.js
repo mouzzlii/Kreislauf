@@ -129,8 +129,9 @@ const catalog=[
 function getRenderPixelRatio(){
  const dpr=window.devicePixelRatio||1;
  const memory=Number(navigator.deviceMemory)||4,cores=Number(navigator.hardwareConcurrency)||4;
+ const fullHdScale=Math.min(1920/Math.max(1,innerWidth),1080/Math.max(1,innerHeight));
  const cap=innerWidth>=900?1.55:(memory<=4||cores<=4?1.18:1.42);
- return Math.min(dpr,cap);
+ return Math.max(1,Math.min(Math.max(dpr,Math.min(fullHdScale,1.55)),cap));
 }
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x080d1b);
@@ -1169,7 +1170,7 @@ function startFreeRun(){
 }
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;clearSmashEffects();
- running=true;paused=false;gameTime=0;spawnTimer=.5;pedestrianTimer=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;boostTime=0;activeTrick=null;trickElapsed=0;lastVerticalGestureDirection=null;lastVerticalGestureAt=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?2:0);hitCooldown=0;openWorldBrake=0;
+ running=true;paused=false;gameTime=0;spawnTimer=.5;pedestrianTimer=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;boostTime=0;activeTrick=null;trickElapsed=0;lastVerticalGestureDirection=null;lastVerticalGestureAt=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?2:0);hitCooldown=0;openWorldBrake=0;openWorldAirTime=0;openWorldAirDuration=0;openWorldTheftTimer=0;openWorldStolenTimer=0;player.visible=true;
  boostHalo.visible=false;boostGlow.intensity=0;
  player.position.set(0,0,playerZ);player.rotation.y=0;player.rotation.z=0;player.rotation.x=0;openWorldSteer=0;openWorldBrake=0;
  camera.position.set(0,4.35,innerWidth<innerHeight?10.7:9.6);camera.lookAt(0,1.65,-4.8);
