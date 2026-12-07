@@ -702,5 +702,207 @@
       "chargeRate": 25,
       "unlockWins": 4
     }
+  ],
+  "questGivers": [
+    {
+      "id": "mc-kobalt",
+      "name": "MC Kobalt",
+      "role": "Rapper · Blocklegende",
+      "archetype": "rapper",
+      "personality": "Stolz, wortgewandt und verletzt. Seit einem aus dem Zusammenhang gerissenen Clip hat er seinen Respekt verloren. Er verlässt seinen Block nicht mehr, weil die Rivalen jede Ausfahrt kontrollieren.",
+      "x": 0,
+      "z": 90,
+      "home": "Block 17 · Hinterhofstudio",
+      "color": 16730472,
+      "accent": 4388095,
+      "unlockWins": 0,
+      "questId": "kobalt-respect",
+      "marker": "!"
+    },
+    {
+      "id": "dj-mira",
+      "name": "DJ Mira",
+      "role": "Beatmaker · Vinyl-Nerd",
+      "archetype": "dj",
+      "personality": "Direkt, clever und fair. Sie lässt sich nicht von großen Sprüchen beeindrucken – nur von sauberem Credit und guten Beats.",
+      "x": 60,
+      "z": 60,
+      "home": "Kellerclub · Frequenzraum",
+      "color": 4388095,
+      "accent": 16730472,
+      "unlockWins": 0,
+      "questId": "kobalt-respect",
+      "marker": "♫"
+    },
+    {
+      "id": "rex",
+      "name": "Rex",
+      "role": "Freestyle-Rivale · Crew Haze",
+      "archetype": "rival",
+      "personality": "Laut nach außen, nachdenklich im Gespräch. Er kennt die Vorgeschichte des Clips und respektiert Mut ohne Drohungen.",
+      "x": -60,
+      "z": -60,
+      "home": "Altstadt · Haze-Treff",
+      "color": 16760913,
+      "accent": 8388607,
+      "unlockWins": 0,
+      "questId": "kobalt-respect",
+      "marker": "VS"
+    },
+    {
+      "id": "baba-turbo",
+      "name": "Baba Turbo",
+      "role": "Schrauber · Tüftler",
+      "archetype": "mechanic",
+      "personality": "Ein alter Scooter-Schrauber mit trockenem Humor. Er repariert fast alles, wenn du ihm die richtigen Teile bringst.",
+      "x": -60,
+      "z": 60,
+      "home": "Garage 86 · Seitenhof",
+      "color": 4388095,
+      "accent": 16760913,
+      "unlockWins": 0,
+      "questId": "baba-parts",
+      "marker": "⚙"
+    },
+    {
+      "id": "leni-pixel",
+      "name": "Leni Pixel",
+      "role": "Street-Art-Künstlerin",
+      "archetype": "artist",
+      "personality": "Kreativ, ruhig und eigenwillig. Sie will aus grauen Wänden einen Ort machen, an dem sich der ganze Block wiederfindet.",
+      "x": 120,
+      "z": 60,
+      "home": "Pixelhof · Atelier 4",
+      "color": 16730472,
+      "accent": 8388607,
+      "unlockWins": 1,
+      "questId": "leni-mural",
+      "marker": "✦"
+    },
+    {
+      "id": "nora-night",
+      "name": "Nora Night",
+      "role": "Nachtbotin · Kiezhelferin",
+      "archetype": "messenger",
+      "personality": "Schnell, aufmerksam und hilfsbereit. Sie kennt die versteckten Wege der Stadt und bringt Nachbarn zusammen.",
+      "x": 180,
+      "z": 0,
+      "home": "Kanalviertel · Paketfenster",
+      "color": 8375295,
+      "accent": 4388095,
+      "unlockWins": 2,
+      "questId": "nora-delivery",
+      "marker": "✉"
+    }
+  ],
+  "questItems": [
+    {
+      "id": "kobalt-tape-1",
+      "questId": "kobalt-respect",
+      "label": "DEMO-SPLITTER 01",
+      "kind": "tape",
+      "x": 60,
+      "z": 0,
+      "color": 16730472
+    },
+    {
+      "id": "kobalt-tape-2",
+      "questId": "kobalt-respect",
+      "label": "DEMO-SPLITTER 02",
+      "kind": "tape",
+      "x": -60,
+      "z": -60,
+      "color": 16730472
+    },
+    {
+      "id": "kobalt-tape-3",
+      "questId": "kobalt-respect",
+      "label": "DEMO-SPLITTER 03",
+      "kind": "tape",
+      "x": 0,
+      "z": -120,
+      "color": 16730472
+    },
+    {
+      "id": "baba-part-1",
+      "questId": "baba-parts",
+      "label": "MOTOR-KONTAKT",
+      "kind": "part",
+      "x": -120,
+      "z": 60,
+      "color": 4388095
+    },
+    {
+      "id": "baba-part-2",
+      "questId": "baba-parts",
+      "label": "AKKU-REGELER",
+      "kind": "part",
+      "x": -60,
+      "z": -120,
+      "color": 4388095
+    },
+    {
+      "id": "baba-part-3",
+      "questId": "baba-parts",
+      "label": "ROLLENLAGER",
+      "kind": "part",
+      "x": 60,
+      "z": 120,
+      "color": 4388095
+    },
+    {
+      "id": "leni-cap-1",
+      "questId": "leni-mural",
+      "label": "CYAN-SPRÜHKAPPE",
+      "kind": "paint",
+      "x": 120,
+      "z": 0,
+      "color": 16730472
+    },
+    {
+      "id": "leni-cap-2",
+      "questId": "leni-mural",
+      "label": "PINK-SPRÜHKAPPE",
+      "kind": "paint",
+      "x": -120,
+      "z": -60,
+      "color": 16730472
+    },
+    {
+      "id": "leni-cap-3",
+      "questId": "leni-mural",
+      "label": "GOLD-SPRÜHKAPPE",
+      "kind": "paint",
+      "x": 60,
+      "z": 120,
+      "color": 16760913
+    },
+    {
+      "id": "nora-envelope-1",
+      "questId": "nora-delivery",
+      "label": "BRIEF FÜR AMIR",
+      "kind": "letter",
+      "x": 180,
+      "z": -60,
+      "color": 8375295
+    },
+    {
+      "id": "nora-envelope-2",
+      "questId": "nora-delivery",
+      "label": "BRIEF FÜR JUNA",
+      "kind": "letter",
+      "x": 120,
+      "z": 120,
+      "color": 8375295
+    },
+    {
+      "id": "nora-envelope-3",
+      "questId": "nora-delivery",
+      "label": "BRIEF FÜR DEN HOF",
+      "kind": "letter",
+      "x": 240,
+      "z": 0,
+      "color": 8375295
+    }
   ]
 }
