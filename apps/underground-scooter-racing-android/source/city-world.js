@@ -4,7 +4,7 @@ export function buildCityWorld(THREE,config){
  const bounds=config.bounds||312,spacing=config.roadSpacing||60,width=config.roadWidth||14,length=bounds*2+30;
  const gridLimit=config.gridRadius||Math.ceil(bounds/spacing),roadLineCount=gridLimit*2+1;
  const buildingBlockCount=gridLimit*2,buildingCapacity=buildingBlockCount*buildingBlockCount*4;
- const colliders=[],hotspots=[],explorationSites=[],chargingStations=[],questGivers=[],questItems=[],dummy=new THREE.Object3D();
+ const colliders=[],hotspots=[],explorationSites=[],chargingStations=[],garageAccesses=[],questGivers=[],questItems=[],dummy=new THREE.Object3D();
  const add=(geometry,material,x,y,z,parent=root)=>{const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);parent.add(mesh);return mesh};
  const place=(mesh,index,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{
   dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);
@@ -81,10 +81,11 @@ export function buildCityWorld(THREE,config){
   const blockX=bx*spacing+spacing/2,blockZ=bz*spacing+spacing/2;
   for(const ox of [-13.5,13.5])for(const oz of [-13.5,13.5]){
    const w=13+(index*7)%4,d=13+(index*5)%4,h=10+(index*11)%25,x=blockX+ox,z=blockZ+oz,p=index%facadeMats.length;
-   place(buildingBatches[p],buildingBatches[p].count,x,h/2,z,0,0,0,w,h,d);buildingBatches[p].count++;
-   buildings.push({x,z,width:w,depth:d,height:h});
-   colliders.push({x,z,halfWidth:w/2+1.4,halfDepth:d/2+1.4});
-   for(let floor=0;floor<Math.floor(h/3.2);floor++){const y=2.2+floor*3.1;if(y>h-1.6)continue;
+   const garageData=(config.chargeStations||[]).find(station=>Math.abs((station.buildingX??NaN)-x)<.1&&Math.abs((station.buildingZ??NaN)-z)<.1);
+   if(!garageData){place(buildingBatches[p],buildingBatches[p].count,x,h/2,z,0,0,0,w,h,d);buildingBatches[p].count++;}
+   buildings.push({x,z,width:w,depth:d,height:h,garageData});
+   if(!garageData)colliders.push({x,z,halfWidth:w/2+1.4,halfDepth:d/2+1.4});
+   if(!garageData)for(let floor=0;floor<Math.floor(h/3.2);floor++){const y=2.2+floor*3.1;if(y>h-1.6)continue;
     for(let col=0;col<Math.floor(w/3.1);col++){const wx=x-w/2+2+col*3,warmSide=(index+floor+col)%5===0;
      windowAt(warmSide,wx,y,z+d/2+.065,0);windowAt(!warmSide,wx,y,z-d/2-.065,Math.PI);
      if(col<Math.floor(d/3.2)){const wz=z-d/2+2+col*3;windowAt(!warmSide,x+w/2+.065,y,wz,Math.PI/2);windowAt(warmSide,x-w/2-.065,y,wz,-Math.PI/2)}
@@ -108,6 +109,7 @@ export function buildCityWorld(THREE,config){
  let roofCount=0,ventCount=0,cyanRoofCount=0,pinkRoofCount=0,cyanFacadeCount=0,pinkFacadeCount=0;
  for(let i=0;i<buildings.length;i++){
   const b=buildings[i];
+  if(b.garageData)continue;
   place(roofBatch,roofCount++,b.x,b.height+.12,b.z,0,0,0,b.width+.4,.28,b.depth+.4);
   if(i%3===0)place(ventBatch,ventCount++,b.x+(i%2?2:-2),b.height+.55,b.z,0,0,0,1.5,.55,1.1);
   if(i%4===0){
@@ -129,6 +131,77 @@ export function buildCityWorld(THREE,config){
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   return new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
  };
+ // Service garages occupy real city buildings. Their only entrance is the marked access point outside.
+ const garageWallMat=new THREE.MeshLambertMaterial({color:0x1b2c3f});
+ const garageFloorMat=new THREE.MeshLambertMaterial({color:0x26384b});
+ const garageTrimMat=new THREE.MeshBasicMaterial({color:0x42eaff});
+ const garageMetalMat=new THREE.MeshStandardMaterial({color:0x667d91,metalness:.62,roughness:.34});
+ const garageGlassMat=new THREE.MeshBasicMaterial({color:0x1b5267,transparent:true,opacity:.65});
+ for(const b of buildings){
+  const data=b.garageData;if(!data)continue;
+  const axis=data.frontAxis==='x'?'x':'z',sign=Number(data.frontSign)<0?-1:1;
+  const span=axis==='z'?b.width:b.depth,depth=axis==='z'?b.depth:b.width;
+  const doorWidth=Math.min(5.2,span*.56),wallHeight=7.4,t=.42,segment=(span-doorWidth)/2;
+  const garage=new THREE.Group();garage.name='Garage_Building_'+data.id;garage.position.set(b.x,0,b.z);
+  add(new THREE.BoxGeometry(b.width,.24,b.depth),garageFloorMat,0,.12,0,garage);
+  if(axis==='z'){
+   add(new THREE.BoxGeometry(t,wallHeight,b.depth),garageWallMat,-b.width/2+t/2,wallHeight/2,0,garage);
+   add(new THREE.BoxGeometry(t,wallHeight,b.depth),garageWallMat,b.width/2-t/2,wallHeight/2,0,garage);
+   add(new THREE.BoxGeometry(b.width,wallHeight,t),garageWallMat,0,wallHeight/2,-sign*b.depth/2,garage);
+   for(const side of [-1,1])add(new THREE.BoxGeometry(segment,wallHeight,t),garageWallMat,side*(doorWidth/2+segment/2),wallHeight/2,sign*b.depth/2,garage);
+   add(new THREE.BoxGeometry(doorWidth,.72,t),garageWallMat,0,wallHeight-.36,sign*b.depth/2,garage);
+   colliders.push(
+    {x:b.x-b.width/2,z:b.z,halfWidth:.42,halfDepth:b.depth/2},
+    {x:b.x+b.width/2,z:b.z,halfWidth:.42,halfDepth:b.depth/2},
+    {x:b.x,z:b.z-sign*b.depth/2,halfWidth:b.width/2,halfDepth:.42},
+    {x:b.x-sign*(doorWidth/2+segment/2),z:b.z+sign*b.depth/2,halfWidth:segment/2,halfDepth:.42},
+    {x:b.x+sign*(doorWidth/2+segment/2),z:b.z+sign*b.depth/2,halfWidth:segment/2,halfDepth:.42}
+   );
+  }else{
+   add(new THREE.BoxGeometry(b.width,wallHeight,t),garageWallMat,0,wallHeight/2,-b.depth/2+t/2,garage);
+   add(new THREE.BoxGeometry(b.width,wallHeight,t),garageWallMat,0,wallHeight/2,b.depth/2-t/2,garage);
+   add(new THREE.BoxGeometry(t,wallHeight,b.depth),garageWallMat,-sign*b.width/2,wallHeight/2,0,garage);
+   for(const side of [-1,1])add(new THREE.BoxGeometry(t,wallHeight,segment),garageWallMat,sign*b.width/2,wallHeight/2,side*(doorWidth/2+segment/2),garage);
+   add(new THREE.BoxGeometry(t,.72,doorWidth),garageWallMat,sign*b.width/2,wallHeight-.36,0,garage);
+   colliders.push(
+    {x:b.x,z:b.z-b.depth/2,halfWidth:b.width/2,halfDepth:.42},
+    {x:b.x,z:b.z+b.depth/2,halfWidth:b.width/2,halfDepth:.42},
+    {x:b.x-sign*b.width/2,z:b.z,halfWidth:.42,halfDepth:b.depth/2},
+    {x:b.x+sign*b.width/2,z:b.z-sign*(doorWidth/2+segment/2),halfWidth:.42,halfDepth:segment/2},
+    {x:b.x+sign*b.width/2,z:b.z+sign*(doorWidth/2+segment/2),halfWidth:.42,halfDepth:segment/2}
+   );
+  }
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(b.width+.5,.28,b.depth+.5),roofMat);roof.position.set(0,wallHeight+.12,0);garage.add(roof);
+  if(axis==='z'){
+   add(new THREE.BoxGeometry(b.width*.55,.82,.8),garageMetalMat,0,.68,-sign*(b.depth/2-.65),garage);
+   add(new THREE.BoxGeometry(.14,.14,b.depth*.55),garageTrimMat,-b.width*.32,.4,-sign*.15,garage);
+   add(new THREE.BoxGeometry(.14,.14,b.depth*.55),garageTrimMat,b.width*.32,.4,-sign*.15,garage);
+  }else{
+   add(new THREE.BoxGeometry(.8,.82,b.depth*.55),garageMetalMat,-sign*(b.width/2-.65),.68,0,garage);
+   add(new THREE.BoxGeometry(b.width*.55,.14,.14),garageTrimMat,-sign*.15,.4,-b.depth*.32,garage);
+   add(new THREE.BoxGeometry(b.width*.55,.14,.14),garageTrimMat,-sign*.15,.4,b.depth*.32,garage);
+  }
+  add(new THREE.BoxGeometry(b.width*.5,.34,.18),garageMetalMat,0,2.15,-sign*(b.depth/2-.35),garage);
+  const interiorSign=billboard('TUNING BAY',0x42eaff);interiorSign.scale.set(4.8,1.0,1);interiorSign.position.set(0,5.25,-sign*(b.depth/2-.2));garage.add(interiorSign);
+  root.add(garage);
+  const sign=billboard(String(data.name||'GARAGE').toUpperCase(),data.color||0x42eaff);
+  sign.scale.set(6.6,1.25,1);
+  if(axis==='z')sign.position.set(b.x,8.35,b.z+sign*b.depth/2);
+  else sign.position.set(b.x+sign*b.width/2,8.35,b.z);
+  root.add(sign);
+  const accessX=axis==='x'?b.x+sign*(b.width/2+4.2):b.x;
+  const accessZ=axis==='z'?b.z+sign*(b.depth/2+4.2):b.z;
+  const access=new THREE.Group();access.name='Garage_Access_'+data.id;access.position.set(accessX,.08,accessZ);
+  const accessRing=add(new THREE.TorusGeometry(3.35,.17,8,40),new THREE.MeshBasicMaterial({color:data.color||0x42eaff,transparent:true,opacity:.95}),0,0,0,access);accessRing.rotation.x=Math.PI/2;
+  add(new THREE.CircleGeometry(2.9,28),new THREE.MeshBasicMaterial({color:data.color||0x42eaff,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}),0,.025,0,access).rotation.x=-Math.PI/2;
+  const accessBeacon=add(new THREE.CylinderGeometry(.08,.22,5.6,8,1,true),new THREE.MeshBasicMaterial({color:data.color||0x42eaff,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}),0,2.9,0,access);
+  const accessLabel=billboard('GARAGE',data.color||0x42eaff);accessLabel.scale.set(4.5,1.05,1);accessLabel.position.set(0,5.15,0);access.add(accessLabel);
+  root.add(access);
+  const entryX=axis==='x'?b.x+sign*2.6:b.x;
+  const entryZ=axis==='z'?b.z+sign*2.6:b.z;
+  const heading=axis==='z'?(sign>0?0:Math.PI):(sign>0?-Math.PI/2:Math.PI/2);
+  garageAccesses.push({group:access,ring:accessRing,beacon:accessBeacon,data,accessX,accessZ,entryX,entryZ,heading,exitX:accessX,exitZ:accessZ,exitHeading:heading+Math.PI});
+ }
  // Resident-owned spaces make the city feel inhabited: open-front rooms are attached to a doorway-facing street nook.
  const homeMaterials={
   wall:new THREE.MeshLambertMaterial({color:0x182b40}),
@@ -349,5 +422,5 @@ export function buildCityWorld(THREE,config){
   const label=billboard('E-CHARGE',0x40f0b5);label.scale.set(4.4,1.0,1);label.position.y=3.35;group.add(label);
   root.add(group);chargingStations.push({group,ring,data});
  }
- return {group:root,hotspots,colliders,stuntZones,encounters,explorationSites,chargingStations,questGivers,questItems,buildingCount:buildings.length,staticBatchCount:25};
+ return {group:root,hotspots,colliders,stuntZones,encounters,explorationSites,chargingStations,garageAccesses,questGivers,questItems,buildingCount:buildings.length,staticBatchCount:25};
 }
