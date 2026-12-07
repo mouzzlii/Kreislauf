@@ -1609,8 +1609,8 @@ function adaptRenderQuality(now,frameMs){
  if(!running||paused||document.hidden){
   qualitySampleAt=now;qualityFrameCount=0;qualityFrameTotal=0;return;
  }
- if(frameMs>0&&frameMs<90){qualityFrameCount++;qualityFrameTotal+=frameMs}
- if(now-qualitySampleAt<1800||qualityFrameCount<40)return;
+ if(frameMs>0&&frameMs<250){qualityFrameCount++;qualityFrameTotal+=frameMs}
+ if(now-qualitySampleAt<1800||qualityFrameCount<6)return;
  const averageFrameMs=qualityFrameTotal/qualityFrameCount,previous=renderQualityScale;
  if(averageFrameMs>26)renderQualityScale=Math.max(.62,renderQualityScale-.085);
  else if(averageFrameMs>22)renderQualityScale=Math.max(.62,renderQualityScale-.045);
