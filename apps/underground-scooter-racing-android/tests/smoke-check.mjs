@@ -135,7 +135,7 @@ assert.match(game,/hotspotStartBtn/,'race hotspot action is missing');
 assert.match(game,/cityWorld\.colliders/,'city driving must avoid building collisions');
 assert.match(game,/returnCityBtn/,'race results must offer return to the city');
 assert.match(cityWorld,/export function buildCityWorld/,'city world must be a separate reusable module');
-assert.match(cityWorld,/batch\.count=0/,'building instances must be populated from an empty batch');
+assert.match(cityWorld,/mesh\.count=0/,'instanced city batches must start empty before population');
 assert.match(game,/scooter_rally/,'late-game scooter body kit is missing');
 assert.match(game,/helmet_fullface/,'full-face rider helmet is missing');
 assert.match(game,/jacket_racing/,'rider race jacket is missing');
@@ -202,9 +202,9 @@ assert.match(html,/Rennen:.*Mobil wischen/,'race events must retain swipe-only m
 assert.match(html,/Am Handy halten und ziehen/,'open world must advertise touch drag driving');
 assert.doesNotMatch(html,/data-action=|touchControls|class="ctrl"/,'no on-screen mobile movement pads may remain');
 assert.match(html,/0,25 €/,'pickups must show a 0.25 euro reward');
-assert.ok(html.includes('boot.js?v=20261203e'),'HTML must load the refreshed boot script');
-assert.ok(boot.includes("import('./game.js?v=20261203e')"),'modern browser boot must load the versioned ESM game source');
-assert.ok(mobileBoot.includes("./game.bundle.js?v=20261203e"),'Android must use the single bundled compatibility script');
+assert.ok(html.includes('boot.js?v=20261207p1'),'HTML must load the refreshed boot script');
+assert.ok(boot.includes("import('./game.js?v=20261207p1')"),'modern browser boot must load the versioned ESM game source');
+assert.ok(mobileBoot.includes("./game.bundle.js?v=20261207p1"),'Android must use the single bundled compatibility script');
 assert.ok(mobileBoot.includes('window.__USR_SHOW_START_ERROR__'),'Android startup must expose actionable error details');
 assert.ok(mobileBoot.includes("addEventListener('error'"),'Android startup must catch runtime JavaScript errors');
 assert.ok(mobileBoot.includes("addEventListener('unhandledrejection'"),'Android startup must catch rejected startup promises');
@@ -293,3 +293,18 @@ assert.match(game,/Math\.exp\(-dt\*25\)/,'race rider must move rapidly into a ne
 assert.match(game,/openWorldTouch\.steer=THREE\.MathUtils\.clamp\(dx\/62,-1,1\)/,'touch steering must be sensitive');
 assert.match(game,/const threshold=Math\.max\(16,Math\.min\(28,innerHeight\*\.022\)\)/,'swipe controls must activate with a shorter gesture');
 assert.match(game,/swipeOrigin=null;\s*registerRaceSwipe\(dx,dy\)/,'swipe actions must trigger before the finger is released');
+
+
+assert.match(game,/let renderQualityScale=/,'render resolution must have an adaptive quality scale');
+assert.match(game,/function adaptRenderQuality\(now,frameMs\)/,'the renderer must adapt to measured frame time');
+assert.match(game,/averageFrameMs>26/,'slow frames must lower render resolution');
+assert.match(game,/hudRefreshTimer=\.10/,'HUD updates must be throttled instead of rewriting DOM every frame');
+assert.match(game,/1000\/30/,'idle menus must use a lower render rate');
+assert.match(game,/renderer\.compileAsync\(scene,camera\)/,'city shaders should be warmed before first use');
+assert.match(game,/requestIdleCallback\(warmCityShaders/,'shader warmup should run during browser idle time');
+assert.match(cityWorld,/const roofBatch/,'building roofs must be instanced');
+assert.match(cityWorld,/const poleBatch/,'street lamps must be instanced');
+assert.match(cityWorld,/Wet_Road_Reflection_Batch/,'wet road reflections should be batched');
+assert.match(cityWorld,/Cyan_Facade_Trim/,'buildings need extra neon facade detail');
+assert.doesNotMatch(cityWorld,/new THREE\.PointLight/,'hotspots should not add many per-object point lights');
+assert.match(cityWorld,/staticBatchCount:25/,'static city geometry should be consolidated into batches');
