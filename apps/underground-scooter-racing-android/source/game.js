@@ -1039,10 +1039,12 @@ function refreshQuestWorld(){
  for(const resident of cityWorld.questGivers){
   const unlocked=getOpenWorldWins()>=(resident.data.unlockWins||0);
   resident.group.visible=unlocked;resident.home.visible=unlocked;
-  resident.nameplate.visible=unlocked;resident.marker.visible=unlocked;
+  resident.nameplate.visible=unlocked;
+  const state=getQuestState(resident.data.questId),main=getQuestState('kobalt-respect');
+  const storyMarker=resident.data.id==='dj-mira'?main.status==='active'&&main.step===2:resident.data.id==='rex'?main.status==='active'&&main.step===3:state.status!=='complete';
+  resident.marker.visible=unlocked&&storyMarker;
   resident.doorRing.visible=unlocked;
-  const state=getQuestState(resident.data.questId);
-  resident.marker.scale.setScalar(state.status==='complete'?.78:1);
+  resident.marker.scale.setScalar(1);
  }
  const collected=new Set(save.story.questItems);
  for(const item of cityWorld.questItems||[]){
@@ -1073,7 +1075,7 @@ function questReward(questId,reward,respect,ending){
   openWorldBatteryCharge=100;
  }
  persist();refreshQuestWorld();updateHUD();renderWorldMap();
- showQuestDialogue(currentQuestGiver,ending+'\\n\\nBelohnung: '+formatGameCoins(reward)+' · Respekt +'+respect+(questId==='baba-parts'?' · Akku-Reichweite dauerhaft +850 m':''));
+ showQuestDialogue(currentQuestGiver,ending+'\n\nBelohnung: '+formatGameCoins(reward)+' · Respekt +'+respect+(questId==='baba-parts'?' · Akku-Reichweite dauerhaft +850 m':''));
  showToast('AUFTRAG ERLEDIGT · '+formatGameCoins(reward)+' · RESPEKT +'+respect);
 }
 function startQuest(questId){
@@ -1109,10 +1111,10 @@ function openQuestDialog(giver){
  if(id==='mc-kobalt'){
   if(state.status==='not-started'){
    actions.push(acceptQuestAction('kobalt-respect','ICH HELFE DIR'));
-   showQuestDialogue(giver,'Ey, Talahon. Früher kannte jeder meinen Namen. Dann ging dieser eine Clip rum – nur der peinliche Ausschnitt, nicht die ganze Geschichte. Seitdem halten die Leute mich für einen Blender.\\n\\nDie Crew Haze kontrolliert die Ausfahrten. Ich komm hier nicht raus, ohne dass es Stress gibt. Ich suche keinen Beef. Ich will meinen Respekt zurück. In den alten Straßen liegen drei Stücke meines ersten Demos. Bring sie mir – dann können wir die Sache richtigstellen.',actions);return;
+   showQuestDialogue(giver,'Ey, Talahon. Früher kannte jeder meinen Namen. Dann ging dieser eine Clip rum – nur der peinliche Ausschnitt, nicht die ganze Geschichte. Seitdem halten die Leute mich für einen Blender.\n\nDie Crew Haze kontrolliert die Ausfahrten. Ich komm hier nicht raus, ohne dass es Stress gibt. Ich suche keinen Beef. Ich will meinen Respekt zurück. In den alten Straßen liegen drei Stücke meines ersten Demos. Bring sie mir – dann können wir die Sache richtigstellen.',actions);return;
   }
   if(state.status==='active'&&state.step===1){
-   showQuestDialogue(giver,'Die drei Demo-Splitter liegen irgendwo in der Stadt. Ich kann den Beat im Kopf noch hören.\\n\\nDein Fortschritt: '+getQuestCollectedCount(questId)+' / 3. Schau nach den leuchtenden Kassetten-Symbolen auf der Minikarte.',[closeQuestAction()]);return;
+   showQuestDialogue(giver,'Die drei Demo-Splitter liegen irgendwo in der Stadt. Ich kann den Beat im Kopf noch hören.\n\nDein Fortschritt: '+getQuestCollectedCount(questId)+' / 3. Schau nach den leuchtenden Kassetten-Symbolen auf der Minikarte.',[closeQuestAction()]);return;
   }
   if(state.status==='active'&&state.step===2){
    showQuestDialogue(giver,'Du hast die Splitter gefunden! Der Beat ist fast vollständig. DJ Mira hat damals die Originalspur gemischt. Geh zu ihr in den Frequenzraum. Sag ihr, dass diesmal alle Credits stimmen sollen.',[closeQuestAction()]);return;
@@ -1162,7 +1164,7 @@ function openQuestDialog(giver){
    showQuestDialogue(giver,'Mein alter Prüfstand läuft nicht mehr. Drei Teile fehlen: ein Motor-Kontakt, ein Akku-Regler und ein Rollenlager. In den Seitenstraßen liegt genug Schrott herum – aber ich brauche brauchbare Teile, keinen Rost. Hilfst du mir?',[acceptQuestAction(questId,'TEILE SUCHEN'),closeQuestAction()]);return;
   }
   if(state.status==='active'&&state.step===1){
-   showQuestDialogue(giver,'Schau nach den leuchtenden Schrauben-Symbolen. Ich brauche drei Teile.\\n\\nDein Fortschritt: '+getQuestCollectedCount(questId)+' / 3.',[closeQuestAction()]);return;
+   showQuestDialogue(giver,'Schau nach den leuchtenden Schrauben-Symbolen. Ich brauche drei Teile.\n\nDein Fortschritt: '+getQuestCollectedCount(questId)+' / 3.',[closeQuestAction()]);return;
   }
   if(state.status==='active'&&state.step===2){
    showQuestDialogue(giver,'Du hast tatsächlich alle drei Teile gefunden! Gib sie mir und ich baue dir einen Akku, der dich deutlich weiter bringt.',[
@@ -1177,7 +1179,7 @@ function openQuestDialog(giver){
    showQuestDialogue(giver,'Die Wand am alten Platz soll wieder Farbe bekommen. Aber die Sprühkappen sind aus meiner Tasche gefallen. Drei Farben fehlen: Cyan, Pink und Gold. Such sie in den Gassen. Das Bild soll dem ganzen Viertel gehören.',[acceptQuestAction(questId,'FARBEN ZUSAMMENSUCHEN'),closeQuestAction()]);return;
   }
   if(state.status==='active'&&state.step===1){
-   showQuestDialogue(giver,'Drei Sprühkappen – drei Farben. Jede leuchtet an ihrem Fundort.\\n\\nDein Fortschritt: '+getQuestCollectedCount(questId)+' / 3.',[closeQuestAction()]);return;
+   showQuestDialogue(giver,'Drei Sprühkappen – drei Farben. Jede leuchtet an ihrem Fundort.\n\nDein Fortschritt: '+getQuestCollectedCount(questId)+' / 3.',[closeQuestAction()]);return;
   }
   if(state.status==='active'&&state.step===2){
    showQuestDialogue(giver,'Du hast alle Farben! Wie soll das Wandbild werden?',[
@@ -1193,7 +1195,7 @@ function openQuestDialog(giver){
    showQuestDialogue(giver,'Ich bin die Nachtbotin. Drei Briefe sind bei der letzten Tour durcheinandergeraten. Mira, Baba und Rex warten darauf. Ich kann nicht überall gleichzeitig sein. Bring jedem den richtigen Umschlag und komm wieder zu mir.',[acceptQuestAction(questId,'BRIEFE AUSLIEFERN'),closeQuestAction()]);return;
   }
   if(state.status==='active'&&state.step===1){
-   showQuestDialogue(giver,'Die Briefe sind für Mira, Baba und Rex. Sprich jeden direkt an und gib den Umschlag ab.\\n\\nZugestellt: '+(state.deliveredTo||[]).length+' / 3.',[closeQuestAction()]);return;
+   showQuestDialogue(giver,'Die Briefe sind für Mira, Baba und Rex. Sprich jeden direkt an und gib den Umschlag ab.\n\nZugestellt: '+(state.deliveredTo||[]).length+' / 3.',[closeQuestAction()]);return;
   }
   if(state.status==='active'&&state.step===2){
    showQuestDialogue(giver,'Alle Briefe sind angekommen! Die drei haben geantwortet. Hier ist dein Dank – und ein paar Koordinaten für einen versteckten Ladeplatz.',[
@@ -1252,8 +1254,8 @@ function updateQuestWorld(dt){
  }
 }
 function openQuestJournal(){
- const rows=Object.entries(QUEST_META).map(([id,meta])=>meta.name+' · '+getQuestStatusLabel(id)+'\\n'+getQuestTaskText(id));
- showQuestDialogue({data:{name:'Dein Auftragsbuch',role:'NEONSTADT · DEINE GESCHICHTEN',home:'Respekt '+(save.story.respect||0)}},rows.join('\\n\\n'),[closeQuestAction()]);
+ const rows=Object.entries(QUEST_META).map(([id,meta])=>meta.name+' · '+getQuestStatusLabel(id)+'\n'+getQuestTaskText(id));
+ showQuestDialogue({data:{name:'Dein Auftragsbuch',role:'NEONSTADT · DEINE GESCHICHTEN',home:'Respekt '+(save.story.respect||0)}},rows.join('\n\n'),[closeQuestAction()]);
 }
 
 function launchDiscoveredRace(chapterId,hotspotId){
@@ -1861,7 +1863,7 @@ const keys={},openWorldCodes=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowD
 const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'};
 addEventListener('keydown',e=>{
  if(e.code==='Escape'&&$('questDialog').classList.contains('show')){e.preventDefault();closeQuestDialog();return}
- if(gameMode==='openworld'&&e.code==='KeyE'&&!e.repeat&&nearbyQuestGiver){e.preventDefault();interactWithQuestGiver(nearbyQuestGiver);return}
+ if(gameMode==='openworld'&&!paused&&e.code==='KeyE'&&!e.repeat&&nearbyQuestGiver){e.preventDefault();interactWithQuestGiver(nearbyQuestGiver);return}
  if(gameMode==='openworld'&&openWorldCodes.has(e.code)){openWorldKeys.add(e.code);e.preventDefault();return}
  const action=keyMap[e.code];if(!action||e.repeat)return;e.preventDefault();
  if(action==='left')changeLane(-1);else if(action==='right')changeLane(1);else if(action==='jump')registerVerticalGesture('up');else if(action==='slide')registerVerticalGesture('down');
