@@ -473,6 +473,44 @@ const frameMat=new THREE.MeshStandardMaterial({color:0x253343,metalness:.48,roug
 const deckGripMat=mat(0x0d1520,.02,.94);
 const brakeLampMat=new THREE.MeshStandardMaterial({color:0x8f1b30,emissive:0x5d0619,emissiveIntensity:.42,roughness:.3});
 const headLampMat=new THREE.MeshStandardMaterial({color:0xc9f7ff,emissive:0x48dfff,emissiveIntensity:2.1,roughness:.18});
+// GTA-inspired close-up pass: layered bodywork, controls, mirrors and safety hardware.
+const scooterFenderMat=new THREE.MeshStandardMaterial({color:0x202c3b,metalness:.48,roughness:.3});
+const scooterSignalMat=new THREE.MeshStandardMaterial({color:0xffb35c,emissive:0xff7a20,emissiveIntensity:1.35,roughness:.28});
+for(const z of [-.65,.65]){
+ const fender=new THREE.Mesh(new THREE.TorusGeometry(.325,.048,8,28,Math.PI),scooterFenderMat);
+ fender.rotation.y=Math.PI/2;fender.position.set(0,.32,z);player.add(fender);
+ const fenderRib=new THREE.Mesh(new THREE.TorusGeometry(.292,.012,6,24,Math.PI),alloyMat);
+ fenderRib.rotation.y=Math.PI/2;fenderRib.position.set(0,.32,z);player.add(fenderRib);
+}
+for(const side of [-1,1]){
+ const signal=new THREE.Mesh(new THREE.BoxGeometry(.075,.055,.12),scooterSignalMat);
+ signal.position.set(side*.245,.82,-.58);player.add(signal);
+ const mirrorStemA=[side*.29,1.39,-.55],mirrorStemB=[side*.43,1.61,-.58];
+ addStrut(player,mirrorStemA,mirrorStemB,.018,alloyMat);
+ const mirror=new THREE.Mesh(new THREE.SphereGeometry(.095,12,8),new THREE.MeshStandardMaterial({color:0x8db8c9,metalness:.9,roughness:.16}));
+ mirror.scale.set(1,.56,.28);mirror.position.set(...mirrorStemB);player.add(mirror);
+ const grip=new THREE.Mesh(new THREE.CylinderGeometry(.047,.047,.22,12),rubber);
+ grip.rotation.z=Math.PI/2;grip.position.set(side*.39,1.4,-.55);player.add(grip);
+ const gripEnd=new THREE.Mesh(new THREE.SphereGeometry(.052,10,8),alloyMat);
+ gripEnd.position.set(side*.51,1.4,-.55);player.add(gripEnd);
+ const caliper=new THREE.Mesh(new THREE.BoxGeometry(.085,.15,.13),new THREE.MeshStandardMaterial({color:0xc2cbd2,metalness:.82,roughness:.3}));
+ caliper.position.set(side*.17,.32,side>0?-.65:.65);player.add(caliper);
+}
+const batterySidePanel=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.38,4,8),frameMat);
+batterySidePanel.rotation.x=Math.PI/2;batterySidePanel.scale.set(1,.9,.72);batterySidePanel.position.set(.245,.56,.03);player.add(batterySidePanel);
+for(let i=0;i<5;i++){
+ const vent=addBox(player,new THREE.BoxGeometry(.012,.018,.12),alloyMat,.318,.53+i*.035,-.08);
+ vent.rotation.z=-.12;
+}
+for(const x of [-.16,.16]){
+ const deckBolt=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.018,10),alloyMat);
+ deckBolt.position.set(x,.755,.48);deckBolt.rotation.x=Math.PI/2;player.add(deckBolt);
+}
+const rearReflector=addBox(player,new THREE.BoxGeometry(.22,.045,.025),headLampMat,0,.79,.78);
+rearReflector.material=new THREE.MeshStandardMaterial({color:0x9ff5ff,emissive:0x35dfff,emissiveIntensity:.9,roughness:.22});
+const forkBadge=addBox(player,new THREE.BoxGeometry(.12,.22,.025),deckHighlightMat,0,.72,-.49);
+forkBadge.rotation.x=-.12;
+
 addBox(player,new THREE.BoxGeometry(.38,.055,1.38),frameMat,0,.70,0);
 addBox(player,new THREE.BoxGeometry(.29,.025,1.18),deckGripMat,0,.738,0);
 const deckHighlightMat=new THREE.MeshStandardMaterial({color:0x9cffff,emissive:0x19eaff,emissiveIntensity:1.25,metalness:.25,roughness:.3});
@@ -517,6 +555,22 @@ const cap=new THREE.Mesh(new THREE.SphereGeometry(.245,20,14),helmetMat);cap.sca
 const helmetBrim=addBox(rider,new THREE.BoxGeometry(.34,.045,.075),helmetMat,0,1.01,-.17);playerParts.helmetBrim=helmetBrim;
 const helmetVisorMat=new THREE.MeshStandardMaterial({color:0x142b3b,metalness:.72,roughness:.16,transparent:true,opacity:.84,emissive:0x0a3348,emissiveIntensity:.48});
 const helmetVisor=new THREE.Mesh(new THREE.SphereGeometry(.18,18,12),helmetVisorMat);helmetVisor.scale.set(1.12,.43,.38);helmetVisor.position.set(0,1.035,-.165);rider.add(helmetVisor);playerParts.helmetVisor=helmetVisor;
+// Reflective piping, visor highlight and stitched protective clothing details.
+const visorGlint=addBox(rider,new THREE.BoxGeometry(.19,.018,.018),mat(0xc8f7ff,.72,.16),0,1.055,-.205);
+visorGlint.rotation.z=-.08;
+const shoulderReflectors=[];
+for(const side of [-1,1]){
+ const stripe=addBox(rider,new THREE.BoxGeometry(.075,.22,.025),mat(0xc4e8ef,.62,.28),side*.235,.65,.105);
+ stripe.rotation.z=side*-.22;shoulderReflectors.push(stripe);
+ const glovePlate=addBox(rider,new THREE.BoxGeometry(.105,.045,.026),mat(0x899aa8,.48,.34),side*.43,.625,-.69);
+ glovePlate.rotation.z=side*-.12;
+ const trouserSeam=addBox(rider,new THREE.BoxGeometry(.018,.28,.018),mat(0x73818d,.32,.56),side*.19,.095,.075);
+ trouserSeam.rotation.z=side*-.12;
+}
+const chestHarness=addBox(rider,new THREE.BoxGeometry(.035,.48,.03),mat(0x1b2b38,.18,.7),.13,.48,.19);
+chestHarness.rotation.z=-.16;
+const waistReflective=addBox(rider,new THREE.BoxGeometry(.31,.035,.025),mat(0xc4e8ef,.55,.32),0,.265,.19);
+
 for(const x of [-.215,.215]){
  const helmetBolt=new THREE.Mesh(new THREE.CylinderGeometry(.027,.027,.018,12),alloyMat);helmetBolt.rotation.z=Math.PI/2;helmetBolt.position.set(x,1.035,-.005);rider.add(helmetBolt);
 }
