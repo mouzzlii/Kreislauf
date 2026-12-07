@@ -125,6 +125,7 @@ See [RELEASE_POLICY.md](RELEASE_POLICY.md). The current build is a free test rel
 ## Visuelle Überarbeitung der Open World – 07.12.2026
 
 - Architektur-Pass mit tiefen Fensterrahmen, sichtbaren Fensterstegen und Fensterbänken, Geschossbändern, ausgewählten Glasbalkonen und technischen Dachaufbauten.
+- Straßenebene ergänzt: prozedurale Ladenfronten mit Glasflächen, Türen, Vordächern und lesbaren Schildern (NIGHT CAFE, 24/7 MARKET, SCOOTER LAB, RE:USE DEPOT, ARCADE, CITY FOOD); alle Bauteile werden in begrenzten Instanced-Mesh-Batches gebündelt.
 - Material-Pass: differenzierte PBR-Werte für dunkle, leicht spiegelnde Fahrbahn, Gehsteige, Metallkanten, Glas und Dachtechnik; Fensteremissionen wurden für bessere Lesbarkeit zurückgenommen.
 - Licht-Pass: ausgewogenere Hemisphären-/Mondbeleuchtung, dezentes warmes Fülllicht, geringere überstrahlende Neon-Punktlichter und angepasste filmische Belichtung/Nebeldichte.
 - Die neuen Architekturdetails verwenden Instanced-Mesh-Batches statt vieler einzelner Draw Calls; es werden keine externen Bild-/Texturdateien oder Runtime-CDNs ergänzt.
