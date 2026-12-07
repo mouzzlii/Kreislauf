@@ -151,7 +151,7 @@ assert.match(game,/playerParts\.helmet\.color\.setHex\(h\?h\.color:0x22dfff\)/,'
 assert.match(game,/deckHighlightMat/,'scooter deck must have bright visual highlights');
 assert.match(game,/stepOpenWorldSpeed\(openWorldSpeed,throttle,reverseInput,dt/,'motor upgrades and boost must affect forward speed');
 assert.match(game,/fromOpenWorld=gameMode==='openworld'\|\|fromOpenWorld/,'replayed hotspot races must retain their city return state');
-assert.match(game,/returnWorldPosition=\{x:player\.position\.x,z:player\.position\.z,heading:openWorldHeading\}/,'hotspot races must remember the exact city return location');
+assert.match(game,/returnWorldPosition=\{x:player\.position\.x,z:player\.position\.z,heading:openWorldHeading,interiorId:activeInteriorId\}/,'hotspot races must remember the city position and active building interior');
 assert.match(game,/discoveredHotspots\.includes\(spot\.data\.id\)/,'discovery status must be stored for each race hotspot');
 assert.match(game,/camera\.position\.set\(0,4\.35,innerWidth<innerHeight\?10\.7:9\.6\)/,'starting a race must reset the runner camera');
 assert.match(game,/resume\?\.x\?\?spawn\.x/,'returning from a hotspot must resume the same city coordinates');
