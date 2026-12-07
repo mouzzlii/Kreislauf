@@ -1530,6 +1530,7 @@ function updateOpenWorld(dt){
  nearbyVenue=null;let nearestVenue=Infinity;
  for(const venue of cityWorld.venues||[]){const distance=Math.hypot(player.position.x-venue.accessX,player.position.z-venue.accessZ);if(distance<nearestVenue){nearestVenue=distance;nearbyVenue=venue;}}
  const atVenue=!!nearbyVenue&&nearestVenue<12;
+ if(!atVenue)nearbyVenue=null;
  if(atVenue&&!atGarage&&!nearbyQuestGiver){
   $('venuePrompt').style.display='flex';
   $('venuePromptTitle').textContent=nearbyVenue.data.name;
@@ -2046,7 +2047,7 @@ addEventListener('keydown',e=>{
  if(e.code==='Escape'&&$('venuePanel').style.display==='flex'){e.preventDefault();closeVenuePanel();return}
  if(gameMode==='openworld'&&!paused&&e.code==='KeyE'&&!e.repeat&&nearbyGarage&&Math.hypot(player.position.x-nearbyGarage.accessX,player.position.z-nearbyGarage.accessZ)<13){e.preventDefault();enterGarage(nearbyGarage);return}
  if(gameMode==='openworld'&&!paused&&e.code==='KeyE'&&!e.repeat&&nearbyQuestGiver){e.preventDefault();interactWithQuestGiver(nearbyQuestGiver);return}
- if(gameMode==='openworld'&&!paused&&e.code==='KeyE'&&!e.repeat&&nearbyVenue){e.preventDefault();openVenuePanel(nearbyVenue);return}
+ if(gameMode==='openworld'&&!paused&&e.code==='KeyE'&&!e.repeat&&nearbyVenue&&Math.hypot(player.position.x-nearbyVenue.accessX,player.position.z-nearbyVenue.accessZ)<12&&!nearbyQuestGiver){e.preventDefault();openVenuePanel(nearbyVenue);return}
  if(gameMode==='openworld'&&openWorldCodes.has(e.code)){openWorldKeys.add(e.code);e.preventDefault();return}
  const action=keyMap[e.code];if(!action||e.repeat)return;e.preventDefault();
  if(action==='left')changeLane(-1);else if(action==='right')changeLane(1);else if(action==='jump')registerVerticalGesture('up');else if(action==='slide')registerVerticalGesture('down');
