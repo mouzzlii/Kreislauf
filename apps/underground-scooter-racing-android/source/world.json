@@ -721,14 +721,18 @@
       "role": "Rapper · Blocklegende",
       "archetype": "rapper",
       "personality": "Stolz, wortgewandt und verletzt. Seit einem aus dem Zusammenhang gerissenen Clip hat er seinen Respekt verloren. Er verlässt seinen Block nicht mehr, weil die Rivalen jede Ausfahrt kontrollieren.",
-      "x": 0,
-      "z": 105,
+      "x": 51.4,
+      "z": 103.5,
       "home": "Block 17 · Hinterhofstudio",
       "color": 16730472,
       "accent": 4388095,
       "unlockWins": 0,
       "questId": "kobalt-respect",
-      "marker": "!"
+      "marker": "!",
+      "buildingX": 43.5,
+      "buildingZ": 103.5,
+      "frontAxis": "x",
+      "frontSign": 1
     },
     {
       "id": "dj-mira",
@@ -736,14 +740,18 @@
       "role": "Beatmaker · Vinyl-Nerd",
       "archetype": "dj",
       "personality": "Direkt, clever und fair. Sie lässt sich nicht von großen Sprüchen beeindrucken – nur von sauberem Credit und guten Beats.",
-      "x": 60,
-      "z": 60,
+      "x": 51.4,
+      "z": 43.5,
       "home": "Kellerclub · Frequenzraum",
       "color": 4388095,
       "accent": 16730472,
       "unlockWins": 0,
       "questId": "kobalt-respect",
-      "marker": "♫"
+      "marker": "♫",
+      "buildingX": 43.5,
+      "buildingZ": 43.5,
+      "frontAxis": "x",
+      "frontSign": 1
     },
     {
       "id": "rex",
@@ -751,14 +759,18 @@
       "role": "Freestyle-Rivale · Crew Haze",
       "archetype": "rival",
       "personality": "Laut nach außen, nachdenklich im Gespräch. Er kennt die Vorgeschichte des Clips und respektiert Mut ohne Drohungen.",
-      "x": -60,
-      "z": -60,
+      "x": -68.6,
+      "z": -76.5,
       "home": "Altstadt · Haze-Treff",
       "color": 16760913,
       "accent": 8388607,
       "unlockWins": 0,
       "questId": "kobalt-respect",
-      "marker": "VS"
+      "marker": "VS",
+      "buildingX": -76.5,
+      "buildingZ": -76.5,
+      "frontAxis": "x",
+      "frontSign": 1
     },
     {
       "id": "baba-turbo",
@@ -766,14 +778,18 @@
       "role": "Schrauber · Tüftler",
       "archetype": "mechanic",
       "personality": "Ein alter Scooter-Schrauber mit trockenem Humor. Er repariert fast alles, wenn du ihm die richtigen Teile bringst.",
-      "x": -60,
-      "z": 60,
+      "x": -68.6,
+      "z": 43.5,
       "home": "Garage 86 · Seitenhof",
       "color": 4388095,
       "accent": 16760913,
       "unlockWins": 0,
       "questId": "baba-parts",
-      "marker": "⚙"
+      "marker": "⚙",
+      "buildingX": -76.5,
+      "buildingZ": 43.5,
+      "frontAxis": "x",
+      "frontSign": 1
     },
     {
       "id": "leni-pixel",
@@ -781,14 +797,18 @@
       "role": "Street-Art-Künstlerin",
       "archetype": "artist",
       "personality": "Kreativ, ruhig und eigenwillig. Sie will aus grauen Wänden einen Ort machen, an dem sich der ganze Block wiederfindet.",
-      "x": 120,
-      "z": 60,
+      "x": 111.4,
+      "z": 43.5,
       "home": "Pixelhof · Atelier 4",
       "color": 16730472,
       "accent": 8388607,
       "unlockWins": 1,
       "questId": "leni-mural",
-      "marker": "✦"
+      "marker": "✦",
+      "buildingX": 103.5,
+      "buildingZ": 43.5,
+      "frontAxis": "x",
+      "frontSign": 1
     },
     {
       "id": "nora-night",
@@ -796,14 +816,18 @@
       "role": "Nachtbotin · Kiezhelferin",
       "archetype": "messenger",
       "personality": "Schnell, aufmerksam und hilfsbereit. Sie kennt die versteckten Wege der Stadt und bringt Nachbarn zusammen.",
-      "x": 180,
-      "z": 0,
+      "x": 171.4,
+      "z": -16.5,
       "home": "Kanalviertel · Paketfenster",
       "color": 8375295,
       "accent": 4388095,
       "unlockWins": 2,
       "questId": "nora-delivery",
-      "marker": "✉"
+      "marker": "✉",
+      "buildingX": 163.5,
+      "buildingZ": -16.5,
+      "frontAxis": "x",
+      "frontSign": 1
     },
     {
       "id": "vanessa-velvet",
@@ -811,14 +835,18 @@
       "role": "Nachtleben · Ex-Performerin",
       "archetype": "glamour",
       "personality": "Vanessa ist 28, blond, blauäugig und liebt Glamour, Aufmerksamkeit und ein luxuriöses Leben. Früher stand sie im Nachtclub auf der Bühne. Sie hält dich als aufstrebenden Talahon-Rennfahrer für den großen Fang. Hinter ihrem selbstbewussten Flirt hat sie eigene Träume und möchte ernst genommen werden.",
-      "x": -180,
-      "z": -120,
+      "x": -188.6,
+      "z": -136.5,
       "home": "Neonboulevard · Velvet Lounge",
       "color": 16730472,
       "accent": 16760913,
       "unlockWins": 1,
       "questId": "vanessa-meet",
-      "marker": "♥"
+      "marker": "♥",
+      "buildingX": -196.5,
+      "buildingZ": -136.5,
+      "frontAxis": "x",
+      "frontSign": 1
     }
   ],
   "questItems": [
@@ -827,8 +855,8 @@
       "questId": "kobalt-respect",
       "label": "DEMO-SPLITTER 01",
       "kind": "tape",
-      "x": 60,
-      "z": 0,
+      "x": 39,
+      "z": 103.5,
       "color": 16730472
     },
     {
@@ -836,8 +864,8 @@
       "questId": "kobalt-respect",
       "label": "DEMO-SPLITTER 02",
       "kind": "tape",
-      "x": -60,
-      "z": -60,
+      "x": 43.5,
+      "z": 99.5,
       "color": 16730472
     },
     {
@@ -845,8 +873,8 @@
       "questId": "kobalt-respect",
       "label": "DEMO-SPLITTER 03",
       "kind": "tape",
-      "x": 0,
-      "z": -120,
+      "x": 43.5,
+      "z": 107.5,
       "color": 16730472
     },
     {
@@ -854,8 +882,8 @@
       "questId": "baba-parts",
       "label": "MOTOR-KONTAKT",
       "kind": "part",
-      "x": -120,
-      "z": 0,
+      "x": -81,
+      "z": 43.5,
       "color": 4388095
     },
     {
@@ -863,8 +891,8 @@
       "questId": "baba-parts",
       "label": "AKKU-REGELER",
       "kind": "part",
-      "x": 0,
-      "z": -60,
+      "x": -76.5,
+      "z": 39.5,
       "color": 4388095
     },
     {
@@ -872,8 +900,8 @@
       "questId": "baba-parts",
       "label": "ROLLENLAGER",
       "kind": "part",
-      "x": 60,
-      "z": 0,
+      "x": -76.5,
+      "z": 47.5,
       "color": 4388095
     },
     {
@@ -881,8 +909,8 @@
       "questId": "leni-mural",
       "label": "CYAN-SPRÜHKAPPE",
       "kind": "paint",
-      "x": 120,
-      "z": 0,
+      "x": 99,
+      "z": 43.5,
       "color": 16730472
     },
     {
@@ -890,8 +918,8 @@
       "questId": "leni-mural",
       "label": "PINK-SPRÜHKAPPE",
       "kind": "paint",
-      "x": -120,
-      "z": -60,
+      "x": 103.5,
+      "z": 39.5,
       "color": 16730472
     },
     {
@@ -899,8 +927,8 @@
       "questId": "leni-mural",
       "label": "GOLD-SPRÜHKAPPE",
       "kind": "paint",
-      "x": 60,
-      "z": 120,
+      "x": 103.5,
+      "z": 47.5,
       "color": 16760913
     }
   ]
