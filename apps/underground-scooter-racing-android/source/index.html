@@ -109,6 +109,14 @@ button{font:inherit;cursor:pointer}
 .navigationMeta{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}.navigationMeta strong{color:#a7ffdc;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.navigationMeta small{color:#c1d9d4;font-size:10px}
 #cancelNavigation{border:1px solid #7dddc0;background:#143d34;color:#d5fff0;border-radius:9px;width:28px;height:28px;font-size:19px;line-height:1}
 @media(max-width:480px){.menuRaceCard{align-items:flex-start;flex-direction:column}.menuRaceActions{width:100%}.menuRaceActions button{flex:1}#navigationGuide{top:calc(96px + env(safe-area-inset-top));min-width:0;width:calc(100vw - 130px);left:calc(50% - 54px);padding:7px 8px;gap:7px}#navigationArrow{width:29px;height:29px;font-size:22px}.navigationMeta strong{font-size:10px}.navigationMeta small{font-size:9px}}
+#worldStatus{display:none;position:fixed;z-index:4;left:14px;top:calc(82px + env(safe-area-inset-top));width:min(270px,52vw);padding:10px 12px;border:1px solid #55e8d088;border-radius:14px;background:#061426e8;box-shadow:0 6px 24px #000b;pointer-events:none;backdrop-filter:blur(8px);gap:7px;flex-direction:column}
+.worldStatusHead{display:flex;justify-content:space-between;align-items:center;color:#dbfaff;font-size:10px;font-weight:950;letter-spacing:.8px}
+.worldStatusHead b{color:#77ffc6;font-size:12px}
+.worldBatteryTrack{height:8px;border-radius:9px;background:#182a3e;overflow:hidden}
+#batteryFill{display:block;width:100%;height:100%;background:linear-gradient(90deg,#35efb1,#42eaff);border-radius:9px;transition:width .18s}
+.worldStatusFoot{display:flex;justify-content:space-between;gap:8px;color:#b8cfdf;font-size:9px}
+#chargeHint{color:#83f4d0;font-size:9px;line-height:1.35}
+@media(max-width:480px){#worldStatus{left:8px;top:calc(96px + env(safe-area-inset-top));width:154px;padding:7px 8px;gap:5px;border-radius:11px}.worldStatusHead{font-size:8px}.worldStatusHead b{font-size:10px}.worldStatusFoot{font-size:8px}#chargeHint{font-size:8px}}
 </style>
 </head>
 <body>
@@ -126,6 +134,12 @@ button{font:inherit;cursor:pointer}
  </div>
  <div id="toast"></div>
  <div id="gestureHint">← / → SPURWECHSEL · ↑ SPRINGEN · ↓ DUCKEN</div>
+ <section id="worldStatus" aria-label="Scooter-Akku und Kartenfortschritt">
+  <div class="worldStatusHead"><span>AKKU-ENERGIE</span><b id="batteryPercent">100%</b></div>
+  <div class="worldBatteryTrack"><span id="batteryFill"></span></div>
+  <div class="worldStatusFoot"><span id="batteryRange">0,7 km Reichweite</span><span id="worldRadiusText">132 m offen · 0 Siege</span></div>
+  <div id="chargeHint">Rekuperation aktiv · beim Bremsen Energie zurückgewinnen</div>
+ </section>
  <canvas id="worldMap" width="160" height="160" aria-label="Minikarte der Neonstadt"></canvas>
  <div id="navigationGuide"><span id="navigationArrow">↑</span><div class="navigationMeta"><strong id="navigationTitle">Renn-Hotspot</strong><small id="navigationDistance">0 m</small></div><button id="cancelNavigation" type="button" aria-label="Navigation beenden">×</button></div>
  <div id="hotspotPrompt"><div><strong id="hotspotTitle"></strong><small id="hotspotSubtitle"></small></div><button id="hotspotStartBtn" class="primary">RENNEN STARTEN</button></div>
@@ -150,7 +164,9 @@ button{font:inherit;cursor:pointer}
   <div class="howto">
    <b>Open World:</b> am PC mit WASD/Pfeiltasten fahren; ↓ / S bremst bis zum Stillstand und fährt bei weiterem Halten rückwärts. Am Handy halten und ziehen: nach oben vorwärts, nach unten bremsen und rückwärts fahren, seitlich lenken. Sammle auch die seltenen leuchtenden Energy-Dosen für einen kurzen Boost. In Hotspot-Nähe kannst du ein Rennen starten.<br>
    <b>Rennen:</b> Mobil wischen – ← / → Spur wechseln, ↑ springen, ↓ ducken. Zweimal rasch nach oben = <b>Backflip</b>, zweimal nach unten = <b>Scooter-Drehung</b>. Eine leuchtende volle Energy-Dose aktiviert für 6 Sekunden einen Durchbruch-Boost: Hindernisse zerbrechen in fliegende Teile. Pfandflasche/Dose = <b>0,25 €</b> Spielgeld.<br>
-   <b>Dein Ziel:</b> Gewinne Kapitelrennen, verdiene Preisgeld und entscheide, ob du zuerst Tempo, Kontrolle oder ein zusätzliches Leben aufrüstest.
+   <b>Open-World-Fortschritt:</b> Siege öffnen die äußeren Stadtbezirke. Entdecke Kartierungs-Sender, um die Karte weiter auszudehnen. Der Akku begrenzt deine Tour: Bremse zum Rekuperieren, sammle Energy-Dosen und lade an E-Charge-Stationen. Bei leerem Akku bleibt ein langsamer Notlauf.<br>
+   <b>Rennmodi:</b> Sprint gegen Rivalen, Zeitprüfung gegen die Uhr, Rundkurs, Trick-Jam, Enduro und Checkpoint-Rallye – jedes Event hat eigene Ziele und Belohnungen.<br>
+  <b>Dein Ziel:</b> Gewinne Rennen, baue Reichweite und Scooter aus und entdecke die ganze Neonstadt.
   </div>
  </div>
 </section>
