@@ -263,6 +263,8 @@ assert.match(html,/id="pendingPfand"/,'HUD must show unbanked pfand separately f
 for(const area of world.stuntAreas)assert.ok(Math.abs(area.x)<world.bounds&&Math.abs(area.z)<world.bounds,'stunt zone must stay within city bounds');
 for(const event of world.encounters)assert.ok(Math.abs(event.x)<world.bounds&&Math.abs(event.z)<world.bounds,'street encounter must stay within city bounds');
 
+assert.match(game,/fullHdScale/,'renderer should supersample toward 1920x1080 where the device can handle it');
+assert.match(game,/openWorldStolenTimer=0;player\.visible=true;/,'starting a fresh run must restore the scooter after a theft event');
 console.log('PASS: open-world city, 5 race hotspots, editable stories, euro economy, scooter/rider upgrades, swipe racing controls and round app icon.');
 
 assert.doesNotMatch(html,/ENERGIE|boostbar|boostbox/,'the distracting unused energy meter must be removed');
