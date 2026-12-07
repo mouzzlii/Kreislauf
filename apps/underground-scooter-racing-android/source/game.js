@@ -1285,6 +1285,26 @@ function finishRun(reason='failed'){
   $('nextChapterBtn').style.display=won&&activeChapter.id<5?'inline-flex':'none';
   $('nextChapterBtn').textContent=activeChapter.id<5?'KAPITEL '+(activeChapter.id+1)+' STARTEN':'STORY ABSCHLIESSEN';
   $('storyMenuBtn').style.display='inline-flex';$('againBtn').textContent='RENNEN WIEDERHOLEN';
+ }else if(gameMode==='event'&&activeEventRace){
+  const event=activeEventRace,mode=event.raceMode;
+  rank=1+botRacers.filter(bot=>bot.progress>scoreDistance).length;
+  if(mode==='time-trial')won=reason==='race-end'&&gameTime<=event.targetTime;
+  else if(mode==='stunt')won=reason==='race-end'&&runTrickScore>=event.targetTricks;
+  else if(mode==='endurance')won=reason==='race-end'&&lives>0;
+  else if(mode==='checkpoint')won=reason==='race-end'&&Math.floor(scoreDistance/(event.distance/event.checkpoints))>=event.checkpoints;
+  else won=reason==='race-end'&&rank===1;
+  if(won){
+   save.story.openWorldWins=getOpenWorldWins()+1;save.gameCoins+=event.reward;runEarnedCoins+=event.reward;
+   const secured=bankPendingPfand();
+   resultText=event.title+' geschafft! '+(event.description||event.subtitle||'Du hast die Herausforderung gemeistert.')+' Preisgeld: '+formatGameCoins(event.reward)+'.';
+   if(secured>0)resultText+=' Dein ungesichertes Pfand von '+formatGameCoins(secured)+' ist jetzt ebenfalls sicher.';
+   resultText+=' Die Stadtgrenze ist jetzt bei '+Math.round(getWorldReachRadius()*10)+' m.';
+  }else if(reason==='race-end'){
+   resultText=mode==='time-trial'?'Zeitlimit verpasst. Bleib sauber in den Kurven und versuche es erneut.':mode==='stunt'?'Dir fehlen noch Trick-Punkte. Backflips und Scooter-Drehungen zählen für den Trick Jam.':'Die Herausforderung ist nicht geschafft. Rüste den Scooter auf und probiere es erneut.';
+  }else resultText='Event abgebrochen. Dein Fortschritt für dieses Rennen wird nicht gewertet.';
+  $('resultHeading').textContent=won?'EVENT GEWONNEN':'EVENT NICHT GESCHAFFT';
+  $('finalDistance').textContent=Math.floor(scoreDistance)+' m'+(botRacers.length?' · '+rank+'. PLATZ':'');
+  $('nextChapterBtn').style.display='none';$('storyMenuBtn').style.display='none';$('againBtn').textContent='EVENT WIEDERHOLEN';
  }else{
   $('resultHeading').textContent='GUTE FAHRT!';$('finalDistance').textContent=Math.floor(scoreDistance)+' m';
   $('nextChapterBtn').style.display='none';$('storyMenuBtn').style.display='none';$('againBtn').textContent='NOCH EINE RUNDE';
@@ -1315,11 +1335,13 @@ function activateEnergyBoost(){
 function performBackflip(){
  if(!running||paused||gameMode==='openworld')return;
  activeTrick='backflip';trickElapsed=0;jumpTime=0;slideTime=0;
+ if(activeEventRace?.raceMode==='stunt'){runTrickScore+=2;updateRaceHUD();}
  showToast('↻ BACKFLIP!');
 }
 function performScooterSpin(){
  if(!running||paused||gameMode==='openworld')return;
  activeTrick='spin';trickElapsed=0;jumpTime=0;slideTime=0;
+ if(activeEventRace?.raceMode==='stunt'){runTrickScore+=1;updateRaceHUD();}
  showToast('⟳ SCOOTER-DREHUNG!');
 }
 function registerVerticalGesture(direction){
@@ -1721,11 +1743,15 @@ function animate(){
   for(const wheel of playerWheels)wheel.rotation.x-=scroll/.32;
   for(const seg of roadObjects){seg.position.z+=scroll;if(seg.position.z>24)seg.position.z-=240;}
   handleObjects(dt);
-  if(gameMode==='story'&&activeChapter){updateRaceBots(dt);if(scoreDistance>=activeChapter.distance)finishRun('race-end');}
+  if((gameMode==='story'&&activeChapter)||(gameMode==='event'&&activeEventRace)){
+    updateRaceBots(dt);
+    const raceDistance=activeEventRace?.distance||activeChapter?.distance||Infinity;
+    if(scoreDistance>=raceDistance)finishRun('race-end');
+   }
   spawnTimer-=dt;
-  if(spawnTimer<=0){spawnRow();const chapterDensity=gameMode==='story'?2.4-(activeChapter?.difficulty||0)*1.5:1.32;spawnTimer=Math.max(1.2,chapterDensity-(speed-22)*.004);}
+  if(spawnTimer<=0){spawnRow();const chapterDensity=gameMode==='story'?2.4-(activeChapter?.difficulty||0)*1.5:gameMode==='event'?2.15:1.32;spawnTimer=Math.max(1.2,chapterDensity-(speed-22)*.004);}
   pedestrianTimer-=dt;
-  if(pedestrianTimer<=0){spawnPedestrian(Math.floor(Math.random()*3),-122-Math.random()*12);const pedestrianBase=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:5.0;pedestrianTimer=Math.max(4.5,pedestrianBase+Math.random()*2.5);}
+  if(pedestrianTimer<=0){spawnPedestrian(Math.floor(Math.random()*3),-122-Math.random()*12);const pedestrianBase=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:gameMode==='event'?7.5:5.0;pedestrianTimer=Math.max(4.5,pedestrianBase+Math.random()*2.5);}
   camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x*.22,.045);
   camera.lookAt(player.position.x*.12,1.65,-4.8);
   }
