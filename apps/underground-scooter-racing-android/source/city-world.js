@@ -89,6 +89,63 @@ export function buildCityWorld(THREE,config){
   pole.position.set(x,0,z);root.add(pole);
   if(offset!==0){const bin=new THREE.Group();add(new THREE.BoxGeometry(.72,.92,.66),binMat,0,.48,0,bin);add(new THREE.BoxGeometry(.78,.12,.72),steel,0,.98,0,bin);bin.position.set(road*spacing+side*(width/2+3.3),0,z+7);root.add(bin)}
  }
+ const stuntZones=[];
+ const stuntConcrete=new THREE.MeshStandardMaterial({color:0x384353,roughness:.88,metalness:.08});
+ const stuntRampMat=new THREE.MeshStandardMaterial({color:0x28394d,roughness:.58,metalness:.22});
+ const stuntGlowMat=new THREE.MeshStandardMaterial({color:0x56eaff,emissive:0x1bcbff,emissiveIntensity:1.7,metalness:.28,roughness:.32});
+ const stuntRailMat=new THREE.MeshStandardMaterial({color:0xc3d2df,metalness:.82,roughness:.24});
+ for(const data of config.stuntAreas||[]){
+  const group=new THREE.Group();group.position.set(data.x,.02,data.z);
+  if(data.type==='skatepark'){
+   const w=data.width||20,d=data.depth||18;
+   add(new THREE.BoxGeometry(w,.24,d),stuntConcrete,0,-.08,0,group);
+   add(new THREE.BoxGeometry(w-.8,.06,d-.8),new THREE.MeshStandardMaterial({color:0x222e3d,roughness:.96}),0,.055,0,group);
+   for(const side of [-1,1]){
+    const bank=add(new THREE.BoxGeometry(6,.62,4.2),stuntRampMat,side*6,.36,0,group);bank.rotation.z=side*.19;
+    const lip=add(new THREE.CylinderGeometry(.12,.12,6,10),stuntRailMat,side*6,.88,-1.7,group);lip.rotation.z=Math.PI/2;
+   }
+   const grind=add(new THREE.CylinderGeometry(.085,.085,9,10),stuntRailMat,0,.72,3.1,group);grind.rotation.z=Math.PI/2;
+   add(new THREE.BoxGeometry(2.4,.55,2.4),stuntRampMat,0,.34,-3.3,group);
+   add(new THREE.BoxGeometry(2.42,.07,2.42),stuntGlowMat,0,.65,-3.3,group);
+   const parkSign=billboard('NEON SKATEPARK',data.color||0xff48bc);parkSign.scale.set(9,2,1);parkSign.position.set(0,5.2,-7);group.add(parkSign);
+  }else{
+   group.rotation.y=Number(data.rotationY)||0;
+   const w=data.width||8,len=data.length||5;
+   const ramp=add(new THREE.BoxGeometry(w,.48,len),stuntRampMat,0,.3,0,group);ramp.rotation.x=-.22;
+   const strip=add(new THREE.BoxGeometry(w*.76,.055,len*.66),stuntGlowMat,0,.58,0,group);strip.rotation.x=-.22;
+   for(const side of [-1,1]){
+    const rail=add(new THREE.CylinderGeometry(.08,.08,len*.82,8),stuntRailMat,side*(w*.48),.43,0,group);rail.rotation.x=-.22;
+   }
+   const rampSign=billboard('KICKER',data.color||0x42eaff);rampSign.scale.set(4.6,1.1,1);rampSign.position.set(0,2.7,-len*.62);group.add(rampSign);
+  }
+  root.add(group);stuntZones.push({group,data,nextTriggerAt:0});
+ }
+ const encounters=[];
+ const jacketMat=new THREE.MeshStandardMaterial({color:0x9a6540,roughness:.88});
+ const skinMat=new THREE.MeshStandardMaterial({color:0x9c7658,roughness:.85});
+ const thiefMat=new THREE.MeshStandardMaterial({color:0x151b29,roughness:.9});
+ for(const data of config.encounters||[]){
+  const group=new THREE.Group();
+  if(data.type==='fake-workshop'){
+   add(new THREE.BoxGeometry(8.5,3.8,5.8),new THREE.MeshStandardMaterial({color:0x253448,roughness:.82,metalness:.12}),0,1.9,0,group);
+   add(new THREE.BoxGeometry(8.9,.35,6.2),roofMat,0,3.95,0,group);
+   add(new THREE.BoxGeometry(4.2,2.6,.12),stuntRailMat,0,1.45,2.96,group);
+   const shopSign=billboard('TUNING GARAGE',0xff526d);shopSign.scale.set(7.5,1.8,1);shopSign.position.set(0,3.25,3.05);group.add(shopSign);
+   colliders.push({x:data.x,z:data.z,halfWidth:4.8,halfDepth:3.4});
+  }else{
+   const bodyMat=data.type==='scooter-thief'?thiefMat:jacketMat;
+   add(new THREE.CapsuleGeometry(.3,.72,4,8),bodyMat,0,1.05,0,group);
+   add(new THREE.SphereGeometry(.25,12,10),skinMat,0,1.78,0,group);
+   if(data.type==='scooter-thief')add(new THREE.SphereGeometry(.28,12,8),thiefMat,0,1.88,-.04,group);
+   for(const side of [-1,1]){
+    const arm=add(new THREE.CylinderGeometry(.09,.11,.62,8),bodyMat,side*.37,1.15,0,group);arm.rotation.z=side*.35;
+    const leg=add(new THREE.CylinderGeometry(.11,.12,.58,8),thiefMat,side*.16,.34,0,group);leg.rotation.z=side*.06;
+   }
+   const warning=billboard(data.type==='scooter-thief'?'DIEB!':'HEY!',data.type==='scooter-thief'?0xff526d:0xffd35b);
+   warning.scale.set(3.2,.8,1);warning.position.set(0,2.55,0);group.add(warning);
+  }
+  group.position.set(data.x,0,data.z);root.add(group);encounters.push({group,data,nextTriggerAt:0});
+ }
  for(const spot of config.hotspots||[]){
   const group=new THREE.Group();group.position.set(spot.x,.08,spot.z);group.userData={...spot};const color=new THREE.Color(spot.color);
   const ringMat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:2,metalness:.35,roughness:.32,transparent:true,opacity:.95});
@@ -99,5 +156,5 @@ export function buildCityWorld(THREE,config){
   const beacon=new THREE.PointLight(color,2.2,15,2);beacon.position.y=2.2;group.add(beacon);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
- return {group:root,hotspots,colliders,buildingCount:buildings.length};
+ return {group:root,hotspots,colliders,stuntZones,encounters,buildingCount:buildings.length};
 }
