@@ -1170,8 +1170,7 @@ function updateOpenWorld(dt){
   pickup.rotation.y+=dt*2.2;pickup.position.y=.75+Math.sin(clock.elapsedTime*3+pickup.userData.spawnIndex)*.10;
   if(Math.hypot(player.position.x-pickup.position.x,player.position.z-pickup.position.z)<2.15){
    if(pickup.userData.type==='energy'){
-    activateEnergyBoost();openWorldBatteryCharge=Math.min(100,openWorldBatteryCharge+18);
-    showToast('⚡ ENERGY-DOSE · BOOST +18% AKKU');
+    activateEnergyBoost();
    }else{addGameCoins(25);showToast('♻ +0,25 € PFAND · ERST NACH RENN-SIEG GESICHERT');}
    pickup.visible=false;pickup.userData.respawnAt=clock.elapsedTime+18;
   }
@@ -1356,7 +1355,7 @@ function activateEnergyBoost(){
   openWorldSpeed=Math.max(openWorldSpeed,32);
   openWorldBatteryCharge=Math.min(100,openWorldBatteryCharge+18);
  }else speed=Math.max(speed,34);
- showToast('⚡ VOLLE ENERGY-DOSE · BOOST & AKKU-LADUNG!');
+ showToast('⚡ ENERGY-DOSE · BOOST & +18% AKKU!');
 }
 function performBackflip(){
  if(!running||paused||gameMode==='openworld')return;
