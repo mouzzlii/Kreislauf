@@ -969,6 +969,8 @@ function renderWorldMap(){
  for(const station of cityWorld.chargingStations||[]){if((station.data.unlockWins||0)>getOpenWorldWins())continue;const x=(station.data.x+b)/(2*b)*w,y=(station.data.z+b)/(2*b)*h;ctx.fillStyle='#53f6b8';ctx.fillRect(x-2,y-2,4,4);}
  for(const stunt of cityWorld.stuntZones||[]){const x=(stunt.data.x+b)/(2*b)*w,y=(stunt.data.z+b)/(2*b)*h;ctx.fillStyle=stunt.data.type==='skatepark'?'#ffd35b':'#44eaff';ctx.beginPath();ctx.arc(x,y,4.2,0,Math.PI*2);ctx.fill();}
  for(const encounter of cityWorld.encounters||[]){const x=(encounter.data.x+b)/(2*b)*w,y=(encounter.data.z+b)/(2*b)*h;ctx.fillStyle='#ff526d';ctx.fillRect(x-2,y-2,4,4);}
+ for(const resident of cityWorld.questGivers||[]){if(!resident.group.visible)continue;const x=(resident.data.x+b)/(2*b)*w,y=(resident.data.z+b)/(2*b)*h;ctx.fillStyle=getQuestState(resident.data.questId).status==='complete'?'#65ffc4':'#ffd36b';ctx.beginPath();ctx.arc(x,y,4.4,0,Math.PI*2);ctx.fill();}
+ for(const item of cityWorld.questItems||[]){if(!item.group.visible)continue;const x=(item.data.x+b)/(2*b)*w,y=(item.data.z+b)/(2*b)*h;ctx.fillStyle='#ffdc79';ctx.fillRect(x-2.2,y-2.2,4.4,4.4);}
  const px=(player.position.x+b)/(2*b)*w,py=(player.position.z+b)/(2*b)*h;
  ctx.save();ctx.translate(px,py);ctx.rotate(-openWorldHeading);
  ctx.fillStyle='#5bffcf';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
@@ -1439,8 +1441,8 @@ function updateOpenWorld(dt){
  }
  if(nearbyHotspot&&nearest<28)discoverHotspot(nearbyHotspot);
  if(navigationTargetId&&nearbyHotspot?.data?.id===navigationTargetId&&nearest<9){showToast('RENN-HOTSPOT ERREICHT');navigationTargetId=null;}
- updateNavigationGuide();updateOpenWorldEncounters(dt);
- if(nearbyHotspot&&nearest<14){
+ updateNavigationGuide();updateOpenWorldEncounters(dt);updateQuestWorld(dt);
+ if(!nearbyQuestGiver&&nearbyHotspot&&nearest<14){
   $('hotspotPrompt').style.display='flex';
   const unlocked=isHotspotUnlocked(nearbyHotspot.data);
   $('hotspotTitle').textContent=nearbyHotspot.data.title+' · '+nearbyHotspot.data.district;
@@ -1463,7 +1465,8 @@ function startOpenWorld(){
  if(!resume)openWorldBatteryCharge=100;nearbyChargeStation=null;openWorldSteer=0;openWorldBrake=0;openWorldTouch=null;openWorldKeys.clear();
  returnWorldPosition=null;
  player.rotation.y=-openWorldHeading;player.rotation.z=0;
- $('worldMap').style.display='block';$('hotspotPrompt').style.display='none';$('worldStatus').style.display='flex';
+ $('worldMap').style.display='block';$('hotspotPrompt').style.display='none';$('worldStatus').style.display='flex';$('questTracker').style.display='block';$('questPrompt').style.display='none';
+ refreshQuestWorld();renderQuestTracker();
  $('gestureHint').textContent='ZIEHEN · LINKS/RECHTS LENKEN · HOCH = VORWÄRTS · RUNTER = BREMSEN / RÜCKWÄRTS';
  updateWorldProgressHud();updateOpenWorld(0);showToast('NEONSTADT · ERKUNDE, GEWINNE UND ERWEITERE DIE KARTE');
 }
@@ -1511,7 +1514,7 @@ function startStoryRace(chapterId){
  fromOpenWorld=gameMode==='openworld'||fromOpenWorld;
  if(gameMode==='openworld')returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
  cityWorld.group.visible=false;setRunnerRoadVisible(true);
- $('worldMap').style.display='none';$('worldStatus').style.display='none';$('hotspotPrompt').style.display='none';openWorldTouch=null;openWorldKeys.clear();
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';openWorldTouch=null;openWorldKeys.clear();
  gameMode='story';activeChapter=getStoryChapter(chapter);setupRaceBots(activeChapter);resetRun();
  $('raceHud').style.display='block';$('raceLabel').textContent='KAPITEL '+chapter.id+' · '+activeChapter.title;
  updateRaceHUD();
@@ -1521,7 +1524,7 @@ function startEventRace(event){
  fromOpenWorld=gameMode==='openworld'||fromOpenWorld||save.story.discoveredHotspots.includes(event.id);
  if(gameMode==='openworld')returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading};
  cityWorld.group.visible=false;setRunnerRoadVisible(true);
- $('worldMap').style.display='none';$('worldStatus').style.display='none';$('hotspotPrompt').style.display='none';openWorldTouch=null;openWorldKeys.clear();
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';openWorldTouch=null;openWorldKeys.clear();
  gameMode='event';activeChapter=null;activeEventRace={...event,bots:event.bots||[]};
  setupRaceBots(activeEventRace);resetRun();
  $('raceHud').style.display='block';
@@ -1531,7 +1534,7 @@ function startEventRace(event){
 }
 function startFreeRun(){
  fromOpenWorld=false;gameMode='free';activeChapter=null;activeEventRace=null;clearRaceBots();cityWorld.group.visible=false;setRunnerRoadVisible(true);
- $('worldMap').style.display='none';$('worldStatus').style.display='none';$('hotspotPrompt').style.display='none';$('raceHud').style.display='none';resetRun();
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';$('hotspotPrompt').style.display='none';$('raceHud').style.display='none';resetRun();
 }
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;clearSmashEffects();
@@ -1838,6 +1841,9 @@ $('storyImport').addEventListener('click',()=>$('storyImportFile').click());
 $('storyImportFile').addEventListener('change',async event=>{await importStoryFile(event.target.files?.[0]);event.target.value=''});
 $('storyResetDefault').addEventListener('click',resetStoryData);
 
+$('questInteractBtn').addEventListener('click',()=>{if(nearbyQuestGiver)interactWithQuestGiver(nearbyQuestGiver)});
+$('questJournalBtn').addEventListener('click',openQuestJournal);
+$('questDialog').addEventListener('click',event=>{if(event.target===$('questDialog'))closeQuestDialog()});
 $('startBtn').addEventListener('click',startOpenWorld);
 $('againBtn').addEventListener('click',()=>gameMode==='story'&&activeChapter?startStoryRace(activeChapter.id):gameMode==='event'&&activeEventRace?startEventRace(activeEventRace):startFreeRun());
 $('chapterStartBtn').addEventListener('click',()=>startStoryRace(selectedChapterId));
@@ -1854,6 +1860,8 @@ $('closeMarket').addEventListener('click',e=>{e.preventDefault();closeMarket()})
 const keys={},openWorldCodes=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS']);
 const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'};
 addEventListener('keydown',e=>{
+ if(e.code==='Escape'&&$('questDialog').classList.contains('show')){e.preventDefault();closeQuestDialog();return}
+ if(gameMode==='openworld'&&e.code==='KeyE'&&!e.repeat&&nearbyQuestGiver){e.preventDefault();interactWithQuestGiver(nearbyQuestGiver);return}
  if(gameMode==='openworld'&&openWorldCodes.has(e.code)){openWorldKeys.add(e.code);e.preventDefault();return}
  const action=keyMap[e.code];if(!action||e.repeat)return;e.preventDefault();
  if(action==='left')changeLane(-1);else if(action==='right')changeLane(1);else if(action==='jump')registerVerticalGesture('up');else if(action==='slide')registerVerticalGesture('down');
