@@ -1028,7 +1028,7 @@ function enterBuilding(locationId){
 }
 function leaveBuilding(){
  const location=cityWorld.locations.find(item=>item.data.id===activeInteriorId);
- if(!location){activeInteriorId=null;onFootAvatar.visible=false;player.visible=true;return}
+ if(!location){activeInteriorId=null;onFootAvatar.visible=false;parkedScooter.visible=false;player.visible=true;return}
  const outwardHeading=location.doorSide==='north'?Math.PI:location.doorSide==='south'?0:location.doorSide==='east'?Math.PI/2:-Math.PI/2;
  player.position.set(location.exit.x,0,location.exit.z);openWorldHeading=outwardHeading;player.rotation.y=-openWorldHeading;
  onFootAvatar.visible=false;parkedScooter.visible=false;player.visible=true;
