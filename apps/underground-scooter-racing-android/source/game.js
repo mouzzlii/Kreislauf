@@ -566,6 +566,22 @@ for(const x of [-.14,.14])addBox(kneePads,new THREE.SphereGeometry(.105,10,8),ma
 kneePads.visible=false;rider.add(kneePads);playerParts.kneePads=kneePads;
 const frontLamp=new THREE.SpotLight(0x7deaff,3.0,30,.38);frontLamp.position.set(0,.85,-.85);frontLamp.target.position.set(0,.1,-12);player.add(frontLamp,frontLamp.target);
 
+// Walking avatar is separate from the scooter: the vehicle stays outside while the
+// character explores building interiors on foot.
+const onFootAvatar=new THREE.Group();onFootAvatar.name='On_Foot_Player';scene.add(onFootAvatar);onFootAvatar.visible=false;
+const footJacketMat=mat(0xff6a24,.12),footPantsMat=mat(0x202b3d,.08),footSkinMat=mat(0x9d7155),footShoeMat=mat(0x131a22,.02,.55);
+const footTorso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.48,5,12),footJacketMat);footTorso.position.y=1.13;onFootAvatar.add(footTorso);
+const footHead=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),footSkinMat);footHead.position.set(0,1.68,-.015);onFootAvatar.add(footHead);
+const footHair=new THREE.Mesh(new THREE.SphereGeometry(.195,14,10),mat(0x342820));footHair.scale.set(1,.42,1);footHair.position.set(0,1.79,.015);onFootAvatar.add(footHair);
+for(const side of [-1,1]){
+ addCapsuleBetween(onFootAvatar,[side*.22,1.31,0],[side*.31,.98,-.015],.075,footJacketMat);
+ addCapsuleBetween(onFootAvatar,[side*.31,.98,-.015],[side*.32,.83,-.06],.06,footSkinMat);
+ addCapsuleBetween(onFootAvatar,[side*.12,.91,0],[side*.13,.48,0],.09,footPantsMat);
+ addCapsuleBetween(onFootAvatar,[side*.13,.48,0],[side*.13,.13,-.025],.075,footPantsMat);
+ addBox(onFootAvatar,new THREE.BoxGeometry(.2,.12,.34),footShoeMat,side*.13,.08,-.09);
+}
+
+
 const neonFrameKit=new THREE.Group();
 const neonFrameMaterial=mat(0x20dfff,.85,.24);
 const neonFrameEdge=mat(0x8cf5ff,.95,.2);
@@ -1000,16 +1016,18 @@ function enterBuilding(locationId){
  activeInteriorId=locationId;nearbyLocation=null;openWorldSpeed=0;openWorldSteer=0;openWorldBrake=0;
  const inwardHeading=location.doorSide==='north'?0:location.doorSide==='south'?Math.PI:location.doorSide==='east'?-Math.PI/2:Math.PI/2;
  player.position.set(location.interior.x,0,location.interior.z);openWorldHeading=inwardHeading;player.rotation.y=-openWorldHeading;
+ player.visible=false;onFootAvatar.visible=true;onFootAvatar.position.set(player.position.x,0,player.position.z);onFootAvatar.rotation.y=-openWorldHeading;
  $('servicePrompt').style.display='none';$('hotspotPrompt').style.display='none';
- showToast(location.data.type==='garage'?'GARAGE BETRETEN':'GEBÄUDE BETRETEN');
+ showToast(location.data.type==='garage'?'GARAGE BETRETEN · ZU FUSS':'GEBÄUDE BETRETEN · ZU FUSS');
 }
 function leaveBuilding(){
  const location=cityWorld.locations.find(item=>item.data.id===activeInteriorId);
- if(!location){activeInteriorId=null;return}
+ if(!location){activeInteriorId=null;onFootAvatar.visible=false;player.visible=true;return}
  const outwardHeading=location.doorSide==='north'?Math.PI:location.doorSide==='south'?0:location.doorSide==='east'?Math.PI/2:-Math.PI/2;
  player.position.set(location.exit.x,0,location.exit.z);openWorldHeading=outwardHeading;player.rotation.y=-openWorldHeading;
+ onFootAvatar.visible=false;player.visible=true;
  openWorldSpeed=0;openWorldSteer=0;activeInteriorId=null;nearbyLocation=null;
- $('servicePrompt').style.display='none';showToast('ZURÜCK IN NEONSTADT');
+ $('servicePrompt').style.display='none';showToast('ZURÜCK IN NEONSTADT · SCOOTER AUFGENOMMEN');
 }
 function chargeVehicleBattery(){
  const charger=cityWorld.chargers.find(item=>item.locationId===activeInteriorId);
@@ -1066,10 +1084,10 @@ function updateOpenWorld(dt){
  const reverseInput=openWorldTouch?openWorldTouch.reverse>0:keyBack;
  const throttle=openWorldTouch?openWorldTouch.throttle:(motionActive?motionInput.throttle:(keyForward?1:0));
  openWorldBrake=reverseInput&&openWorldSpeed>0?1:0;
- const batteryEmpty=save.vehicleBattery<=0;
- const maxForwardSpeed=batteryEmpty?9:(motionActive?18:(boostTime>0?42:24)+getSpeedUpgrade());
- openWorldSpeed=stepOpenWorldSpeed(openWorldSpeed,throttle,reverseInput,dt,maxForwardSpeed,boostTime>0?22:12.5);
- if(Math.abs(openWorldSpeed)>.2&&save.vehicleBattery>0){
+ const batteryEmpty=save.vehicleBattery<=0&&!activeInteriorId;
+ const maxForwardSpeed=activeInteriorId?4.5:(batteryEmpty?9:(motionActive?18:(boostTime>0?42:24)+getSpeedUpgrade()));
+ openWorldSpeed=stepOpenWorldSpeed(openWorldSpeed,throttle,reverseInput,dt,maxForwardSpeed,activeInteriorId?9:(boostTime>0?22:12.5));
+ if(!activeInteriorId&&Math.abs(openWorldSpeed)>.2&&save.vehicleBattery>0){
   save.vehicleBattery=Math.max(0,save.vehicleBattery-(.018+Math.abs(openWorldSpeed)*.0012)*dt);
   batteryPersistTimer+=dt;batteryUiTimer+=dt;
   if(batteryUiTimer>=.5){updateBatteryHUD();batteryUiTimer=0}
@@ -1095,11 +1113,12 @@ function updateOpenWorld(dt){
    }
   }
  }
- scoreDistance+=Math.abs(distance);
+ if(!activeInteriorId)scoreDistance+=Math.abs(distance);
  speed=openWorldSpeed;
  const speedFactor=THREE.MathUtils.clamp(Math.abs(openWorldSpeed)/24,0,1.25);
  const lean=openWorldSteer*travelDirection*(.045+speedFactor*.19);
  player.rotation.y=-openWorldHeading;
+ if(activeInteriorId){onFootAvatar.position.set(player.position.x,0,player.position.z);onFootAvatar.rotation.y=-openWorldHeading;}
  player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,-lean,1-Math.exp(-dt*19));
  player.rotation.x=THREE.MathUtils.lerp(player.rotation.x,openWorldBrake>0?-.045:throttle>.5?.018:0,1-Math.exp(-dt*5));
  rider.rotation.z=THREE.MathUtils.lerp(rider.rotation.z,-openWorldSteer*travelDirection*(.025+speedFactor*.15),1-Math.exp(-dt*17));
