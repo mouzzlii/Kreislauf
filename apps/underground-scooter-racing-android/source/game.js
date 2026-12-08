@@ -496,7 +496,7 @@ playerParts.brakeLampMat=brakeLampMat;playerParts.brakeLight=playerBrakeLight;
 addBox(player,new THREE.BoxGeometry(.25,.19,.34),motorMat,0,.52,.25);
 addBox(player,new THREE.BoxGeometry(.19,.12,.28),batteryMat,0,.69,-.12);
 const motorGlow=new THREE.PointLight(0xff9b43,.55,2.4);motorGlow.position.set(0,.67,.25);player.add(motorGlow);
-const rider=new THREE.Group();rider.position.set(0,.8,.12);rider.scale.set(1.08,1.08,1.08);player.add(rider);playerParts.rider=rider;
+const rider=new THREE.Group();rider.name='Rider';rider.position.set(0,.8,.12);rider.scale.set(1.08,1.08,1.08);player.add(rider);playerParts.rider=rider;
 const riderTorso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.29,5,12),shirtMat);riderTorso.scale.set(1,.96,.78);riderTorso.position.set(0,.48,0);rider.add(riderTorso);
 const neck=new THREE.Mesh(new THREE.CylinderGeometry(.095,.12,.16,10),mat(0x8e6653));neck.position.set(0,.82,-.015);rider.add(neck);
 const zipper=addBox(rider,new THREE.BoxGeometry(.025,.43,.018),mat(0x9db3c3,.12,.38),0,.48,.174);
@@ -653,6 +653,11 @@ function getSpeedUpgrade(){
 function getExtraLives(){const item=catalog.find(x=>x.id===save.equipped.battery);return item?.extraLives||0}
 function getHandlingBonus(){const item=catalog.find(x=>x.id===save.equipped.wheels);return item?.handlingBonus||0}
 applyCosmetics();
+
+// Keep a rider-free copy at the doorway while the character explores on foot.
+const parkedScooter=player.clone(true);parkedScooter.name='Parked_Scooter';
+const parkedRider=parkedScooter.getObjectByName('Rider');if(parkedRider)parkedScooter.remove(parkedRider);
+scene.add(parkedScooter);parkedScooter.visible=false;
 
 
 function makeBotRider(name,color){
@@ -1015,6 +1020,7 @@ function enterBuilding(locationId){
  if(!location)return;
  activeInteriorId=locationId;nearbyLocation=null;openWorldSpeed=0;openWorldSteer=0;openWorldBrake=0;
  const inwardHeading=location.doorSide==='north'?0:location.doorSide==='south'?Math.PI:location.doorSide==='east'?-Math.PI/2:Math.PI/2;
+ parkedScooter.position.copy(player.position);parkedScooter.rotation.copy(player.rotation);parkedScooter.visible=true;
  player.position.set(location.interior.x,0,location.interior.z);openWorldHeading=inwardHeading;player.rotation.y=-openWorldHeading;
  player.visible=false;onFootAvatar.visible=true;onFootAvatar.position.set(player.position.x,0,player.position.z);onFootAvatar.rotation.y=-openWorldHeading;
  $('servicePrompt').style.display='none';$('hotspotPrompt').style.display='none';
@@ -1025,7 +1031,7 @@ function leaveBuilding(){
  if(!location){activeInteriorId=null;onFootAvatar.visible=false;player.visible=true;return}
  const outwardHeading=location.doorSide==='north'?Math.PI:location.doorSide==='south'?0:location.doorSide==='east'?Math.PI/2:-Math.PI/2;
  player.position.set(location.exit.x,0,location.exit.z);openWorldHeading=outwardHeading;player.rotation.y=-openWorldHeading;
- onFootAvatar.visible=false;player.visible=true;
+ onFootAvatar.visible=false;parkedScooter.visible=false;player.visible=true;
  openWorldSpeed=0;openWorldSteer=0;activeInteriorId=null;nearbyLocation=null;
  $('servicePrompt').style.display='none';showToast('ZURÜCK IN NEONSTADT · SCOOTER AUFGENOMMEN');
 }
