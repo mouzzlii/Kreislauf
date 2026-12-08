@@ -1,7 +1,7 @@
 # Gemeinsame Projektsteuerung
 
 **Grundstand:** 27.11.2026  
-**Aktualitätsnachtrag:** 07.12.2026
+**Aktualitätsnachtrag:** 08.12.2026
 
 Diese Datei ist die kurze operative Koordinationsseite für die Projektfamilie. Die globale Arbeitsverfassung ist ausschließlich [MAINPROMPT 3.0.8](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/MAINPROMPT.md). Die chatbasierte Projekt- und Entscheidungsreferenz liegt in [CHAT-PROJECT-BASELINE.md](CHAT-PROJECT-BASELINE.md); sie bündelt bestätigte Ziele, Repository-Zuordnungen, Statusgrenzen und offene Punkte. Die folgenden Regeln sind zusätzliche Projektfamilien-Vorgaben, keine zweite globale Arbeitsverfassung.
 
@@ -9,7 +9,7 @@ Diese Datei ist die kurze operative Koordinationsseite für die Projektfamilie. 
 
 Diese Ergänzung überschreibt veraltete Status-/Versionsangaben in der nachfolgenden historischen Koordinationsansicht. Die alte PR-/CI-Historie bleibt zur Recherche erhalten.
 
-- **KREISLAUF und Menschheitsfamilie:** ein gemeinsames Produkt. KREISLAUF ist der kanonische Produkt-/Repository-Anker, Menschheitsfamilie die soziale Ebene; Yspertal/B36 bleibt Pilot. Zusammenführungs-Draft [PR #65](https://github.com/mouzzlii/Kreislauf/pull/65) ist offen und ungemergt. Die Plattform bleibt Demo/Entwicklungsstand.
+- **KREISLAUF und Menschheitsfamilie:** ein gemeinsames Produkt. KREISLAUF ist der kanonische Produkt-/Repository-Anker, Menschheitsfamilie die soziale Ebene; Yspertal/B36 bleibt Pilot. Gemeinsame [Produktbaseline](KREISLAUF-MENSCHHEITSFAMILIE/PROJECT_BASELINE.md) und [GWP-/Treuhand-Spezifikation](KREISLAUF-MENSCHHEITSFAMILIE/GWP-ESCROW-SPEC.md) sind auf `integration/kreislauf-menschheitsfamilie-baseline-20261208` auf aktuellem `main` vorbereitet; noch nicht gemergt. Der ältere Dokumentations-Draft [PR #65](https://github.com/mouzzlii/Kreislauf/pull/65) bleibt 38 Commits ahead / 31 behind und `mergeable=false`; keine blinde Integration. Die Plattform bleibt Demo/Entwicklungsstand.
 - **TRAKUNA 3.0:** aktuelle Android-Neuentwicklung im [Pakete-Scanner PR #44](https://github.com/mouzzlii/Pakete-Scanner/pull/44), Draft und ungemergt. Exakter Head `a7ae645ecf8a19b70bfcf6c6f0d521969ea966d3`; [Actions #47774749552](https://github.com/mouzzlii/Pakete-Scanner/actions/runs/47774749552) vollständig erfolgreich, einschließlich 6 Emulator-Keystore-Tests. Test-APK 3.0.1-test / versionCode 42 liegt als Artefakt vor. Kein physischer Shop-/Pixeltest, keine reale Carrier- oder Druckerabnahme.
 - **TRAKUNA-Altstände:** ältere PRs #18/#19/#29/#41/#42/#43 bleiben gezielte Quellen für GLS/ShipIT, Etiketten, IPP/WLAN-Druck und Carrier-Regeln; sie gelten nicht automatisch als in TRAKUNA 3.0 integriert. Die frühere PR-#30-Linie ist nicht mehr der aktuelle Clean-Start-Testbuild.
 - **UNDERGROUND SCOOTER RACING:** eigenständiges Spielmodul im Repository KREISLAUF unter `apps/underground-scooter-racing-android` und `public/underground-scooter-racing`. Android-PR #69 und Browser-PR #72 sind Drafts; CI Android #47646159793, Pages #47646321292 und Web-Parität #47646321297 erfolgreich. Pixel-10-Pro-Sensor-/Performance-Praxisabnahme bleibt offen. Spiel und KREISLAUF-Plattform bleiben getrennte Produkte.
