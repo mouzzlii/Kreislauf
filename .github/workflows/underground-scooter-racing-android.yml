@@ -3,6 +3,8 @@ name: Underground Scooter Racing Android APK
 on:
   push:
     branches:
+      - main
+      - security/usr-android-no-auto-release-20261208
       - fix/underground-scooter-performance-20261203
       - feat/underground-scooter-gameplay-20261203
       - feat/usr-web-reconciled-20261206
@@ -11,6 +13,7 @@ on:
       - '.github/workflows/underground-scooter-racing-android.yml'
   pull_request:
     branches:
+      - main
       - fix/underground-scooter-performance-20261203
       - feat/underground-scooter-gameplay-20261203
     paths:
