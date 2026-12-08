@@ -5,7 +5,7 @@
 
 ## 1. Rolle dieser Projektbaseline und Abgrenzung zum MAINPROMPT
 
-Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 2.2.5** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
+Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 3.0.8** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
 
 Diese Datei ist dagegen die **KREISLAUF-Projekt- und Portfolio-Baseline**. Sie dokumentiert bestätigte Projektentscheidungen, Repository-Zuordnungen, Abhängigkeiten, Statusnachweise und offene Punkte. Sie ist keine zweite globale Arbeitsverfassung und überschreibt den MAINPROMPT nicht.
 
@@ -157,7 +157,7 @@ Eigenständige App zur Erstellung und Verwaltung vieler Produktinserate; eigene 
 
 **Repository:** [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), privat. Externe Council-Quellzugriffe auf dieses Repository bleiben ausgeschlossen.
 
-- Aktueller main-Stand von `docs/MAINPROMPT.md`: **Version 2.2.5** (Read-back 28.11.2026). Diese Fassung bleibt maßgeblich, bis eine neue Fassung ausdrücklich freigegeben und integriert ist.
+- Aktueller main-Stand von `docs/MAINPROMPT.md`: **Version 3.0.8** (Read-back 08.12.2026). Diese Fassung bleibt maßgeblich, bis eine neue Fassung ausdrücklich freigegeben und integriert ist.
 - Draft PR [#24](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/24), MAINPROMPT 3.0.2, Head `7eeb82498304e710353e1c053313939b1848b768`: nicht gemergt und nicht kanonisch; die PR-Beschreibung verweist noch auf 2.2.1 und muss vor einer späteren Abnahme aktualisiert werden.
 - Draft PR [#21](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/21), Projekt-Metriken-Ledger, Head `8264324fce8e2564b2b1e3fb8ecb53217f6fa338`: lokaler Collector, Mapping-Beispiel und Validierung; nicht integriert.
 - Draft PR [#28](https://github.com/mouzzlii/KI-Arbeitsplatz/pull/28), W-PHONE-Ökosystemarchitektur, Head `6d0b9014f2b7c45e8616eb4c7cab2956face1943`: Architektur-/Dokumentationsstand, keine eigenständige Super-App und keine erzwungene gemeinsame Datenbank.
@@ -494,7 +494,7 @@ Diese Punkte sind TRAKUNA-spezifische Pilotanforderungen, keine zweite globale T
 
 ## Nachtrag KI-Council und KI-Arbeitsplatz – 2026-11-28
 
-- Maßgebliche globale Arbeitsverfassung ist inzwischen **MAINPROMPT 2.2.2** in mouzzlii/KI-Arbeitsplatz; ältere Versionsangaben in diesem historischen Baseline-Text sind überholt.
+- Maßgebliche globale Arbeitsverfassung ist **MAINPROMPT 3.0.8** in mouzzlii/KI-Arbeitsplatz; ältere Versionsangaben in diesem historischen Baseline-Text sind überholt.
 - **KREISLAUF PR #38** bleibt der vorhandene zentrale Portfolio-/Relay-Kandidat. PR #39 ist geschlossen und wird nicht zusätzlich integriert. PR #38 ist offen, Draft und hat 0 Reviews. Der aktuelle Branchvergleich gegen main (Basis 09b55dca1042427a2693d40ebd5747bc918a186b) ist diverged: **163 Commits voraus, 104 zurück**, 15 geänderte Dateien, Merge-Base 71fb0e07740150be13d40b1aef10ba269fe264b8. Kein Rebase oder Merge.
 - Frühere Relay-/Build-CI-Erfolge beziehen sich auf ältere PR-Heads. Der letzte dokumentierte Datenschutz-Readback auf Head a74d8b3efec122ff24b166c05cf7b39499c51d61 weist keinen neuen Actions-Lauf nach. Die alte READY-Preview ist kein Nachweis für den aktuellen Branch-Head; Vercel meldete das Free-Tier-Limit api-deployments-free-per-day. Keine weiteren Deployments oder Upgrades ohne Freigabe.
 - Der Workflow auf main .github/workflows/ai-team-communication.yml wurde mit Commit 2e550e73134c12053318c462b0f70c0f53bba8ef durch false && auf Job-Ebene hart deaktiviert. AI_TEAM_SETUP.md dokumentiert dies mit Commit 09b55dca1042427a2693d40ebd5747bc918a186b. Der historische direkte Provider-Code bleibt vorhanden, kann über diesen Workflow aber nicht starten, solange die Sperre besteht.
