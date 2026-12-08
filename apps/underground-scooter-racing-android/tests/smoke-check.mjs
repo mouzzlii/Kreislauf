@@ -436,7 +436,7 @@ assert.ok(sof>=0,'app icon must contain a valid JPEG frame');
 assert.equal(appIcon.readUInt16BE(sof+5),144,'launcher logo must be 144 pixels high');
 assert.equal(appIcon.readUInt16BE(sof+7),144,'launcher logo must be 144 pixels wide');
 assert.ok(appIcon.length>=4000,'launcher logo must retain enough visual detail');
-console.log('PASS: open-world city, two fixed life paths, euro economy, scooter/rider upgrades, double-duration jump/duck collision logic, reward effects and round app icon.');
+console.log('PASS: open-world city, on-foot building interiors with parked scooter separation, bounded walking speed, battery-safe indoor movement, two fixed life paths, euro economy, scooter/rider upgrades, double-duration jump/duck collision logic, reward effects and round app icon.');
 
 assert.match(html,/id="settingsBtn"/,'main menu must expose the control settings');
 assert.match(html,/id="controlsSettings"/,'motion controls need a dedicated settings panel');
