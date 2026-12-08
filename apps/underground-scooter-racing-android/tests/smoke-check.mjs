@@ -550,7 +550,7 @@ assert.match(game,/vehicleBattery:100/,'new saves must begin with a full vehicle
 assert.match(game,/migrated\.vehicleBattery=Number\.isFinite\(storedBattery\)\?Math\.max\(0,Math\.min\(100,storedBattery\)\):100/,'existing saves must safely preserve, clamp and default invalid vehicle battery values');
 assert.match(game,/function updateBatteryHUD\(\)/,'battery status must be refreshed in the HUD');
 assert.match(game,/save\.vehicleBattery=Math\.max\(0,save\.vehicleBattery-\(/,'battery charge must drain while the scooter is driven');
-assert.match(game,/const batteryEmpty=save\.vehicleBattery<=0/,'an empty battery must be detected');
+assert.match(game,/const batteryEmpty=save\.vehicleBattery<=0&&!activeInteriorId/,'an empty battery must limit the scooter but not prevent indoor walking');
 assert.match(game,/function enterBuilding\(locationId\)/,'the player must be able to enter a selected building');
 assert.match(game,/function leaveBuilding\(\)/,'the player must be able to leave a building');
 assert.match(game,/const onFootAvatar=new THREE\.Group\(\);onFootAvatar\.name='On_Foot_Player'/,'building interiors must use a separate on-foot character');
@@ -564,7 +564,6 @@ assert.match(game,/const maxForwardSpeed=activeInteriorId\?4\.5:/,'on-foot movem
 assert.match(game,/if\(activeInteriorId\)openWorldSpeed=THREE\.MathUtils\.clamp\(openWorldSpeed,-4\.5,4\.5\)/,'walking speed must be capped in both forward and reverse directions');
 assert.match(game,/if\(!activeInteriorId&&Math\.abs\(openWorldSpeed\)>.2&&save\.vehicleBattery>0\)/,'walking inside buildings must not drain the scooter battery');
 assert.match(game,/onFootAvatar\.position\.set\(player\.position\.x,0,player\.position\.z\)/,'the walking avatar must follow the logical player position indoors');
-assert.match(game,/if\(!activeInteriorId&&Math\.abs\(openWorldSpeed\)>.2&&save\.vehicleBattery>0\)/,'walking inside buildings must not drain the scooter battery');
 assert.match(game,/function chargeVehicleBattery\(\)/,'the garage charger must restore the vehicle battery');
 assert.match(game,/function updateBuildingInteraction\(\)/,'building and charger interaction must be distance-aware');
 assert.match(game,/function handleServiceAction\(\)/,'the building action button must perform its selected action');
