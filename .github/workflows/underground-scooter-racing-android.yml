@@ -5,19 +5,21 @@ on:
     branches:
       - fix/underground-scooter-performance-20261203
       - feat/underground-scooter-gameplay-20261203
+      - feat/usr-web-reconciled-20261206
     paths:
       - 'apps/underground-scooter-racing-android/**'
       - '.github/workflows/underground-scooter-racing-android.yml'
   pull_request:
     branches:
       - fix/underground-scooter-performance-20261203
+      - feat/underground-scooter-gameplay-20261203
     paths:
       - 'apps/underground-scooter-racing-android/**'
       - '.github/workflows/underground-scooter-racing-android.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-android:
@@ -91,20 +93,3 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publish downloadable test APK
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: usr-android-test-${{ github.run_id }}
-          target_commitish: ${{ github.sha }}
-          name: UNDERGROUND SCOOTER RACING – Android Test APK #${{ github.run_number }}
-          body: |
-            Kostenlose Android-Testversion.
-
-            - Offline gebündelte Spielressourcen
-            - Lokale Spielstandspeicherung
-            - Echtgeldkäufe und wöchentliche 50%-Aktionen deaktiviert
-            - Debug-/Test-APK, noch kein Google-Play-Produktionsrelease
-          files: underground-scooter-racing.apk
-          draft: false
-          prerelease: true
-          make_latest: false
