@@ -650,3 +650,20 @@ assert.match(game,/const chestHarness=/,'rider must include a visible protective
 assert.ok(game.indexOf('const deckHighlightMat=')<game.indexOf('const forkBadge='),'fork badge must only reference the initialized deck highlight material');
 assert.match(game,/const onFootAvatar=new THREE.Group\(\);/,'building interiors must retain a separate walking avatar');
 assert.match(game,/const parkedScooter=player\.clone\(true\);/,'building interiors must retain a separate parked scooter');
+
+assert.match(cityWorld,/Facade_Window_Frames/,'city windows must use architectural frames');
+assert.match(cityWorld,/Facade_Balcony_Decks/,'city buildings must include occasional balconies');
+assert.match(cityWorld,/Facade_Floor_Bands/,'city facades must include floor bands');
+assert.match(cityWorld,/Rooftop_Service_Units/,'city skyline must include rooftop service equipment');
+assert.match(cityWorld,/Rooftop_Vent_Stacks/,'city roofs must include vent stacks');
+assert.match(cityWorld,/const districtVisuals=/,'city districts must have their own architectural visual styles');
+assert.match(cityWorld,/Street_Storefront_Glass/,'street-facing buildings must include glass shopfronts');
+assert.match(cityWorld,/Street_Storefront_Awnings/,'shopfronts must have visible awnings');
+assert.match(cityWorld,/City_Traffic_Car_/,'Neonstadt must contain lightweight moving car traffic');
+assert.match(game,/impactRadius=vehicle\.name\.startsWith\('City_Traffic_Car_'/,'cars must use an appropriate soft collision radius');
+assert.match(cityWorld,/City_Pedestrian_/,'Neonstadt must contain animated sidewalk pedestrians');
+assert.match(cityWorld,/const updatePedestrians=dt=>/,'pedestrians must animate using frame delta');
+assert.match(cityWorld,/pedestrians,updatePedestrians/,'pedestrian objects and their update hook must be exposed');
+assert.match(game,/cityWorld\.updatePedestrians\(dt\)/,'open-world loop must animate pedestrians');
+assert.match(game,/const onFootAvatar=new THREE.Group\(\);/,'visual city pass must preserve the separate walking avatar');
+assert.match(game,/const parkedScooter=player\.clone\(true\);/,'visual city pass must preserve the separately parked scooter');
