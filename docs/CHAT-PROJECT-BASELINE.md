@@ -598,3 +598,15 @@ Diese Punkte sind TRAKUNA-spezifische Pilotanforderungen, keine zweite globale T
 - Exakter PR-Head: `5e2feacaad264a5682744a105154ab8322cd1154`. GitHub Actions Lauf [46883045628](https://github.com/mouzzlii/jobplattform-at/actions/runs/46883045628): **219/219 Tests bestanden, 0 fehlgeschlagen**, Node.js 22. Ein erster Lauf deckte drei Fehler in Testannahmen/Fixtures auf; diese wurden vor dem erfolgreichen exakten Head-Lauf korrigiert.
 - PR #10 ist offen, Draft und ungemergt; er baut auf PR #9 auf. PRs #6–#10 bleiben offen/Draft. Kein Merge nach `jobplattform-at/main`, kein Deployment, keine externen Modellaufrufe und keine Kosten.
 - Die Änderungen betreffen den lokalen deterministischen Regelkern und die Prototyp-Oberfläche. Browser-/Android-Abnahme, echte KI-Beratung, unabhängige psychologische/fachliche Validierung und rechtliche/DSGVO-Freigabe bleiben offen. 219 Tests belegen ausschließlich die automatisierte Regression-Suite, nicht Produktreife.
+
+
+## Aktueller Produkt- und GWP-Read-back – 08.12.2026
+
+KREISLAUF und Menschheitsfamilie sind ein gemeinsames Produkt: KREISLAUF bleibt technischer Produkt-/Repository-Anker, Menschheitsfamilie die soziale Ebene, Yspertal/B36 die Pilotregion. Die neue [gemeinsame Produktbaseline](KREISLAUF-MENSCHHEITSFAMILIE/PROJECT_BASELINE.md) und die [GWP-/Treuhand-Spezifikation](KREISLAUF-MENSCHHEITSFAMILIE/GWP-ESCROW-SPEC.md) sind nun als eigenständige Dokumente auf einem Integrationsbranch auf Basis des aktuellen `main` vorbereitet.
+
+**Read-only-Codeaudit auf `main` Commit `5380268cb748c400646b9b926d80b015cc8e1cfe`:**
+- Der historische Demurrage-Standard ist weiterhin `demurrage_bps = 50` (0,5 % pro voller 30-Tage-Periode); dies ist nicht als endgültige GWP-Regel bestätigt.
+- Das Ledger ist append-only geschützt; Migration 0003 ergänzt den Eintragstyp `activity`. Das aktuelle Ledger ist noch kein vollständiges ausgeglichenes Soll-/Haben-Kontenjournal.
+- `reserveListing()` erzeugt eine Reservierung und einen `escrow_cases`-Datensatz, hält aber keine GWP zurück. Die Belastung erfolgt erst bei der Übergabe bzw. dem besonderen Freigabepfad.
+- Laufzeitcode und Schema verwenden weiterhin Karma-Begriffe; eine vollständige GWP-Code-/Schemaumstellung ist nicht implementiert.
+- Keine Migration, Datenänderung, Produktionsfreigabe oder Rechtsfreigabe vorgenommen. Der Plattformstand bleibt Demo/Entwicklung.
