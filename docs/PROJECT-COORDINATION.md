@@ -2,11 +2,11 @@
 
 **Stand:** 29.11.2026
 
-Diese Datei ist die kurze operative Koordinationsseite für die Projektfamilie. Die globale Arbeitsverfassung ist ausschließlich [MAINPROMPT 2.2.5](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/MAINPROMPT.md). Die chatbasierte Projekt- und Entscheidungsreferenz liegt in [CHAT-PROJECT-BASELINE.md](CHAT-PROJECT-BASELINE.md); sie bündelt bestätigte Ziele, Repository-Zuordnungen, Statusgrenzen und offene Punkte. Die folgenden Regeln sind zusätzliche Projektfamilien-Vorgaben, keine zweite globale Arbeitsverfassung.
+Diese Datei ist die kurze operative Koordinationsseite für die Projektfamilie. Die globale Arbeitsverfassung ist ausschließlich [MAINPROMPT 3.0.8](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/MAINPROMPT.md). Die chatbasierte Projekt- und Entscheidungsreferenz liegt in [CHAT-PROJECT-BASELINE.md](CHAT-PROJECT-BASELINE.md); sie bündelt bestätigte Ziele, Repository-Zuordnungen, Statusgrenzen und offene Punkte. Die folgenden Regeln sind zusätzliche Projektfamilien-Vorgaben, keine zweite globale Arbeitsverfassung.
 
 ## Zusätzliche Projektfamilien-Regeln
 
-Die globale Arbeitsweise, GitHub-Schutzregeln, Kosten-/Freigabegrenzen, Sicherheits- und Teststatussprache stehen im MAINPROMPT 2.2.2. Für diese Projektfamilie gelten ergänzend:
+Die globale Arbeitsweise, GitHub-Schutzregeln, Kosten-/Freigabegrenzen, Sicherheits- und Teststatussprache stehen im MAINPROMPT 3.0.8. Für diese Projektfamilie gelten ergänzend:
 - Keine parallelen Änderungen an denselben Dateien ohne Abstimmung; TRAKUNA bearbeitet genau ein priorisiertes Ticket gleichzeitig.
 - KREISLAUF, Menschheitsfamilie, TRAKUNA, SCAN-PROFIT, INSERAT-PROFI AI und CHRONOS behalten getrennte Daten-, Berechtigungs- und Produktgrenzen.
 - Projektübergreifende Module erst nach eigenständigen Tests, Sicherheitsprüfung und belegtem Wiederverwendungsnutzen übernehmen.
@@ -78,7 +78,7 @@ Nie einen Status aus einem anderen ableiten.
 
 ## Portfolio-Update 30.11.2026
 
-- Die kanonische globale Arbeitsverfassung auf privatem `mouzzlii/KI-Arbeitsplatz/main` ist **MAINPROMPT 2.2.5**. Ältere Versionsangaben in historischen Abschnitten sind als Historie zu lesen.
+- Die kanonische globale Arbeitsverfassung auf privatem `mouzzlii/KI-Arbeitsplatz/main` ist **MAINPROMPT 3.0.8**. Ältere Versionsangaben in historischen Abschnitten sind als Historie zu lesen.
 - **DOUBLE-YOU** ist als Dachplattform beschlossen: eigenständige Fach-Apps, gemeinsame ID (Google-Anmeldung gewünscht), ein Abo, appübergreifendes Sharing, Berechtigungen und Abrechnung. Noch nicht implementiert.
 - **TRAKUNA:** PR #20 CI erfolgreich; PR #19 Beta-CI scheiterte zunächst an Android Lint. Fix am PR-Branch commit `e11cd07209cc96a3f8e78a3b910e810d576bc9f0`, erneute CI-Abnahme offen. PR #18 GLS-/DPD-Matrix ohne aktuellen Head-CI-Nachweis. Kein physischer Portal-/Druckertest.
 - **KREISLAUF:** PR #65 Portfolio-/Produktbaseline Draft; PR #63 Council-Kandidat Draft, Code-CI erfolgreich, Live-Aufrufe doppelt deaktiviert, Zusatzbudget 0 EUR. PR #68 Netlify-Adapter isoliert CI-geprüft, kein Produktionsdeploy oder OAuth-/DB-Ende-zu-Ende-Nachweis. Vercel bleibt unverändert.
