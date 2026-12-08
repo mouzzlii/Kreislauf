@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - security/usr-android-no-auto-release-20261208
       - fix/underground-scooter-performance-20261203
       - feat/underground-scooter-gameplay-20261203
       - feat/usr-web-reconciled-20261206
@@ -26,6 +25,9 @@ permissions:
 
 jobs:
   build-android:
+    # The security-only PR can target main before the game sources are present there.
+    # Skip the Android build until the app manifest exists; feature branches still build normally.
+    if: hashFiles('apps/underground-scooter-racing-android/package.json') != ''
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
