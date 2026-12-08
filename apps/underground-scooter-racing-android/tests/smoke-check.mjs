@@ -641,3 +641,12 @@ assert.deepEqual(getRaceResult('knocked-out',100,[80]),{rank:1,won:false},'being
 assert.match(game,/const rank=1\+botRacers\.filter\(bot=>bot\.progress>=scoreDistance\)\.length/,'live race position must count tied rivals as ahead so ties are not shown as a win');
 assert.match(game,/const raceResult=getRaceResult\(reason,scoreDistance,botRacers\.map\(bot=>bot\.progress\)\)/,'finishRun must use the strict shared race result check');
 assert.match(game,/if\(won\)\{\s*const reward=applyChapterWin\(save,activeChapter\)/,'chapter unlocks and prize money must be granted only after a confirmed win');
+
+assert.match(game,/const scooterFenderMat=/,'scooter must include detailed wheel fenders');
+assert.match(game,/mirrorStemA=/,'scooter must include visible mirrors');
+assert.match(game,/const batterySidePanel=/,'scooter must include a detailed battery side panel');
+assert.match(game,/const visorGlint=/,'rider helmet must include a reflective visor highlight');
+assert.match(game,/const chestHarness=/,'rider must include a visible protective chest harness');
+assert.ok(game.indexOf('const deckHighlightMat=')<game.indexOf('const forkBadge='),'fork badge must only reference the initialized deck highlight material');
+assert.match(game,/const onFootAvatar=new THREE.Group\(\);/,'building interiors must retain a separate walking avatar');
+assert.match(game,/const parkedScooter=player\.clone\(true\);/,'building interiors must retain a separate parked scooter');
