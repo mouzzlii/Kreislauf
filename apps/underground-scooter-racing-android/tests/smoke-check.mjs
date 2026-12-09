@@ -667,3 +667,21 @@ assert.match(cityWorld,/pedestrians,updatePedestrians/,'pedestrian objects and t
 assert.match(game,/cityWorld\.updatePedestrians\(dt\)/,'open-world loop must animate pedestrians');
 assert.match(game,/const onFootAvatar=new THREE.Group\(\);/,'visual city pass must preserve the separate walking avatar');
 assert.match(game,/const parkedScooter=player\.clone\(true\);/,'visual city pass must preserve the separately parked scooter');
+
+
+assert.ok(Array.isArray(world.sponsorLocations)&&world.sponsorLocations.length>=3,'open world must define sponsor-ready locations');
+assert.equal(new Set(world.sponsorLocations.map(item=>item.id)).size,world.sponsorLocations.length,'sponsor location IDs must be unique');
+for(const item of world.sponsorLocations){
+ assert.equal(item.type,'vending','initial sponsor locations must be vending machines');
+ assert.ok(Math.abs(item.x)<world.bounds&&Math.abs(item.z)<world.bounds,'vending machines must stay inside city bounds');
+ assert.ok(Number.isInteger(item.priceCents)&&item.priceCents>0,'vending machine prices must use positive integer euro cents');
+ assert.ok(item.brand&&item.color,'vending machine must have a visible fictional brand label and color');
+}
+assert.match(cityWorld,/Vending_Machine_Bodies/,'procedural vending machine bodies must be rendered');
+assert.match(cityWorld,/Vending_Machine_Drinks/,'vending machine products must use an instanced mesh batch');
+assert.match(cityWorld,/vendingMachines\.push/,'city builder must expose machine interaction positions');
+assert.match(cityWorld,/CITY BURGER/,'a fictional restaurant storefront must be available as a sponsor-ready slot');
+assert.match(game,/function buyVendingDrink\(\)/,'vending machine purchase interaction must exist');
+assert.match(game,/button\.dataset\.action='buy-drink'/,'nearby vending machines must offer a purchase action');
+assert.match(game,/save\.gameCoins<price/,'vending purchases must use only fictional local game currency');
+assert.match(game,/activateEnergyBoost\(\)/,'a purchased drink must grant the existing temporary boost');

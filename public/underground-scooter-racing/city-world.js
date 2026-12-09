@@ -2,7 +2,7 @@
 export function buildCityWorld(THREE,config){
  const root=new THREE.Group();root.name='Neonstadt_Open_World';
  const bounds=config.bounds||132,spacing=config.roadSpacing||60,width=config.roadWidth||14,length=bounds*2+30;
- const colliders=[],hotspots=[],locations=[],chargers=[],easterEggs=[],dummy=new THREE.Object3D();
+ const colliders=[],hotspots=[],locations=[],chargers=[],easterEggs=[],vendingMachines=[],dummy=new THREE.Object3D();
  const locationByIndex=new Map((config.locations||[]).filter(item=>Number.isInteger(item.buildingIndex)&&typeof item.id==='string').map(item=>[item.buildingIndex,item]));
  const interiorWallMat=new THREE.MeshStandardMaterial({color:0x263746,metalness:.28,roughness:.72});
  const interiorFloorMat=new THREE.MeshStandardMaterial({color:0x303d48,metalness:.22,roughness:.78});
@@ -293,11 +293,37 @@ export function buildCityWorld(THREE,config){
   return new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
  };
  const signs=['NACHTMARKT','PFAND 24/7','TUNING','OPEN ALL NIGHT'];
- const shopNames=['NIGHT CAFE','24/7 MARKET','SCOOTER LAB','RE:USE DEPOT','ARCADE','CITY FOOD'];
+ const shopNames=['NIGHT CAFE','24/7 MARKET','SCOOTER LAB','RE:USE DEPOT','ARCADE','CITY BURGER'];
  shopfronts.filter((shop,i)=>i%2===0).slice(0,shopNames.length).forEach((shop,i)=>{
   const sign=billboard(shopNames[i],[0xffbd78,0x45dfff,0xff58c8,0x62dcff,0x8b7bff,0x55ffb1][i]);
   sign.scale.set(4.5,1.05,1);sign.position.set(shop.x,shop.y,shop.z);sign.rotation.y=shop.rotation;root.add(sign);
  });
+ // Sponsor-ready vending machines: one instanced batch per material keeps draw calls low.
+ const vendingSpecs=(config.sponsorLocations||[]).filter(item=>item.type==='vending'&&Number.isFinite(item.x)&&Number.isFinite(item.z));
+ const vendingBody=makeBatch('Vending_Machine_Bodies',new THREE.BoxGeometry(1,1.9,.78),new THREE.MeshStandardMaterial({color:0x172b3b,metalness:.72,roughness:.3}),Math.max(1,vendingSpecs.length));
+ const vendingGlass=makeBatch('Vending_Machine_Glass',new THREE.BoxGeometry(.72,1.08,.045),new THREE.MeshStandardMaterial({color:0x56d9ef,emissive:0x164c62,emissiveIntensity:.42,transparent:true,opacity:.72,metalness:.18,roughness:.18}),Math.max(1,vendingSpecs.length));
+ const vendingPanels=makeBatch('Vending_Machine_Panels',new THREE.BoxGeometry(.16,.68,.07),new THREE.MeshStandardMaterial({color:0x243b4d,emissive:0x1b8caa,emissiveIntensity:.5,metalness:.42,roughness:.32}),Math.max(1,vendingSpecs.length));
+ const vendingCans=makeBatch('Vending_Machine_Drinks',new THREE.CylinderGeometry(.085,.085,.25,8),new THREE.MeshStandardMaterial({color:0xffffff,metalness:.28,roughness:.32}),Math.max(1,vendingSpecs.length*6));
+ let vendingBodyCount=0,vendingGlassCount=0,vendingPanelCount=0,vendingCanCount=0;
+ const drinkColors=[0x35b9e8,0xffbd54,0x70d69b,0xe66a8b,0xa18bff,0xd5e5ee];
+ for(const spec of vendingSpecs){
+  const x=spec.x,z=spec.z,rotation=Number(spec.rotation)||0;
+  const nx=Math.sin(rotation),nz=Math.cos(rotation),sx=Math.cos(rotation),sz=-Math.sin(rotation);
+  place(vendingBody,vendingBodyCount++,x,.98,z,0,rotation,0);
+  place(vendingGlass,vendingGlassCount++,x+nx*.405,1.29,z+nz*.405,0,rotation,0);
+  place(vendingPanels,vendingPanelCount++,x+sx*.36+nx*.43,1.05,z+sz*.36+nz*.43,0,rotation,0);
+  for(let row=0;row<2;row++)for(let col=0;col<3;col++){
+   const localX=(col-1)*.22,slot=vendingCanCount++;
+   place(vendingCans,slot,x+sx*localX+nx*.445,.98+row*.48,z+sz*localX+nz*.445,0,rotation,0);
+   vendingCans.setColorAt(slot,new THREE.Color(drinkColors[(row*3+col+vendingBodyCount)%drinkColors.length]));
+  }
+  const label=billboard(String(spec.brand||'DRINKS').slice(0,18),spec.color||0x42eaff);
+  label.scale.set(2.5,.62,1);label.position.set(x,2.12,z);label.rotation.y=rotation;root.add(label);
+  vendingMachines.push({data:spec,position:{x,z}});
+ }
+ finish(vendingBody,vendingBodyCount);finish(vendingGlass,vendingGlassCount);finish(vendingPanels,vendingPanelCount);finish(vendingCans,vendingCanCount);
+ if(vendingCans.instanceColor)vendingCans.instanceColor.needsUpdate=true;
+
  for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);sign.position.set(b.x,b.height*.66,b.z+b.depth/2+.4);root.add(sign)}
  // District labels anchor the skyline and make navigation readable from a distance.
  for(const district of config.districts||[]){
@@ -470,5 +496,5 @@ export function buildCityWorld(THREE,config){
   const beacon=new THREE.PointLight(color,2.2,15,2);beacon.position.y=2.2;group.add(beacon);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
- return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,buildingCount:buildings.length,locations,chargers,easterEggs};
+ return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,buildingCount:buildings.length,locations,chargers,easterEggs,vendingMachines};
 }

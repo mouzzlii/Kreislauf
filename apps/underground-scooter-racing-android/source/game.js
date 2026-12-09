@@ -107,7 +107,7 @@ function applyChapterWin(save,chapter){
 }
 let gameMode='free',activeChapter=null,selectedChapterId=1,botRacers=[];
 let raceModeState={checkpoint:1,lap:0,driftCombo:0,driftComboTimer:0};
-let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldSteer=0,openWorldBrake=0,openWorldTouch=null,nearbyHotspot=null,nearbyLocation=null,activeInteriorId=null,worldMapTimer=0,navigationTargetId=null,trafficImpactCooldown=0;
+let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldSteer=0,openWorldBrake=0,openWorldTouch=null,nearbyHotspot=null,nearbyLocation=null,nearbyVendingMachine=null,activeInteriorId=null,worldMapTimer=0,navigationTargetId=null,trafficImpactCooldown=0;
 let returnWorldPosition=null;
 const openWorldKeys=new Set(),cityWorldPickups=[];
 
@@ -1098,9 +1098,17 @@ function chargeVehicleBattery(){
  save.vehicleBattery=100;batteryLowNotified=false;batteryPersistTimer=0;persist();updateHUD();
  showToast('AKKU VOLL AUFGELADEN · 100 %');
 }
+function buyVendingDrink(){
+ const machine=nearbyVendingMachine;
+ if(!machine||activeInteriorId||Math.hypot(player.position.x-machine.position.x,player.position.z-machine.position.z)>5.2){showToast('FAHRE NÄHER AN DEN AUTOMATEN');return}
+ const price=Math.max(1,Math.floor(Number(machine.data.priceCents)||150));
+ if(save.gameCoins<price){showToast('NICHT GENUG SPIELGELD · SAMMLE PFAND');return}
+ save.gameCoins=Math.max(0,save.gameCoins-price);persist();updateHUD();activateEnergyBoost();
+ showToast('GETRÄNK GEKAUFT · 6 SEKUNDEN BOOST');
+}
 function updateBuildingInteraction(){
  const prompt=$('servicePrompt'),button=$('serviceActionBtn');
- nearbyLocation=null;
+ nearbyLocation=null;nearbyVendingMachine=null;
  if(activeInteriorId){
   const location=cityWorld.locations.find(item=>item.data.id===activeInteriorId);
   if(!location){activeInteriorId=null;prompt.style.display='none';return}
@@ -1115,6 +1123,19 @@ function updateBuildingInteraction(){
    $('serviceSubtitle').textContent=location.data.type==='garage'?'Du bist in der Garage. Fahre zum Ladegerät oder verlasse das Gebäude.':'Sieh dich im Gebäude um. Der Ausgang liegt hinter dir.';
    button.textContent='GEBÄUDE VERLASSEN';button.dataset.action='exit';button.disabled=false;
   }
+  prompt.style.display='flex';return;
+ }
+ let nearestVending=Infinity;
+ for(const machine of cityWorld.vendingMachines||[]){
+  const distance=Math.hypot(player.position.x-machine.position.x,player.position.z-machine.position.z);
+  if(distance<nearestVending){nearestVending=distance;nearbyVendingMachine=machine}
+ }
+ if(nearbyVendingMachine&&nearestVending<=5.2){
+  const price=Math.max(1,Math.floor(Number(nearbyVendingMachine.data.priceCents)||150));
+  $('serviceTitle').textContent=nearbyVendingMachine.data.brand||'GETRÄNKEAUTOMAT';
+  $('serviceSubtitle').textContent='Erfrischung und 6 Sekunden Durchbruch-Boost · '+formatGameCoins(price)+' Spielgeld';
+  button.textContent=save.gameCoins>=price?'GETRÄNK KAUFEN':'SPIELGELD FEHLT';
+  button.dataset.action='buy-drink';button.disabled=save.gameCoins<price;
   prompt.style.display='flex';return;
  }
  let nearest=Infinity;
@@ -1135,6 +1156,7 @@ function handleServiceAction(){
  if(action==='enter')enterBuilding($('serviceActionBtn').dataset.locationId);
  else if(action==='exit')leaveBuilding();
  else if(action==='charge')chargeVehicleBattery();
+ else if(action==='buy-drink')buyVendingDrink();
 }
 function updateOpenWorld(dt){
  const keyLeft=openWorldKeys.has('ArrowLeft')||openWorldKeys.has('KeyA');

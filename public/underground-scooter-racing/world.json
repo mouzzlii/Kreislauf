@@ -236,5 +236,40 @@
       "color": 16730295,
       "rewardCents": 750
     }
+  ],
+  "sponsorLocations": [
+    {
+      "id": "vending-station",
+      "type": "vending",
+      "title": "Getränkeautomat",
+      "brand": "CITY COLA",
+      "x": 30,
+      "z": 8.5,
+      "rotation": 3.141593,
+      "priceCents": 150,
+      "color": 4385535
+    },
+    {
+      "id": "vending-oldtown",
+      "type": "vending",
+      "title": "Getränkeautomat",
+      "brand": "NIGHT DRINKS",
+      "x": -30,
+      "z": -8.5,
+      "rotation": 0,
+      "priceCents": 150,
+      "color": 16760184
+    },
+    {
+      "id": "vending-harbor",
+      "type": "vending",
+      "title": "Getränkeautomat",
+      "brand": "NEON FIZZ",
+      "x": 90,
+      "z": -51.5,
+      "rotation": 3.141593,
+      "priceCents": 150,
+      "color": 16734408
+    }
   ]
 }
