@@ -685,3 +685,5 @@ assert.match(game,/function buyVendingDrink\(\)/,'vending machine purchase inter
 assert.match(game,/button\.dataset\.action='buy-drink'/,'nearby vending machines must offer a purchase action');
 assert.match(game,/save\.gameCoins<price/,'vending purchases must use only fictional local game currency');
 assert.match(game,/activateEnergyBoost\(\)/,'a purchased drink must grant the existing temporary boost');
+
+assert.match(cityWorld,/nz\*\.29/,'vending machine drinks must sit behind the glass panel');
