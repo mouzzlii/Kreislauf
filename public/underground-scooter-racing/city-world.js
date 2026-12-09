@@ -314,7 +314,7 @@ export function buildCityWorld(THREE,config){
   place(vendingPanels,vendingPanelCount++,x+sx*.36+nx*.43,1.05,z+sz*.36+nz*.43,0,rotation,0);
   for(let row=0;row<2;row++)for(let col=0;col<3;col++){
    const localX=(col-1)*.22,slot=vendingCanCount++;
-   place(vendingCans,slot,x+sx*localX+nx*.445,.98+row*.48,z+sz*localX+nz*.445,0,rotation,0);
+   place(vendingCans,slot,x+sx*localX+nx*.445,.98+row*.48,z+sz*localX+nz*.29,0,rotation,0);
    vendingCans.setColorAt(slot,new THREE.Color(drinkColors[(row*3+col+vendingBodyCount)%drinkColors.length]));
   }
   const label=billboard(String(spec.brand||'DRINKS').slice(0,18),spec.color||0x42eaff);
