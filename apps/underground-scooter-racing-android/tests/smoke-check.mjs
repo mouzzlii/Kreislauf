@@ -669,7 +669,14 @@ assert.match(game,/const onFootAvatar=new THREE.Group\(\);/,'visual city pass mu
 assert.match(game,/const parkedScooter=player\.clone\(true\);/,'visual city pass must preserve the separately parked scooter');
 
 
-assert.ok(Array.isArray(world.sponsorLocations)&&world.sponsorLocations.length===7,'open world must define six configured sponsor placements');
+assert.ok(Array.isArray(world.sponsorLocations)&&world.sponsorLocations.length===7,'open world must define seven configured sponsor placements');
+assert.ok(world.skyAd?.enabled===true&&world.skyAd.label,'skyline must define an enabled, branded Zeppelin placement');
+assert.match(cityWorld,/Sponsor_Zeppelin/,'city skyline must render the sponsor Zeppelin');
+assert.match(cityWorld,/updateSkyAds/,'the Zeppelin must move through the skyline');
+assert.match(cityWorld,/badgeMat/,'pedestrians must support visible apparel branding');
+assert.match(game,/Rider_Sponsor_Sunglasses/,'the rider must have wearable sunglasses');
+assert.match(game,/sunglasses_neon/,'sunglasses must be equippable from the in-game market');
+assert.match(game,/makePickupBrandLabel/,'bottles and cans must display branded packaging labels');
 assert.equal(new Set(world.sponsorLocations.map(item=>item.id)).size,world.sponsorLocations.length,'sponsor location IDs must be unique');
 const vendingSlots=world.sponsorLocations.filter(item=>item.type==='vending');
 const billboardSlots=world.sponsorLocations.filter(item=>item.type==='billboard');
