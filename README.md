@@ -1,4 +1,4 @@
-# KREISLAUF – Regionales Tauschsystem Yspertal
+# KREISLAUF – Menschheitsfamilie
 
 <div align="center">
   <img src="https://raw.githubusercontent.com/mouzzlii/logo-M-glichkeiten-/main/1795645501426.jpg" alt="W-Signatur – Gold-Grün, Original" width="180" />
@@ -9,7 +9,9 @@
 </div>
 
 
-**Ziel:** Menschen, Vereine, Schulen und Betriebe im Yspertal und entlang der B36 verbinden – durch Tauschen, Teilen, Helfen und ein transparentes Gemeinschaftsguthaben.
+**Der Tausch verbindet uns.** KREISLAUF und Menschheitsfamilie sind ein gemeinsames Produkt: KREISLAUF ist der technische Produkt- und Repository-Anker, Menschheitsfamilie die soziale Ebene. Yspertal/B36 bleibt die Pilotregion; spätere Regionen sind Erweiterungen derselben Plattform.
+
+Die gemeinsame [Produktbaseline](docs/KREISLAUF-MENSCHHEITSFAMILIE/PROJECT_BASELINE.md) und die [GWP-/Treuhand-Spezifikation](docs/KREISLAUF-MENSCHHEITSFAMILIE/GWP-ESCROW-SPEC.md) dokumentieren Ziele, Grenzen und offene Freigaben. Diese Dokumente beschreiben nicht automatisch implementierte Funktionen.
 
 ## Aktueller Stand
 

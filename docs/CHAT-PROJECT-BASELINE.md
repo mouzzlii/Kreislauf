@@ -8,7 +8,7 @@
 
 ## 1. Rolle dieser Projektbaseline und Abgrenzung zum MAINPROMPT
 
-Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 3.0.8** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
+Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 3.0.10** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
 
 Diese Datei ist dagegen die **KREISLAUF-Projekt- und Portfolio-Baseline**. Sie dokumentiert bestätigte Projektentscheidungen, Repository-Zuordnungen, Abhängigkeiten, Statusnachweise und offene Punkte. Sie ist keine zweite globale Arbeitsverfassung und überschreibt den MAINPROMPT nicht.
 
@@ -25,10 +25,10 @@ Für Arbeiten an KREISLAUF gilt:
 
 Dieser Abschnitt hat Vorrang vor älteren, datierten Statusangaben weiter unten. Die Detailhistorie bleibt zur Recherche erhalten und wird nicht stillschweigend umgeschrieben.
 
-- **Globale Arbeitsverfassung:** MAINPROMPT 3.0.8, 05.12.2026, in `mouzzlii/KI-Arbeitsplatz/docs/MAINPROMPT.md`. Frühere Hinweise auf MAINPROMPT 3.0.5 oder 3.0.6 in älteren Abschnitten sind historische Versionen, nicht die aktuelle Regelquelle.
+- **Globale Arbeitsverfassung:** MAINPROMPT 3.0.10, 09.12.2026, in `mouzzlii/KI-Arbeitsplatz/docs/MAINPROMPT.md`. Frühere Hinweise auf MAINPROMPT 3.0.5 oder 3.0.6 in älteren Abschnitten sind historische Versionen, nicht die aktuelle Regelquelle.
 - **KREISLAUF / Menschheitsfamilie:** ein gemeinsames Produkt; KREISLAUF ist der kanonische Produkt-/Repository-Anker, Menschheitsfamilie die soziale Community-Ebene, Yspertal/B36 der Pilot. Der Dokumentations-Draft [PR #65](https://github.com/mouzzlii/Kreislauf/pull/65) ist offen/Draft/ungemergt. Die Plattform bleibt Demo-/Entwicklungsstand, keine öffentliche Produktionsfreigabe.
-- **UNDERGROUND SCOOTER RACING:** eigenständiges Spielmodul im selben Repository unter `apps/underground-scooter-racing-android` und `public/underground-scooter-racing`; nicht mit Marktplatz-/Punktefunktionen von KREISLAUF zusammenlegen. Android-Draft [PR #69](https://github.com/mouzzlii/Kreislauf/pull/69), Browser-Draft [PR #72](https://github.com/mouzzlii/Kreislauf/pull/72); Android-/Pages-/Web-Paritäts-CI vom 06.12. erfolgreich. Der Pixel-10-Pro-Praxistest bleibt offen.
-- **TRAKUNA:** die aktuelle Entwicklungsrichtung ist TRAKUNA 3.0 Clean Start in [Pakete-Scanner PR #44](https://github.com/mouzzlii/Pakete-Scanner/pull/44), nicht mehr PR #30 als aktiver Testbuild. Korrigierter Head `a7ae645ecf8a19b70bfcf6c6f0d521969ea966d3`; Actions [#47774749552](https://github.com/mouzzlii/Pakete-Scanner/actions/runs/47774749552) vollständig erfolgreich: Unit-Tests, Lint, Debug-APK, APK-Prüfung und 6 Emulator-Keystore-Tests. Der reale Shop-/Pixel-Gerätetest und Drucker-/Carrier-Abnahme bleiben offen. Frühere PRs #18/#19/#29/#41/#42/#43 sind Funktions-/Integrationsreferenzen, nicht automatisch integrierte Features.
+- **UNDERGROUND SCOOTER RACING:** eigenständiges Spielmodul im selben Repository unter `apps/underground-scooter-racing-android` und `public/underground-scooter-racing`; Android-Draft [PR #69](https://github.com/mouzzlii/Kreislauf/pull/69), Head `2ff03d266ee2459d17d84f443867607a57e98f44`, Browser-Draft [PR #72](https://github.com/mouzzlii/Kreislauf/pull/72), Head `01f17c28e5b1e413f9c8f388122aeacda2c4fc35`. Android-/Web-CI #48169455475, #48167931498 und #48167931494 auf den exakten Heads erfolgreich. Gestapelte Branches: #69 344/5 und #72 394/5 gegenüber main; #72 51/1 gegenüber #69. Workflow-Konsolidierung mit PR #76 vor Integration nötig; Pixel-10-Pro-Praxistest offen.
+- **TRAKUNA:** aktuelle Entwicklungsrichtung ist TRAKUNA 3.0 Clean Start in [Pakete-Scanner PR #44](https://github.com/mouzzlii/Pakete-Scanner/pull/44), Draft und ungemergt. Exakter Head `a2b57f8c88dd9c618fa7009a89febe912b47473e`; Actions #48152080698 erfolgreich: Unit-Tests, Lint, Debug-APK, APK-Identität/Berechtigungen und 6/6 Android-Keystore-Instrumentierungstests. Der vollständige österreichische GLS-ShipIT-Primary2D-Parser ist in diesem Head integriert und in Domain-Tests abgedeckt; er liefert nur einen bestätigungspflichtigen GLS-Hinweis. Originaletiketten-, Pixel-, Shop- und Druckerabnahme bleiben offen. Frühere PRs #18/#19/#29/#41/#42/#43 sind Funktions-/Integrationsreferenzen, nicht automatisch integrierte Features.
 - **KI-Council:** kein Live-Council-Lauf behauptet. Die alte Relay-Schutzänderung [PR #62](https://github.com/mouzzlii/Kreislauf/pull/62) ist offen/Draft; main-Workflows zeigten am 06.12. `skipped`. Kostenfreigabe bleibt 0 EUR; keine Provideraufrufe ohne Freigabe und harte Kostenkontrolle.
 - **Gemeinsame Handelsdaten:** die drei Apps ALL-SCAN, SCAN-PROFIT und INSERAT-PROFI AI bleiben eigenständig. Der neue [Produktdaten- und Übergabevertrag v0.1](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/DOUBLEYOU/PRODUCT-DATA-INTEROP-CONTRACT-v0.1.md) ist eine Dokumentationsspezifikation, keine implementierte App-Verbindung.
 ## 1.1 Hosting-Inventar – verifizierter Stand 29.11.2026
@@ -598,3 +598,24 @@ Diese Punkte sind TRAKUNA-spezifische Pilotanforderungen, keine zweite globale T
 - Exakter PR-Head: `5e2feacaad264a5682744a105154ab8322cd1154`. GitHub Actions Lauf [46883045628](https://github.com/mouzzlii/jobplattform-at/actions/runs/46883045628): **219/219 Tests bestanden, 0 fehlgeschlagen**, Node.js 22. Ein erster Lauf deckte drei Fehler in Testannahmen/Fixtures auf; diese wurden vor dem erfolgreichen exakten Head-Lauf korrigiert.
 - PR #10 ist offen, Draft und ungemergt; er baut auf PR #9 auf. PRs #6–#10 bleiben offen/Draft. Kein Merge nach `jobplattform-at/main`, kein Deployment, keine externen Modellaufrufe und keine Kosten.
 - Die Änderungen betreffen den lokalen deterministischen Regelkern und die Prototyp-Oberfläche. Browser-/Android-Abnahme, echte KI-Beratung, unabhängige psychologische/fachliche Validierung und rechtliche/DSGVO-Freigabe bleiben offen. 219 Tests belegen ausschließlich die automatisierte Regression-Suite, nicht Produktreife.
+
+
+## Aktueller Produkt- und GWP-Read-back – 08.12.2026
+
+KREISLAUF und Menschheitsfamilie sind ein gemeinsames Produkt: KREISLAUF bleibt technischer Produkt-/Repository-Anker, Menschheitsfamilie die soziale Ebene, Yspertal/B36 die Pilotregion. Die neue [gemeinsame Produktbaseline](KREISLAUF-MENSCHHEITSFAMILIE/PROJECT_BASELINE.md) und die [GWP-/Treuhand-Spezifikation](KREISLAUF-MENSCHHEITSFAMILIE/GWP-ESCROW-SPEC.md) sind nun als eigenständige Dokumente auf einem Integrationsbranch auf Basis des aktuellen `main` vorbereitet.
+
+**Read-only-Codeaudit auf `main` Commit `5380268cb748c400646b9b926d80b015cc8e1cfe`:**
+- Der historische Demurrage-Standard ist weiterhin `demurrage_bps = 50` (0,5 % pro voller 30-Tage-Periode); dies ist nicht als endgültige GWP-Regel bestätigt.
+- Das Ledger ist append-only geschützt; Migration 0003 ergänzt den Eintragstyp `activity`. Das aktuelle Ledger ist noch kein vollständiges ausgeglichenes Soll-/Haben-Kontenjournal.
+- `reserveListing()` erzeugt eine Reservierung und einen `escrow_cases`-Datensatz, hält aber keine GWP zurück. Die Belastung erfolgt erst bei der Übergabe bzw. dem besonderen Freigabepfad.
+- Laufzeitcode und Schema verwenden weiterhin Karma-Begriffe; eine vollständige GWP-Code-/Schemaumstellung ist nicht implementiert.
+- Keine Migration, Datenänderung, Produktionsfreigabe oder Rechtsfreigabe vorgenommen. Der Plattformstand bleibt Demo/Entwicklung.
+
+
+## Aktueller Read-back – 09.12.2026
+
+- **Globale Arbeitsverfassung:** MAINPROMPT 3.0.10 ist die kanonische Fassung auf `mouzzlii/KI-Arbeitsplatz/main`; Repository-Blob `012d640afc030d089800450b129c6a4e2c77ef31`.
+- **KREISLAUF Android-Workflow:** Draft PR #76, Head `d8a2c0b4d408ccd13e9bd413448c96cfe31f897c`. `contents: read`, kein automatischer Release. Detection-Job und allgemeiner CI-Lauf #48388946344 erfolgreich; 295 Tests bestanden, 0 fehlgeschlagen, Lint 0 Fehler/6 Warnungen. Der Android-Build wird im Security-only-Branch erwartungsgemäß übersprungen; der App-Branch-Build bleibt separat nachgewiesen.
+- **TRAKUNA 3.0:** Draft PR #44, Head `a2b57f8c88dd9c618fa7009a89febe912b47473e`; Actions #48152080698 erfolgreich einschließlich 6/6 Emulator-Keystore-Tests. GLS ShipIT Primary2D ist im Code integriert; die Architekturdokumentation auf dem Branch enthält noch einen überholten Satz zum Integrationsstatus. Physische Abnahme offen.
+- **UNDERGROUND SCOOTER RACING:** Drafts #69/#72 mit Heads `2ff03d266ee2459d17d84f443867607a57e98f44` / `01f17c28e5b1e413f9c8f388122aeacda2c4fc35`; Android- und Web-CI auf den exakten Heads erfolgreich. Die Branch-Kette ist gestapelt und gegenüber `main` divergent; kein Merge oder Rebase durchgeführt. PR #76s Workflow-Schutz vor Integration erhalten. Pixel-10-Pro-Praxistest offen.
+- **KREISLAUF–Menschheitsfamilie:** Dokumentations-Draft PR #75 basiert auf `main` (`5380268cb748c400646b9b926d80b015cc8e1cfe`) und liegt 5 Commits voraus / 0 zurück. GWP-/Treuhandregeln bleiben Spezifikation, nicht Implementierungs- oder Rechtsfreigabe. Kein Merge, keine Migration und keine Produktionsfreigabe.
