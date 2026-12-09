@@ -452,6 +452,20 @@ export function buildCityWorld(THREE,config){
   else{car.position.set(spec.position,0,spec.fixed+spec.lane);car.rotation.y=spec.direction>0?Math.PI/2:-Math.PI/2}
   car.userData=spec;root.add(car);traffic.push(car);
  }
+ // Configurable sponsor decals on existing moving traffic; both sides are branded without extra vehicle geometry.
+ const vehicleSponsorSpecs=(config.sponsorLocations||[]).filter(item=>item.type==='vehicle-branding'&&Number.isInteger(item.vehicleIndex));
+ for(const spec of vehicleSponsorSpecs){
+  const vehicle=traffic[spec.vehicleIndex];
+  if(!vehicle)continue;
+  const sideOffset=Math.max(.2,Math.min(.9,Math.abs(Number(spec.sideX)||.7)));
+  for(const side of [-1,1]){
+   const label=billboard(String(spec.label||spec.brand||'SPONSOR').slice(0,18),spec.color||0x42eaff);
+   label.name='Sponsor_Vehicle_'+String(spec.id||spec.vehicleIndex)+(side<0?'_left':'_right');
+   label.scale.set(Math.max(.65,Math.min(1.8,Number(spec.width)||1.2)),Math.max(.16,Math.min(.5,Number(spec.height)||.28)),1);
+   label.position.set(side*sideOffset,Number(spec.y)||.78,Number(spec.z)||0);
+   vehicle.add(label);
+  }
+ }
  const updateTraffic=dt=>{
   for(const vehicle of traffic){
    const spec=vehicle.userData,limit=bounds+10;
