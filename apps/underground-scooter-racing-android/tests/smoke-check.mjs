@@ -719,6 +719,8 @@ assert.match(cityWorld,/vendingMachines\.push/,'city builder must expose machine
 assert.match(cityWorld,/sponsorBillboardSpecs/,'passive sponsor billboards must be data-driven');
 assert.match(cityWorld,/vehicleSponsorSpecs/,'moving traffic sponsor decals must be data-driven');
 assert.match(cityWorld,/Sponsor_Vehicle_/,'moving traffic must render branded side decals');
+assert.match(cityWorld,/const opposite=label\.clone\(\)/,'opposite-side vehicle decals must reuse the sponsor sprite material and texture');
+assert.match(cityWorld,/vehicle\.add\(label,opposite\)/,'both vehicle-side decals must be attached together');
 assert.match(cityWorld,/productDisplaySpecs/,'quiet in-window product placements must be data-driven');
 assert.match(cityWorld,/Sponsor_Product_Display_/,'sunglasses must be rendered as a small 3D storefront prop');
 assert.match(cityWorld,/shopNames\[spec\.slotIndex\]/,'restaurant storefront labels must be data-driven');
