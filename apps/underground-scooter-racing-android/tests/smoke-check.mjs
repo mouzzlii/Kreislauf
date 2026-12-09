@@ -657,6 +657,9 @@ assert.match(cityWorld,/Facade_Floor_Bands/,'city facades must include floor ban
 assert.match(cityWorld,/Rooftop_Service_Units/,'city skyline must include rooftop service equipment');
 assert.match(cityWorld,/Rooftop_Vent_Stacks/,'city roofs must include vent stacks');
 assert.match(cityWorld,/const districtVisuals=/,'city districts must have their own architectural visual styles');
+assert.match(cityWorld,/const placeStreetFacingSign=/,'facade and sponsor signs must use the street-facing side of each building');
+assert.match(cityWorld,/placeStreetFacingSign\(building,sign,Number\(spec\.heightRatio\)\|\|\.68,\.62\)/,'sponsor billboards must be positioned on the nearest street-facing facade');
+assert.match(cityWorld,/const normalX=side==='east'\?1:side==='west'\?-1:0,normalZ=side==='south'\?1:side==='north'\?-1:0/,'street-facing sign placement must support all four building sides');
 assert.match(cityWorld,/Street_Storefront_Glass/,'street-facing buildings must include glass shopfronts');
 assert.match(cityWorld,/Street_Storefront_Awnings/,'shopfronts must have visible awnings');
 assert.match(cityWorld,/City_Traffic_Car_/,'Neonstadt must contain lightweight moving car traffic');
