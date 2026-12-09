@@ -458,13 +458,15 @@ export function buildCityWorld(THREE,config){
   const vehicle=traffic[spec.vehicleIndex];
   if(!vehicle)continue;
   const sideOffset=Math.max(.2,Math.min(.9,Math.abs(Number(spec.sideX)||.7)));
-  for(const side of [-1,1]){
-   const label=billboard(String(spec.label||spec.brand||'SPONSOR').slice(0,18),spec.color||0x42eaff);
-   label.name='Sponsor_Vehicle_'+String(spec.id||spec.vehicleIndex)+(side<0?'_left':'_right');
-   label.scale.set(Math.max(.65,Math.min(1.8,Number(spec.width)||1.2)),Math.max(.16,Math.min(.5,Number(spec.height)||.28)),1);
-   label.position.set(side*sideOffset,Number(spec.y)||.78,Number(spec.z)||0);
-   vehicle.add(label);
-  }
+  // One canvas texture/material per vehicle sponsor; the opposite-side sprite shares it.
+  const label=billboard(String(spec.label||spec.brand||'SPONSOR').slice(0,18),spec.color||0x42eaff);
+  label.name='Sponsor_Vehicle_'+String(spec.id||spec.vehicleIndex)+'_left';
+  label.scale.set(Math.max(.65,Math.min(1.8,Number(spec.width)||1.2)),Math.max(.16,Math.min(.5,Number(spec.height)||.28)),1);
+  label.position.set(-sideOffset,Number(spec.y)||.78,Number(spec.z)||0);
+  const opposite=label.clone();
+  opposite.name='Sponsor_Vehicle_'+String(spec.id||spec.vehicleIndex)+'_right';
+  opposite.position.x=sideOffset;
+  vehicle.add(label,opposite);
  }
  const updateTraffic=dt=>{
   for(const vehicle of traffic){
