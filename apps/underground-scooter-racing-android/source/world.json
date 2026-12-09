@@ -300,6 +300,16 @@
       "label": "CITY BURGER",
       "brand": "CITY BURGER",
       "color": 5636017
+    },
+    {
+      "id": "sunglasses-market",
+      "type": "product-display",
+      "product": "SUNGLASSES",
+      "label": "SUNGLASSES",
+      "slotIndex": 1,
+      "color": 16760184,
+      "frameColor": 2107448,
+      "lensColor": 2528667
     }
   ]
 }
