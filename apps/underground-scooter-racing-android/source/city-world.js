@@ -292,6 +292,17 @@ export function buildCityWorld(THREE,config){
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   return new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
  };
+ // Put facade signs on the side that actually faces the nearest street, not always the south wall.
+ const placeStreetFacingSign=(building,sign,heightRatio,offset=.58)=>{
+  const roadX=Math.round(building.x/spacing)*spacing,roadZ=Math.round(building.z/spacing)*spacing;
+  const clearX=Math.abs(building.x-roadX)-building.width/2,clearZ=Math.abs(building.z-roadZ)-building.depth/2;
+  const side=clearX<clearZ?(building.x>roadX?'west':'east'):(building.z>roadZ?'north':'south');
+  const normalX=side==='east'?1:side==='west'?-1:0,normalZ=side==='south'?1:side==='north'?-1:0;
+  const halfExtent=normalX?building.width/2:building.depth/2;
+  sign.position.set(building.x+normalX*(halfExtent+offset),building.height*heightRatio,building.z+normalZ*(halfExtent+offset));
+  root.add(sign);
+  return sign;
+ };
  const signs=['NACHTMARKT','PFAND 24/7','TUNING','OPEN ALL NIGHT'];
  const shopNames=['NIGHT CAFE','24/7 MARKET','SCOOTER LAB','RE:USE DEPOT','ARCADE','LOCAL FOOD'];
  const shopColors=[0xffbd78,0x45dfff,0xff58c8,0x62dcff,0x8b7bff,0x55ffb1];
@@ -335,8 +346,7 @@ export function buildCityWorld(THREE,config){
   const sign=billboard(String(spec.label||spec.brand||'SPONSOR').slice(0,18),spec.color||0x42eaff);
   sign.name='Sponsor_Billboard_'+String(spec.id||spec.buildingIndex);
   sign.scale.set(Math.max(3,Math.min(10,Number(spec.width)||6)),Math.max(.8,Math.min(2.6,Number(spec.height)||1.35)),1);
-  sign.position.set(building.x,building.height*(Number(spec.heightRatio)||.68),building.z+building.depth/2+.55);
-  root.add(sign);
+  placeStreetFacingSign(building,sign,Number(spec.heightRatio)||.68,.62);
  }
  // A small sunglasses display sits behind the 24/7 market window as a quiet product placement.
  const visibleShopfronts=shopfronts.filter((shop,i)=>i%2===0);
@@ -364,7 +374,7 @@ export function buildCityWorld(THREE,config){
   label.scale.set(2.25,.48,1);label.position.set(shop.x,2.45,shop.z);root.add(label);
  }
 
- for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);sign.position.set(b.x,b.height*.66,b.z+b.depth/2+.4);root.add(sign)}
+ for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);placeStreetFacingSign(b,sign,.66,.48)}
  // District labels anchor the skyline and make navigation readable from a distance.
  for(const district of config.districts||[]){
   const building=buildings.filter(item=>item.districtId===district.id)
@@ -373,8 +383,7 @@ export function buildCityWorld(THREE,config){
   if(!building||!style)continue;
   const sign=billboard(style.sign,style.signColor);
   sign.scale.set(9.5,2.35,1);
-  sign.position.set(building.x,building.height*.72,building.z+building.depth/2+.55);
-  root.add(sign);
+  placeStreetFacingSign(building,sign,.72,.62);
  }
  for(const location of locations){
   const marker=new THREE.Group();marker.name='Building_Entry_'+location.data.id;marker.position.set(location.entrance.x,0,location.entrance.z);
