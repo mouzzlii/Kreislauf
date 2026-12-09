@@ -536,12 +536,14 @@ const playerBrakeLight=new THREE.PointLight(0xff263f,.35,3.6,2);playerBrakeLight
 playerParts.brakeLampMat=brakeLampMat;playerParts.brakeLight=playerBrakeLight;
 addBox(player,new THREE.BoxGeometry(.25,.19,.34),motorMat,0,.52,.25);
 addBox(player,new THREE.BoxGeometry(.19,.12,.28),batteryMat,0,.69,-.12);
+const scooterSponsorMark=addBox(player,new THREE.BoxGeometry(.12,.07,.025),mat(0xffc64a,.28,.3),.16,.68,-.16);playerParts.scooterSponsorMark=scooterSponsorMark;
 const motorGlow=new THREE.PointLight(0xff9b43,.55,2.4);motorGlow.position.set(0,.67,.25);player.add(motorGlow);
 const rider=new THREE.Group();rider.name='Rider';rider.position.set(0,.8,.12);rider.scale.set(1.08,1.08,1.08);player.add(rider);playerParts.rider=rider;
 const riderTorso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.29,5,12),shirtMat);riderTorso.scale.set(1,.96,.78);riderTorso.position.set(0,.48,0);rider.add(riderTorso);
 const neck=new THREE.Mesh(new THREE.CylinderGeometry(.095,.12,.16,10),mat(0x8e6653));neck.position.set(0,.82,-.015);rider.add(neck);
 const zipper=addBox(rider,new THREE.BoxGeometry(.025,.43,.018),mat(0x9db3c3,.12,.38),0,.48,.174);
 const chestPatch=addBox(rider,new THREE.BoxGeometry(.17,.13,.025),mat(0x182b3c,.08,.55),.105,.48,.17);
+const jacketSponsorMark=addBox(rider,new THREE.BoxGeometry(.075,.075,.026),mat(0xffc64a,.28,.3),.105,.48,.19);playerParts.jacketSponsorMark=jacketSponsorMark;
 const reflectiveBack=addBox(rider,new THREE.BoxGeometry(.31,.045,.022),mat(0x8ef6ff,.38,.35),0,.65,.205);
 const jacketHem=addBox(rider,new THREE.BoxGeometry(.32,.035,.025),mat(0x101923,.02,.8),0,.23,.17);
 const hoodiePatch=addBox(rider,new THREE.BoxGeometry(.18,.19,.025),mat(0x756d5d,.04),-.105,.47,.168);hoodiePatch.rotation.z=-.18;
@@ -557,6 +559,7 @@ const cap=new THREE.Mesh(new THREE.SphereGeometry(.245,20,14),helmetMat);cap.sca
 const helmetBrim=addBox(rider,new THREE.BoxGeometry(.34,.045,.075),helmetMat,0,1.01,-.17);playerParts.helmetBrim=helmetBrim;
 const helmetVisorMat=new THREE.MeshStandardMaterial({color:0x142b3b,metalness:.72,roughness:.16,transparent:true,opacity:.84,emissive:0x0a3348,emissiveIntensity:.48});
 const helmetVisor=new THREE.Mesh(new THREE.SphereGeometry(.18,18,12),helmetVisorMat);helmetVisor.scale.set(1.12,.43,.38);helmetVisor.position.set(0,1.035,-.165);rider.add(helmetVisor);playerParts.helmetVisor=helmetVisor;
+const helmetSponsorMark=addBox(rider,new THREE.BoxGeometry(.075,.045,.022),mat(0xffc64a,.32,.28),0,1.13,-.205);playerParts.helmetSponsorMark=helmetSponsorMark;
 const sunglasses=new THREE.Group();sunglasses.name='Rider_Sponsor_Sunglasses';
 const sunglassFrameMat=new THREE.MeshStandardMaterial({color:0x182b3b,metalness:.78,roughness:.2});
 const sunglassLensMat=new THREE.MeshStandardMaterial({color:0x36cde8,metalness:.62,roughness:.14,transparent:true,opacity:.9});
