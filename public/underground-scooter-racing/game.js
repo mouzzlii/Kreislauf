@@ -7,7 +7,7 @@ const SAVE_KEY='usr-social-run-save-v3';
 const LEGACY_SAVE_KEY='usr-social-run-save-v2';
 const OLDER_SAVE_KEY='usr-social-run-save-v1';
 // All balances, chapter rewards and shop prices are integer euro cents; each legacy SP unit maps 1:1 to one cent.
-const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],vehicleBattery:100,story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[],discoveredEasterEggs:[]},settings:{controlMode:'buttons',controlModeChosen:false,motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],vehicleBattery:100,story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[],discoveredEasterEggs:[]},settings:{controlMode:'buttons',controlModeChosen:false,motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic',accessory:'none'}};
 function migrateSave(old){
  const migrated={...DEFAULT_SAVE,...old};
  migrated.gameCoins=Math.max(0,Math.floor(Number(old.gameCoins??old.pfandCents??((Number(old.points)||0)*5))||0));
@@ -113,6 +113,7 @@ const openWorldKeys=new Set(),cityWorldPickups=[];
 
 const catalog=[
  {id:'helmet_neon',slot:'helmet',name:'Neon-Helm',icon:'🪖',price:1000,desc:'Leuchtender Cyan-Helm',color:0x20dcff},
+ {id:'sunglasses_neon',slot:'accessory',name:'Neon-Sonnenbrille',icon:'🕶️',price:900,desc:'Getönte Gläser mit markantem Rahmen',color:0x37d8ee},
  {id:'jacket_orange',slot:'jacket',name:'Überwurf-Hoodie',icon:'🧥',price:1400,desc:'Orangefarbener Street-Hoodie',color:0xff7b28},
  {id:'deck_pink',slot:'deck',name:'Pink Lightning Deck',icon:'🛴',price:1800,desc:'Neon-pinkes Scooter-Deck',color:0xff42bd},
  {id:'helmet_gold',slot:'helmet',name:'Gold-Edition',icon:'🏆',price:2000,desc:'Goldener Premium-Helm',color:0xffc64a},
@@ -556,6 +557,16 @@ const cap=new THREE.Mesh(new THREE.SphereGeometry(.245,20,14),helmetMat);cap.sca
 const helmetBrim=addBox(rider,new THREE.BoxGeometry(.34,.045,.075),helmetMat,0,1.01,-.17);playerParts.helmetBrim=helmetBrim;
 const helmetVisorMat=new THREE.MeshStandardMaterial({color:0x142b3b,metalness:.72,roughness:.16,transparent:true,opacity:.84,emissive:0x0a3348,emissiveIntensity:.48});
 const helmetVisor=new THREE.Mesh(new THREE.SphereGeometry(.18,18,12),helmetVisorMat);helmetVisor.scale.set(1.12,.43,.38);helmetVisor.position.set(0,1.035,-.165);rider.add(helmetVisor);playerParts.helmetVisor=helmetVisor;
+const sunglasses=new THREE.Group();sunglasses.name='Rider_Sponsor_Sunglasses';
+const sunglassFrameMat=new THREE.MeshStandardMaterial({color:0x182b3b,metalness:.78,roughness:.2});
+const sunglassLensMat=new THREE.MeshStandardMaterial({color:0x36cde8,metalness:.62,roughness:.14,transparent:true,opacity:.9});
+for(const x of [-.105,.105]){
+ const lens=new THREE.Mesh(new THREE.SphereGeometry(.083,12,8),sunglassLensMat);lens.scale.set(1,.68,.22);lens.position.set(x,1.035,-.235);sunglasses.add(lens);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.083,.012,6,14),sunglassFrameMat);rim.position.set(x,1.035,-.25);rim.rotation.y=Math.PI;sunglasses.add(rim);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.12,.018,.018),sunglassFrameMat);arm.position.set(x*1.65,1.035,-.12);sunglasses.add(arm);
+}
+const bridge=new THREE.Mesh(new THREE.BoxGeometry(.055,.018,.02),sunglassFrameMat);bridge.position.set(0,1.035,-.25);sunglasses.add(bridge);
+sunglasses.visible=false;rider.add(sunglasses);playerParts.sunglasses=sunglasses;
 
  // Reflective piping, visor highlight and stitched protective clothing details.
  const visorGlint=addBox(rider,new THREE.BoxGeometry(.19,.018,.018),mat(0xc8f7ff,.72,.16),0,1.055,-.205);
@@ -676,6 +687,7 @@ function applyCosmetics(){
  const h=get(save.equipped.helmet),j=get(save.equipped.jacket),d=get(save.equipped.deck);
  const scooter=get(save.equipped.scooter),p=get(save.equipped.pants),w=get(save.equipped.wheels),motor=get(save.equipped.motor),battery=get(save.equipped.battery);
  const helmetId=h?.id||'basic',jacketId=j?.id||'basic',scooterId=scooter?.id||'basic',pantsId=p?.id||'basic';
+ playerParts.sunglasses.visible=save.equipped.accessory==='sunglasses_neon'&&!['helmet_fullface','helmet_bucket'].includes(helmetId);
  playerParts.helmet.color.setHex(h?h.color:0x22dfff);
  playerParts.jacket.color.setHex(j?j.color:0xff6a24);
  playerParts.deck.color.setHex(d?d.color:0x19b9d1);
@@ -816,18 +828,30 @@ function obstacleMesh(type){
  }
  return g;
 }
+const pickupBrandTextures=new Map();
+function makePickupBrandLabel(label,color){
+ let texture=pickupBrandTextures.get(label);
+ if(!texture){
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=96;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#'+Number(color).toString(16).padStart(6,'0');ctx.fillRect(0,0,256,96);
+  ctx.fillStyle='#ffffff';ctx.font='bold 34px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,128,48);
+  texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;pickupBrandTextures.set(label,texture);
+ }
+ const decal=new THREE.Mesh(new THREE.PlaneGeometry(.25,.105),new THREE.MeshBasicMaterial({map:texture,depthWrite:false}));
+ decal.renderOrder=2;return decal;
+}
 function makePickup(type){
  const g=new THREE.Group();
  if(type==='bottle'){
-  const green=mat(0x40d17a,.3,.28),cap=mat(0xf5f2d9,.1);
+  const green=mat(0x40d17a,.3,.28),cap=mat(0xf5f2d9,.1);const bottleBrand=makePickupBrandLabel('CITY COLA',0x1d8fba);
   addBox(g,new THREE.CylinderGeometry(.16,.19,.52,12),green,0,.37,0);
   addBox(g,new THREE.CylinderGeometry(.075,.09,.17,10),green,0,.71,0);
   addBox(g,new THREE.CylinderGeometry(.08,.08,.075,10),cap,0,.82,0);
-  addBox(g,new THREE.BoxGeometry(.25,.13,.025),white,0,.39,.18);
+  addBox(g,new THREE.BoxGeometry(.25,.13,.025),mat(0xf1f7f8,.08),0,.39,.18);bottleBrand.position.set(0,.39,.198);g.add(bottleBrand);
   g.userData.points=5;
  }else if(type==='can'){
-  const silver=mat(0xc4d2dc,.3,.24),label=mat(0xff8b2a,.4);
-  addBox(g,new THREE.CylinderGeometry(.16,.16,.53,16),label,0,.34,0);
+  const silver=mat(0xc4d2dc,.3,.24),label=mat(0xff8b2a,.4);const canBrand=makePickupBrandLabel('NEON FIZZ',0xe85c91);
+  addBox(g,new THREE.CylinderGeometry(.16,.16,.53,16),label,0,.34,0);canBrand.position.set(0,.34,.165);g.add(canBrand);
   addBox(g,new THREE.CylinderGeometry(.16,.16,.045,16),silver,0,.62,0);
   addBox(g,new THREE.CylinderGeometry(.16,.16,.035,16),silver,0,.06,0);
   g.userData.points=3;
@@ -1192,6 +1216,7 @@ function updateOpenWorld(dt){
  if(moved.blockedX||moved.blockedZ)openWorldSpeed*=((moved.blockedX&&moved.blockedZ)?0.78:0.96);
  cityWorld.updateTraffic(dt);
  cityWorld.updatePedestrians(dt);
+  cityWorld.updateSkyAds(dt);
  trafficImpactCooldown=Math.max(0,trafficImpactCooldown-dt);
  if(trafficImpactCooldown<=0){
   for(const vehicle of cityWorld.traffic){
@@ -1632,7 +1657,7 @@ function renderMarket(){
  const upgrade=getSpeedUpgrade();
  $('marketFoot').textContent='Aktuelles Tuning: +'+upgrade.toFixed(1)+' km/h Höchsttempo. Flasche oder Dose bringen 0,25 € Spielgeld. Alle €-Beträge sind nur fiktive Spielwerte ohne realen Geldwert und können nicht ausgezahlt werden. Spielstand und Käufe werden ausschließlich lokal auf diesem Gerät gespeichert. Keine Konten, keine Cloud-Synchronisierung und keine Echtgeldkäufe in dieser Testversion.';
  $('shopItems').innerHTML='';
- const slotNames={helmet:'Kopfbedeckung',jacket:'Oberteil',pants:'Hose',deck:'Scooter-Deck',scooter:'Scooter',motor:'Motor',battery:'Akku',wheels:'Rennrollen'};
+ const slotNames={helmet:'Kopfbedeckung',jacket:'Oberteil',pants:'Hose',deck:'Scooter-Deck',scooter:'Scooter',motor:'Motor',battery:'Akku',wheels:'Rennrollen',accessory:'Accessoire'};
  for(const item of catalog){
   const owned=save.owned.includes(item.id),equipped=save.equipped[item.slot]===item.id,unlocked=(item.unlockChapter||1)<=save.story.unlockedChapter;
   const row=document.createElement('div');row.className='shopitem';row.dataset.equipped=equipped?'true':'false';
