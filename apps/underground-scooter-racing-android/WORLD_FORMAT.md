@@ -9,6 +9,8 @@ The editable world description is `source/world.json`. Its current schema is ver
 - `districts`: named city areas and their center points.
 - `hotspots`: race events. Each hotspot has a unique `id`, title, subtitle, district, world coordinates, chapter requirement, event type and display color.
 - `pickups`: bottle/can collectible spawn positions.
+- `sponsorLocations`: configurable in-world placements (`vending`, `billboard`, `storefront`, `product-display`, and `vehicle-branding`). Vehicle branding references one of the existing moving traffic vehicles by index; labels are rendered on both sides. All sponsor IDs must be unique and vehicle/building/shop references must remain in range.
+- `skyAd`: optional low-poly Zeppelin placement with configurable label, color, altitude, route depth and speed.
 
 Coordinates use Three.js world space: positive X is east, positive Z is south, and the scooter initially faces negative Z. Hotspots link to existing story chapters. The chapter requirement is checked against the local save's unlocked chapter number.
 
