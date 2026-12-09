@@ -24,10 +24,27 @@ permissions:
   contents: read
 
 jobs:
+  detect-android:
+    runs-on: ubuntu-latest
+    outputs:
+      has_app: ${{ steps.detect.outputs.has_app }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Detect Android app manifest
+        id: detect
+        shell: bash
+        run: |
+          if [ -f apps/underground-scooter-racing-android/package.json ]; then
+            echo "has_app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_app=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build-android:
-    # The security-only PR can target main before the game sources are present there.
-    # Skip the Android build until the app manifest exists; feature branches still build normally.
-    if: hashFiles('apps/underground-scooter-racing-android/package.json') != ''
+    needs: detect-android
+    # Security-only PRs can target main before the game sources are present there.
+    if: needs.detect-android.outputs.has_app == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
