@@ -293,9 +293,12 @@ export function buildCityWorld(THREE,config){
   return new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
  };
  const signs=['NACHTMARKT','PFAND 24/7','TUNING','OPEN ALL NIGHT'];
- const shopNames=['NIGHT CAFE','24/7 MARKET','SCOOTER LAB','RE:USE DEPOT','ARCADE','CITY BURGER'];
+ const shopNames=['NIGHT CAFE','24/7 MARKET','SCOOTER LAB','RE:USE DEPOT','ARCADE','LOCAL FOOD'];
+ const shopColors=[0xffbd78,0x45dfff,0xff58c8,0x62dcff,0x8b7bff,0x55ffb1];
+ const shopSponsorSlots=(config.sponsorLocations||[]).filter(item=>item.type==='storefront'&&Number.isInteger(item.slotIndex)&&item.slotIndex>=0&&item.slotIndex<shopNames.length);
+ for(const spec of shopSponsorSlots){shopNames[spec.slotIndex]=String(spec.label||spec.brand||'LOCAL SHOP').slice(0,18);shopColors[spec.slotIndex]=spec.color||shopColors[spec.slotIndex]}
  shopfronts.filter((shop,i)=>i%2===0).slice(0,shopNames.length).forEach((shop,i)=>{
-  const sign=billboard(shopNames[i],[0xffbd78,0x45dfff,0xff58c8,0x62dcff,0x8b7bff,0x55ffb1][i]);
+  const sign=billboard(shopNames[i],shopColors[i]);
   sign.scale.set(4.5,1.05,1);sign.position.set(shop.x,shop.y,shop.z);sign.rotation.y=shop.rotation;root.add(sign);
  });
  // Sponsor-ready vending machines: one instanced batch per material keeps draw calls low.
@@ -323,6 +326,18 @@ export function buildCityWorld(THREE,config){
  }
  finish(vendingBody,vendingBodyCount);finish(vendingGlass,vendingGlassCount);finish(vendingPanels,vendingPanelCount);finish(vendingCans,vendingCanCount);
  if(vendingCans.instanceColor)vendingCans.instanceColor.needsUpdate=true;
+
+ // Passive sponsor billboards reuse the existing text-sprite renderer; no external images or network calls.
+ const sponsorBillboardSpecs=(config.sponsorLocations||[]).filter(item=>item.type==='billboard'&&Number.isInteger(item.buildingIndex));
+ for(const spec of sponsorBillboardSpecs){
+  const building=buildings.find(item=>item.index===spec.buildingIndex);
+  if(!building)continue;
+  const sign=billboard(String(spec.label||spec.brand||'SPONSOR').slice(0,18),spec.color||0x42eaff);
+  sign.name='Sponsor_Billboard_'+String(spec.id||spec.buildingIndex);
+  sign.scale.set(Math.max(3,Math.min(10,Number(spec.width)||6)),Math.max(.8,Math.min(2.6,Number(spec.height)||1.35)),1);
+  sign.position.set(building.x,building.height*(Number(spec.heightRatio)||.68),building.z+building.depth/2+.55);
+  root.add(sign);
+ }
 
  for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);sign.position.set(b.x,b.height*.66,b.z+b.depth/2+.4);root.add(sign)}
  // District labels anchor the skyline and make navigation readable from a distance.
