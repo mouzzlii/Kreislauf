@@ -691,6 +691,7 @@ assert.equal(billboardSlots.length,4,'four passive sponsor billboards must be co
 assert.equal(storefrontSlots.length,1,'one restaurant storefront must be configurable');
 assert.equal(productDisplaySlots.length,1,'one quiet in-window product display must be configured');
 assert.equal(vehicleBrandingSlots.length,4,'four moving traffic vehicles must support sponsor branding');
+assert.equal(new Set(vehicleBrandingSlots.map(item=>item.vehicleIndex)).size,vehicleBrandingSlots.length,'each branded traffic vehicle must have a unique sponsor slot');
 for(const item of vendingSlots){
  assert.ok(Math.abs(item.x)<world.bounds&&Math.abs(item.z)<world.bounds,'vending machines must stay inside city bounds');
  assert.ok(Number.isInteger(item.priceCents)&&item.priceCents>0,'vending machine prices must use positive integer euro cents');
