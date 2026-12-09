@@ -270,6 +270,36 @@
       "rotation": 3.141593,
       "priceCents": 150,
       "color": 16734408
+    },
+    {
+      "id": "billboard-station",
+      "type": "billboard",
+      "buildingIndex": 6,
+      "label": "NEON COLA",
+      "brand": "NEON COLA",
+      "color": 4385535,
+      "width": 7.2,
+      "height": 1.55,
+      "heightRatio": 0.68
+    },
+    {
+      "id": "billboard-neon",
+      "type": "billboard",
+      "buildingIndex": 49,
+      "label": "RIDE SAFE",
+      "brand": "RIDE SAFE",
+      "color": 16760184,
+      "width": 6.4,
+      "height": 1.4,
+      "heightRatio": 0.7
+    },
+    {
+      "id": "storefront-burger",
+      "type": "storefront",
+      "slotIndex": 5,
+      "label": "CITY BURGER",
+      "brand": "CITY BURGER",
+      "color": 5636017
     }
   ]
 }
