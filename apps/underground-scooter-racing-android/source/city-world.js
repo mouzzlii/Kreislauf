@@ -338,6 +338,31 @@ export function buildCityWorld(THREE,config){
   sign.position.set(building.x,building.height*(Number(spec.heightRatio)||.68),building.z+building.depth/2+.55);
   root.add(sign);
  }
+ // A small sunglasses display sits behind the 24/7 market window as a quiet product placement.
+ const visibleShopfronts=shopfronts.filter((shop,i)=>i%2===0);
+ const productDisplaySpecs=(config.sponsorLocations||[]).filter(item=>item.type==='product-display'&&Number.isInteger(item.slotIndex));
+ for(const spec of productDisplaySpecs){
+  const shop=visibleShopfronts[spec.slotIndex];
+  if(!shop)continue;
+  const display=new THREE.Group();display.name='Sponsor_Product_Display_'+String(spec.id||spec.slotIndex);
+  display.position.set(shop.x-shop.normalX*.28,1.92,shop.z-shop.normalZ*.28);display.rotation.y=shop.rotation;
+  const frameMat=new THREE.MeshStandardMaterial({color:spec.frameColor||0x202a38,metalness:.72,roughness:.24});
+  const lensMat=new THREE.MeshPhysicalMaterial({color:spec.lensColor||0x267d9b,metalness:.32,roughness:.12,transparent:true,opacity:.88,clearcoat:1});
+  const standMat=new THREE.MeshStandardMaterial({color:0x344354,metalness:.55,roughness:.34});
+  const stand=new THREE.Mesh(new THREE.BoxGeometry(.78,.075,.3),standMat);stand.position.set(0,-.28,0);display.add(stand);
+  const stem=new THREE.Mesh(new THREE.BoxGeometry(.075,.25,.075),standMat);stem.position.set(0,-.13,0);display.add(stem);
+  for(const x of [-.205,.205]){
+   const lens=new THREE.Mesh(new THREE.CircleGeometry(.17,18),lensMat);lens.position.set(x,0,.115);display.add(lens);
+   const rim=new THREE.Mesh(new THREE.TorusGeometry(.17,.032,7,18),frameMat);rim.position.set(x,0,.12);display.add(rim);
+  }
+  const bridge=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.045),frameMat);bridge.position.set(0,0,.125);display.add(bridge);
+  for(const x of [-.35,.35]){
+   const arm=new THREE.Mesh(new THREE.BoxGeometry(.28,.035,.035),frameMat);arm.position.set(x*.9,0,-.035);arm.rotation.y=x<0?-.22:.22;display.add(arm);
+  }
+  root.add(display);
+  const label=billboard(String(spec.label||spec.product||'ACCESSORIES').slice(0,18),spec.color||0xffbd78);
+  label.scale.set(2.25,.48,1);label.position.set(shop.x,2.45,shop.z);root.add(label);
+ }
 
  for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);sign.position.set(b.x,b.height*.66,b.z+b.depth/2+.4);root.add(sign)}
  // District labels anchor the skyline and make navigation readable from a distance.
