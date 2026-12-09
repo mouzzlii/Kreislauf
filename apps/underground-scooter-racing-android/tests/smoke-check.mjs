@@ -675,6 +675,9 @@ assert.match(cityWorld,/Sponsor_Zeppelin/,'city skyline must render the sponsor 
 assert.match(cityWorld,/updateSkyAds/,'the Zeppelin must move through the skyline');
 assert.match(cityWorld,/badgeMat/,'pedestrians must support visible apparel branding');
 assert.match(game,/Rider_Sponsor_Sunglasses/,'the rider must have wearable sunglasses');
+assert.match(game,/helmetSponsorMark/,'the helmet must support a visible sponsor emblem');
+assert.match(game,/jacketSponsorMark/,'the rider jacket must support a visible sponsor emblem');
+assert.match(game,/scooterSponsorMark/,'the scooter must support a visible sponsor emblem');
 assert.match(game,/sunglasses_neon/,'sunglasses must be equippable from the in-game market');
 assert.match(game,/makePickupBrandLabel/,'bottles and cans must display branded packaging labels');
 assert.equal(new Set(world.sponsorLocations.map(item=>item.id)).size,world.sponsorLocations.length,'sponsor location IDs must be unique');
