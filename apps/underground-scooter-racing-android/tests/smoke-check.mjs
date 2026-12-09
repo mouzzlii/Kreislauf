@@ -692,13 +692,13 @@ for(const item of storefrontSlots){
 }
 assert.match(cityWorld,/Vending_Machine_Bodies/,'procedural vending machine bodies must be rendered');
 assert.match(cityWorld,/Vending_Machine_Drinks/,'vending machine products must use an instanced mesh batch');
-assert.match(cityWorld,/vendingMachines\\.push/,'city builder must expose machine interaction positions');
+assert.match(cityWorld,/vendingMachines\.push/,'city builder must expose machine interaction positions');
 assert.match(cityWorld,/sponsorBillboardSpecs/,'passive sponsor billboards must be data-driven');
-assert.match(cityWorld,/shopNames\\[spec\\.slotIndex\\]/,'restaurant storefront labels must be data-driven');
-assert.match(game,/function buyVendingDrink\\(\\)/,'vending machine purchase interaction must exist');
-assert.match(game,/button\\.dataset\\.action='buy-drink'/,'nearby vending machines must offer a purchase action');
-assert.match(game,/save\\.gameCoins<price/,'vending purchases must use only fictional local game currency');
-assert.match(game,/activateEnergyBoost\\(\\)/,'a purchased drink must grant the existing temporary boost');
-assert.match(cityWorld,/nz\\*\\.29/,'vending machine drinks must sit behind the glass panel');
+assert.match(cityWorld,/shopNames\[spec\.slotIndex\]/,'restaurant storefront labels must be data-driven');
+assert.match(game,/function buyVendingDrink\(\)/,'vending machine purchase interaction must exist');
+assert.match(game,/button\.dataset\.action='buy-drink'/,'nearby vending machines must offer a purchase action');
+assert.match(game,/save\.gameCoins<price/,'vending purchases must use only fictional local game currency');
+assert.match(game,/activateEnergyBoost\(\)/,'a purchased drink must grant the existing temporary boost');
+assert.match(cityWorld,/nz\*\.29/,'vending machine drinks must sit behind the glass panel');
 
 console.log('PASS: open-world city, on-foot building interiors with parked scooter separation, bounded walking speed, battery-safe indoor movement, two fixed life paths, euro economy, scooter/rider upgrades, double-duration jump/duck collision logic, reward effects and round app icon.');
