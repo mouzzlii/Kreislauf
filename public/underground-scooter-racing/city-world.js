@@ -462,6 +462,34 @@ export function buildCityWorld(THREE,config){
    for(const wheel of spec.wheels)wheel.rotation.x+=dt*spec.speed/.19;
   }
  };
+ // One lightweight sponsor Zeppelin crosses the skyline; geometry and copy are data-driven.
+ const skyAd=config.skyAd||{};
+ let zeppelin=null,zeppelinRotor=null;
+ if(skyAd.enabled!==false){
+  zeppelin=new THREE.Group();zeppelin.name='Sponsor_Zeppelin';
+  const hullMat=new THREE.MeshStandardMaterial({color:skyAd.hullColor||0x8296a8,metalness:.48,roughness:.38});
+  const finMat=new THREE.MeshStandardMaterial({color:skyAd.finColor||0x26394b,metalness:.36,roughness:.48});
+  const gondolaMat=new THREE.MeshStandardMaterial({color:0x263746,metalness:.62,roughness:.34});
+  const hull=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),hullMat);hull.scale.set(8,1.28,1.55);zeppelin.add(hull);
+  const gondola=new THREE.Mesh(new THREE.BoxGeometry(2.8,.42,.72),gondolaMat);gondola.position.set(0,-1.34,0);zeppelin.add(gondola);
+  for(const x of [-.9,-.35,.35,.9]){const tether=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.62,5),finMat);tether.position.set(x,-1.02,0);zeppelin.add(tether)}
+  const tail=new THREE.Mesh(new THREE.BoxGeometry(1.45,.12,1.7),finMat);tail.position.set(-7.1,.12,0);zeppelin.add(tail);
+  const upperFin=new THREE.Mesh(new THREE.BoxGeometry(1.45,1.05,.12),finMat);upperFin.position.set(-7.1,.66,0);zeppelin.add(upperFin);
+  zeppelinRotor=new THREE.Group();zeppelinRotor.position.set(-8.05,0,0);
+  const rotorHub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.3,8),gondolaMat);rotorHub.rotation.x=Math.PI/2;zeppelinRotor.add(rotorHub);
+  for(let i=0;i<3;i++){const blade=new THREE.Mesh(new THREE.BoxGeometry(.08,1.05,.12),finMat);blade.rotation.z=i*Math.PI/3;zeppelinRotor.add(blade)}
+  zeppelin.add(zeppelinRotor);
+  const skyLabel=billboard(String(skyAd.label||skyAd.brand||'SPONSOR').slice(0,22),skyAd.color||0x42eaff);
+  skyLabel.name='Sponsor_Zeppelin_Branding';skyLabel.scale.set(5.4,.78,1);skyLabel.position.set(0,.15,1.57);zeppelin.add(skyLabel);
+  zeppelin.position.set(-bounds-18,Number(skyAd.altitude)||43,Number(skyAd.z)||-42);root.add(zeppelin);
+ }
+ const updateSkyAds=dt=>{
+  if(!zeppelin)return;
+  zeppelin.position.x+=Math.max(0,Number(skyAd.speed)||4.2)*dt;
+  if(zeppelin.position.x>bounds+20)zeppelin.position.x=-bounds-20;
+  zeppelin.position.y=(Number(skyAd.altitude)||43)+Math.sin(performance.now()*.00042)*.32;
+  if(zeppelinRotor)zeppelinRotor.rotation.x+=dt*8;
+ };
  // Small, low-poly pedestrians add life to sidewalks without expensive character rigs.
  const pedestrians=[];
  const pedestrianClothes=[0x243b52,0x6a344b,0x315b4b,0x665238,0x394b70,0x5c5b62].map(color=>new THREE.MeshStandardMaterial({color,roughness:.86}));
@@ -476,6 +504,12 @@ export function buildCityWorld(THREE,config){
   const vehicle=new THREE.Group();vehicle.name='City_Pedestrian_'+(i+1);
   const clothes=pedestrianClothes[i%pedestrianClothes.length];
   const torso=new THREE.Mesh(pedestrianTorsoGeo,clothes);torso.position.y=1.12;vehicle.add(torso);
+  // Selected pedestrian outfits carry a small sponsor-ready chest emblem.
+  if(i%2===0){
+   const badgeMat=new THREE.MeshStandardMaterial({color:[0x42d8f4,0xffbd54,0xff6ab5,0x71d99b][Math.floor(i/2)%4],metalness:.28,roughness:.42});
+   const badge=new THREE.Mesh(new THREE.BoxGeometry(.16,.095,.028),badgeMat);badge.position.set(0,1.18,.214);vehicle.add(badge);
+   const mark=new THREE.Mesh(new THREE.BoxGeometry(.055,.055,.018),new THREE.MeshStandardMaterial({color:0xf4f7fb,metalness:.12,roughness:.5}));mark.position.set(0,1.18,.238);vehicle.add(mark);
+  }
   const head=new THREE.Mesh(pedestrianHeadGeo,pedestrianSkin);head.position.y=1.72;vehicle.add(head);
   const hair=new THREE.Mesh(new THREE.SphereGeometry(.174,8,5,0,Math.PI*2,0,Math.PI*.52),pedestrianHair);hair.position.y=1.75;vehicle.add(hair);
   const arms=[],legs=[];
@@ -536,5 +570,5 @@ export function buildCityWorld(THREE,config){
   const beacon=new THREE.PointLight(color,2.2,15,2);beacon.position.y=2.2;group.add(beacon);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
- return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,buildingCount:buildings.length,locations,chargers,easterEggs,vendingMachines};
+ return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,updateSkyAds,buildingCount:buildings.length,locations,chargers,easterEggs,vendingMachines};
 }
