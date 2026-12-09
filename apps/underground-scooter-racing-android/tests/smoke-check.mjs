@@ -669,7 +669,7 @@ assert.match(game,/const onFootAvatar=new THREE.Group\(\);/,'visual city pass mu
 assert.match(game,/const parkedScooter=player\.clone\(true\);/,'visual city pass must preserve the separately parked scooter');
 
 
-assert.ok(Array.isArray(world.sponsorLocations)&&world.sponsorLocations.length===7,'open world must define seven configured sponsor placements');
+assert.ok(Array.isArray(world.sponsorLocations)&&world.sponsorLocations.length===13,'open world must define seven configured sponsor placements');
 assert.ok(world.skyAd?.enabled===true&&world.skyAd.label,'skyline must define an enabled, branded Zeppelin placement');
 assert.match(cityWorld,/Sponsor_Zeppelin/,'city skyline must render the sponsor Zeppelin');
 assert.match(cityWorld,/updateSkyAds/,'the Zeppelin must move through the skyline');
@@ -685,10 +685,12 @@ const vendingSlots=world.sponsorLocations.filter(item=>item.type==='vending');
 const billboardSlots=world.sponsorLocations.filter(item=>item.type==='billboard');
 const storefrontSlots=world.sponsorLocations.filter(item=>item.type==='storefront');
 const productDisplaySlots=world.sponsorLocations.filter(item=>item.type==='product-display');
+const vehicleBrandingSlots=world.sponsorLocations.filter(item=>item.type==='vehicle-branding');
 assert.equal(vendingSlots.length,3,'three physical drink machines must be configured');
-assert.equal(billboardSlots.length,2,'two passive sponsor billboards must be configured');
+assert.equal(billboardSlots.length,4,'four passive sponsor billboards must be configured');
 assert.equal(storefrontSlots.length,1,'one restaurant storefront must be configurable');
 assert.equal(productDisplaySlots.length,1,'one quiet in-window product display must be configured');
+assert.equal(vehicleBrandingSlots.length,4,'four moving traffic vehicles must support sponsor branding');
 for(const item of vendingSlots){
  assert.ok(Math.abs(item.x)<world.bounds&&Math.abs(item.z)<world.bounds,'vending machines must stay inside city bounds');
  assert.ok(Number.isInteger(item.priceCents)&&item.priceCents>0,'vending machine prices must use positive integer euro cents');
@@ -697,6 +699,10 @@ for(const item of vendingSlots){
 for(const item of billboardSlots){
  assert.ok(Number.isInteger(item.buildingIndex)&&item.buildingIndex>=0&&item.buildingIndex<64,'billboards must reference an existing city building');
  assert.ok(item.label&&item.color,'billboards need visible sponsor copy and a color');
+}
+for(const item of vehicleBrandingSlots){
+ assert.ok(Number.isInteger(item.vehicleIndex)&&item.vehicleIndex>=0&&item.vehicleIndex<10,'vehicle branding must reference one of the ten existing traffic vehicles');
+ assert.ok(item.label&&item.color,'vehicle branding needs a visible label and color');
 }
 for(const item of storefrontSlots){
  assert.ok(Number.isInteger(item.slotIndex)&&item.slotIndex>=0&&item.slotIndex<6,'storefront sponsor must reference a valid shop sign slot');
@@ -710,6 +716,8 @@ assert.match(cityWorld,/Vending_Machine_Bodies/,'procedural vending machine bodi
 assert.match(cityWorld,/Vending_Machine_Drinks/,'vending machine products must use an instanced mesh batch');
 assert.match(cityWorld,/vendingMachines\.push/,'city builder must expose machine interaction positions');
 assert.match(cityWorld,/sponsorBillboardSpecs/,'passive sponsor billboards must be data-driven');
+assert.match(cityWorld,/vehicleSponsorSpecs/,'moving traffic sponsor decals must be data-driven');
+assert.match(cityWorld,/Sponsor_Vehicle_/,'moving traffic must render branded side decals');
 assert.match(cityWorld,/productDisplaySpecs/,'quiet in-window product placements must be data-driven');
 assert.match(cityWorld,/Sponsor_Product_Display_/,'sunglasses must be rendered as a small 3D storefront prop');
 assert.match(cityWorld,/shopNames\[spec\.slotIndex\]/,'restaurant storefront labels must be data-driven');
