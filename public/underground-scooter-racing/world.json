@@ -311,5 +311,14 @@
       "frameColor": 2107448,
       "lensColor": 2528667
     }
-  ]
+  ],
+  "skyAd": {
+    "enabled": true,
+    "label": "NEON SKYLINE",
+    "brand": "NEON SKYLINE",
+    "color": 4385535,
+    "altitude": 43,
+    "z": -42,
+    "speed": 4.2
+  }
 }
