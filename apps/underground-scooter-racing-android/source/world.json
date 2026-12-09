@@ -310,6 +310,76 @@
       "color": 16760184,
       "frameColor": 2107448,
       "lensColor": 2528667
+    },
+    {
+      "id": "billboard-charge",
+      "type": "billboard",
+      "buildingIndex": 14,
+      "label": "VOLT CHARGE",
+      "brand": "VOLT CHARGE",
+      "color": 4385535,
+      "width": 5.8,
+      "height": 1.3,
+      "heightRatio": 0.7
+    },
+    {
+      "id": "billboard-scooter-lab",
+      "type": "billboard",
+      "buildingIndex": 32,
+      "label": "SCOOTER LAB",
+      "brand": "SCOOTER LAB",
+      "color": 16760184,
+      "width": 5.8,
+      "height": 1.3,
+      "heightRatio": 0.7
+    },
+    {
+      "id": "vehicle-night-courier",
+      "type": "vehicle-branding",
+      "vehicleIndex": 0,
+      "label": "NIGHT COURIER",
+      "brand": "NIGHT COURIER",
+      "color": 16760184,
+      "width": 1.05,
+      "height": 0.22,
+      "sideX": 0.3,
+      "y": 0.82
+    },
+    {
+      "id": "vehicle-volt-express",
+      "type": "vehicle-branding",
+      "vehicleIndex": 1,
+      "label": "VOLT EXPRESS",
+      "brand": "VOLT EXPRESS",
+      "color": 4385535,
+      "width": 1.05,
+      "height": 0.22,
+      "sideX": 0.3,
+      "y": 0.82
+    },
+    {
+      "id": "vehicle-city-delivery",
+      "type": "vehicle-branding",
+      "vehicleIndex": 6,
+      "label": "CITY DELIVERY",
+      "brand": "CITY DELIVERY",
+      "color": 5636017,
+      "width": 1.35,
+      "height": 0.28,
+      "sideX": 0.76,
+      "y": 0.72
+    },
+    {
+      "id": "vehicle-neon-taxi",
+      "type": "vehicle-branding",
+      "vehicleIndex": 8,
+      "label": "NEON TAXI",
+      "brand": "NEON TAXI",
+      "color": 16734408,
+      "width": 1.35,
+      "height": 0.28,
+      "sideX": 0.76,
+      "y": 0.72
     }
   ],
   "skyAd": {
