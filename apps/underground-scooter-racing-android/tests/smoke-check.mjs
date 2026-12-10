@@ -496,9 +496,11 @@ assert.match(game,/playerParts\.deck\.color\.setHex\(d\?d\.color:0x19b9d1\)/,'eq
 assert.match(game,/row\.dataset\.equipped=equipped\?'true':'false'/,'shop must clearly highlight equipped items');
 assert.match(game,/function performScooterSpin\(\)/,'spin helper remains available independently of double tap');
 assert.match(game,/function activateEnergyBoost\(\)/,'full energy cans must activate a temporary boost');
-assert.match(game,/new THREE\.WebGLRenderer\(\{antialias:false,alpha:false\}\)/,'mobile renderer must disable expensive multisample antialiasing');
-assert.match(game,/function getRenderPixelRatio\(\)/,'mobile rendering must use a controlled device-independent pixel ratio');
-assert.match(game,/return Math\.max\(\.65,Math\.min\(1,renderQualityScale\)\)/,'adaptive rendering must never exceed the original 1x pixel ratio');
+assert.match(game,/new THREE\.WebGLRenderer\(\{antialias:!lowPowerDevice,alpha:false,powerPreference:'high-performance'\}\)/,'renderer must enable antialiasing only on higher-tier devices');
+assert.match(game,/function getRenderPixelRatio\(\)/,'mobile rendering must use a controlled adaptive pixel ratio');
+assert.match(game,/const nativeRatio=Math\.max\(1,Math\.min\(window\.devicePixelRatio\|\|1,2\.4\)\)/,'renderer must respect native screen density with a bounded upper limit');
+assert.match(game,/return Math\.max\(\.7,Math\.min\(lowPowerDevice\?1\.0:1\.55,nativeRatio\*renderQualityScale\)\)/,'high-tier devices may render above 1x while low-power devices remain capped at 1x');
+assert.match(game,/renderer\.shadowMap\.enabled=!lowPowerDevice/,'soft shadows must be reserved for higher-tier devices');
 assert.match(game,/function adaptRenderQuality\(now,frameMs\)/,'game must adapt render resolution using measured frame time');
 assert.match(game,/averageFrameMs>26/,'slow frames must reduce render resolution');
 assert.match(game,/qualitySampleAt/,'render quality sampling must use a bounded measurement window');
