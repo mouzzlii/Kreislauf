@@ -291,7 +291,7 @@ export function buildCityWorld(THREE,config){
   ctx.strokeStyle=hex;ctx.lineWidth=7;ctx.strokeRect(10,12,492,104);
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor=hex;ctx.shadowBlur=10;
   const measuredWidth=ctx.measureText(label).width;
-  const fontSize=Math.max(30,Math.min(48,48*465/Math.max(465,measuredWidth)));
+  const fontSize=Math.max(18,Math.min(48,48*465/Math.max(465,measuredWidth)));
   ctx.font='900 '+fontSize.toFixed(1)+'px Arial';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.96)';ctx.strokeText(label,256,64);
   ctx.fillStyle='#fff';ctx.fillText(label,256,64);
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
