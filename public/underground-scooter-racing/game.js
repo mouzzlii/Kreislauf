@@ -137,24 +137,26 @@ const catalog=[
 const deviceMemory=Number(navigator.deviceMemory)||4;
 const logicalCores=Number(navigator.hardwareConcurrency)||4;
 const lowPowerDevice=deviceMemory<=4||logicalCores<=4;
-let renderQualityScale=lowPowerDevice?.84:.96;
+let renderQualityScale=lowPowerDevice?.90:.98;
 function getRenderPixelRatio(){
- return Math.max(.65,Math.min(1,renderQualityScale));
+ const nativeRatio=Math.max(1,Math.min(window.devicePixelRatio||1,2.4));
+ return Math.max(.7,Math.min(lowPowerDevice?1.0:1.55,nativeRatio*renderQualityScale));
 }
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x080d1b);
-scene.fog=new THREE.FogExp2(0x0a1020,.0105);
-const camera=new THREE.PerspectiveCamera(innerWidth<innerHeight?65:58,innerWidth/innerHeight,.1,300);
+scene.fog=new THREE.FogExp2(0x0a1020,.0038);
+const camera=new THREE.PerspectiveCamera(innerWidth<innerHeight?65:58,innerWidth/innerHeight,.1,600);
 camera.position.set(0,4.35,innerWidth<innerHeight?10.7:9.6);
 let renderer;
 try{
- renderer=new THREE.WebGLRenderer({antialias:false,alpha:false});
+ renderer=new THREE.WebGLRenderer({antialias:!lowPowerDevice,alpha:false,powerPreference:'high-performance'});
  renderer.setPixelRatio(getRenderPixelRatio());
  renderer.setSize(innerWidth,innerHeight);
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.15;
+ renderer.toneMappingExposure=1.06;
+ if(renderer.shadowMap){renderer.shadowMap.enabled=!lowPowerDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;}
  window.__USR_RENDER_MODE__='3D';
 }catch(webglError){
  // A missing / blocked WebGL context must never stop menu actions or game logic.
@@ -337,8 +339,13 @@ try{
 $('game').appendChild(renderer.domElement);
 renderer.setPixelRatio(getRenderPixelRatio());
 renderer.setSize(innerWidth,innerHeight);
-scene.add(new THREE.HemisphereLight(0xc3e1ff,0x18111f,2.25));
-const moon=new THREE.DirectionalLight(0xb4dcff,2.0);moon.position.set(-12,25,8);scene.add(moon);
+scene.add(new THREE.HemisphereLight(0xc3e1ff,0x18111f,1.7));
+const moon=new THREE.DirectionalLight(0xb4dcff,2.35);moon.position.set(-12,25,8);scene.add(moon);
+if(renderer.shadowMap?.enabled){moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-230;moon.shadow.camera.right=230;moon.shadow.camera.top=230;moon.shadow.camera.bottom=-230;moon.shadow.camera.near=.5;moon.shadow.camera.far=560;moon.shadow.bias=-.00018;moon.shadow.normalBias=.035;moon.shadow.camera.updateProjectionMatrix();}
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(880,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false,vertexShader:'varying vec3 vSkyDirection; void main(){vec4 worldPosition=modelMatrix*vec4(position,1.0);vSkyDirection=worldPosition.xyz;gl_Position=projectionMatrix*viewMatrix*worldPosition;}',fragmentShader:'varying vec3 vSkyDirection; void main(){vec3 d=normalize(vSkyDirection);float h=smoothstep(-.32,.56,d.y);vec3 low=mix(vec3(.018,.035,.075),vec3(.16,.095,.20),smoothstep(-.28,.08,d.y));vec3 high=mix(vec3(.025,.055,.12),vec3(.008,.018,.052),smoothstep(.08,.82,d.y));float horizon=exp(-pow((d.y+.035)*8.5,2.0));vec3 c=mix(low,high,h);c+=vec3(.12,.035,.12)*horizon;c+=vec3(.012,.035,.065)*pow(max(d.y,0.0),2.0);gl_FragColor=vec4(c,1.0);}'}));skyDome.name='Procedural_Neon_Night_Sky';skyDome.frustumCulled=false;skyDome.renderOrder=-1000;scene.add(skyDome);
+let starSeed=0x5EEDC0DE;const starRandom=()=>{starSeed=(starSeed*1664525+1013904223)>>>0;return starSeed/4294967296;};
+const starPositions=new Float32Array(420*3);for(let i=0;i<420;i++){const angle=starRandom()*Math.PI*2,y=.08+starRandom()*.9,r=Math.sqrt(1-y*y),radius=820;starPositions[i*3]=Math.cos(angle)*r*radius;starPositions[i*3+1]=y*radius;starPositions[i*3+2]=Math.sin(angle)*r*radius;}
+const starGeometry=new THREE.BufferGeometry();starGeometry.setAttribute('position',new THREE.BufferAttribute(starPositions,3));const starField=new THREE.Points(starGeometry,new THREE.PointsMaterial({color:0xc7e9ff,size:1.15,sizeAttenuation:false,transparent:true,opacity:.72,depthWrite:false}));starField.name='Procedural_Star_Field';starField.frustumCulled=false;scene.add(starField);
 const cityGlow=new THREE.PointLight(0x176fff,22,95,2);cityGlow.position.set(-8,10,-32);scene.add(cityGlow);
 const pinkGlow=new THREE.PointLight(0xff2eaa,13,70,2);pinkGlow.position.set(10,8,-52);scene.add(pinkGlow);
 const mat=(color,emissive=0,roughness=.65)=>new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:emissive,roughness});
@@ -433,6 +440,10 @@ function addRoad(){
 const cityWorld=buildCityWorld(THREE,WORLD_CONFIG);
 for(const egg of cityWorld.easterEggs){if(save.story.discoveredEasterEggs.includes(egg.data.id))egg.group.visible=false;}
 scene.add(cityWorld.group);cityWorld.group.visible=false;
+if(renderer.shadowMap?.enabled){
+ floor.receiveShadow=true;
+ cityWorld.group.traverse(object=>{if(!object.isMesh)return;const name=object.name||'';object.receiveShadow=/Road_|Sidewalk_|Building_|Ground_/.test(name);object.castShadow=/Building_Facades|Building_Roofs|Building_Facade_Bands|Building_Rooftop_Equipment/.test(name);});
+}
 function setRunnerRoadVisible(visible){for(const object of roadObjects)object.visible=visible}
 function scrollWorld(amount){
  if(amount<=0)return;
@@ -1111,7 +1122,7 @@ function updateOpenWorld(dt){
  const moved=resolveOpenWorldMotion(player.position.x,player.position.z,dx,dz,cityWorld.colliders,WORLD_CONFIG.bounds);
  player.position.x=moved.x;player.position.z=moved.z;
  if(moved.blockedX||moved.blockedZ)openWorldSpeed*=((moved.blockedX&&moved.blockedZ)?0.78:0.96);
- cityWorld.updateTraffic(dt);
+ cityWorld.updateTraffic(dt);cityWorld.updatePedestrians?.(dt);
  trafficImpactCooldown=Math.max(0,trafficImpactCooldown-dt);
  if(trafficImpactCooldown<=0){
   for(const vehicle of cityWorld.traffic){
@@ -2043,7 +2054,7 @@ function animate(timestamp){
  scheduleAnimationFrame();
 }
 addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?65:58;camera.position.y=4.35;camera.position.z=innerWidth<innerHeight?10.7:9.6;camera.updateProjectionMatrix();
+ camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?65:58;camera.far=600;camera.position.y=4.35;camera.position.z=innerWidth<innerHeight?10.7:9.6;camera.updateProjectionMatrix();
  renderer.setPixelRatio(getRenderPixelRatio());renderer.setSize(innerWidth,innerHeight);
 });
 window.__USR_BOOT_STAGE__='building-menu';

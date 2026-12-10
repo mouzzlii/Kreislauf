@@ -641,3 +641,19 @@ assert.deepEqual(getRaceResult('knocked-out',100,[80]),{rank:1,won:false},'being
 assert.match(game,/const rank=1\+botRacers\.filter\(bot=>bot\.progress>=scoreDistance\)\.length/,'live race position must count tied rivals as ahead so ties are not shown as a win');
 assert.match(game,/const raceResult=getRaceResult\(reason,scoreDistance,botRacers\.map\(bot=>bot\.progress\)\)/,'finishRun must use the strict shared race result check');
 assert.match(game,/if\(won\)\{\s*const reward=applyChapterWin\(save,activeChapter\)/,'chapter unlocks and prize money must be granted only after a confirmed win');
+
+
+// GTA-style visual quality: bounded procedural city, district architecture and scalable rendering.
+assert.equal(world.bounds,180,'Neonstadt must expose the expanded 180-unit city bounds');
+assert.equal(world.districts.length,6,'the expanded city must retain six named districts');
+assert.match(cityWorld,/Building_Facade_Bands/,'building facades need visible architectural depth');
+assert.match(cityWorld,/Building_Window_Recesses/,'windows need recessed dark glass backing');
+assert.match(cityWorld,/Building_Rooftop_Equipment/,'rooftops need mechanical detail');
+assert.match(cityWorld,/City_Traffic_Car_/,'the city must contain moving road traffic cars');
+assert.match(cityWorld,/City_Pedestrian_/,'the sidewalks must be populated with pedestrians');
+assert.match(cityWorld,/roadMin=Math\.floor\(-bounds\/spacing\)/,'road and block counts must scale with world bounds');
+assert.match(game,/Procedural_Neon_Night_Sky/,'the city must use a procedural atmospheric sky');
+assert.match(game,/Procedural_Star_Field/,'the night sky must contain a lightweight procedural star field');
+assert.match(game,/PCFSoftShadowMap/,'high tier devices must use soft shadow filtering');
+assert.match(game,/nativeRatio\*renderQualityScale/,'render resolution must scale with device pixel ratio and adaptive quality');
+assert.match(game,/cityWorld\.updatePedestrians\?\.\(dt\)/,'pedestrians must animate during open-world driving');
