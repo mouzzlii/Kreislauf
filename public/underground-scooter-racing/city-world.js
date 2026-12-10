@@ -287,8 +287,13 @@ export function buildCityWorld(THREE,config){
  rooftopUnits.computeBoundingSphere?.();rooftopVents.computeBoundingSphere?.();
  const billboard=(label,color)=>{
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');
-  ctx.fillStyle='rgba(4,10,24,.9)';ctx.fillRect(6,8,500,112);const hex='#'+color.toString(16).padStart(6,'0');
-  ctx.strokeStyle=hex;ctx.lineWidth=7;ctx.strokeRect(10,12,492,104);ctx.font='900 48px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor=hex;ctx.shadowBlur=22;ctx.fillStyle='#fff';ctx.fillText(label,256,64,465);
+  ctx.fillStyle='rgba(4,10,24,.97)';ctx.fillRect(6,8,500,112);const hex='#'+color.toString(16).padStart(6,'0');
+  ctx.strokeStyle=hex;ctx.lineWidth=7;ctx.strokeRect(10,12,492,104);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor=hex;ctx.shadowBlur=10;
+  const measuredWidth=ctx.measureText(label).width;
+  const fontSize=Math.max(30,Math.min(48,48*465/Math.max(465,measuredWidth)));
+  ctx.font='900 '+fontSize.toFixed(1)+'px Arial';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.96)';ctx.strokeText(label,256,64);
+  ctx.fillStyle='#fff';ctx.fillText(label,256,64);
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   return new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
  };
