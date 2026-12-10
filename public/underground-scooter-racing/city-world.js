@@ -57,7 +57,7 @@ export function buildCityWorld(THREE,config){
   dummy.position.set(cx-10.3,-.005,cz+s*1.65);dummy.rotation.set(0,Math.PI/2,0);dummy.updateMatrix();cross.setMatrixAt(crossCount++,dummy.matrix);
  }}
  cross.count=crossCount;cross.instanceMatrix.needsUpdate=true;roads.add(cross);
- const palettes=[0x18263a,0x211d34,0x18313a,0x292439,0x172d42,0x57443d,0x33485b,0x5a4130,0x263f43,0x2d2941];
+ const palettes=[0x18263a,0x211d34,0x18313a,0x292439,0x172d42,0x57443d,0x33485b,0x5a4130,0x263f43,0x2d2941,0x244651];
  const facadeMats=palettes.map(color=>new THREE.MeshStandardMaterial({color,roughness:.72,metalness:.2}));
  const buildingBatches=facadeMats.map((material,i)=>{const batch=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),material,maxBuildings);batch.name='Building_Facades_'+i;batch.count=0;return batch;});
  const detailGroup=new THREE.Group();detailGroup.name='Building_Architectural_Details';root.add(detailGroup);
@@ -151,7 +151,7 @@ export function buildCityWorld(THREE,config){
   for(const ox of [-13.5,13.5])for(const oz of [-13.5,13.5]){
    const w=13+(index*7)%4,d=13+(index*5)%4,x=blockX+ox,z=blockZ+oz;
    const district=districtFor(x,z),districtId=district.id;
-   const stylePalette={oldtown:5,station:6,industrial:7,harbor:8,neon:9};
+   const stylePalette={oldtown:5,station:6,industrial:7,harbor:8,neon:9,riverfront:10};
    const p=stylePalette[districtId]??(index%5);
    let h=10+(index*11)%25;
    if(districtId==='oldtown')h=9+(index*7)%13;else if(districtId==='industrial')h=13+(index*13)%27;else if(districtId==='harbor')h=18+(index*19)%30;else if(districtId==='neon')h=22+(index*17)%34;else h=13+(index*5)%22;
@@ -211,8 +211,50 @@ export function buildCityWorld(THREE,config){
  };
  const signs=['NACHTMARKT','PFAND 24/7','NEON CITY','OPEN ALL NIGHT'];
  for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);sign.position.set(b.x,b.height*.66,b.z+b.depth/2+.4);root.add(sign)}
- const districtSigns=['BAHNHOF','ALTSTADT','INDUSTRIEHAFEN','HAFENRING','NEON DISTRICT'];
- for(let i=0;i<districtSigns.length;i++){const d=(config.districts||[])[i],color=[0x42eaff,0xffc36a,0xff9b58,0x8b7bff,0xff48bc][i];if(!d)continue;const sign=billboard(districtSigns[i],color);sign.scale.set(12,2.5,1);sign.position.set(d.center.x,13,d.center.z);root.add(sign)}
+ const districtSigns=['BAHNHOF','ALTSTADT','INDUSTRIEHAFEN','HAFENRING','NEON DISTRICT','FLUSSUFER'];
+ for(let i=0;i<districtSigns.length;i++){const d=(config.districts||[])[i],color=[0x42eaff,0xffc36a,0xff9b58,0x8b7bff,0xff48bc,0x56e5d4][i];if(!d)continue;const sign=billboard(districtSigns[i],color);sign.scale.set(12,2.5,1);sign.position.set(d.center.x,13,d.center.z);root.add(sign)}
+ const riverfrontDistrict=(config.districts||[]).find(d=>d.id==='riverfront');
+ if(riverfrontDistrict){
+  const promenade=new THREE.Group();promenade.name='Riverfront_Promenade';
+  const plazaX=riverfrontDistrict.center.x+30,plazaZ=riverfrontDistrict.center.z+30;promenade.position.set(plazaX,0,plazaZ);root.add(promenade);
+  const paving=new THREE.MeshStandardMaterial({color:0x53616a,roughness:.84,metalness:.12});
+  const pavingInset=new THREE.MeshStandardMaterial({color:0x73828b,roughness:.72,metalness:.2});
+  const stoneEdge=new THREE.MeshStandardMaterial({color:0x9aaab0,roughness:.5,metalness:.38});
+  const waterMat=new THREE.MeshPhysicalMaterial({color:0x0c5d76,emissive:0x032b43,emissiveIntensity:.62,metalness:.58,roughness:.16,clearcoat:1,clearcoatRoughness:.08});
+  const waterGlow=new THREE.MeshBasicMaterial({color:0x45d9e8,transparent:true,opacity:.46,depthWrite:false});
+  const parkGreen=new THREE.MeshStandardMaterial({color:0x305b50,roughness:.94});
+  const wood=new THREE.MeshStandardMaterial({color:0x7d6044,roughness:.78});
+  const steel=new THREE.MeshStandardMaterial({color:0x81949a,metalness:.72,roughness:.32});
+  add(new THREE.BoxGeometry(10.4,.12,10.4),paving,0,-.015,0,promenade);
+  add(new THREE.BoxGeometry(9.6,.05,9.6),pavingInset,0,.06,0,promenade);
+  add(new THREE.BoxGeometry(4.3,.22,9.25),stoneEdge,-2.25,.18,0,promenade);
+  const riverChannel=add(new THREE.BoxGeometry(3.72,.055,8.7),waterMat,-2.25,.33,0,promenade);riverChannel.name='Riverfront_Water_Channel';
+  for(const z of [-3.1,-1.55,1.55,3.1]){
+   const ripple=add(new THREE.TorusGeometry(.48,.025,6,36),waterGlow,-2.25,.39,z,promenade);ripple.rotation.x=Math.PI/2;ripple.scale.set(1.6,.62,1);
+  }
+  add(new THREE.BoxGeometry(4.7,.25,1.15),stoneEdge,-2.25,.38,0,promenade);
+  add(new THREE.BoxGeometry(4.1,.035,.68),pavingInset,-2.25,.53,0,promenade);
+  const fountainBase=add(new THREE.CylinderGeometry(.68,.82,.38,16),stoneEdge,2.45,.22,0,promenade);
+  const fountainTop=add(new THREE.CylinderGeometry(.42,.54,.16,16),steel,2.45,.49,0,promenade);
+  const fountainJet=add(new THREE.CylinderGeometry(.035,.13,1.15,10,1,true),waterGlow,2.45,1.12,0,promenade);
+  fountainJet.material.side=THREE.DoubleSide;
+  const fountainCrown=add(new THREE.SphereGeometry(.16,12,10),waterGlow,2.45,1.75,0,promenade);
+  const fountainLight=new THREE.PointLight(0x35dce9,.9,8,2);fountainLight.position.set(2.45,1.1,0);promenade.add(fountainLight);
+  for(const side of [-1,1]){
+   const benchX=2.15,benchZ=side*3.65;
+   add(new THREE.BoxGeometry(2.2,.14,.62),wood,benchX,.64,benchZ,promenade);
+   for(const legX of [-.85,.85])add(new THREE.BoxGeometry(.12,.58,.14),steel,benchX+legX,.32,benchZ,promenade);
+   add(new THREE.BoxGeometry(2.2,.72,.12),wood,benchX,1.02,benchZ+side*.24,promenade);
+  }
+  for(const x of [-4.0,4.0])for(const z of [-4.0,4.0]){
+   add(new THREE.CylinderGeometry(.16,.2,1.15,8),wood,x,.56,z,promenade);
+   const canopy=add(new THREE.ConeGeometry(.92,1.9,8),parkGreen,x,2.03,z,promenade);
+   canopy.rotation.y=(x+z)*.12;
+   const canopyTop=add(new THREE.ConeGeometry(.64,1.35,8),parkGreen,x,3.0,z,promenade);canopyTop.rotation.y=.5;
+  }
+  const parkSign=billboard('FLUSSUFER',0x56e5d4);parkSign.scale.set(5.5,1.25,1);parkSign.position.set(0,4.5,-4.55);promenade.add(parkSign);
+  promenade.userData={district:riverfrontDistrict.id,fountainBase,fountainTop,fountainJet,fountainCrown,fountainLight};
+ }
  for(const location of locations){
   const marker=new THREE.Group();marker.name='Building_Entry_'+location.data.id;marker.position.set(location.entrance.x,0,location.entrance.z);
   const color=new THREE.Color(location.data.color||0x43e8ff);
