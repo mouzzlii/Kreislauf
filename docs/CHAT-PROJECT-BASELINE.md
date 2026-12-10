@@ -1,14 +1,25 @@
 # Projektportfolio und chatbasierter Projektkontext
 
 **Ursprünglicher Baseline-Stand:** 02.12.2026
-**Aktualitätsnachtrag:** 07.12.2026  
+**Aktualitätsnachtrag:** 10.12.2026  
 **Zweck:** Diese Übersicht bündelt bestätigte Projektentscheidungen, kanonische Repositories, Abhängigkeiten, Statusnachweise und offene Aufgaben. Sie ist ein Navigations- und Koordinationsdokument, keine globale Arbeitsverfassung und kein Ersatz für projektspezifische Spezifikationen, Quellcode, Tests oder Freigaben.
 
-**Aktualitätsregel:** Die Abschnitte mit Stichtag 02.12.2026 und früher sind historische Projekt- und Entscheidungsstände. Für den aktuellen cross-project Read-back gelten der zentrale [Archiv- und Konsolidierungsindex vom 07.12.2026](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/ARCHIVE-AND-CONSOLIDATION-INDEX-2026-12-07.md) und der [maschinenlesbare Projektkatalog](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/app/project-catalog.json). Dieser KREISLAUF-Text bleibt die KREISLAUF-spezifische Entscheidungs- und Historienquelle; seine älteren Projektstatus-Aussagen sind nicht automatisch erneut geprüft.
+**Aktualitätsregel:** Die Abschnitte mit Stichtag 02.12.2026 und früher sowie der Archiv- und Konsolidierungsindex vom 07.12.2026 sind historische Projekt- und Entscheidungsstände. Für den aktuellen cross-project Read-back gelten dieser Aktualitätsnachtrag vom 10.12.2026 und der [maschinenlesbare Projektkatalog](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/app/project-catalog.json). Dieser KREISLAUF-Text bleibt die KREISLAUF-spezifische Entscheidungs- und Historienquelle; seine älteren Projektstatus-Aussagen sind nicht automatisch erneut geprüft.
+
+## Aktualitätsnachtrag – Read-back vom 10.12.2026
+
+Dieser Nachtrag hat Vorrang vor den datierten älteren Statusangaben weiter unten. Die Detailhistorie bleibt erhalten und wird nicht stillschweigend umgeschrieben.
+
+- **Globale Arbeitsverfassung:** MAINPROMPT 3.1.0, Stand 10.12.2026, ist die aktive kanonische Version in `mouzzlii/KI-Arbeitsplatz/docs/MAINPROMPT.md`. Sie ersetzt die zuvor hier genannte Version 3.0.8. Kosten-, Sicherheits-, Berechtigungs- und Wahrheitsregeln bleiben maßgeblich.
+- **TRAKUNA – aktueller Entwicklungsstrang:** Kanonisches Repository bleibt [mouzzlii/Pakete-Scanner](https://github.com/mouzzlii/Pakete-Scanner). Die aktuelle Beta ist 3.3.0-beta.3 / VersionCode 41. Draft-PR [#51](https://github.com/mouzzlii/Pakete-Scanner/pull/51) ist offen, ungemergt und auf PR #50 (DPD-Relabel/GLS-AIM-Fix) gestapelt; PR #50 baut auf PR #48 (Partnerportale und Backend-Grundlage) auf. PR #48, #50 und #51 sind weiterhin Drafts. PR #51-Head am Read-back: `6a3d4b73bec86b94406aca2806155aec9724ab8d`; Vergleich zur PR-#50-Basis: 30 Commits voraus, 0 zurück, 8 geänderte Dateien.
+- **TRAKUNA – implementiert auf PR #51:** AES-256-GCM-verschlüsselter lokaler Vault für Paketliste, Lager und Audit-Verlauf; sichere Migration mit fail-closed Verhalten; kompakter Startbildschirm; manuelle Partnerportalöffnung; explizite, anbieterweise Einzelschritte zum Kopieren der Sendungsnummern in die Zwischenablage. Jede Kopie benötigt einen Tastendruck. Keine automatische Buchung, keine automatische Portal-Anmeldung und keine Bestätigung der Verarbeitung durch den Paketdienst.
+- **TRAKUNA – Prüfstatus:** GitHub-Read-back der geänderten Dateien erfolgreich; lexikalische Klammer-/Delimiterprüfung von `MainActivity.kt` am aktuellen Quellstand bestanden. Für den aktuellen PR-Head existiert kein Actions-Lauf. Kein vollständiger Gradle-Build, keine aktuelle CI, kein APK und kein Test am Pixel 10 Pro/Shopdrucker nachgewiesen. Der isolierte AES-GCM-Harness war auf einem früheren PR-Head erfolgreich, wurde aber nicht auf dem aktuellen Head erneut ausgeführt; Android-Instrumentierungstests sind ergänzt, jedoch nicht auf Emulator oder Gerät ausgeführt.
+- **TRAKUNA – offene Grenzen:** Android-Supabase-Client, echte Anmeldung/Shop-Onboarding und Mehrgeräte-Synchronisierung sind nicht implementiert. Partner-SSO bleibt von offizieller Anbieterfreigabe abhängig. Der Vault-Schlüssel ist gerätegebunden; verschlüsselter Export/Restore fehlt. Keine Produktivdatenänderung, kein Merge nach `main`, keine Veröffentlichung.
+- **KI-Council:** Für diese TRAKUNA-Änderung wurde kein externer Claude-/Meta-/Llama-Aufruf ausgeführt. Es wird keine unabhängige externe KI-Prüfung behauptet. Zusatzbudget bleibt 0 EUR.
 
 ## 1. Rolle dieser Projektbaseline und Abgrenzung zum MAINPROMPT
 
-Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 3.0.8** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
+Die globale Arbeits- und Projektverfassung ist ausschließlich **MAINPROMPT 3.1.0** im privaten Repository [mouzzlii/KI-Arbeitsplatz](https://github.com/mouzzlii/KI-Arbeitsplatz), Datei `docs/MAINPROMPT.md`. Sie regelt chatübergreifend Arbeitsweise, Autonomie, Recherche, KI-Council, Kosten, Sicherheit, GitHub-Schutz, Qualität und Ergebnislieferung.
 
 Diese Datei ist dagegen die **KREISLAUF-Projekt- und Portfolio-Baseline**. Sie dokumentiert bestätigte Projektentscheidungen, Repository-Zuordnungen, Abhängigkeiten, Statusnachweise und offene Punkte. Sie ist keine zweite globale Arbeitsverfassung und überschreibt den MAINPROMPT nicht.
 
