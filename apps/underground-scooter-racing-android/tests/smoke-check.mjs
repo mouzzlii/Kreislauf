@@ -666,6 +666,7 @@ assert.match(cityWorld,/Riverfront_Water_Channel/,'waterfront feature should exp
 assert.match(cityWorld,/Wet_Road_Puddles/,'wet asphalt should include bounded reflective puddle details');
 assert.match(cityWorld,/MeshPhysicalMaterial\(\{color:0x111a28/,'main roads should use a clear-coated physical surface material');
 assert.match(cityWorld,/const updateEnvironment=dt=>/,'riverfront water and fountain effects should have a bounded animation update');
+assert.match(cityWorld,/environmentEffects\.push/,'animated landmark effects should be registered once, not discovered every frame');
 assert.match(game,/cityWorld\.updateEnvironment\?\.\(dt\)/,'the visual environment update should run only through the city world tick');
 assert.match(cityWorld,/City_Traffic_Car_/,'the city must contain moving road traffic cars');
 assert.match(cityWorld,/City_Pedestrian_/,'the sidewalks must be populated with pedestrians');

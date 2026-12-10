@@ -4,7 +4,7 @@ export function buildCityWorld(THREE,config){
  const bounds=config.bounds||180,spacing=config.roadSpacing||60,width=config.roadWidth||14,length=bounds*2+30;
  const roadMin=Math.floor(-bounds/spacing),roadMax=Math.ceil(bounds/spacing),roadLineCount=roadMax-roadMin+1;
  const blockCount=roadLineCount-1,maxBuildings=blockCount*blockCount*4;
- const colliders=[],hotspots=[],locations=[],chargers=[],easterEggs=[],dummy=new THREE.Object3D();
+ const colliders=[],hotspots=[],locations=[],chargers=[],easterEggs=[],environmentEffects=[],dummy=new THREE.Object3D();
  const locationByIndex=new Map((config.locations||[]).filter(item=>Number.isInteger(item.buildingIndex)&&typeof item.id==='string').map(item=>[item.buildingIndex,item]));
  const interiorWallMat=new THREE.MeshStandardMaterial({color:0x263746,metalness:.28,roughness:.72});
  const interiorFloorMat=new THREE.MeshStandardMaterial({color:0x303d48,metalness:.22,roughness:.78});
@@ -264,6 +264,7 @@ export function buildCityWorld(THREE,config){
   }
   const parkSign=billboard('FLUSSUFER',0x56e5d4);parkSign.scale.set(5.5,1.25,1);parkSign.position.set(0,4.5,-4.55);promenade.add(parkSign);
   promenade.userData={district:riverfrontDistrict.id,waterSurface:riverChannel,ripples,fountainJet,fountainCrown,fountainLight};
+  environmentEffects.push({waterSurface:riverChannel,ripples,fountainJet,fountainCrown,fountainLight});
  }
  for(const location of locations){
   const marker=new THREE.Group();marker.name='Building_Entry_'+location.data.id;marker.position.set(location.entrance.x,0,location.entrance.z);
@@ -325,11 +326,10 @@ export function buildCityWorld(THREE,config){
  let environmentTime=0;
  const updateEnvironment=dt=>{
   environmentTime+=dt;
-  for(const promenade of root.children.filter(child=>child.name==='Riverfront_Promenade')){
-   const effect=promenade.userData;
-   if(!effect)continue;
+  for(const effect of environmentEffects){
    effect.waterSurface.position.y=.33+Math.sin(environmentTime*1.1)*.012;
-   effect.ripples.forEach((ripple,i)=>{ripple.rotation.z+=dt*(.22+i*.035);ripple.material.opacity=.42+Math.sin(environmentTime*1.5+i)*.08;});
+   effect.ripples.forEach((ripple,i)=>{ripple.rotation.z+=dt*(.22+i*.035);});
+   if(effect.ripples[0])effect.ripples[0].material.opacity=.42+Math.sin(environmentTime*1.5)*.08;
    effect.fountainJet.scale.y=1+Math.sin(environmentTime*2.1)*.09;
    effect.fountainCrown.position.y=1.75+Math.sin(environmentTime*2.1)*.08;
    effect.fountainLight.intensity=.7+Math.sin(environmentTime*2.1)*.16;
