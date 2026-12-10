@@ -126,7 +126,7 @@ assert.equal(new Set(world.locations.map(location=>location.buildingIndex)).size
 assert.equal(world.locations.filter(location=>location.type==='garage').length,2,'two garages must be available inside city buildings');
 assert.equal(world.locations.filter(location=>location.type==='easteregg').length,3,'three Easter eggs must be placed inside buildings');
 for(const location of world.locations){
- assert.ok(Number.isInteger(location.buildingIndex)&&location.buildingIndex>=0&&location.buildingIndex<64,'building location must point to an existing procedural building');
+ assert.ok(Number.isInteger(location.buildingIndex)&&location.buildingIndex>=0&&location.buildingIndex<144,'building location must point to an existing procedural building');
  assert.ok(location.title&&location.district,'building location needs a visible name and district');
  if(location.type==='easteregg')assert.ok(Number.isInteger(location.rewardCents)&&location.rewardCents>=0,'Easter eggs must award integer cents');
  else assert.equal(location.charger,true,'each garage must provide a battery charger');
@@ -648,6 +648,15 @@ assert.match(game,/if\(won\)\{\s*const reward=applyChapterWin\(save,activeChapte
 // GTA-style visual quality: bounded procedural city, district architecture and scalable rendering.
 assert.equal(world.bounds,180,'Neonstadt must expose the expanded 180-unit city bounds');
 assert.equal(world.districts.length,6,'the expanded city must retain six named districts');
+assert.deepEqual(world.spawn,{x:0,z:120,heading:0},'the expanded city start must be placed on the central road intersection');
+const blockCount=6;
+for(const location of world.locations){
+ const block=Math.floor(location.buildingIndex/4),slot=location.buildingIndex%4;
+ const blockX=-3+Math.floor(block/blockCount),blockZ=-3+(block%blockCount);
+ const x=blockX*60+30+(slot>=2?13.5:-13.5),z=blockZ*60+30+(slot%2?13.5:-13.5);
+ const nearest=[...world.districts].sort((a,b)=>Math.hypot(x-a.center.x,z-a.center.z)-Math.hypot(x-b.center.x,z-b.center.z))[0];
+ assert.equal(nearest.title,location.district,location.id+' must be physically placed in its declared district');
+}
 assert.match(cityWorld,/Building_Facade_Bands/,'building facades need visible architectural depth');
 assert.match(cityWorld,/Building_Window_Recesses/,'windows need recessed dark glass backing');
 assert.match(cityWorld,/Building_Rooftop_Equipment/,'rooftops need mechanical detail');
@@ -656,6 +665,8 @@ assert.match(cityWorld,/City_Pedestrian_/,'the sidewalks must be populated with 
 assert.match(cityWorld,/roadMin=Math\.floor\(-bounds\/spacing\)/,'road and block counts must scale with world bounds');
 assert.match(game,/Procedural_Neon_Night_Sky/,'the city must use a procedural atmospheric sky');
 assert.match(game,/Procedural_Star_Field/,'the night sky must contain a lightweight procedural star field');
+assert.match(game,/innerWidth\/innerHeight,\.1,1200/,'camera far plane must include the complete procedural sky dome and star field');
+assert.match(game,/camera\.far=1200/,'resizing must preserve the extended sky visibility range');
 assert.match(game,/PCFSoftShadowMap/,'high tier devices must use soft shadow filtering');
 assert.match(game,/nativeRatio\*renderQualityScale/,'render resolution must scale with device pixel ratio and adaptive quality');
 assert.match(game,/cityWorld\.updatePedestrians\?\.\(dt\)/,'pedestrians must animate during open-world driving');

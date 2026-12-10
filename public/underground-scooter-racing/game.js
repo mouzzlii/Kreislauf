@@ -146,7 +146,7 @@ function getRenderPixelRatio(){
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x080d1b);
 scene.fog=new THREE.FogExp2(0x0a1020,.0038);
-const camera=new THREE.PerspectiveCamera(innerWidth<innerHeight?65:58,innerWidth/innerHeight,.1,600);
+const camera=new THREE.PerspectiveCamera(innerWidth<innerHeight?65:58,innerWidth/innerHeight,.1,1200);
 camera.position.set(0,4.35,innerWidth<innerHeight?10.7:9.6);
 let renderer;
 try{
@@ -2054,7 +2054,7 @@ function animate(timestamp){
  scheduleAnimationFrame();
 }
 addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?65:58;camera.far=600;camera.position.y=4.35;camera.position.z=innerWidth<innerHeight?10.7:9.6;camera.updateProjectionMatrix();
+ camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?65:58;camera.far=1200;camera.position.y=4.35;camera.position.z=innerWidth<innerHeight?10.7:9.6;camera.updateProjectionMatrix();
  renderer.setPixelRatio(getRenderPixelRatio());renderer.setSize(innerWidth,innerHeight);
 });
 window.__USR_BOOT_STAGE__='building-menu';

@@ -6,7 +6,7 @@
   "roadWidth": 14,
   "spawn": {
     "x": 0,
-    "z": 150,
+    "z": 120,
     "heading": 0
   },
   "districts": [
@@ -203,7 +203,7 @@
     {
       "id": "garage-station",
       "type": "garage",
-      "buildingIndex": 9,
+      "buildingIndex": 66,
       "title": "BAHNHOF-GARAGE",
       "district": "Bahnhofsviertel",
       "color": 4471039,
@@ -212,7 +212,7 @@
     {
       "id": "garage-industrial",
       "type": "garage",
-      "buildingIndex": 38,
+      "buildingIndex": 79,
       "title": "HAFEN-GARAGE",
       "district": "Industriehafen",
       "color": 16730472,
@@ -221,7 +221,7 @@
     {
       "id": "easteregg-toolcase",
       "type": "easteregg",
-      "buildingIndex": 21,
+      "buildingIndex": 56,
       "title": "VERGESSENER WERKZEUGKASTEN",
       "district": "Altstadt",
       "color": 16760913,
@@ -230,7 +230,7 @@
     {
       "id": "easteregg-neon-token",
       "type": "easteregg",
-      "buildingIndex": 45,
+      "buildingIndex": 107,
       "title": "ALTES NEON-ABZEICHEN",
       "district": "Neonviertel",
       "color": 8375295,
@@ -239,7 +239,7 @@
     {
       "id": "easteregg-racing-crest",
       "type": "easteregg",
-      "buildingIndex": 60,
+      "buildingIndex": 129,
       "title": "UNDERGROUND-RENNABZEICHEN",
       "district": "Neonviertel",
       "color": 16730295,
