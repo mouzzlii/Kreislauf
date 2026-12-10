@@ -659,7 +659,7 @@ assert.match(cityWorld,/Rooftop_Vent_Stacks/,'city roofs must include vent stack
 assert.match(cityWorld,/const districtVisuals=/,'city districts must have their own architectural visual styles');
 assert.match(cityWorld,/const placeStreetFacingSign=/,'facade and sponsor signs must use the street-facing side of each building');
 assert.match(cityWorld,/ctx\.fillStyle='rgba\(4,10,24,\.97\)'/,'sponsor signs must use a high-contrast dark backing');
-assert.match(cityWorld,/const fontSize=Math\.max\(30,Math\.min\(48,48\*465\/Math\.max\(465,measuredWidth\)\)\)/,'long sponsor labels must shrink to fit the sign instead of clipping');
+assert.match(cityWorld,/const fontSize=Math\.max\(18,Math\.min\(48,48\*465\/Math\.max\(465,measuredWidth\)\)\)/,'long sponsor labels must shrink to fit the sign instead of clipping');
 assert.match(cityWorld,/ctx\.strokeText\(label,256,64\)/,'sponsor lettering must retain a dark outline for contrast');
 assert.match(cityWorld,/placeStreetFacingSign\(building,sign,Number\(spec\.heightRatio\)\|\|\.68,\.62\)/,'sponsor billboards must be positioned on the nearest street-facing facade');
 assert.match(cityWorld,/const normalX=side==='east'\?1:side==='west'\?-1:0,normalZ=side==='south'\?1:side==='north'\?-1:0/,'street-facing sign placement must support all four building sides');
