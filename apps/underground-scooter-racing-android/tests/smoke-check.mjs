@@ -663,6 +663,10 @@ assert.match(cityWorld,/Building_Rooftop_Equipment/,'rooftops need mechanical de
 assert.match(cityWorld,/Riverfront_Promenade/,'the sixth district must have a visible waterfront plaza');
 assert.match(cityWorld,/FLUSSUFER/,'the waterfront district needs its own landmark sign');
 assert.match(cityWorld,/Riverfront_Water_Channel/,'waterfront feature should expose a named canal surface');
+assert.match(cityWorld,/Wet_Road_Puddles/,'wet asphalt should include bounded reflective puddle details');
+assert.match(cityWorld,/MeshPhysicalMaterial\(\{color:0x111a28/,'main roads should use a clear-coated physical surface material');
+assert.match(cityWorld,/const updateEnvironment=dt=>/,'riverfront water and fountain effects should have a bounded animation update');
+assert.match(game,/cityWorld\.updateEnvironment\?\.\(dt\)/,'the visual environment update should run only through the city world tick');
 assert.match(cityWorld,/City_Traffic_Car_/,'the city must contain moving road traffic cars');
 assert.match(cityWorld,/City_Pedestrian_/,'the sidewalks must be populated with pedestrians');
 assert.match(cityWorld,/roadMin=Math\.floor\(-bounds\/spacing\)/,'road and block counts must scale with world bounds');

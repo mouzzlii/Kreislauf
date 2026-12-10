@@ -21,7 +21,7 @@ export function buildCityWorld(THREE,config){
  };
  const finish=(mesh,count)=>{mesh.count=count;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere?.();return mesh;};
  const groundMat=new THREE.MeshStandardMaterial({color:0x0b1521,roughness:1});
- const roadMat=new THREE.MeshStandardMaterial({color:0x151d2b,roughness:.92,metalness:.04});
+ const roadMat=new THREE.MeshPhysicalMaterial({color:0x111a28,roughness:.38,metalness:.18,clearcoat:.9,clearcoatRoughness:.2});
  const walkMat=new THREE.MeshStandardMaterial({color:0x3c4657,roughness:.85});
  const curbMat=new THREE.MeshStandardMaterial({color:0x94a4b7,emissive:0x172b3b,emissiveIntensity:.3});
  const lineMat=new THREE.MeshStandardMaterial({color:0x8bc4d5,emissive:0x236277,emissiveIntensity:.8});
@@ -44,6 +44,14 @@ export function buildCityWorld(THREE,config){
   }
  }
  finish(roadBatch,roadCount);finish(sidewalkBatch,sidewalkCount);finish(curbBatch,curbCount);
+ const puddleMat=new THREE.MeshPhysicalMaterial({color:0x09293a,emissive:0x031522,emissiveIntensity:.5,metalness:.68,roughness:.1,clearcoat:1,clearcoatRoughness:.06,transparent:true,opacity:.68,depthWrite:false,side:THREE.DoubleSide});
+ const puddleBatch=makeBatch('Wet_Road_Puddles',new THREE.CircleGeometry(1,18),puddleMat,roadLineCount*16,roads);
+ let puddleCount=0;
+ for(let road=roadMin;road<=roadMax;road++)for(const side of [-1,1])for(const along of [-120,-40,40,120]){
+  place(puddleBatch,puddleCount++,road*spacing+side*4.35,.012,along,-Math.PI/2,0,0,.92,1,2.1);
+  place(puddleBatch,puddleCount++,along,.013,road*spacing+side*4.35,-Math.PI/2,0,0,1.05,1,1.65);
+ }
+ finish(puddleBatch,puddleCount);
  const dashGeo=new THREE.BoxGeometry(.22,.035,6),dashes=new THREE.InstancedMesh(dashGeo,lineMat,roadLineCount*(Math.ceil(bounds*2/18)+2)*2);let dashCount=0;
  for(let n=roadMin;n<=roadMax;n++){const p=n*spacing;for(let v=-bounds;v<=bounds;v+=18){
   dummy.position.set(p,-.005,v);dummy.rotation.set(0,0,0);dummy.updateMatrix();dashes.setMatrixAt(dashCount++,dummy.matrix);
@@ -222,6 +230,7 @@ export function buildCityWorld(THREE,config){
   const stoneEdge=new THREE.MeshStandardMaterial({color:0x9aaab0,roughness:.5,metalness:.38});
   const waterMat=new THREE.MeshPhysicalMaterial({color:0x0c5d76,emissive:0x032b43,emissiveIntensity:.62,metalness:.58,roughness:.16,clearcoat:1,clearcoatRoughness:.08});
   const waterGlow=new THREE.MeshBasicMaterial({color:0x45d9e8,transparent:true,opacity:.46,depthWrite:false});
+  const rippleMat=new THREE.MeshPhysicalMaterial({color:0x71eaff,emissive:0x0e8ca8,emissiveIntensity:.7,metalness:.5,roughness:.14,transparent:true,opacity:.54,clearcoat:.65,depthWrite:false});
   const parkGreen=new THREE.MeshStandardMaterial({color:0x305b50,roughness:.94});
   const wood=new THREE.MeshStandardMaterial({color:0x7d6044,roughness:.78});
   const steel=new THREE.MeshStandardMaterial({color:0x81949a,metalness:.72,roughness:.32});
@@ -229,8 +238,9 @@ export function buildCityWorld(THREE,config){
   add(new THREE.BoxGeometry(9.6,.05,9.6),pavingInset,0,.06,0,promenade);
   add(new THREE.BoxGeometry(4.3,.22,9.25),stoneEdge,-2.25,.18,0,promenade);
   const riverChannel=add(new THREE.BoxGeometry(3.72,.055,8.7),waterMat,-2.25,.33,0,promenade);riverChannel.name='Riverfront_Water_Channel';
+  const ripples=[];
   for(const z of [-3.1,-1.55,1.55,3.1]){
-   const ripple=add(new THREE.TorusGeometry(.48,.025,6,36),waterGlow,-2.25,.39,z,promenade);ripple.rotation.x=Math.PI/2;ripple.scale.set(1.6,.62,1);
+   const ripple=add(new THREE.TorusGeometry(.48,.025,6,36),rippleMat,-2.25,.39,z,promenade);ripple.rotation.x=Math.PI/2;ripple.scale.set(1.6,.62,1);ripples.push(ripple);
   }
   add(new THREE.BoxGeometry(4.7,.25,1.15),stoneEdge,-2.25,.38,0,promenade);
   add(new THREE.BoxGeometry(4.1,.035,.68),pavingInset,-2.25,.53,0,promenade);
@@ -253,7 +263,7 @@ export function buildCityWorld(THREE,config){
    const canopyTop=add(new THREE.ConeGeometry(.64,1.35,8),parkGreen,x,3.0,z,promenade);canopyTop.rotation.y=.5;
   }
   const parkSign=billboard('FLUSSUFER',0x56e5d4);parkSign.scale.set(5.5,1.25,1);parkSign.position.set(0,4.5,-4.55);promenade.add(parkSign);
-  promenade.userData={district:riverfrontDistrict.id,fountainBase,fountainTop,fountainJet,fountainCrown,fountainLight};
+  promenade.userData={district:riverfrontDistrict.id,waterSurface:riverChannel,ripples,fountainJet,fountainCrown,fountainLight};
  }
  for(const location of locations){
   const marker=new THREE.Group();marker.name='Building_Entry_'+location.data.id;marker.position.set(location.entrance.x,0,location.entrance.z);
@@ -312,6 +322,19 @@ export function buildCityWorld(THREE,config){
   else{vehicle.position.set(spec.position,0,spec.fixed+spec.lane);vehicle.rotation.y=spec.direction>0?Math.PI/2:-Math.PI/2}
   root.add(vehicle);traffic.push(vehicle);
  }
+ let environmentTime=0;
+ const updateEnvironment=dt=>{
+  environmentTime+=dt;
+  for(const promenade of root.children.filter(child=>child.name==='Riverfront_Promenade')){
+   const effect=promenade.userData;
+   if(!effect)continue;
+   effect.waterSurface.position.y=.33+Math.sin(environmentTime*1.1)*.012;
+   effect.ripples.forEach((ripple,i)=>{ripple.rotation.z+=dt*(.22+i*.035);ripple.material.opacity=.42+Math.sin(environmentTime*1.5+i)*.08;});
+   effect.fountainJet.scale.y=1+Math.sin(environmentTime*2.1)*.09;
+   effect.fountainCrown.position.y=1.75+Math.sin(environmentTime*2.1)*.08;
+   effect.fountainLight.intensity=.7+Math.sin(environmentTime*2.1)*.16;
+  }
+ };
  const updateTraffic=dt=>{
   for(const vehicle of traffic){
    const spec=vehicle.userData,limit=bounds-8;
@@ -369,5 +392,5 @@ export function buildCityWorld(THREE,config){
   root.add(person);pedestrians.push({group:person,axis,along,speed:(i%3===0?-1:1)*(.35+(i%5)*.09),legs,phase:i*.7});
  }
  const updatePedestrians=dt=>{for(const person of pedestrians){person.along+=person.speed*dt;const limit=bounds-18;if(person.along>limit)person.along=-limit;else if(person.along< -limit)person.along=limit;if(person.axis==='x')person.group.position.x=person.along;else person.group.position.z=person.along;const gait=Math.sin(person.phase+Math.abs(person.along)*.12);person.legs[0].rotation.x=gait*.32;person.legs[1].rotation.x=-gait*.32;}};
- return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,buildingCount:buildings.length,locations,chargers,easterEggs};
+ return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,updateEnvironment,buildingCount:buildings.length,locations,chargers,easterEggs};
 }
