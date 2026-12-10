@@ -2,7 +2,7 @@
 export function buildCityWorld(THREE,config){
  const root=new THREE.Group();root.name='Neonstadt_Open_World';
  const bounds=config.bounds||132,spacing=config.roadSpacing||60,width=config.roadWidth||14,length=bounds*2+30;
- const colliders=[],hotspots=[],locations=[],chargers=[],easterEggs=[],dummy=new THREE.Object3D();
+ const colliders=[],hotspots=[],locations=[],chargers=[],easterEggs=[],vendingMachines=[],dummy=new THREE.Object3D();
  const locationByIndex=new Map((config.locations||[]).filter(item=>Number.isInteger(item.buildingIndex)&&typeof item.id==='string').map(item=>[item.buildingIndex,item]));
  const interiorWallMat=new THREE.MeshStandardMaterial({color:0x263746,metalness:.28,roughness:.72});
  const interiorFloorMat=new THREE.MeshStandardMaterial({color:0x303d48,metalness:.22,roughness:.78});
@@ -287,18 +287,99 @@ export function buildCityWorld(THREE,config){
  rooftopUnits.computeBoundingSphere?.();rooftopVents.computeBoundingSphere?.();
  const billboard=(label,color)=>{
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');
-  ctx.fillStyle='rgba(4,10,24,.9)';ctx.fillRect(6,8,500,112);const hex='#'+color.toString(16).padStart(6,'0');
-  ctx.strokeStyle=hex;ctx.lineWidth=7;ctx.strokeRect(10,12,492,104);ctx.font='900 48px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor=hex;ctx.shadowBlur=22;ctx.fillStyle='#fff';ctx.fillText(label,256,64,465);
+  ctx.fillStyle='rgba(4,10,24,.97)';ctx.fillRect(6,8,500,112);const hex='#'+color.toString(16).padStart(6,'0');
+  ctx.strokeStyle=hex;ctx.lineWidth=7;ctx.strokeRect(10,12,492,104);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor=hex;ctx.shadowBlur=10;
+  const measuredWidth=ctx.measureText(label).width;
+  const fontSize=Math.max(18,Math.min(48,48*465/Math.max(465,measuredWidth)));
+  ctx.font='900 '+fontSize.toFixed(1)+'px Arial';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.96)';ctx.strokeText(label,256,64);
+  ctx.fillStyle='#fff';ctx.fillText(label,256,64);
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   return new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
  };
+ // Put facade signs on the side that actually faces the nearest street, not always the south wall.
+ const placeStreetFacingSign=(building,sign,heightRatio,offset=.58)=>{
+  const roadX=Math.round(building.x/spacing)*spacing,roadZ=Math.round(building.z/spacing)*spacing;
+  const clearX=Math.abs(building.x-roadX)-building.width/2,clearZ=Math.abs(building.z-roadZ)-building.depth/2;
+  const side=clearX<clearZ?(building.x>roadX?'west':'east'):(building.z>roadZ?'north':'south');
+  const normalX=side==='east'?1:side==='west'?-1:0,normalZ=side==='south'?1:side==='north'?-1:0;
+  const halfExtent=normalX?building.width/2:building.depth/2;
+  sign.position.set(building.x+normalX*(halfExtent+offset),building.height*heightRatio,building.z+normalZ*(halfExtent+offset));
+  root.add(sign);
+  return sign;
+ };
  const signs=['NACHTMARKT','PFAND 24/7','TUNING','OPEN ALL NIGHT'];
- const shopNames=['NIGHT CAFE','24/7 MARKET','SCOOTER LAB','RE:USE DEPOT','ARCADE','CITY FOOD'];
+ const shopNames=['NIGHT CAFE','24/7 MARKET','SCOOTER LAB','RE:USE DEPOT','ARCADE','LOCAL FOOD'];
+ const shopColors=[0xffbd78,0x45dfff,0xff58c8,0x62dcff,0x8b7bff,0x55ffb1];
+ const shopSponsorSlots=(config.sponsorLocations||[]).filter(item=>item.type==='storefront'&&Number.isInteger(item.slotIndex)&&item.slotIndex>=0&&item.slotIndex<shopNames.length);
+ for(const spec of shopSponsorSlots){shopNames[spec.slotIndex]=String(spec.label||spec.brand||'LOCAL SHOP').slice(0,18);shopColors[spec.slotIndex]=spec.color||shopColors[spec.slotIndex]}
  shopfronts.filter((shop,i)=>i%2===0).slice(0,shopNames.length).forEach((shop,i)=>{
-  const sign=billboard(shopNames[i],[0xffbd78,0x45dfff,0xff58c8,0x62dcff,0x8b7bff,0x55ffb1][i]);
+  const sign=billboard(shopNames[i],shopColors[i]);
   sign.scale.set(4.5,1.05,1);sign.position.set(shop.x,shop.y,shop.z);sign.rotation.y=shop.rotation;root.add(sign);
  });
- for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);sign.position.set(b.x,b.height*.66,b.z+b.depth/2+.4);root.add(sign)}
+ // Sponsor-ready vending machines: one instanced batch per material keeps draw calls low.
+ const vendingSpecs=(config.sponsorLocations||[]).filter(item=>item.type==='vending'&&Number.isFinite(item.x)&&Number.isFinite(item.z));
+ const vendingBody=makeBatch('Vending_Machine_Bodies',new THREE.BoxGeometry(1,1.9,.78),new THREE.MeshStandardMaterial({color:0x172b3b,metalness:.72,roughness:.3}),Math.max(1,vendingSpecs.length));
+ const vendingGlass=makeBatch('Vending_Machine_Glass',new THREE.BoxGeometry(.72,1.08,.045),new THREE.MeshStandardMaterial({color:0x56d9ef,emissive:0x164c62,emissiveIntensity:.42,transparent:true,opacity:.72,metalness:.18,roughness:.18}),Math.max(1,vendingSpecs.length));
+ const vendingPanels=makeBatch('Vending_Machine_Panels',new THREE.BoxGeometry(.16,.68,.07),new THREE.MeshStandardMaterial({color:0x243b4d,emissive:0x1b8caa,emissiveIntensity:.5,metalness:.42,roughness:.32}),Math.max(1,vendingSpecs.length));
+ const vendingCans=makeBatch('Vending_Machine_Drinks',new THREE.CylinderGeometry(.085,.085,.25,8),new THREE.MeshStandardMaterial({color:0xffffff,metalness:.28,roughness:.32}),Math.max(1,vendingSpecs.length*6));
+ let vendingBodyCount=0,vendingGlassCount=0,vendingPanelCount=0,vendingCanCount=0;
+ const drinkColors=[0x35b9e8,0xffbd54,0x70d69b,0xe66a8b,0xa18bff,0xd5e5ee];
+ for(const spec of vendingSpecs){
+  const x=spec.x,z=spec.z,rotation=Number(spec.rotation)||0;
+  const nx=Math.sin(rotation),nz=Math.cos(rotation),sx=Math.cos(rotation),sz=-Math.sin(rotation);
+  place(vendingBody,vendingBodyCount++,x,.98,z,0,rotation,0);
+  place(vendingGlass,vendingGlassCount++,x+nx*.405,1.29,z+nz*.405,0,rotation,0);
+  place(vendingPanels,vendingPanelCount++,x+sx*.36+nx*.43,1.05,z+sz*.36+nz*.43,0,rotation,0);
+  for(let row=0;row<2;row++)for(let col=0;col<3;col++){
+   const localX=(col-1)*.22,slot=vendingCanCount++;
+   place(vendingCans,slot,x+sx*localX+nx*.445,.98+row*.48,z+sz*localX+nz*.29,0,rotation,0);
+   vendingCans.setColorAt(slot,new THREE.Color(drinkColors[(row*3+col+vendingBodyCount)%drinkColors.length]));
+  }
+  const label=billboard(String(spec.brand||'DRINKS').slice(0,18),spec.color||0x42eaff);
+  label.scale.set(2.5,.62,1);label.position.set(x,2.12,z);label.rotation.y=rotation;root.add(label);
+  vendingMachines.push({data:spec,position:{x,z}});
+ }
+ finish(vendingBody,vendingBodyCount);finish(vendingGlass,vendingGlassCount);finish(vendingPanels,vendingPanelCount);finish(vendingCans,vendingCanCount);
+ if(vendingCans.instanceColor)vendingCans.instanceColor.needsUpdate=true;
+
+ // Passive sponsor billboards reuse the existing text-sprite renderer; no external images or network calls.
+ const sponsorBillboardSpecs=(config.sponsorLocations||[]).filter(item=>item.type==='billboard'&&Number.isInteger(item.buildingIndex));
+ for(const spec of sponsorBillboardSpecs){
+  const building=buildings.find(item=>item.index===spec.buildingIndex);
+  if(!building)continue;
+  const sign=billboard(String(spec.label||spec.brand||'SPONSOR').slice(0,18),spec.color||0x42eaff);
+  sign.name='Sponsor_Billboard_'+String(spec.id||spec.buildingIndex);
+  sign.scale.set(Math.max(3,Math.min(10,Number(spec.width)||6)),Math.max(.8,Math.min(2.6,Number(spec.height)||1.35)),1);
+  placeStreetFacingSign(building,sign,Number(spec.heightRatio)||.68,.62);
+ }
+ // A small sunglasses display sits behind the 24/7 market window as a quiet product placement.
+ const visibleShopfronts=shopfronts.filter((shop,i)=>i%2===0);
+ const productDisplaySpecs=(config.sponsorLocations||[]).filter(item=>item.type==='product-display'&&Number.isInteger(item.slotIndex));
+ for(const spec of productDisplaySpecs){
+  const shop=visibleShopfronts[spec.slotIndex];
+  if(!shop)continue;
+  const display=new THREE.Group();display.name='Sponsor_Product_Display_'+String(spec.id||spec.slotIndex);
+  display.position.set(shop.x-shop.normalX*.28,1.92,shop.z-shop.normalZ*.28);display.rotation.y=shop.rotation;
+  const frameMat=new THREE.MeshStandardMaterial({color:spec.frameColor||0x202a38,metalness:.72,roughness:.24});
+  const lensMat=new THREE.MeshPhysicalMaterial({color:spec.lensColor||0x267d9b,metalness:.32,roughness:.12,transparent:true,opacity:.88,clearcoat:1});
+  const standMat=new THREE.MeshStandardMaterial({color:0x344354,metalness:.55,roughness:.34});
+  const stand=new THREE.Mesh(new THREE.BoxGeometry(.78,.075,.3),standMat);stand.position.set(0,-.28,0);display.add(stand);
+  const stem=new THREE.Mesh(new THREE.BoxGeometry(.075,.25,.075),standMat);stem.position.set(0,-.13,0);display.add(stem);
+  for(const x of [-.205,.205]){
+   const lens=new THREE.Mesh(new THREE.CircleGeometry(.17,18),lensMat);lens.position.set(x,0,.115);display.add(lens);
+   const rim=new THREE.Mesh(new THREE.TorusGeometry(.17,.032,7,18),frameMat);rim.position.set(x,0,.12);display.add(rim);
+  }
+  const bridge=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.045),frameMat);bridge.position.set(0,0,.125);display.add(bridge);
+  for(const x of [-.35,.35]){
+   const arm=new THREE.Mesh(new THREE.BoxGeometry(.28,.035,.035),frameMat);arm.position.set(x*.9,0,-.035);arm.rotation.y=x<0?-.22:.22;display.add(arm);
+  }
+  root.add(display);
+  const label=billboard(String(spec.label||spec.product||'ACCESSORIES').slice(0,18),spec.color||0xffbd78);
+  label.scale.set(2.25,.48,1);label.position.set(shop.x,2.45,shop.z);root.add(label);
+ }
+
+ for(let i=0;i<signs.length;i++){const b=buildings[(i*9+4)%buildings.length],sign=billboard(signs[i],[0x42eaff,0xff48bc,0x8b7bff,0x55ffb1][i]);sign.scale.set(8,2,1);placeStreetFacingSign(b,sign,.66,.48)}
  // District labels anchor the skyline and make navigation readable from a distance.
  for(const district of config.districts||[]){
   const building=buildings.filter(item=>item.districtId===district.id)
@@ -307,8 +388,7 @@ export function buildCityWorld(THREE,config){
   if(!building||!style)continue;
   const sign=billboard(style.sign,style.signColor);
   sign.scale.set(9.5,2.35,1);
-  sign.position.set(building.x,building.height*.72,building.z+building.depth/2+.55);
-  root.add(sign);
+  placeStreetFacingSign(building,sign,.72,.62);
  }
  for(const location of locations){
   const marker=new THREE.Group();marker.name='Building_Entry_'+location.data.id;marker.position.set(location.entrance.x,0,location.entrance.z);
@@ -386,6 +466,22 @@ export function buildCityWorld(THREE,config){
   else{car.position.set(spec.position,0,spec.fixed+spec.lane);car.rotation.y=spec.direction>0?Math.PI/2:-Math.PI/2}
   car.userData=spec;root.add(car);traffic.push(car);
  }
+ // Configurable sponsor decals on existing moving traffic; both sides are branded without extra vehicle geometry.
+ const vehicleSponsorSpecs=(config.sponsorLocations||[]).filter(item=>item.type==='vehicle-branding'&&Number.isInteger(item.vehicleIndex));
+ for(const spec of vehicleSponsorSpecs){
+  const vehicle=traffic[spec.vehicleIndex];
+  if(!vehicle)continue;
+  const sideOffset=Math.max(.2,Math.min(.9,Math.abs(Number(spec.sideX)||.7)));
+  // One canvas texture/material per vehicle sponsor; the opposite-side sprite shares it.
+  const label=billboard(String(spec.label||spec.brand||'SPONSOR').slice(0,18),spec.color||0x42eaff);
+  label.name='Sponsor_Vehicle_'+String(spec.id||spec.vehicleIndex)+'_left';
+  label.scale.set(Math.max(.65,Math.min(1.8,Number(spec.width)||1.2)),Math.max(.16,Math.min(.5,Number(spec.height)||.28)),1);
+  label.position.set(-sideOffset,Number(spec.y)||.78,Number(spec.z)||0);
+  const opposite=label.clone();
+  opposite.name='Sponsor_Vehicle_'+String(spec.id||spec.vehicleIndex)+'_right';
+  opposite.position.x=sideOffset;
+  vehicle.add(label,opposite);
+ }
  const updateTraffic=dt=>{
   for(const vehicle of traffic){
    const spec=vehicle.userData,limit=bounds+10;
@@ -395,6 +491,34 @@ export function buildCityWorld(THREE,config){
    if(spec.axis==='z')vehicle.position.z=spec.position;else vehicle.position.x=spec.position;
    for(const wheel of spec.wheels)wheel.rotation.x+=dt*spec.speed/.19;
   }
+ };
+ // One lightweight sponsor Zeppelin crosses the skyline; geometry and copy are data-driven.
+ const skyAd=config.skyAd||{};
+ let zeppelin=null,zeppelinRotor=null;
+ if(skyAd.enabled!==false){
+  zeppelin=new THREE.Group();zeppelin.name='Sponsor_Zeppelin';
+  const hullMat=new THREE.MeshStandardMaterial({color:skyAd.hullColor||0x8296a8,metalness:.48,roughness:.38});
+  const finMat=new THREE.MeshStandardMaterial({color:skyAd.finColor||0x26394b,metalness:.36,roughness:.48});
+  const gondolaMat=new THREE.MeshStandardMaterial({color:0x263746,metalness:.62,roughness:.34});
+  const hull=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),hullMat);hull.scale.set(8,1.28,1.55);zeppelin.add(hull);
+  const gondola=new THREE.Mesh(new THREE.BoxGeometry(2.8,.42,.72),gondolaMat);gondola.position.set(0,-1.34,0);zeppelin.add(gondola);
+  for(const x of [-.9,-.35,.35,.9]){const tether=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.62,5),finMat);tether.position.set(x,-1.02,0);zeppelin.add(tether)}
+  const tail=new THREE.Mesh(new THREE.BoxGeometry(1.45,.12,1.7),finMat);tail.position.set(-7.1,.12,0);zeppelin.add(tail);
+  const upperFin=new THREE.Mesh(new THREE.BoxGeometry(1.45,1.05,.12),finMat);upperFin.position.set(-7.1,.66,0);zeppelin.add(upperFin);
+  zeppelinRotor=new THREE.Group();zeppelinRotor.position.set(-8.05,0,0);
+  const rotorHub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.3,8),gondolaMat);rotorHub.rotation.x=Math.PI/2;zeppelinRotor.add(rotorHub);
+  for(let i=0;i<3;i++){const blade=new THREE.Mesh(new THREE.BoxGeometry(.08,1.05,.12),finMat);blade.rotation.z=i*Math.PI/3;zeppelinRotor.add(blade)}
+  zeppelin.add(zeppelinRotor);
+  const skyLabel=billboard(String(skyAd.label||skyAd.brand||'SPONSOR').slice(0,22),skyAd.color||0x42eaff);
+  skyLabel.name='Sponsor_Zeppelin_Branding';skyLabel.scale.set(5.4,.78,1);skyLabel.position.set(0,.15,1.57);zeppelin.add(skyLabel);
+  zeppelin.position.set(-bounds-18,Number(skyAd.altitude)||43,Number(skyAd.z)||-42);root.add(zeppelin);
+ }
+ const updateSkyAds=dt=>{
+  if(!zeppelin)return;
+  zeppelin.position.x+=Math.max(0,Number(skyAd.speed)||4.2)*dt;
+  if(zeppelin.position.x>bounds+20)zeppelin.position.x=-bounds-20;
+  zeppelin.position.y=(Number(skyAd.altitude)||43)+Math.sin(performance.now()*.00042)*.32;
+  if(zeppelinRotor)zeppelinRotor.rotation.x+=dt*8;
  };
  // Small, low-poly pedestrians add life to sidewalks without expensive character rigs.
  const pedestrians=[];
@@ -410,6 +534,12 @@ export function buildCityWorld(THREE,config){
   const vehicle=new THREE.Group();vehicle.name='City_Pedestrian_'+(i+1);
   const clothes=pedestrianClothes[i%pedestrianClothes.length];
   const torso=new THREE.Mesh(pedestrianTorsoGeo,clothes);torso.position.y=1.12;vehicle.add(torso);
+  // Selected pedestrian outfits carry a small sponsor-ready chest emblem.
+  if(i%2===0){
+   const badgeMat=new THREE.MeshStandardMaterial({color:[0x42d8f4,0xffbd54,0xff6ab5,0x71d99b][Math.floor(i/2)%4],metalness:.28,roughness:.42});
+   const badge=new THREE.Mesh(new THREE.BoxGeometry(.16,.095,.028),badgeMat);badge.position.set(0,1.18,.214);vehicle.add(badge);
+   const mark=new THREE.Mesh(new THREE.BoxGeometry(.055,.055,.018),new THREE.MeshStandardMaterial({color:0xf4f7fb,metalness:.12,roughness:.5}));mark.position.set(0,1.18,.238);vehicle.add(mark);
+  }
   const head=new THREE.Mesh(pedestrianHeadGeo,pedestrianSkin);head.position.y=1.72;vehicle.add(head);
   const hair=new THREE.Mesh(new THREE.SphereGeometry(.174,8,5,0,Math.PI*2,0,Math.PI*.52),pedestrianHair);hair.position.y=1.75;vehicle.add(hair);
   const arms=[],legs=[];
@@ -470,5 +600,5 @@ export function buildCityWorld(THREE,config){
   const beacon=new THREE.PointLight(color,2.2,15,2);beacon.position.y=2.2;group.add(beacon);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
- return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,buildingCount:buildings.length,locations,chargers,easterEggs};
+ return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,updateSkyAds,buildingCount:buildings.length,locations,chargers,easterEggs,vendingMachines};
 }

@@ -442,7 +442,7 @@ assert.ok(sof>=0,'app icon must contain a valid JPEG frame');
 assert.equal(appIcon.readUInt16BE(sof+5),144,'launcher logo must be 144 pixels high');
 assert.equal(appIcon.readUInt16BE(sof+7),144,'launcher logo must be 144 pixels wide');
 assert.ok(appIcon.length>=4000,'launcher logo must retain enough visual detail');
-console.log('PASS: open-world city, on-foot building interiors with parked scooter separation, bounded walking speed, battery-safe indoor movement, two fixed life paths, euro economy, scooter/rider upgrades, double-duration jump/duck collision logic, reward effects and round app icon.');
+
 
 assert.match(html,/id="settingsBtn"/,'main menu must expose the control settings');
 assert.match(html,/id="controlsSettings"/,'motion controls need a dedicated settings panel');
@@ -657,6 +657,12 @@ assert.match(cityWorld,/Facade_Floor_Bands/,'city facades must include floor ban
 assert.match(cityWorld,/Rooftop_Service_Units/,'city skyline must include rooftop service equipment');
 assert.match(cityWorld,/Rooftop_Vent_Stacks/,'city roofs must include vent stacks');
 assert.match(cityWorld,/const districtVisuals=/,'city districts must have their own architectural visual styles');
+assert.match(cityWorld,/const placeStreetFacingSign=/,'facade and sponsor signs must use the street-facing side of each building');
+assert.match(cityWorld,/ctx\.fillStyle='rgba\(4,10,24,\.97\)'/,'sponsor signs must use a high-contrast dark backing');
+assert.match(cityWorld,/const fontSize=Math\.max\(18,Math\.min\(48,48\*465\/Math\.max\(465,measuredWidth\)\)\)/,'long sponsor labels must shrink to fit the sign instead of clipping');
+assert.match(cityWorld,/ctx\.strokeText\(label,256,64\)/,'sponsor lettering must retain a dark outline for contrast');
+assert.match(cityWorld,/placeStreetFacingSign\(building,sign,Number\(spec\.heightRatio\)\|\|\.68,\.62\)/,'sponsor billboards must be positioned on the nearest street-facing facade');
+assert.match(cityWorld,/const normalX=side==='east'\?1:side==='west'\?-1:0,normalZ=side==='south'\?1:side==='north'\?-1:0/,'street-facing sign placement must support all four building sides');
 assert.match(cityWorld,/Street_Storefront_Glass/,'street-facing buildings must include glass shopfronts');
 assert.match(cityWorld,/Street_Storefront_Awnings/,'shopfronts must have visible awnings');
 assert.match(cityWorld,/City_Traffic_Car_/,'Neonstadt must contain lightweight moving car traffic');
@@ -667,3 +673,67 @@ assert.match(cityWorld,/pedestrians,updatePedestrians/,'pedestrian objects and t
 assert.match(game,/cityWorld\.updatePedestrians\(dt\)/,'open-world loop must animate pedestrians');
 assert.match(game,/const onFootAvatar=new THREE.Group\(\);/,'visual city pass must preserve the separate walking avatar');
 assert.match(game,/const parkedScooter=player\.clone\(true\);/,'visual city pass must preserve the separately parked scooter');
+
+
+assert.ok(Array.isArray(world.sponsorLocations)&&world.sponsorLocations.length===13,'open world must define seven configured sponsor placements');
+assert.ok(world.skyAd?.enabled===true&&world.skyAd.label,'skyline must define an enabled, branded Zeppelin placement');
+assert.match(cityWorld,/Sponsor_Zeppelin/,'city skyline must render the sponsor Zeppelin');
+assert.match(cityWorld,/updateSkyAds/,'the Zeppelin must move through the skyline');
+assert.match(cityWorld,/badgeMat/,'pedestrians must support visible apparel branding');
+assert.match(game,/Rider_Sponsor_Sunglasses/,'the rider must have wearable sunglasses');
+assert.match(game,/helmetSponsorMark/,'the helmet must support a visible sponsor emblem');
+assert.match(game,/jacketSponsorMark/,'the rider jacket must support a visible sponsor emblem');
+assert.match(game,/scooterSponsorMark/,'the scooter must support a visible sponsor emblem');
+assert.match(game,/sunglasses_neon/,'sunglasses must be equippable from the in-game market');
+assert.match(game,/makePickupBrandLabel/,'bottles and cans must display branded packaging labels');
+assert.equal(new Set(world.sponsorLocations.map(item=>item.id)).size,world.sponsorLocations.length,'sponsor location IDs must be unique');
+const vendingSlots=world.sponsorLocations.filter(item=>item.type==='vending');
+const billboardSlots=world.sponsorLocations.filter(item=>item.type==='billboard');
+const storefrontSlots=world.sponsorLocations.filter(item=>item.type==='storefront');
+const productDisplaySlots=world.sponsorLocations.filter(item=>item.type==='product-display');
+const vehicleBrandingSlots=world.sponsorLocations.filter(item=>item.type==='vehicle-branding');
+assert.equal(vendingSlots.length,3,'three physical drink machines must be configured');
+assert.equal(billboardSlots.length,4,'four passive sponsor billboards must be configured');
+assert.equal(storefrontSlots.length,1,'one restaurant storefront must be configurable');
+assert.equal(productDisplaySlots.length,1,'one quiet in-window product display must be configured');
+assert.equal(vehicleBrandingSlots.length,4,'four moving traffic vehicles must support sponsor branding');
+assert.equal(new Set(vehicleBrandingSlots.map(item=>item.vehicleIndex)).size,vehicleBrandingSlots.length,'each branded traffic vehicle must have a unique sponsor slot');
+for(const item of vendingSlots){
+ assert.ok(Math.abs(item.x)<world.bounds&&Math.abs(item.z)<world.bounds,'vending machines must stay inside city bounds');
+ assert.ok(Number.isInteger(item.priceCents)&&item.priceCents>0,'vending machine prices must use positive integer euro cents');
+ assert.ok(item.brand&&item.color,'vending machine must have a visible fictional brand label and color');
+}
+for(const item of billboardSlots){
+ assert.ok(Number.isInteger(item.buildingIndex)&&item.buildingIndex>=0&&item.buildingIndex<64,'billboards must reference an existing city building');
+ assert.ok(item.label&&item.color,'billboards need visible sponsor copy and a color');
+}
+for(const item of vehicleBrandingSlots){
+ assert.ok(Number.isInteger(item.vehicleIndex)&&item.vehicleIndex>=0&&item.vehicleIndex<10,'vehicle branding must reference one of the ten existing traffic vehicles');
+ assert.ok(item.label&&item.color,'vehicle branding needs a visible label and color');
+}
+for(const item of storefrontSlots){
+ assert.ok(Number.isInteger(item.slotIndex)&&item.slotIndex>=0&&item.slotIndex<6,'storefront sponsor must reference a valid shop sign slot');
+ assert.ok(item.label&&item.color,'storefront sponsor must define a visible label and color');
+}
+for(const item of productDisplaySlots){
+ assert.equal(item.product,'SUNGLASSES','the first passive product display must showcase sunglasses');
+ assert.ok(Number.isInteger(item.slotIndex)&&item.slotIndex>=0&&item.slotIndex<6,'product display must reference a visible storefront window');
+}
+assert.match(cityWorld,/Vending_Machine_Bodies/,'procedural vending machine bodies must be rendered');
+assert.match(cityWorld,/Vending_Machine_Drinks/,'vending machine products must use an instanced mesh batch');
+assert.match(cityWorld,/vendingMachines\.push/,'city builder must expose machine interaction positions');
+assert.match(cityWorld,/sponsorBillboardSpecs/,'passive sponsor billboards must be data-driven');
+assert.match(cityWorld,/vehicleSponsorSpecs/,'moving traffic sponsor decals must be data-driven');
+assert.match(cityWorld,/Sponsor_Vehicle_/,'moving traffic must render branded side decals');
+assert.match(cityWorld,/const opposite=label\.clone\(\)/,'opposite-side vehicle decals must reuse the sponsor sprite material and texture');
+assert.match(cityWorld,/vehicle\.add\(label,opposite\)/,'both vehicle-side decals must be attached together');
+assert.match(cityWorld,/productDisplaySpecs/,'quiet in-window product placements must be data-driven');
+assert.match(cityWorld,/Sponsor_Product_Display_/,'sunglasses must be rendered as a small 3D storefront prop');
+assert.match(cityWorld,/shopNames\[spec\.slotIndex\]/,'restaurant storefront labels must be data-driven');
+assert.match(game,/function buyVendingDrink\(\)/,'vending machine purchase interaction must exist');
+assert.match(game,/button\.dataset\.action='buy-drink'/,'nearby vending machines must offer a purchase action');
+assert.match(game,/save\.gameCoins<price/,'vending purchases must use only fictional local game currency');
+assert.match(game,/activateEnergyBoost\(\)/,'a purchased drink must grant the existing temporary boost');
+assert.match(cityWorld,/nz\*\.29/,'vending machine drinks must sit behind the glass panel');
+
+console.log('PASS: open-world city, on-foot building interiors with parked scooter separation, bounded walking speed, battery-safe indoor movement, two fixed life paths, euro economy, scooter/rider upgrades, double-duration jump/duck collision logic, reward effects and round app icon.');

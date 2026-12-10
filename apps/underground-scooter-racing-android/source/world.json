@@ -236,5 +236,159 @@
       "color": 16730295,
       "rewardCents": 750
     }
-  ]
+  ],
+  "sponsorLocations": [
+    {
+      "id": "vending-station",
+      "type": "vending",
+      "title": "Getränkeautomat",
+      "brand": "CITY COLA",
+      "x": 30,
+      "z": 8.5,
+      "rotation": 3.141593,
+      "priceCents": 150,
+      "color": 4385535
+    },
+    {
+      "id": "vending-oldtown",
+      "type": "vending",
+      "title": "Getränkeautomat",
+      "brand": "NIGHT DRINKS",
+      "x": -30,
+      "z": -8.5,
+      "rotation": 0,
+      "priceCents": 150,
+      "color": 16760184
+    },
+    {
+      "id": "vending-harbor",
+      "type": "vending",
+      "title": "Getränkeautomat",
+      "brand": "NEON FIZZ",
+      "x": 90,
+      "z": -51.5,
+      "rotation": 3.141593,
+      "priceCents": 150,
+      "color": 16734408
+    },
+    {
+      "id": "billboard-station",
+      "type": "billboard",
+      "buildingIndex": 6,
+      "label": "NEON COLA",
+      "brand": "NEON COLA",
+      "color": 4385535,
+      "width": 7.2,
+      "height": 1.55,
+      "heightRatio": 0.68
+    },
+    {
+      "id": "billboard-neon",
+      "type": "billboard",
+      "buildingIndex": 49,
+      "label": "RIDE SAFE",
+      "brand": "RIDE SAFE",
+      "color": 16760184,
+      "width": 6.4,
+      "height": 1.4,
+      "heightRatio": 0.7
+    },
+    {
+      "id": "storefront-burger",
+      "type": "storefront",
+      "slotIndex": 5,
+      "label": "CITY BURGER",
+      "brand": "CITY BURGER",
+      "color": 5636017
+    },
+    {
+      "id": "sunglasses-market",
+      "type": "product-display",
+      "product": "SUNGLASSES",
+      "label": "SUNGLASSES",
+      "slotIndex": 1,
+      "color": 16760184,
+      "frameColor": 2107448,
+      "lensColor": 2528667
+    },
+    {
+      "id": "billboard-charge",
+      "type": "billboard",
+      "buildingIndex": 14,
+      "label": "VOLT CHARGE",
+      "brand": "VOLT CHARGE",
+      "color": 4385535,
+      "width": 5.8,
+      "height": 1.3,
+      "heightRatio": 0.7
+    },
+    {
+      "id": "billboard-scooter-lab",
+      "type": "billboard",
+      "buildingIndex": 32,
+      "label": "SCOOTER LAB",
+      "brand": "SCOOTER LAB",
+      "color": 16760184,
+      "width": 5.8,
+      "height": 1.3,
+      "heightRatio": 0.7
+    },
+    {
+      "id": "vehicle-night-courier",
+      "type": "vehicle-branding",
+      "vehicleIndex": 0,
+      "label": "NIGHT COURIER",
+      "brand": "NIGHT COURIER",
+      "color": 16760184,
+      "width": 1.05,
+      "height": 0.22,
+      "sideX": 0.3,
+      "y": 0.82
+    },
+    {
+      "id": "vehicle-volt-express",
+      "type": "vehicle-branding",
+      "vehicleIndex": 1,
+      "label": "VOLT EXPRESS",
+      "brand": "VOLT EXPRESS",
+      "color": 4385535,
+      "width": 1.05,
+      "height": 0.22,
+      "sideX": 0.3,
+      "y": 0.82
+    },
+    {
+      "id": "vehicle-city-delivery",
+      "type": "vehicle-branding",
+      "vehicleIndex": 6,
+      "label": "CITY DELIVERY",
+      "brand": "CITY DELIVERY",
+      "color": 5636017,
+      "width": 1.35,
+      "height": 0.28,
+      "sideX": 0.76,
+      "y": 0.72
+    },
+    {
+      "id": "vehicle-neon-taxi",
+      "type": "vehicle-branding",
+      "vehicleIndex": 8,
+      "label": "NEON TAXI",
+      "brand": "NEON TAXI",
+      "color": 16734408,
+      "width": 1.35,
+      "height": 0.28,
+      "sideX": 0.76,
+      "y": 0.72
+    }
+  ],
+  "skyAd": {
+    "enabled": true,
+    "label": "NEON SKYLINE",
+    "brand": "NEON SKYLINE",
+    "color": 4385535,
+    "altitude": 43,
+    "z": -42,
+    "speed": 4.2
+  }
 }
