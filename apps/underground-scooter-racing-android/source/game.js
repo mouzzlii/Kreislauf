@@ -486,6 +486,45 @@ const headLampMat=new THREE.MeshStandardMaterial({color:0xc9f7ff,emissive:0x48df
 addBox(player,new THREE.BoxGeometry(.38,.055,1.38),frameMat,0,.70,0);
 addBox(player,new THREE.BoxGeometry(.29,.025,1.18),deckGripMat,0,.738,0);
 const deckHighlightMat=new THREE.MeshStandardMaterial({color:0x9cffff,emissive:0x19eaff,emissiveIntensity:1.25,metalness:.25,roughness:.3});
+ // Detailed scooter bodywork: fenders, mirrors, indicators, grips and safety hardware.
+ const scooterFenderMat=new THREE.MeshStandardMaterial({color:0x202c3b,metalness:.48,roughness:.3});
+ const scooterSignalMat=new THREE.MeshStandardMaterial({color:0xffb35c,emissive:0xff7a20,emissiveIntensity:1.35,roughness:.28});
+ for(const z of [-.65,.65]){
+  const fender=new THREE.Mesh(new THREE.TorusGeometry(.325,.048,8,28,Math.PI),scooterFenderMat);
+  fender.rotation.y=Math.PI/2;fender.position.set(0,.32,z);player.add(fender);
+  const fenderRib=new THREE.Mesh(new THREE.TorusGeometry(.292,.012,6,24,Math.PI),alloyMat);
+  fenderRib.rotation.y=Math.PI/2;fenderRib.position.set(0,.32,z);player.add(fenderRib);
+ }
+ for(const side of [-1,1]){
+  const signal=new THREE.Mesh(new THREE.BoxGeometry(.075,.055,.12),scooterSignalMat);
+  signal.position.set(side*.245,.82,-.58);player.add(signal);
+  const mirrorStemA=[side*.29,1.39,-.55],mirrorStemB=[side*.43,1.61,-.58];
+  addStrut(player,mirrorStemA,mirrorStemB,.018,alloyMat);
+  const mirror=new THREE.Mesh(new THREE.SphereGeometry(.095,12,8),new THREE.MeshStandardMaterial({color:0x8db8c9,metalness:.9,roughness:.16}));
+  mirror.scale.set(1,.56,.28);mirror.position.set(...mirrorStemB);player.add(mirror);
+  const grip=new THREE.Mesh(new THREE.CylinderGeometry(.047,.047,.22,12),rubber);
+  grip.rotation.z=Math.PI/2;grip.position.set(side*.39,1.4,-.55);player.add(grip);
+  const gripEnd=new THREE.Mesh(new THREE.SphereGeometry(.052,10,8),alloyMat);
+  gripEnd.position.set(side*.51,1.4,-.55);player.add(gripEnd);
+  const caliper=new THREE.Mesh(new THREE.BoxGeometry(.085,.15,.13),new THREE.MeshStandardMaterial({color:0xc2cbd2,metalness:.82,roughness:.3}));
+  caliper.position.set(side*.17,.32,side>0?-.65:.65);player.add(caliper);
+ }
+ const batterySidePanel=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.38,4,8),frameMat);
+ batterySidePanel.rotation.x=Math.PI/2;batterySidePanel.scale.set(1,.9,.72);batterySidePanel.position.set(.245,.56,.03);player.add(batterySidePanel);
+ for(let i=0;i<5;i++){
+  const vent=addBox(player,new THREE.BoxGeometry(.012,.018,.12),alloyMat,.318,.53+i*.035,-.08);
+  vent.rotation.z=-.12;
+ }
+ for(const x of [-.16,.16]){
+  const deckBolt=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.018,10),alloyMat);
+  deckBolt.position.set(x,.755,.48);deckBolt.rotation.x=Math.PI/2;player.add(deckBolt);
+ }
+ const rearReflector=addBox(player,new THREE.BoxGeometry(.22,.045,.025),headLampMat,0,.79,.78);
+ rearReflector.material=new THREE.MeshStandardMaterial({color:0x9ff5ff,emissive:0x35dfff,emissiveIntensity:.9,roughness:.22});
+ const forkBadge=addBox(player,new THREE.BoxGeometry(.12,.22,.025),deckHighlightMat,0,.72,-.49);
+ forkBadge.rotation.x=-.12;
+
+
 for(const x of [-.245,.245])addBox(player,new THREE.BoxGeometry(.025,.035,1.34),deckHighlightMat,x,.715,0);
 for(const x of [-.15,.15]){
  addBox(player,new THREE.BoxGeometry(.028,.012,.82),mat(0x5b7184,.06),x,.754,0);
