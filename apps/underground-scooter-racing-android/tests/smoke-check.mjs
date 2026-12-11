@@ -681,6 +681,12 @@ assert.match(cityWorld,/City_Traffic_Car_/,'the city must contain moving road tr
 assert.match(cityWorld,/City_Pedestrian_/,'the sidewalks must be populated with pedestrians');
 assert.match(cityWorld,/roadMin=Math\.floor\(-bounds\/spacing\)/,'road and block counts must scale with world bounds');
 assert.match(game,/Procedural_Neon_Night_Sky/,'the city must use a procedural atmospheric sky');
+assert.match(game,/Detailed scooter bodywork/,'the player scooter must retain detailed bodywork');
+assert.match(game,/scooterFenderMat/,'both wheels need protective fenders');
+assert.match(game,/scooterSignalMat/,'the scooter needs visible amber indicators');
+assert.match(game,/mirrorStemA/,'the scooter needs rear-view mirrors');
+assert.match(game,/batterySidePanel/,'the battery casing must be visible');
+assert.match(game,/rearReflector/,'the rear reflector must be present');
 assert.match(game,/Procedural_Star_Field/,'the night sky must contain a lightweight procedural star field');
 assert.match(game,/innerWidth\/innerHeight,\.1,1200/,'camera far plane must include the complete procedural sky dome and star field');
 assert.match(game,/camera\.far=1200/,'resizing must preserve the extended sky visibility range');
