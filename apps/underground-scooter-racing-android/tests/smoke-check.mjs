@@ -660,6 +660,15 @@ for(const location of world.locations){
 assert.match(cityWorld,/Building_Facade_Bands/,'building facades need visible architectural depth');
 assert.match(cityWorld,/Building_Window_Recesses/,'windows need recessed dark glass backing');
 assert.match(cityWorld,/Building_Rooftop_Equipment/,'rooftops need mechanical detail');
+assert.match(cityWorld,/Facade_Window_Frames/,'windows need metallic frames');
+assert.match(cityWorld,/Facade_Window_Mullions/,'windows need vertical mullions');
+assert.match(cityWorld,/Facade_Window_Sills/,'windows need visible sills');
+assert.match(cityWorld,/Facade_Balcony_Decks/,'selected facades need balconies');
+assert.match(cityWorld,/Facade_Balcony_Rails/,'balconies need glass rails');
+assert.match(cityWorld,/Street_Storefront_Glass/,'street-facing buildings need storefront glazing');
+assert.match(cityWorld,/Street_Storefront_Awnings/,'selected shops need visible awnings');
+assert.match(cityWorld,/maxBuildings\*16/,'facade detail capacities must scale with the expanded city');
+assert.match(cityWorld,/index%6===0/,'storefronts must be distributed across the larger city rather than clustered');
 assert.match(cityWorld,/Riverfront_Promenade/,'the sixth district must have a visible waterfront plaza');
 assert.match(cityWorld,/FLUSSUFER/,'the waterfront district needs its own landmark sign');
 assert.match(cityWorld,/Riverfront_Water_Channel/,'waterfront feature should expose a named canal surface');
