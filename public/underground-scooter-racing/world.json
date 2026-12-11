@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "title": "NEONSTADT",
-  "bounds": 132,
+  "bounds": 180,
   "roadSpacing": 60,
   "roadWidth": 14,
   "spawn": {
     "x": 0,
-    "z": 105,
+    "z": 120,
     "heading": 0
   },
   "districts": [
@@ -42,7 +42,7 @@
       "title": "Hafenring",
       "center": {
         "x": 0,
-        "z": -120
+        "z": -135
       },
       "unlockedAfter": 3
     },
@@ -54,6 +54,15 @@
         "z": 0
       },
       "unlockedAfter": 4
+    },
+    {
+      "id": "riverfront",
+      "title": "Flussufer",
+      "center": {
+        "x": -120,
+        "z": 120
+      },
+      "unlockedAfter": 5
     }
   ],
   "hotspots": [
@@ -188,6 +197,53 @@
       "x": 60,
       "z": 118,
       "type": "bottle"
+    }
+  ],
+  "locations": [
+    {
+      "id": "garage-station",
+      "type": "garage",
+      "buildingIndex": 66,
+      "title": "BAHNHOF-GARAGE",
+      "district": "Bahnhofsviertel",
+      "color": 4471039,
+      "charger": true
+    },
+    {
+      "id": "garage-industrial",
+      "type": "garage",
+      "buildingIndex": 79,
+      "title": "HAFEN-GARAGE",
+      "district": "Industriehafen",
+      "color": 16730472,
+      "charger": true
+    },
+    {
+      "id": "easteregg-toolcase",
+      "type": "easteregg",
+      "buildingIndex": 56,
+      "title": "VERGESSENER WERKZEUGKASTEN",
+      "district": "Altstadt",
+      "color": 16760913,
+      "rewardCents": 250
+    },
+    {
+      "id": "easteregg-neon-token",
+      "type": "easteregg",
+      "buildingIndex": 107,
+      "title": "ALTES NEON-ABZEICHEN",
+      "district": "Neonviertel",
+      "color": 8375295,
+      "rewardCents": 500
+    },
+    {
+      "id": "easteregg-racing-crest",
+      "type": "easteregg",
+      "buildingIndex": 129,
+      "title": "UNDERGROUND-RENNABZEICHEN",
+      "district": "Neonviertel",
+      "color": 16730295,
+      "rewardCents": 750
     }
   ]
 }

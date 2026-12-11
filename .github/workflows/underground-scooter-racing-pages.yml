@@ -1,0 +1,83 @@
+name: Underground Scooter Racing – GitHub Pages
+
+on:
+  push:
+    branches:
+      - feat/usr-web-reconciled-20261206
+    paths:
+      - 'public/underground-scooter-racing/**'
+      - 'apps/underground-scooter-racing-android/source/**'
+      - 'apps/underground-scooter-racing-android/prepare-web.mjs'
+      - 'apps/underground-scooter-racing-android/package.json'
+      - 'apps/underground-scooter-racing-android/tests/**'
+      - '.github/workflows/underground-scooter-racing-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: underground-scooter-racing-pages
+  cancel-in-progress: true
+
+jobs:
+  runner-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm hosted runner allocation
+        run: echo "GitHub-hosted runner allocated; Pages build may proceed."
+
+  build:
+    needs: runner-preflight
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install game build dependencies
+        working-directory: apps/underground-scooter-racing-android
+        run: npm install --no-audit --no-fund
+
+      - name: Run game regression checks
+        working-directory: apps/underground-scooter-racing-android
+        run: npm test
+
+      - name: Verify published browser files match the tested game source
+        run: |
+          set -eu
+          for file in boot.js city-world.js game.js index.html story.json world.json; do
+            cmp "apps/underground-scooter-racing-android/source/$file" "public/underground-scooter-racing/$file"
+          done
+
+      - name: Build self-contained browser game
+        working-directory: apps/underground-scooter-racing-android
+        run: npm run build:web
+
+      - name: Upload browser game artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public/underground-scooter-racing
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish browser game
+        id: deployment
+        uses: actions/deploy-pages@v4
