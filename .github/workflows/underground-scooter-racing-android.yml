@@ -3,17 +3,48 @@ name: Underground Scooter Racing Android APK
 on:
   push:
     branches:
-      - feature/underground-scooter-racing-apk-20261202
+      - main
+      - fix/underground-scooter-performance-20261203
+      - feat/underground-scooter-gameplay-20261203
+      - feat/usr-web-reconciled-20261206
+    paths:
+      - 'apps/underground-scooter-racing-android/**'
+      - '.github/workflows/underground-scooter-racing-android.yml'
+  pull_request:
+    branches:
+      - main
+      - fix/underground-scooter-performance-20261203
+      - feat/underground-scooter-gameplay-20261203
     paths:
       - 'apps/underground-scooter-racing-android/**'
       - '.github/workflows/underground-scooter-racing-android.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  detect-android:
+    runs-on: ubuntu-latest
+    outputs:
+      has_app: ${{ steps.detect.outputs.has_app }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Detect Android app manifest
+        id: detect
+        shell: bash
+        run: |
+          if [ -f apps/underground-scooter-racing-android/package.json ]; then
+            echo "has_app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_app=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build-android:
+    needs: detect-android
+    # Security-only PRs can target main before the game sources are present there.
+    if: needs.detect-android.outputs.has_app == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -47,7 +78,11 @@ jobs:
 
       - name: Prepare offline game bundle
         working-directory: apps/underground-scooter-racing-android
-        run: npm run prepare
+        run: npm run build:mobile
+
+      - name: Verify offline bundle
+        working-directory: apps/underground-scooter-racing-android
+        run: node tests/mobile-bundle-check.mjs
 
       - name: Generate Android project
         working-directory: apps/underground-scooter-racing-android
@@ -80,19 +115,3 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publish downloadable test APK
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: usr-android-test-${{ github.run_id }}
-          name: UNDERGROUND SCOOTER RACING – Android Test APK #${{ github.run_number }}
-          body: |
-            Kostenlose Android-Testversion.
-
-            - Offline gebündelte Spielressourcen
-            - Lokale Spielstandspeicherung
-            - Echtgeldkäufe und wöchentliche 50%-Aktionen deaktiviert
-            - Debug-/Test-APK, noch kein Google-Play-Produktionsrelease
-          files: underground-scooter-racing.apk
-          draft: false
-          prerelease: true
-          make_latest: false
