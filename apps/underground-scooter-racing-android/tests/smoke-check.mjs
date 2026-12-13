@@ -843,7 +843,7 @@ assert.ok(checkpointConstantIndex>playerSpawnIndex,'checkpoint gate timing must 
 // Checkpoint Rally uses six actual lane gates: the player must occupy the announced lane as each gate reaches the scooter.
 assert.deepEqual(world.hotspots.find(h=>h.id==='airfield-checkpoints').checkpointLanes,[1,0,2,1,2,0],'the six checkpoints must have a fixed, testable lane sequence');
 const laneSource=game.match(/function getCheckpointLane\(event,index\)\{[\s\S]*?\n\}/)?.[0];
-const gateSource=game.match(/function resolveCheckpointGate\(state,playerLane,targetLane\)\{[\s\S]*?\n\}/)?.[0];
+const gateSource=game.match(/function resolveCheckpointGate\(state,playerX,targetLaneX,tolerance=\.46\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(laneSource&&gateSource,'checkpoint lane and gate rules must be independently testable');
 const getCheckpointLane=new Function(laneSource+'; return getCheckpointLane;')();
 const resolveCheckpointGate=new Function(gateSource+'; return resolveCheckpointGate;')();
