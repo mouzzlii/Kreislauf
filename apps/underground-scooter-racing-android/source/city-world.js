@@ -4,7 +4,7 @@ export function buildCityWorld(THREE,config){
  const bounds=config.bounds||180,spacing=config.roadSpacing||60,width=config.roadWidth||14,length=bounds*2+30;
  const roadMin=Math.floor(-bounds/spacing),roadMax=Math.ceil(bounds/spacing),roadLineCount=roadMax-roadMin+1;
  const blockCount=roadLineCount-1,maxBuildings=blockCount*blockCount*4;
- const colliders=[],hotspots=[],locations=[],chargers=[],easterEggs=[],environmentEffects=[],dummy=new THREE.Object3D();
+ const colliders=[],hotspots=[],locations=[],chargers=[],easterEggs=[],environmentEffects=[],questGivers=[],questItems=[],dummy=new THREE.Object3D();
  const locationByIndex=new Map((config.locations||[]).filter(item=>Number.isInteger(item.buildingIndex)&&typeof item.id==='string').map(item=>[item.buildingIndex,item]));
  const interiorWallMat=new THREE.MeshStandardMaterial({color:0x263746,metalness:.28,roughness:.72});
  const interiorFloorMat=new THREE.MeshStandardMaterial({color:0x303d48,metalness:.22,roughness:.78});
@@ -426,6 +426,48 @@ export function buildCityWorld(THREE,config){
   const beacon=new THREE.PointLight(color,2.2,15,2);beacon.position.y=2.2;group.add(beacon);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
+ // Quest characters and collectibles are lightweight procedural meshes; no external image assets or network calls.
+ const questSkinMaterials=[0x9c725e,0xc18a6b,0xe0b18a,0x76513f].map(color=>new THREE.MeshStandardMaterial({color,roughness:.82}));
+ for(let i=0;i<(config.questGivers||[]).length;i++){
+  const data=config.questGivers[i],group=new THREE.Group();group.name='Quest_Resident_'+data.id;
+  const clothing=new THREE.MeshStandardMaterial({color:data.color||0x42eaff,roughness:.78,metalness:.08});
+  const accent=new THREE.MeshStandardMaterial({color:data.accent||0xffd35b,emissive:data.accent||0xffd35b,emissiveIntensity:.22,roughness:.45});
+  const dark=new THREE.MeshStandardMaterial({color:0x172333,roughness:.82});
+  add(new THREE.CapsuleGeometry(.22,.48,3,7),clothing,0,1.02,0,group);
+  add(new THREE.SphereGeometry(.19,12,10),questSkinMaterials[i%questSkinMaterials.length],0,1.52,0,group);
+  add(new THREE.SphereGeometry(.205,10,8),accent,0,1.68,-.035,group).scale.set(1,.48,.95);
+  for(const side of [-1,1]){
+   const arm=add(new THREE.CapsuleGeometry(.065,.30,2,6),clothing,side*.28,1.06,0,group);arm.rotation.z=side*-.24;
+   add(new THREE.BoxGeometry(.13,.12,.17),dark,side*.12,.34,.015,group);
+  }
+  const ring=add(new THREE.TorusGeometry(1.05,.075,7,28),new THREE.MeshBasicMaterial({color:data.accent||0x42eaff,transparent:true,opacity:.85}),0,.08,0,group);ring.rotation.x=Math.PI/2;
+  const marker=add(new THREE.OctahedronGeometry(.22,0),accent,0,2.18,0,group);
+  const light=new THREE.PointLight(data.accent||0x42eaff,.65,4);light.position.y=2.2;group.add(light);
+  group.position.set(data.x,0,data.z);root.add(group);
+  questGivers.push({group,ring,marker,light,data,interactionX:data.x,interactionZ:data.z});
+ }
+ for(const data of config.questItems||[]){
+  const group=new THREE.Group();group.name='Quest_Item_'+data.id;group.position.set(data.x,.12,data.z);
+  const color=new THREE.Color(data.color||0x42eaff);
+  const trim=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.26,metalness:.42,roughness:.32});
+  const dark=new THREE.MeshStandardMaterial({color:0x172638,metalness:.48,roughness:.36});
+  const silver=new THREE.MeshStandardMaterial({color:0xb8c9d4,metalness:.82,roughness:.22});
+  const ring=add(new THREE.TorusGeometry(.78,.065,7,22),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.92}),0,.02,0,group);ring.rotation.x=Math.PI/2;
+  const core=new THREE.Group();core.position.y=.66;group.add(core);
+  if(data.kind==='tape'){
+   add(new THREE.BoxGeometry(.62,.42,.12),dark,0,0,0,core);
+   add(new THREE.BoxGeometry(.52,.30,.025),trim,0,0,.074,core);
+   for(const side of [-1,1]){const reel=add(new THREE.CylinderGeometry(.085,.085,.045,12),silver,side*.15,0,.10,core);reel.rotation.x=Math.PI/2;}
+  }else if(data.kind==='part'){
+   const gear=add(new THREE.TorusGeometry(.24,.075,7,18),silver,0,0,0,core);
+   const hub=add(new THREE.CylinderGeometry(.11,.11,.12,12),trim,0,0,.04,core);hub.rotation.x=Math.PI/2;
+   gear.rotation.x=Math.PI/2;
+  }else{
+   add(new THREE.CylinderGeometry(.15,.16,.42,12),trim,0,0,0,core);
+   add(new THREE.CylinderGeometry(.10,.10,.06,10),silver,0,.23,0,core);
+  }
+  root.add(group);questItems.push({group,ring,core,data});
+ }
  const pedestrians=[];
  const pedestrianMaterials=[0x30b8a7,0xf1a64a,0x7d8ee8,0xda679d,0xa6c76c,0xc0c8d6].map(color=>new THREE.MeshStandardMaterial({color,roughness:.78}));
  const skinMaterials=[0x9c725e,0xc18a6b,0xe0b18a,0x76513f].map(color=>new THREE.MeshStandardMaterial({color,roughness:.84}));
@@ -441,5 +483,5 @@ export function buildCityWorld(THREE,config){
   root.add(person);pedestrians.push({group:person,axis,along,speed:(i%3===0?-1:1)*(.35+(i%5)*.09),legs,phase:i*.7});
  }
  const updatePedestrians=dt=>{for(const person of pedestrians){person.along+=person.speed*dt;const limit=bounds-18;if(person.along>limit)person.along=-limit;else if(person.along< -limit)person.along=limit;if(person.axis==='x')person.group.position.x=person.along;else person.group.position.z=person.along;const gait=Math.sin(person.phase+Math.abs(person.along)*.12);person.legs[0].rotation.x=gait*.32;person.legs[1].rotation.x=-gait*.32;}};
- return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,updateEnvironment,buildingCount:buildings.length,locations,chargers,easterEggs};
+ return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,updateEnvironment,buildingCount:buildings.length,locations,chargers,easterEggs,questGivers,questItems};
 }
