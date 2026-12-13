@@ -814,7 +814,8 @@ assert.equal(shouldTriggerStreetEncounter('scooter-thief',7),true,'a slow rider 
 assert.equal(shouldTriggerStreetEncounter('scooter-thief',7.1),false,'a fast rider should evade the scooter thief');
 assert.doesNotMatch(game,/save\.gameCoins-=fee/,"a fake workshop must never debit the player's wallet automatically");
 assert.match(game,/kein Kauf und keine Zahlung ausgelöst/,'fake workshop must clearly warn without executing a purchase');
-assert.match(game,/state\.status==='active'&&state\.step===1.*Du bist tatsächlich wiedergekommen/,'Vanessa must require a later return after the player accepts the quest');
+assert.match(game,/state\.status==='active'&&state\.step===1&&!canCompleteVanessaReturn\(state\)/,'Vanessa must wait until the player has left the meeting area');
+assert.match(game,/if\(canCompleteVanessaReturn\(state\)\).*Du bist tatsächlich wiedergekommen/,'Vanessa may acknowledge the return only after departure');
 assert.match(game,/questId==='vanessa-meet'.*komm später noch einmal vorbei/,'Vanessa must not complete immediately when the quest is accepted');
 
 
