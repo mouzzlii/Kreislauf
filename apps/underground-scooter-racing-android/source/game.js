@@ -989,10 +989,15 @@ function renderWorldMap(){
  for(const spot of cityWorld.hotspots){
   const x=(spot.data.x+b)/(2*b)*w,y=(spot.data.z+b)/(2*b)*h;
   const found=save.story.discoveredHotspots.includes(spot.data.id);
-  const unlocked=spot.data.chapter<=save.story.unlockedChapter;
+  const unlocked=isHotspotUnlocked(spot.data);
   ctx.fillStyle=found?(unlocked?'#ff4bb8':'#d18bff'):'#657488';
   ctx.beginPath();ctx.arc(x,y,found?4.5:3.2,0,Math.PI*2);ctx.fill();
  }
+ const reach=getWorldReachRadius(),edge=(b-reach)/(2*b)*w,extent=(reach*2)/(2*b)*w;
+ ctx.save();ctx.strokeStyle='#7ed6ff99';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.strokeRect(edge,edge,extent,extent);ctx.restore();
+ for(const stunt of cityWorld.stuntZones||[]){const x=(stunt.data.x+b)/(2*b)*w,y=(stunt.data.z+b)/(2*b)*h;ctx.fillStyle=stunt.data.type==='skatepark'?'#ffd36b':'#44eaff';ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fill();}
+ for(const site of cityWorld.explorationSites||[]){if(save.story.discoveredSites.includes(site.data.id))continue;const x=(site.data.x+b)/(2*b)*w,y=(site.data.z+b)/(2*b)*h;ctx.fillStyle='#ffbf5b';ctx.fillRect(x-2,y-2,4,4);}
+ for(const encounter of cityWorld.encounters||[]){const x=(encounter.data.x+b)/(2*b)*w,y=(encounter.data.z+b)/(2*b)*h;ctx.fillStyle='#ff825f';ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();}
  for(const resident of cityWorld.questGivers||[]){const x=(resident.data.x+b)/(2*b)*w,y=(resident.data.z+b)/(2*b)*h;ctx.fillStyle=resident.marker.visible?'#ffd36b':'#6d7f91';ctx.beginPath();ctx.arc(x,y,3.8,0,Math.PI*2);ctx.fill();}
  for(const item of cityWorld.questItems||[]){if(!item.group.visible)continue;const x=(item.data.x+b)/(2*b)*w,y=(item.data.z+b)/(2*b)*h;ctx.fillStyle='#52f2d0';ctx.fillRect(x-2,y-2,4,4);}
  const px=(player.position.x+b)/(2*b)*w,py=(player.position.z+b)/(2*b)*h;
