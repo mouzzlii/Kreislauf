@@ -1276,7 +1276,10 @@ function startQuest(questId){
  save.story.quests[questId]={status:'active',step:1,choice:null,deliveredTo:[]};
  persist();refreshQuestWorld();renderWorldMap();
  const giver=cityWorld.questGivers.find(item=>item.data.id===QUEST_META[questId].giver);
- if(giver)openQuestDialog(giver);
+ if(giver){
+  if(questId==='vanessa-meet')showQuestDialogue(giver,'Abgemacht. Fahr erst deine Runde durch die Stadt und komm später noch einmal vorbei. Dann sehen wir, ob du dein Wort hältst.',[closeQuestAction()]);
+  else openQuestDialog(giver);
+ }
  showToast('NEUER AUFTRAG · '+QUEST_META[questId].name.toUpperCase());
 }
 function questReward(questId,reward,respect,ending){
@@ -1349,7 +1352,7 @@ function openQuestDialog(giver){
  }
  if(id==='vanessa-velvet'){
   if(state.status==='not-started'){showQuestDialogue(giver,'Na, Rennfahrer. Große Pläne höre ich oft. Zeig mir lieber, dass du zu deinem Wort stehst: Komm noch einmal vorbei, wenn du Zeit hast.',[acceptQuestAction(questId,'ICH KOMME WIEDER'),closeQuestAction()]);return;}
-  if(state.status==='active'){showQuestDialogue(giver,'Du bist tatsächlich wiedergekommen. Das zählt mehr als große Versprechen.',[{label:'ABGEMACHT · WIR BLEIBEN IN KONTAKT',primary:true,run:()=>questReward(questId,500,1,'Vanessa lädt dich in die Velvet Lounge ein. Ihr habt euch gegenseitig ernst genommen.')},closeQuestAction()]);return;}
+  if(state.status==='active'&&state.step===1){showQuestDialogue(giver,'Du bist tatsächlich wiedergekommen. Das zählt mehr als große Versprechen.',[{label:'ABGEMACHT · WIR BLEIBEN IN KONTAKT',primary:true,run:()=>questReward(questId,500,1,'Vanessa lädt dich in die Velvet Lounge ein. Ihr habt euch gegenseitig ernst genommen.')},closeQuestAction()]);return;}
   showQuestDialogue(giver,'Vanessa grinst. „Wir sehen uns, Rennfahrer.“',[closeQuestAction()]);return;
  }
  showQuestDialogue(giver,'Erkunde Neonstadt und halte Ausschau nach neuen Aufgaben.',[closeQuestAction()]);
@@ -1421,6 +1424,13 @@ function updateOpenWorldStunts(dt){
   break;
  }
 }
+function shouldTriggerStreetEncounter(type,speed){
+ const velocity=Math.abs(Number(speed)||0);
+ if(type==='bottle-snatcher')return velocity<=1.5;
+ if(type==='fake-workshop')return velocity<=9;
+ if(type==='scooter-thief')return velocity<=7;
+ return false;
+}
 function updateOpenWorldEncounters(dt){
  for(const encounter of cityWorld.encounters||[]){
   const data=encounter.data||{},group=encounter.group;
@@ -1434,27 +1444,19 @@ function updateOpenWorldEncounters(dt){
   const x=group?.position.x??data.x,z=group?.position.z??data.z;
   const distance=Math.hypot(player.position.x-x,player.position.z-z);
   if(distance>(data.radius||6))continue;
-  if(data.type==='fake-workshop'&&Math.abs(openWorldSpeed)>9)continue;
-  if(data.type==='scooter-thief'&&Math.abs(openWorldSpeed)>7)continue;
+  if(!shouldTriggerStreetEncounter(data.type,openWorldSpeed))continue;
   encounter.nextTriggerAt=clock.elapsedTime+(data.cooldown||45);
   if(data.type==='bottle-snatcher'){
    const available=Math.floor((save.unbankedPfandCents||0)/25);
-   const lost=Math.min(available,2+Math.floor(Math.random()*3));
+   const lost=Math.min(available,2);
    if(lost>0){
     save.unbankedPfandCents=Math.max(0,save.unbankedPfandCents-lost*25);
     showToast('😠 SCHNORRER! '+lost+' Pfandflaschen weg.');
    }else showToast('😠 SCHNORRER! Diesmal hat er nichts erwischt.');
    persist();updateHUD();
   }else if(data.type==='fake-workshop'){
-   const fee=Math.min(save.gameCoins,300+Math.floor(Math.random()*401));
-   if(fee>0){
-    save.gameCoins-=fee;showToast('⚠ WERKSTATT-BETRUG! '+formatGameCoins(fee)+' für eine NICHTS-REPARATUR verloren.');
-   }else{
-    const available=Math.floor((save.unbankedPfandCents||0)/25),lost=Math.min(available,1+Math.floor(Math.random()*2));
-    if(lost>0){save.unbankedPfandCents=Math.max(0,save.unbankedPfandCents-lost*25);showToast('⚠ FAKE-WERKSTATT! '+lost+' Pfandflaschen verschwunden.');}
-    else showToast('⚠ FAKE-WERKSTATT! Du bist rechtzeitig weitergefahren.');
-   }
-   persist();updateHUD();
+   showToast('⚠ FAKE-WERKSTATT! Lockangebot erkannt – kein Kauf und keine Zahlung ausgelöst.');
+  
   }else if(data.type==='scooter-thief'){
    openWorldSpeed*=.35;showToast('🛵 SCOOTER-DIEB! Pass auf deine Maschine auf!');
   }
