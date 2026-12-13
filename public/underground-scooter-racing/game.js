@@ -46,7 +46,7 @@ function migrateSave(old){
  migrated.story.openWorldWins=Math.max(0,Math.min(50,Math.floor(Number(migrated.story.openWorldWins)||0)));
  migrated.story.discoveredSites=Array.isArray(migrated.story.discoveredSites)?[...new Set(migrated.story.discoveredSites.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,20):[];
  migrated.unbankedPfandCents=Math.max(0,Math.floor(Number(migrated.unbankedPfandCents)||0));
- migrated.story.quests=migrated.story.quests&&typeof migrated.story.quests==='object'&&!Array.isArray(migrated.story.quests)?Object.fromEntries(Object.entries(migrated.story.quests).filter(([id,state])=>/^[a-z0-9_-]{2,40}$/i.test(id)&&state&&typeof state==='object').map(([id,state])=>[id,{status:['active','complete'].includes(state.status)?state.status:'active',step:Math.max(0,Math.min(20,Math.floor(Number(state.step)||0))),choice:typeof state.choice==='string'?state.choice:null,deliveredTo:Array.isArray(state.deliveredTo)?[...new Set(state.deliveredTo.filter(x=>typeof x==='string'&&/^[a-z0-9_-]{2,40}$/i.test(x)))].slice(0,10):[]}])):{};
+ migrated.story.quests=migrated.story.quests&&typeof migrated.story.quests==='object'&&!Array.isArray(migrated.story.quests)?Object.fromEntries(Object.entries(migrated.story.quests).filter(([id,state])=>/^[a-z0-9_-]{2,40}$/i.test(id)&&state&&typeof state==='object').map(([id,state])=>[id,{status:['active','complete'].includes(state.status)?state.status:'active',step:Math.max(0,Math.min(20,Math.floor(Number(state.step)||0))),choice:typeof state.choice==='string'?state.choice:null,deliveredTo:Array.isArray(state.deliveredTo)?[...new Set(state.deliveredTo.filter(x=>typeof x==='string'&&/^[a-z0-9_-]{2,40}$/i.test(x)))].slice(0,10):[],leftHome:state.leftHome===true}])):{};
  migrated.story.questItems=Array.isArray(migrated.story.questItems)?[...new Set(migrated.story.questItems.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,100):[];
  migrated.story.respect=Math.max(0,Math.min(999,Math.floor(Number(migrated.story.respect)||0)));
  delete migrated.pfandCents;delete migrated.points;
@@ -1292,6 +1292,13 @@ function questReward(questId,reward,respect,ending){
  showQuestDialogue(currentQuestGiver,ending+'\n\nBelohnung: '+formatGameCoins(reward)+' · Respekt +'+respect+(questId==='baba-parts'?' · Akku vollständig geladen':''),[closeQuestAction()]);
  showToast('AUFTRAG ERLEDIGT · '+formatGameCoins(reward)+' · RESPEKT +'+respect);
 }
+function recordVanessaDeparture(state,distance){
+ if(state.status!=='active'||state.step!==1||state.leftHome===true||Number(distance)<42)return false;
+ state.leftHome=true;return true;
+}
+function canCompleteVanessaReturn(state){
+ return state.status==='active'&&state.step===1&&state.leftHome===true;
+}
 function openQuestDialog(giver){
  if(!giver)return;
  const id=giver.data.id,questId=giver.data.questId,state=getQuestState(questId);
@@ -1352,7 +1359,8 @@ function openQuestDialog(giver){
  }
  if(id==='vanessa-velvet'){
   if(state.status==='not-started'){showQuestDialogue(giver,'Na, Rennfahrer. Große Pläne höre ich oft. Zeig mir lieber, dass du zu deinem Wort stehst: Komm noch einmal vorbei, wenn du Zeit hast.',[acceptQuestAction(questId,'ICH KOMME WIEDER'),closeQuestAction()]);return;}
-  if(state.status==='active'&&state.step===1){showQuestDialogue(giver,'Du bist tatsächlich wiedergekommen. Das zählt mehr als große Versprechen.',[{label:'ABGEMACHT · WIR BLEIBEN IN KONTAKT',primary:true,run:()=>questReward(questId,500,1,'Vanessa lädt dich in die Velvet Lounge ein. Ihr habt euch gegenseitig ernst genommen.')},closeQuestAction()]);return;}
+  if(state.status==='active'&&state.step===1&&!canCompleteVanessaReturn(state)){showQuestDialogue(giver,'Du wolltest wiederkommen. Dreh erst eine Runde und entferne dich vom Eingang – ich möchte sehen, dass du es ernst meinst.',[closeQuestAction()]);return;}
+  if(canCompleteVanessaReturn(state)){showQuestDialogue(giver,'Du bist tatsächlich wiedergekommen. Das zählt mehr als große Versprechen.',[{label:'ABGEMACHT · WIR BLEIBEN IN KONTAKT',primary:true,run:()=>questReward(questId,500,1,'Vanessa lädt dich in die Velvet Lounge ein. Ihr habt euch gegenseitig ernst genommen.')},closeQuestAction()]);return;}
   showQuestDialogue(giver,'Vanessa grinst. „Wir sehen uns, Rennfahrer.“',[closeQuestAction()]);return;
  }
  showQuestDialogue(giver,'Erkunde Neonstadt und halte Ausschau nach neuen Aufgaben.',[closeQuestAction()]);
@@ -1388,6 +1396,7 @@ function updateQuestWorld(dt){
   const pulse=1+Math.sin(clock.elapsedTime*2.2+resident.data.x*.03)*.07;
   resident.marker.scale.setScalar(resident.marker.visible?pulse:0.75);
   const distance=Math.hypot(player.position.x-resident.interactionX,player.position.z-resident.interactionZ);
+  if(id==='vanessa-velvet'&&recordVanessaDeparture(state,distance)){save.story.quests['vanessa-meet']=state;persist();showToast('VANESSA HAT GESEHEN, DASS DU DEIN WORT HÄLTST.');}
   if(distance<nearest){nearest=distance;nearbyQuestGiver=resident}
  }
  if(nearbyQuestGiver&&nearest<11){
