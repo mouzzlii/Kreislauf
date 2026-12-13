@@ -835,6 +835,7 @@ assert.match(game,/leftHome:state\.leftHome===true/,'the Vanessa departure state
 
 
 
+assert.match(game,/running=false;paused=false;stopMotionSession\(\);clearCheckpointRally\(\)/,'checkpoint gate objects must be hidden when a race ends');
 const checkpointConstantIndex=game.indexOf('const CHECKPOINT_GATE_LEAD_SCORE=Math.abs(playerZ-CHECKPOINT_GATE_Z)*.55;');
 const playerSpawnIndex=game.indexOf('const playerZ=3.1;');
 assert.ok(checkpointConstantIndex>playerSpawnIndex,'checkpoint gate timing must initialize after the player spawn constant');
