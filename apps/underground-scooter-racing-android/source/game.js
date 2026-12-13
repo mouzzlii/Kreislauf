@@ -43,7 +43,7 @@ try{
  const old=JSON.parse(localStorage.getItem(SAVE_KEY)||localStorage.getItem(LEGACY_SAVE_KEY)||localStorage.getItem(OLDER_SAVE_KEY)||'{}');
  save=migrateSave(old);
 }catch{save={...DEFAULT_SAVE,owned:[],equipped:{...DEFAULT_SAVE.equipped}}}
-function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch{}}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(error){void error;}}
 
 function validateStoryData(value){
  if(!value||value.schemaVersion!==1||!Array.isArray(value.paths)||value.paths.length!==2)throw new Error('Die Geschichte enthält genau zwei feste Lebenswege.');
@@ -1862,7 +1862,7 @@ worldJoystick.addEventListener('pointerdown',event=>{
  if(!running||paused||gameMode!=='openworld')return;
  const rect=worldJoystick.getBoundingClientRect();worldJoystickState.pointerId=event.pointerId;
  worldJoystickState.centerX=rect.left+rect.width/2;worldJoystickState.centerY=rect.top+rect.height/2;
- try{worldJoystick.setPointerCapture(event.pointerId)}catch{}
+ try{worldJoystick.setPointerCapture(event.pointerId)}catch(error){void error;}
  updateWorldJoystick(event);
 });
 worldJoystick.addEventListener('pointermove',event=>{if(worldJoystickState.pointerId===event.pointerId){event.preventDefault();event.stopPropagation();updateWorldJoystick(event)}});
@@ -1883,7 +1883,7 @@ function updateRaceJoystick(event){
  const state=getJoystickLaneAction(x/radius,raceJoystickState.latch);raceJoystickState.latch=state.latch;
  if(state.action)changeLane(state.action);
 }
-raceJoystick.addEventListener('pointerdown',event=>{event.preventDefault();if(!running||paused||gameMode==='openworld')return;const rect=raceJoystick.getBoundingClientRect();raceJoystickState.pointerId=event.pointerId;raceJoystickState.centerX=rect.left+rect.width/2;raceJoystickState.centerY=rect.top+rect.height/2;try{raceJoystick.setPointerCapture(event.pointerId)}catch{}updateRaceJoystick(event)});
+raceJoystick.addEventListener('pointerdown',event=>{event.preventDefault();if(!running||paused||gameMode==='openworld')return;const rect=raceJoystick.getBoundingClientRect();raceJoystickState.pointerId=event.pointerId;raceJoystickState.centerX=rect.left+rect.width/2;raceJoystickState.centerY=rect.top+rect.height/2;try{raceJoystick.setPointerCapture(event.pointerId)}catch(error){void error;}updateRaceJoystick(event)});
 raceJoystick.addEventListener('pointermove',event=>{if(raceJoystickState.pointerId===event.pointerId){event.preventDefault();updateRaceJoystick(event)}});
 for(const eventName of ['pointerup','pointercancel','lostpointercapture'])raceJoystick.addEventListener(eventName,event=>{if(raceJoystickState.pointerId===event.pointerId)resetRaceJoystick()});
 const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'};
@@ -1903,11 +1903,11 @@ renderer.domElement.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'||!running||paused)return;
  if(gameMode==='openworld'){
   openWorldTouch={pointerId:e.pointerId,x:e.clientX,y:e.clientY,steer:0,throttle:0,brake:0,reverse:0};
-  try{renderer.domElement.setPointerCapture(e.pointerId)}catch{}
+  try{renderer.domElement.setPointerCapture(e.pointerId)}catch(error){void error;}
   return;
  }
  swipeOrigin={x:e.clientX,y:e.clientY,pointerId:e.pointerId};
- try{renderer.domElement.setPointerCapture(e.pointerId)}catch{}
+ try{renderer.domElement.setPointerCapture(e.pointerId)}catch(error){void error;}
 });
 renderer.domElement.addEventListener('pointermove',e=>{
  if(openWorldTouch&&openWorldTouch.pointerId===e.pointerId&&gameMode==='openworld'){
