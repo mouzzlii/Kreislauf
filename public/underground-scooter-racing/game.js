@@ -201,6 +201,36 @@ function updateCheckpointRally(scroll){
  }
 }
 
+function updateTrafficNearMiss(state,distance,speed,now){
+ const currentDistance=Math.max(0,Number(distance)||0);
+ const riderSpeed=Math.abs(Number(speed)||0);
+ if(!state.initialized){
+  state.initialized=true;state.previousDistance=currentDistance;state.closestDistance=Infinity;
+  state.active=false;state.cooldownUntil=0;return null;
+ }
+ if(currentDistance<=5.2){
+  if(!state.active){state.active=true;state.closestDistance=currentDistance;}
+  state.closestDistance=Math.min(state.closestDistance,currentDistance);
+ }
+ let result=null;
+ const movingAway=state.active&&currentDistance>state.previousDistance+.025;
+ if(movingAway){
+  const closest=state.closestDistance;
+  state.active=false;state.closestDistance=Infinity;
+  if(closest>=2.2&&closest<=3.55&&riderSpeed>=10&&now>=state.cooldownUntil){
+   state.cooldownUntil=now+9;
+   result={distance:closest};
+  }
+ }
+ if(currentDistance>7.5){state.active=false;state.closestDistance=Infinity;}
+ state.previousDistance=currentDistance;
+ return result;
+}
+function getTrafficNearMissRewardCents(combo){
+ const count=Math.max(0,Math.min(10,Math.floor(Number(combo)||0)));
+ return count===0?0:Math.min(25,5*Math.ceil(count/2));
+}
+
 function getEventRaceResult(event,reason,playerProgress,botProgresses,gameTime,lives,trickScore,checkpointHits=0){
  const rank=1+botProgresses.filter(progress=>progress>=playerProgress).length;
  const mode=event?.raceMode,distance=Math.max(1,Number(event?.distance)||1);
@@ -228,6 +258,7 @@ function applyChapterWin(save,chapter){
 let gameMode='free',activeChapter=null,activeEventRace=null,selectedChapterId=1,botRacers=[],runTrickScore=0;
 let raceModeState={checkpoint:1,lap:0,driftCombo:0,driftComboTimer:0};
 let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldSteer=0,openWorldBrake=0,openWorldTouch=null,nearbyHotspot=null,nearbyLocation=null,activeInteriorId=null,worldMapTimer=0,navigationTargetId=null,trafficImpactCooldown=0,nearbyQuestGiver=null,currentQuestGiver=null;
+let trafficNearMissStates=new WeakMap(),nearMissCombo=0,nearMissComboTimer=0;
 let returnWorldPosition=null;
 const openWorldKeys=new Set(),cityWorldPickups=[];
 
@@ -1616,11 +1647,16 @@ function updateOpenWorld(dt){
  cityWorld.updateTraffic(dt);cityWorld.updatePedestrians?.(dt);cityWorld.updateEnvironment?.(dt);
  updateOpenWorldStunts(dt);updateOpenWorldEncounters(dt);updateExplorationSites(dt);
  trafficImpactCooldown=Math.max(0,trafficImpactCooldown-dt);
- if(trafficImpactCooldown<=0){
-  for(const vehicle of cityWorld.traffic){
-   if(Math.hypot(player.position.x-vehicle.position.x,player.position.z-vehicle.position.z)<2.05){
-    openWorldSpeed*=.58;trafficImpactCooldown=1.1;showToast('ACHTUNG · GEGENVERKEHR');break;
-   }
+ nearMissComboTimer=Math.max(0,nearMissComboTimer-dt);
+ if(nearMissComboTimer===0)nearMissCombo=0;
+ for(const vehicle of cityWorld.traffic){
+  const distance=Math.hypot(player.position.x-vehicle.position.x,player.position.z-vehicle.position.z);
+  let passState=trafficNearMissStates.get(vehicle);
+  if(!passState){passState={};trafficNearMissStates.set(vehicle,passState);}
+  const nearMiss=updateTrafficNearMiss(passState,distance,Math.abs(openWorldSpeed),clock.elapsedTime);
+  if(nearMiss)registerTrafficNearMiss(nearMiss.distance);
+  if(trafficImpactCooldown<=0&&distance<2.05){
+   openWorldSpeed*=.58;trafficImpactCooldown=1.1;showToast('ACHTUNG · GEGENVERKEHR');
   }
  }
  if(!activeInteriorId)scoreDistance+=Math.abs(distance);
@@ -1707,7 +1743,15 @@ function updateOpenWorld(dt){
  }
  worldMapTimer-=dt;if(worldMapTimer<=0){renderWorldMap();worldMapTimer=.22}
 }
+function resetTrafficNearMisses(){trafficNearMissStates=new WeakMap();nearMissCombo=0;nearMissComboTimer=0;}
+function registerTrafficNearMiss(distance){
+ nearMissCombo=Math.min(10,nearMissCombo+1);nearMissComboTimer=4.5;
+ const reward=getTrafficNearMissRewardCents(nearMissCombo);
+ addGameCoins(reward);
+ showToast('KNAPP VORBEI · COMBO x'+nearMissCombo+' · +'+formatGameCoins(reward));
+}
 function startOpenWorld(){
+  resetTrafficNearMisses();
   resetWorldJoystick();
   $('hud').classList.add('open-world-active');
   $('worldJoystick').classList.add('visible');
@@ -1738,7 +1782,7 @@ function returnToMainMenu(){
  $('worldLogoMenuBtn').classList.remove('visible');$('worldMap').style.display='none';$('hotspotPrompt').style.display='none';$('servicePrompt').style.display='none';activeInteriorId=null;nearbyLocation=null;persist();
  $('navigationGuide').style.display='none';navigationTargetId=null;nearbyHotspot=null;$('questTracker').style.display='none';$('questPrompt').style.display='none';
  $('hud').classList.remove('open-world-active');cityWorld.group.visible=false;setRunnerRoadVisible(true);
- openWorldTouch=null;openWorldKeys.clear();openWorldSpeed=0;openWorldSteer=0;openWorldBrake=0;
+ openWorldTouch=null;openWorldKeys.clear();openWorldSpeed=0;openWorldSteer=0;openWorldBrake=0;resetTrafficNearMisses();
  fromOpenWorld=false;returnWorldPosition=null;gameMode='free';activeChapter=null;activeEventRace=null;clearRaceBots();
  for(const id of ['story','controlsSettings','market','gameover'])$(id).classList.remove('show');
  $('menu').classList.add('show');renderMenuRaces();updateHUD();
