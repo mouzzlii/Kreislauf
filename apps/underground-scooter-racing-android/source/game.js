@@ -1687,11 +1687,34 @@ function finishRun(reason='failed'){
   $('nextChapterBtn').style.display=won&&activeChapter.id<5?'inline-flex':'none';
   $('nextChapterBtn').textContent=activeChapter.id<5?'KAPITEL '+(activeChapter.id+1)+' STARTEN':'STORY ABSCHLIESSEN';
   $('storyMenuBtn').style.display='inline-flex';$('againBtn').textContent='RENNEN WIEDERHOLEN';
+ }else if(gameMode==='event'&&activeEventRace){
+  const event=activeEventRace,mode=event.raceMode;
+  rank=1+botRacers.filter(bot=>bot.progress>=scoreDistance).length;
+  if(mode==='time-trial')won=reason==='race-end'&&gameTime<=event.targetTime;
+  else if(mode==='stunt')won=reason==='race-end'&&runTrickScore>=event.targetTricks;
+  else if(mode==='endurance')won=reason==='race-end'&&lives>0;
+  else if(mode==='checkpoint')won=reason==='race-end'&&Math.floor(scoreDistance/(event.distance/event.checkpoints))>=event.checkpoints;
+  else won=reason==='race-end'&&rank===1;
+  if(won){
+   save.story.openWorldWins=Math.min(50,getOpenWorldWins()+1);
+   const reward=Math.max(0,Math.floor(event.reward||0));
+   save.gameCoins+=reward;runEarnedCoins+=reward;
+   resultText=event.title+' geschafft! '+(event.description||event.subtitle||'Du hast die Herausforderung gemeistert.')+' Preisgeld: '+formatGameCoins(reward)+'. Die Stadtgrenze wächst auf '+Math.round(getWorldReachRadius())+' m.';
+  }else if(reason==='race-end'){
+   resultText=mode==='time-trial'?'Zeitlimit verpasst. Bleib sauber in den Kurven und versuche es erneut.'
+    :mode==='stunt'?'Dir fehlen noch Trick-Punkte. Saubere Backflips und Scooter-Drehungen zählen.'
+    :mode==='endurance'?'Die Ausdauerprüfung ist nicht geschafft. Ein Leben muss bis zur Ziellinie übrig bleiben.'
+    :mode==='checkpoint'?'Nicht alle Kontrollpunkte wurden erreicht. Fahre die Strecke noch einmal.'
+    :'Die Rivalen waren schneller. Rüste deinen Scooter auf und probiere es erneut.';
+  }else resultText='Event abgebrochen. Der Fortschritt dieses Rennens wird nicht gewertet.';
+  $('resultHeading').textContent=won?'EVENT GEWONNEN':'EVENT NICHT GESCHAFFT';
+  $('finalDistance').textContent=Math.floor(scoreDistance)+' m'+(botRacers.length?' · '+rank+'. PLATZ':'');
+  $('nextChapterBtn').style.display='none';$('storyMenuBtn').style.display='none';$('againBtn').textContent='EVENT WIEDERHOLEN';
  }else{
   $('resultHeading').textContent='GUTE FAHRT!';$('finalDistance').textContent=Math.floor(scoreDistance)+' m';
   $('nextChapterBtn').style.display='none';$('storyMenuBtn').style.display='none';$('againBtn').textContent='NOCH EINE RUNDE';
  }
- if(gameMode==='story'&&reason==='race-end'&&save.unbankedPfandCents>0){
+ if((gameMode==='story'||gameMode==='event')&&reason==='race-end'&&save.unbankedPfandCents>0){
   const banked=bankPendingPfand();
   resultText+=' Das gesammelte Pfand von '+formatGameCoins(banked)+' wurde nach dem regulären Rennabschluss gutgeschrieben.';
  }else if(save.unbankedPfandCents>0){
@@ -1732,7 +1755,7 @@ function updateRaceMode(dt){
  if(gameMode==='event'&&activeEventRace){
   const event=activeEventRace;
   if(event.raceMode==='circuit'&&raceModeState.lap<event.laps&&scoreDistance>=event.lapDistance*(raceModeState.lap+1)){raceModeState.lap++;showToast('RUNDE '+raceModeState.lap+' / '+event.laps);}
-  if(event.raceMode==='checkpoint'&&raceModeState.checkpoint<=event.checkpoints&&scoreDistance>=event.distance*2/event.checkpoints*raceModeState.checkpoint){showToast('CHECKPOINT '+raceModeState.checkpoint+' / '+event.checkpoints);raceModeState.checkpoint++;}
+  if(event.raceMode==='checkpoint'&&raceModeState.checkpoint<=event.checkpoints&&scoreDistance>=event.distance/event.checkpoints*raceModeState.checkpoint){showToast('CHECKPOINT '+raceModeState.checkpoint+' / '+event.checkpoints);raceModeState.checkpoint++;}
   return;
  }
  if(gameMode!=='story'||!activeChapter)return;
