@@ -800,3 +800,19 @@ const getReachAfterWin=getWorldReachRadius({startRadius:132,maxRadius:236,bounds
 assert.equal(getReachAfterWin(),212,'two event wins and one frontier beacon must expand the city in steps');
 const getReachMax=getWorldReachRadius({startRadius:132,maxRadius:236,bounds:240},{story:{openWorldWins:8,discoveredSites:['a','b','c','d','e']}});
 assert.equal(getReachMax(),236,'the expansion must never exceed the world boundary');
+
+
+// Street encounters must respect player speed and never trigger an unsolicited fake-shop payment.
+const encounterGuardSource=game.match(/function shouldTriggerStreetEncounter\(type,speed\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(encounterGuardSource,'street encounter speed gate must be extractable');
+const shouldTriggerStreetEncounter=new Function(encounterGuardSource+'; return shouldTriggerStreetEncounter;')();
+assert.equal(shouldTriggerStreetEncounter('bottle-snatcher',0),true,'snatchers may act only when the rider has stopped');
+assert.equal(shouldTriggerStreetEncounter('bottle-snatcher',1.6),false,'snatchers must not take Pfand from a moving rider');
+assert.equal(shouldTriggerStreetEncounter('fake-workshop',8),true,'scam warnings may appear when the rider slows near a fake shop');
+assert.equal(shouldTriggerStreetEncounter('fake-workshop',9.1),false,'fast riders should pass a scam site without interruption');
+assert.equal(shouldTriggerStreetEncounter('scooter-thief',7),true,'a slow rider may trigger the scooter-thief encounter');
+assert.equal(shouldTriggerStreetEncounter('scooter-thief',7.1),false,'a fast rider should evade the scooter thief');
+assert.doesNotMatch(game,/save\.gameCoins-=fee/,'a fake workshop must never debit the player's wallet automatically');
+assert.match(game,/kein Kauf und keine Zahlung ausgelöst/,'fake workshop must clearly warn without executing a purchase');
+assert.match(game,/state\.status==='active'&&state\.step===1.*Du bist tatsächlich wiedergekommen/,'Vanessa must require a later return after the player accepts the quest');
+assert.match(game,/questId==='vanessa-meet'.*komm später noch einmal vorbei/,'Vanessa must not complete immediately when the quest is accepted');
