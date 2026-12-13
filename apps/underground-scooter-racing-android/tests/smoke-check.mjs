@@ -861,3 +861,37 @@ assert.match(game,/view\.group\.position\.z>=playerZ/,'a checkpoint must resolve
 assert.match(game,/resolveCheckpointGate\(raceModeState,player\.position\.x,laneX\[targetLane\]\)/,'actual scooter position inside the lane corridor must decide gate success');
 assert.match(game,/view\.markers\[lane\]\.open\.visible=lane===targetLane/,'the renderer must show the required lane as open and the others blocked');
 assert.match(game,/raceModeState\.checkpointHits\|\|0/,'only physically cleared gates must count toward the rally result');
+
+
+// Open-world traffic rewards only a real, clean high-speed pass at close range.
+const nearMissSource=game.match(/function updateTrafficNearMiss\(state,distance,speed,now\)\{[\s\S]*?\n\}/)?.[0];
+const nearMissRewardSource=game.match(/function getTrafficNearMissRewardCents\(combo\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(nearMissSource&&nearMissRewardSource,'traffic near-miss rules and rewards must be independently testable');
+const updateTrafficNearMiss=new Function(nearMissSource+'; return updateTrafficNearMiss;')();
+const getTrafficNearMissRewardCents=new Function(nearMissRewardSource+'; return getTrafficNearMissRewardCents;')();
+const cleanPass={};
+assert.equal(updateTrafficNearMiss(cleanPass,7,14,0),null,'the initial traffic distance must not award a pass');
+assert.equal(updateTrafficNearMiss(cleanPass,5,14,.1),null,'approaching traffic must not award before the pass');
+assert.equal(updateTrafficNearMiss(cleanPass,3,14,.2),null,'the closest point must be observed before a pass can score');
+assert.deepEqual(updateTrafficNearMiss(cleanPass,3.2,14,.3),{distance:3},'a real high-speed pass in the safe near-miss band must score at the measured closest distance');
+assert.equal(cleanPass.cooldownUntil,9.3,'a vehicle must receive a per-pass cooldown');
+const repeatPass=[7,5,3,3.2].map((distance,index)=>updateTrafficNearMiss(cleanPass,distance,14,.4+index*.1));
+assert.equal(repeatPass[3],null,'the same traffic vehicle must not farm repeated near-miss rewards during its cooldown');
+const tooClose={};
+updateTrafficNearMiss(tooClose,7,14,0);updateTrafficNearMiss(tooClose,5,14,.1);updateTrafficNearMiss(tooClose,1.9,14,.2);
+assert.equal(updateTrafficNearMiss(tooClose,2.4,14,.3),null,'a collision-distance pass must never be treated as a clean near miss');
+const tooFar={};
+updateTrafficNearMiss(tooFar,7,14,0);updateTrafficNearMiss(tooFar,5,14,.1);updateTrafficNearMiss(tooFar,4.0,14,.2);
+assert.equal(updateTrafficNearMiss(tooFar,4.2,14,.3),null,'a wide pass must not earn a near-miss reward');
+const tooSlow={};
+updateTrafficNearMiss(tooSlow,7,8,0);updateTrafficNearMiss(tooSlow,5,8,.1);updateTrafficNearMiss(tooSlow,3,8,.2);
+assert.equal(updateTrafficNearMiss(tooSlow,3.2,8,.3),null,'slow traffic encounters must not score as high-speed near misses');
+assert.equal(getTrafficNearMissRewardCents(0),0,'an empty combo must not award money');
+assert.equal(getTrafficNearMissRewardCents(1),5,'the first clean pass must award five cents');
+assert.equal(getTrafficNearMissRewardCents(2),5,'the second clean pass must retain the first combo tier');
+assert.equal(getTrafficNearMissRewardCents(3),10,'the third clean pass must increase the combo reward');
+assert.equal(getTrafficNearMissRewardCents(10),25,'combo rewards must be capped at twenty-five cents');
+assert.equal(getTrafficNearMissRewardCents(99),25,'invalid oversized combo values must remain capped');
+assert.match(game,/nearMissComboTimer=Math\.max\(0,nearMissComboTimer-dt\)/,'the near-miss combo must expire during play');
+assert.match(game,/resetTrafficNearMisses\(\);/,'near-miss state must reset between open-world sessions');
+assert.match(game,/KNAPP VORBEI · COMBO x/,'a successful pass must provide immediate feedback');
