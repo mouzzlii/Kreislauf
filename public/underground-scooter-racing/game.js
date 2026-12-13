@@ -784,13 +784,11 @@ function updateRaceHUD(){
   $('raceProgressText').textContent=Math.min(Math.floor(scoreDistance),activeChapter.distance)+' / '+activeChapter.distance+' m';
   const leader=botRacers.slice().sort((a,b)=>b.progress-a.progress)[0];
   $('raceLeader').textContent=rank===1?'Du liegst vorne':leader?leader.name+' liegt vorne':'Du führst';
-  $('raceProgressFill').style.width=Math.min(100,scoreDistance/activeChapter.distance*100)+'%';
   return;
  }
  const event=activeEventRace,distance=Math.max(1,event.distance||1),mode=event.raceMode;
  const rank=1+botRacers.filter(bot=>bot.progress>=scoreDistance).length;
  $('raceRank').textContent=botRacers.length?rank+'. PLATZ / '+(botRacers.length+1):'SOLO-CHALLENGE';
- $('raceProgressFill').style.width=Math.min(100,scoreDistance/distance*100)+'%';
  if(mode==='circuit'){
   const lap=Math.min(event.laps,Math.floor(scoreDistance/(event.lapDistance||distance/event.laps))+1);
   $('raceProgressText').textContent='RUNDE '+lap+' / '+event.laps+' · '+Math.floor(scoreDistance%distance)+' m';
