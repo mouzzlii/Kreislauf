@@ -126,7 +126,7 @@ assert.equal(new Set(world.locations.map(location=>location.buildingIndex)).size
 assert.equal(world.locations.filter(location=>location.type==='garage').length,2,'two garages must be available inside city buildings');
 assert.equal(world.locations.filter(location=>location.type==='easteregg').length,3,'three Easter eggs must be placed inside buildings');
 for(const location of world.locations){
- assert.ok(Number.isInteger(location.buildingIndex)&&location.buildingIndex>=0&&location.buildingIndex<144,'building location must point to an existing procedural building');
+ assert.ok(Number.isInteger(location.buildingIndex)&&location.buildingIndex>=0&&location.buildingIndex<Math.ceil(world.bounds/world.roadSpacing)**2*4,'building location must point to an existing procedural building');
  assert.ok(location.title&&location.district,'building location needs a visible name and district');
  if(location.type==='easteregg')assert.ok(Number.isInteger(location.rewardCents)&&location.rewardCents>=0,'Easter eggs must award integer cents');
  else assert.equal(location.charger,true,'each garage must provide a battery charger');
@@ -646,14 +646,26 @@ assert.match(game,/if\(won\)\{\s*const reward=applyChapterWin\(save,activeChapte
 
 
 // GTA-style visual quality: bounded procedural city, district architecture and scalable rendering.
-assert.equal(world.bounds,180,'Neonstadt must expose the expanded 180-unit city bounds');
-assert.equal(world.districts.length,6,'the expanded city must retain six named districts');
+assert.equal(world.bounds,240,'Neonstadt must expose the expanded 240-unit city bounds');
+assert.equal(world.districts.length,11,'the expanded city must include eleven named districts');
 assert.deepEqual(world.spawn,{x:0,z:120,heading:0},'the expanded city start must be placed on the central road intersection');
-const blockCount=6;
+assert.equal(world.startRadius,132,'initial exploration radius must remain bounded');
+assert.equal(world.maxRadius,236,'the city must cap exploration before its outer boundary');
+assert.equal(world.hotspots.length,11,'eleven race and event hotspots must be configured');
+assert.equal(world.pickups.length,30,'the extended city must include thirty deposit pickups');
+assert.equal(world.stuntAreas.length,8,'eight ramp and skatepark stunt areas must be configured');
+assert.equal(world.encounters.length,6,'six street encounters must be configured');
+assert.equal(world.explorationSites.length,5,'five frontier beacons must be configured');
+assert.equal(new Set(world.hotspots.map(h=>h.id)).size,world.hotspots.length,'hotspot IDs must be unique');
+const eventModes=new Set(world.hotspots.filter(h=>h.raceMode).map(h=>h.raceMode));
+assert.deepEqual([...eventModes].sort(),['checkpoint','circuit','endurance','stunt','time-trial'].sort(),'the city must expose five standalone race modes');
+const blockCount=Math.ceil(world.bounds/world.roadSpacing)*2;
 for(const location of world.locations){
  const block=Math.floor(location.buildingIndex/4),slot=location.buildingIndex%4;
- const blockX=-3+Math.floor(block/blockCount),blockZ=-3+(block%blockCount);
- const x=blockX*60+30+(slot>=2?13.5:-13.5),z=blockZ*60+30+(slot%2?13.5:-13.5);
+ const gridMin=-Math.ceil(world.bounds/world.roadSpacing);
+ const blockX=gridMin+Math.floor(block/blockCount),blockZ=gridMin+(block%blockCount);
+ const offset=world.roadSpacing*.225;
+ const x=blockX*world.roadSpacing+world.roadSpacing/2+(slot>=2?offset:-offset),z=blockZ*world.roadSpacing+world.roadSpacing/2+(slot%2?offset:-offset);
  const nearest=[...world.districts].sort((a,b)=>Math.hypot(x-a.center.x,z-a.center.z)-Math.hypot(x-b.center.x,z-b.center.z))[0];
  assert.equal(nearest.title,location.district,location.id+' must be physically placed in its declared district');
 }
@@ -679,6 +691,15 @@ assert.match(cityWorld,/environmentEffects\.push/,'animated landmark effects sho
 assert.match(game,/cityWorld\.updateEnvironment\?\.\(dt\)/,'the visual environment update should run only through the city world tick');
 assert.match(cityWorld,/City_Traffic_Car_/,'the city must contain moving road traffic cars');
 assert.match(cityWorld,/City_Pedestrian_/,'the sidewalks must be populated with pedestrians');
+assert.match(cityWorld,/Stunt_Zone_/,'skateparks and kickers must be visibly rendered');
+assert.match(cityWorld,/City_Encounter_/,'street encounters need visible in-world characters or props');
+assert.match(cityWorld,/Exploration_Site_/,'frontier discovery sites need visible map beacons');
+assert.match(game,/function updateOpenWorldStunts\(/,'the player must be able to launch from a street ramp or skatepark');
+assert.match(game,/function updateOpenWorldEncounters\(/,'street encounters must be active in the open world');
+assert.match(game,/function updateExplorationSites\(/,'frontier beacons must extend the rideable map');
+assert.match(game,/resolveOpenWorldMotion\(player\.position\.x,player\.position\.z,dx,dz,cityWorld\.colliders,getWorldReachRadius\(\)\)/,'physical city boundaries must expand only through earned progress');
+assert.match(game,/function startEventRace\(/,'discovered event hotspots must start standalone races');
+assert.match(game,/function getEventRaceResult\(/,'event win conditions must use a testable shared rule');
 assert.match(cityWorld,/roadMin=Math\.floor\(-bounds\/spacing\)/,'road and block counts must scale with world bounds');
 assert.match(game,/Procedural_Neon_Night_Sky/,'the city must use a procedural atmospheric sky');
 assert.match(game,/Detailed scooter bodywork/,'the player scooter must retain detailed bodywork');
@@ -704,7 +725,7 @@ assert.deepEqual(calculatePfandSettlement(500,175,false),{balance:500,pending:17
 assert.deepEqual(calculatePfandSettlement(500,175,true),{balance:675,pending:0,banked:175},'a regular race finish must bank all pending Pfand once');
 assert.deepEqual(calculatePfandSettlement(500,-50,true),{balance:500,pending:0,banked:0},'negative Pfand must never increase the balance');
 assert.match(game,/addPendingPfand\(25\)/,'collected bottles/cans must be held as unbanked Pfand');
-assert.match(game,/gameMode==='story'&&reason==='race-end'&&save\.unbankedPfandCents>0/,'Pfand must only be settled after a story race reaches its finish');
+assert.match(game,/\(gameMode==='story'\|\|gameMode==='event'\)&&reason==='race-end'&&save\.unbankedPfandCents>0/,'Pfand must only be settled after a regular race or event finish');
 assert.match(game,/Ungesichertes Pfand/,'interrupted runs must explain that Pfand remains pending');
 assert.match(html,/id="pendingPfand"/,'HUD must show unbanked Pfand separately from spendable balance');
 
@@ -732,3 +753,36 @@ assert.match(game,/function collectQuestItem\(/,'quest items must have a dedicat
 assert.match(game,/function openQuestDialog\(/,'resident dialogue must handle branching interactions');
 assert.match(game,/function updateQuestWorld\(/,'resident proximity and quest items must update during open-world play');
 assert.match(game,/function questReward\(/,'quest completion must use a single reward path');
+
+
+// Standalone event races must validate each mode's own objective, including ties and interrupted events.
+const eventResultSource=game.match(/function getEventRaceResult\(event,reason,playerProgress,botProgresses,gameTime,lives,trickScore\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(eventResultSource,'event result helper must be extractable for behavior tests');
+const getEventRaceResult=new Function(eventResultSource+'; return getEventRaceResult;')();
+const timeTrial={raceMode:'time-trial',distance:660,targetTime:48};
+assert.deepEqual(getEventRaceResult(timeTrial,'race-end',660,[],47,3,0),{rank:1,won:true},'a time trial inside the limit must win');
+assert.equal(getEventRaceResult(timeTrial,'race-end',660,[],49,3,0).won,false,'a time trial outside the limit must fail');
+const trickJam={raceMode:'stunt',distance:480,targetTricks:3};
+assert.equal(getEventRaceResult(trickJam,'race-end',480,[],30,3,3).won,true,'a trick jam must require the target trick score');
+assert.equal(getEventRaceResult(trickJam,'race-end',480,[],30,3,2).won,false,'too few trick points must not win');
+const enduro={raceMode:'endurance',distance:1320};
+assert.equal(getEventRaceResult(enduro,'race-end',1320,[],60,1,0).won,true,'an enduro must finish with at least one life');
+assert.equal(getEventRaceResult(enduro,'race-end',1320,[],60,0,0).won,false,'an enduro with no remaining life must fail');
+const checkpoint={raceMode:'checkpoint',distance:1080,checkpoints:6};
+assert.equal(getEventRaceResult(checkpoint,'race-end',1080,[],60,3,0).won,true,'all checkpoints must be reached before the finish');
+assert.equal(getEventRaceResult(checkpoint,'race-end',890,[],60,3,0).won,false,'missing checkpoints must fail the rally');
+const sprint={raceMode:'sprint',distance:760};
+assert.equal(getEventRaceResult(sprint,'race-end',760,[740,730],60,3,0).won,true,'a sprint must require first place');
+assert.equal(getEventRaceResult(sprint,'race-end',760,[760,730],60,3,0).won,false,'an event tie must not count as a win');
+assert.equal(getEventRaceResult(sprint,'knocked-out',760,[700],60,3,0).won,false,'an interrupted event must never count as a win');
+
+// World reach expands only through event wins and exploration discoveries.
+const reachSource=game.match(/function getWorldReachRadius\(\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(reachSource,'world reach radius helper must be extractable');
+const getWorldReachRadius=new Function('WORLD_CONFIG','save',reachSource+'; return getWorldReachRadius;');
+const getReach=getWorldReachRadius({startRadius:132,maxRadius:236,bounds:240},{story:{openWorldWins:0,discoveredSites:[]}});
+assert.equal(getReach(),132,'the initial accessible radius must be bounded');
+const getReachAfterWin=getWorldReachRadius({startRadius:132,maxRadius:236,bounds:240},{story:{openWorldWins:2,discoveredSites:['site-a']}});
+assert.equal(getReachAfterWin(),212,'two event wins and one frontier beacon must expand the city in steps');
+const getReachMax=getWorldReachRadius({startRadius:132,maxRadius:236,bounds:240},{story:{openWorldWins:8,discoveredSites:['a','b','c','d','e']}});
+assert.equal(getReachMax(),236,'the expansion must never exceed the world boundary');
