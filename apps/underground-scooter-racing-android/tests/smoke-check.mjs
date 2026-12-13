@@ -693,3 +693,17 @@ assert.match(game,/camera\.far=1200/,'resizing must preserve the extended sky vi
 assert.match(game,/PCFSoftShadowMap/,'high tier devices must use soft shadow filtering');
 assert.match(game,/nativeRatio\*renderQualityScale/,'render resolution must scale with device pixel ratio and adaptive quality');
 assert.match(game,/cityWorld\.updatePedestrians\?\.\(dt\)/,'pedestrians must animate during open-world driving');
+
+
+// Pfand stays pending until a race reaches its normal finish line; abandoning/failing a run does not bank it.
+assert.match(game,/function calculatePfandSettlement\(balance,pending,raceCompleted\)/,'Pfand settlement must use one testable rule');
+const pfandSettlementSource=game.match(/function calculatePfandSettlement\(balance,pending,raceCompleted\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(pfandSettlementSource,'Pfand settlement helper must be extractable');
+const calculatePfandSettlement=new Function(pfandSettlementSource+'; return calculatePfandSettlement;')();
+assert.deepEqual(calculatePfandSettlement(500,175,false),{balance:500,pending:175,banked:0},'unfinished runs must not credit Pfand');
+assert.deepEqual(calculatePfandSettlement(500,175,true),{balance:675,pending:0,banked:175},'a regular race finish must bank all pending Pfand once');
+assert.deepEqual(calculatePfandSettlement(500,-50,true),{balance:500,pending:0,banked:0},'negative Pfand must never increase the balance');
+assert.match(game,/addPendingPfand\(25\)/,'collected bottles/cans must be held as unbanked Pfand');
+assert.match(game,/gameMode==='story'&&reason==='race-end'&&save\.unbankedPfandCents>0/,'Pfand must only be settled after a story race reaches its finish');
+assert.match(game,/Ungesichertes Pfand/,'interrupted runs must explain that Pfand remains pending');
+assert.match(html,/id="pendingPfand"/,'HUD must show unbanked Pfand separately from spendable balance');
