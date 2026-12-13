@@ -128,8 +128,6 @@ function resolveCheckpointGate(state,playerLane,targetLane){
  return {checkpoint,cleared,hits:state.checkpointHits,misses:state.checkpointMisses};
 }
 let checkpointGateView=null,checkpointGateEvent=null;
-const CHECKPOINT_GATE_Z=-145;
-const CHECKPOINT_GATE_LEAD_SCORE=Math.abs(playerZ-CHECKPOINT_GATE_Z)*.55;
 function ensureCheckpointGateView(){
  if(checkpointGateView)return checkpointGateView;
  const group=new THREE.Group();group.name='Checkpoint_Rally_Gate';
@@ -476,6 +474,9 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat(0x070c17));floor
 
 const laneX=[-2.45,0,2.45];
 const playerZ=3.1;
+// Keep checkpoint gate lead-in derived only after the player start position is initialized.
+const CHECKPOINT_GATE_Z=-145;
+const CHECKPOINT_GATE_LEAD_SCORE=Math.abs(playerZ-CHECKPOINT_GATE_Z)*.55;
 const roadObjects=[];
 const movingObjects=[];
 
