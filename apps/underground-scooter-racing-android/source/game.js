@@ -1689,7 +1689,7 @@ function startEventRace(event){
  fromOpenWorld=gameMode==='openworld'||fromOpenWorld||save.story.discoveredHotspots.includes(event.id);
  if(gameMode==='openworld')returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading,interiorId:activeInteriorId};
  cityWorld.group.visible=false;setRunnerRoadVisible(true);
- $('worldMap').style.display='none';$('worldStatus').style.display='none';$('hotspotPrompt').style.display='none';
+ $('worldMap').style.display='none';$('hotspotPrompt').style.display='none';
  $('questTracker').style.display='none';$('questPrompt').style.display='none';
  $('navigationGuide').style.display='none';navigationTargetId=null;
  openWorldTouch=null;openWorldKeys.clear();
