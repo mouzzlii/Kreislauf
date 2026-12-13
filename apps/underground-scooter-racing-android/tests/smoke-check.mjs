@@ -894,4 +894,5 @@ assert.equal(getTrafficNearMissRewardCents(10),25,'combo rewards must be capped 
 assert.equal(getTrafficNearMissRewardCents(99),25,'invalid oversized combo values must remain capped');
 assert.match(game,/nearMissComboTimer=Math\.max\(0,nearMissComboTimer-dt\)/,'the near-miss combo must expire during play');
 assert.match(game,/resetTrafficNearMisses\(\);/,'near-miss state must reset between open-world sessions');
+assert.match(game,/function resetTrafficNearMisses\(\)\{trafficNearMissStates=new WeakMap\(\);nearMissCombo=0;nearMissComboTimer=0;trafficImpactCooldown=0;\}/,'traffic collision cooldown must reset alongside near-miss state');
 assert.match(game,/KNAPP VORBEI · COMBO x/,'a successful pass must provide immediate feedback');
