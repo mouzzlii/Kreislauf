@@ -4,7 +4,7 @@ export function buildCityWorld(THREE,config){
  const bounds=config.bounds||180,spacing=config.roadSpacing||60,width=config.roadWidth||14,length=bounds*2+30;
  const roadMin=Math.floor(-bounds/spacing),roadMax=Math.ceil(bounds/spacing),roadLineCount=roadMax-roadMin+1;
  const blockCount=roadLineCount-1,maxBuildings=blockCount*blockCount*4;
- const colliders=[],hotspots=[],locations=[],chargers=[],easterEggs=[],environmentEffects=[],dummy=new THREE.Object3D();
+ const colliders=[],hotspots=[],locations=[],chargers=[],easterEggs=[],environmentEffects=[],questGivers=[],questItems=[],stuntZones=[],encounters=[],explorationSites=[],dummy=new THREE.Object3D();
  const locationByIndex=new Map((config.locations||[]).filter(item=>Number.isInteger(item.buildingIndex)&&typeof item.id==='string').map(item=>[item.buildingIndex,item]));
  const interiorWallMat=new THREE.MeshStandardMaterial({color:0x263746,metalness:.28,roughness:.72});
  const interiorFloorMat=new THREE.MeshStandardMaterial({color:0x303d48,metalness:.22,roughness:.78});
@@ -426,6 +426,110 @@ export function buildCityWorld(THREE,config){
   const beacon=new THREE.PointLight(color,2.2,15,2);beacon.position.y=2.2;group.add(beacon);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
+ // Quest characters and collectibles are lightweight procedural meshes; no external image assets or network calls.
+ const questSkinMaterials=[0x9c725e,0xc18a6b,0xe0b18a,0x76513f].map(color=>new THREE.MeshStandardMaterial({color,roughness:.82}));
+ for(let i=0;i<(config.questGivers||[]).length;i++){
+  const data=config.questGivers[i],group=new THREE.Group();group.name='Quest_Resident_'+data.id;
+  const clothing=new THREE.MeshStandardMaterial({color:data.color||0x42eaff,roughness:.78,metalness:.08});
+  const accent=new THREE.MeshStandardMaterial({color:data.accent||0xffd35b,emissive:data.accent||0xffd35b,emissiveIntensity:.22,roughness:.45});
+  const dark=new THREE.MeshStandardMaterial({color:0x172333,roughness:.82});
+  add(new THREE.CapsuleGeometry(.22,.48,3,7),clothing,0,1.02,0,group);
+  add(new THREE.SphereGeometry(.19,12,10),questSkinMaterials[i%questSkinMaterials.length],0,1.52,0,group);
+  add(new THREE.SphereGeometry(.205,10,8),accent,0,1.68,-.035,group).scale.set(1,.48,.95);
+  for(const side of [-1,1]){
+   const arm=add(new THREE.CapsuleGeometry(.065,.30,2,6),clothing,side*.28,1.06,0,group);arm.rotation.z=side*-.24;
+   add(new THREE.BoxGeometry(.13,.12,.17),dark,side*.12,.34,.015,group);
+  }
+  const ring=add(new THREE.TorusGeometry(1.05,.075,7,28),new THREE.MeshBasicMaterial({color:data.accent||0x42eaff,transparent:true,opacity:.85}),0,.08,0,group);ring.rotation.x=Math.PI/2;
+  const marker=add(new THREE.OctahedronGeometry(.22,0),accent,0,2.18,0,group);
+  const light=new THREE.PointLight(data.accent||0x42eaff,.65,4);light.position.y=2.2;group.add(light);
+  group.position.set(data.x,0,data.z);root.add(group);
+  questGivers.push({group,ring,marker,light,data,interactionX:data.x,interactionZ:data.z});
+ }
+ for(const data of config.questItems||[]){
+  const group=new THREE.Group();group.name='Quest_Item_'+data.id;group.position.set(data.x,.12,data.z);
+  const color=new THREE.Color(data.color||0x42eaff);
+  const trim=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.26,metalness:.42,roughness:.32});
+  const dark=new THREE.MeshStandardMaterial({color:0x172638,metalness:.48,roughness:.36});
+  const silver=new THREE.MeshStandardMaterial({color:0xb8c9d4,metalness:.82,roughness:.22});
+  const ring=add(new THREE.TorusGeometry(.78,.065,7,22),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.92}),0,.02,0,group);ring.rotation.x=Math.PI/2;
+  const core=new THREE.Group();core.position.y=.66;group.add(core);
+  if(data.kind==='tape'){
+   add(new THREE.BoxGeometry(.62,.42,.12),dark,0,0,0,core);
+   add(new THREE.BoxGeometry(.52,.30,.025),trim,0,0,.074,core);
+   for(const side of [-1,1]){const reel=add(new THREE.CylinderGeometry(.085,.085,.045,12),silver,side*.15,0,.10,core);reel.rotation.x=Math.PI/2;}
+  }else if(data.kind==='part'){
+   const gear=add(new THREE.TorusGeometry(.24,.075,7,18),silver,0,0,0,core);
+   const hub=add(new THREE.CylinderGeometry(.11,.11,.12,12),trim,0,0,.04,core);hub.rotation.x=Math.PI/2;
+   gear.rotation.x=Math.PI/2;
+  }else{
+   add(new THREE.CylinderGeometry(.15,.16,.42,12),trim,0,0,0,core);
+   add(new THREE.CylinderGeometry(.10,.10,.06,10),silver,0,.23,0,core);
+  }
+  root.add(group);questItems.push({group,ring,core,data});
+ }
+
+ // Stunt areas: low-poly ramps and skatepark pads are static, instanced-light geometry.
+ const stuntSurface=new THREE.MeshStandardMaterial({color:0x26374a,metalness:.18,roughness:.72});
+ const stuntEdge=new THREE.MeshStandardMaterial({color:0x9aafc1,metalness:.62,roughness:.32,emissive:0x102838,emissiveIntensity:.3});
+ for(const data of config.stuntAreas||[]){
+  const group=new THREE.Group();group.name='Stunt_Zone_'+data.id;group.position.set(data.x,.04,data.z);
+  if(data.type==='skatepark'){
+   add(new THREE.BoxGeometry(data.width||12,.22,data.depth||12),stuntSurface,0,.14,0,group);
+   for(const side of [-1,1]){
+    const ramp=add(new THREE.BoxGeometry((data.width||12)*.72,.38,1.8),stuntSurface,0,.35,side*((data.depth||12)/2-1.1),group);
+    ramp.rotation.x=side*-.22;
+    add(new THREE.BoxGeometry(.12,.62,(data.depth||12)*.78),stuntEdge,side*((data.width||12)/2-.25),.42,0,group);
+   }
+   const rail=add(new THREE.CylinderGeometry(.055,.055,(data.width||12)*.62,8),stuntEdge,0,1.15,0,group);rail.rotation.z=Math.PI/2;
+  }else{
+   const width=data.width||8,length=data.length||5;
+   const ramp=add(new THREE.BoxGeometry(width,.36,length),stuntSurface,0,.20,0,group);
+   ramp.rotation.x=-.24;
+   add(new THREE.BoxGeometry(width,.12,.24),stuntEdge,0,.42,length/2-.15,group);
+   add(new THREE.BoxGeometry(.14,.28,length),stuntEdge,-width/2+.1,.22,0,group);
+   add(new THREE.BoxGeometry(.14,.28,length),stuntEdge,width/2-.1,.22,0,group);
+   if(Number.isFinite(data.rotationY))group.rotation.y=data.rotationY;
+  }
+  const ring=add(new THREE.TorusGeometry(data.radius||6,.075,7,28),new THREE.MeshBasicMaterial({color:data.color||0x42eaff,transparent:true,opacity:.66}),0,.08,0,group);ring.rotation.x=Math.PI/2;
+  const beacon=new THREE.PointLight(data.color||0x42eaff,.65,9);beacon.position.y=2.2;group.add(beacon);
+  root.add(group);stuntZones.push({group,ring,beacon,data,nextTriggerAt:0});
+ }
+ // Discoverable frontier beacons extend the rideable map as event wins accumulate.
+ for(const data of config.explorationSites||[]){
+  const group=new THREE.Group();group.name='Exploration_Site_'+data.id;group.position.set(data.x,.02,data.z);
+  const color=new THREE.Color(data.color||0x42eaff);
+  const ring=add(new THREE.TorusGeometry(2.6,.105,8,36),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.86}),0,.18,0,group);ring.rotation.x=Math.PI/2;
+  add(new THREE.CylinderGeometry(.08,.14,3.8,8),stuntEdge,0,1.9,0,group);
+  const orb=add(new THREE.OctahedronGeometry(.52,1),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.9,metalness:.35,roughness:.2}),0,4.0,0,group);
+  const light=new THREE.PointLight(color,1.2,16);light.position.y=3.8;group.add(light);
+  const label=billboard(data.name,data.color||0x42eaff);label.scale.set(6.6,1.2,1);label.position.y=5.1;group.add(label);
+  root.add(group);explorationSites.push({group,ring,orb,light,data});
+ }
+ // Street encounters are fully local and deterministic in configuration; no services or real purchases.
+ const encounterSkin=new THREE.MeshStandardMaterial({color:0xb78a69,roughness:.85});
+ const encounterDark=new THREE.MeshStandardMaterial({color:0x162233,roughness:.82});
+ const encounterAccent=new THREE.MeshStandardMaterial({color:0xff9d55,emissive:0x7d3511,emissiveIntensity:.45,roughness:.42});
+ for(const data of config.encounters||[]){
+  const group=new THREE.Group();group.name='City_Encounter_'+data.id;
+  if(data.type==='fake-workshop'){
+   add(new THREE.BoxGeometry(1.7,1.6,.75),encounterDark,0,.85,0,group);
+   add(new THREE.BoxGeometry(1.45,.42,.09),encounterAccent,0,1.25,.42,group);
+   const sign=billboard(data.name||'FAKE SERVICE',0xff9d55);sign.scale.set(4.5,1.05,1);sign.position.y=2.25;group.add(sign);
+  }else if(data.type==='scooter-thief'){
+   add(new THREE.CapsuleGeometry(.21,.48,3,7),encounterDark,0,1.0,0,group);
+   add(new THREE.SphereGeometry(.19,10,8),encounterSkin,0,1.53,0,group);
+   add(new THREE.BoxGeometry(.42,.13,.18),encounterAccent,0,1.76,-.04,group);
+  }else{
+   add(new THREE.CapsuleGeometry(.22,.48,3,7),encounterAccent,0,1.0,0,group);
+   add(new THREE.SphereGeometry(.19,10,8),encounterSkin,0,1.53,0,group);
+   add(new THREE.BoxGeometry(.5,.2,.3),encounterDark,0,.62,.06,group);
+  }
+  const ring=add(new THREE.TorusGeometry(data.radius||6,.07,7,24),new THREE.MeshBasicMaterial({color:0xffa45f,transparent:true,opacity:.58}),0,.08,0,group);ring.rotation.x=Math.PI/2;
+  const light=new THREE.PointLight(0xff9d55,.48,8);light.position.y=2.0;group.add(light);
+  group.position.set(data.x,0,data.z);root.add(group);encounters.push({group,ring,light,data,nextTriggerAt:0});
+ }
+
  const pedestrians=[];
  const pedestrianMaterials=[0x30b8a7,0xf1a64a,0x7d8ee8,0xda679d,0xa6c76c,0xc0c8d6].map(color=>new THREE.MeshStandardMaterial({color,roughness:.78}));
  const skinMaterials=[0x9c725e,0xc18a6b,0xe0b18a,0x76513f].map(color=>new THREE.MeshStandardMaterial({color,roughness:.84}));
@@ -441,5 +545,5 @@ export function buildCityWorld(THREE,config){
   root.add(person);pedestrians.push({group:person,axis,along,speed:(i%3===0?-1:1)*(.35+(i%5)*.09),legs,phase:i*.7});
  }
  const updatePedestrians=dt=>{for(const person of pedestrians){person.along+=person.speed*dt;const limit=bounds-18;if(person.along>limit)person.along=-limit;else if(person.along< -limit)person.along=limit;if(person.axis==='x')person.group.position.x=person.along;else person.group.position.z=person.along;const gait=Math.sin(person.phase+Math.abs(person.along)*.12);person.legs[0].rotation.x=gait*.32;person.legs[1].rotation.x=-gait*.32;}};
- return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,updateEnvironment,buildingCount:buildings.length,locations,chargers,easterEggs};
+ return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,updateEnvironment,buildingCount:buildings.length,locations,chargers,easterEggs,questGivers,questItems,stuntZones,encounters,explorationSites};
 }
