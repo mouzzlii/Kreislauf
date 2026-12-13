@@ -707,3 +707,28 @@ assert.match(game,/addPendingPfand\(25\)/,'collected bottles/cans must be held a
 assert.match(game,/gameMode==='story'&&reason==='race-end'&&save\.unbankedPfandCents>0/,'Pfand must only be settled after a story race reaches its finish');
 assert.match(game,/Ungesichertes Pfand/,'interrupted runs must explain that Pfand remains pending');
 assert.match(html,/id="pendingPfand"/,'HUD must show unbanked Pfand separately from spendable balance');
+
+
+// Interactive residents, branching quest lines and collectible quest items.
+assert.equal(world.questGivers.length,7,'Neonstadt must include seven named interactive residents');
+assert.equal(new Set(world.questGivers.map(resident=>resident.id)).size,7,'quest resident IDs must be unique');
+assert.equal(new Set(world.questGivers.map(resident=>resident.questId)).size,5,'the residents must anchor five independent quest lines');
+assert.equal(world.questItems.length,9,'the first quest chapter must include nine collectible quest objects');
+assert.equal(new Set(world.questItems.map(item=>item.id)).size,world.questItems.length,'quest item IDs must be unique');
+for(const resident of world.questGivers){
+ assert.ok(resident.name&&resident.role&&resident.home&&resident.questId,'each resident needs a name, role, home and quest reference');
+ assert.ok(Math.abs(resident.x)<world.bounds&&Math.abs(resident.z)<world.bounds,'quest residents must be reachable inside the city bounds');
+}
+for(const item of world.questItems){
+ assert.ok(item.label&&item.questId&&['tape','part','paint'].includes(item.kind),'each quest item needs a supported visual type and quest reference');
+ assert.ok(Math.abs(item.x)<world.bounds&&Math.abs(item.z)<world.bounds,'quest collectibles must be inside the city bounds');
+ assert.ok(world.questGivers.some(resident=>resident.questId===item.questId),'quest items must reference an existing quest line');
+}
+assert.match(cityWorld,/Quest_Resident_/,'procedural residents must be rendered without external portrait assets');
+assert.match(cityWorld,/Quest_Item_/,'quest collectibles must be rendered as local procedural geometry');
+for(const id of ['kobalt-respect','baba-parts','leni-mural','nora-delivery','vanessa-meet'])assert.match(game,new RegExp(id),'the quest engine must retain '+id);
+for(const id of ['questTracker','questPrompt','questDialog','questJournalBtn','questInteractBtn'])assert.match(html,new RegExp('id="'+id+'"'),'quest interface component '+id+' is required');
+assert.match(game,/function collectQuestItem\(/,'quest items must have a dedicated collection transition');
+assert.match(game,/function openQuestDialog\(/,'resident dialogue must handle branching interactions');
+assert.match(game,/function updateQuestWorld\(/,'resident proximity and quest items must update during open-world play');
+assert.match(game,/function questReward\(/,'quest completion must use a single reward path');
