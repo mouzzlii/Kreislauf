@@ -7,7 +7,7 @@ const SAVE_KEY='usr-social-run-save-v3';
 const LEGACY_SAVE_KEY='usr-social-run-save-v2';
 const OLDER_SAVE_KEY='usr-social-run-save-v1';
 // All balances, chapter rewards and shop prices are integer euro cents; each legacy SP unit maps 1:1 to one cent.
-const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],vehicleBattery:100,story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[],discoveredEasterEggs:[]},settings:{controlMode:'buttons',controlModeChosen:false,motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const DEFAULT_SAVE={gameCoins:0,unbankedPfandCents:0,best:0,owned:[],vehicleBattery:100,story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[],discoveredEasterEggs:[],quests:{},questItems:[],respect:0},settings:{controlMode:'buttons',controlModeChosen:false,motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 function migrateSave(old){
  const migrated={...DEFAULT_SAVE,...old};
  migrated.gameCoins=Math.max(0,Math.floor(Number(old.gameCoins??old.pfandCents??((Number(old.points)||0)*5))||0));
@@ -31,6 +31,10 @@ function migrateSave(old){
  migrated.story.path=typeof migrated.story.path==='string'?migrated.story.path:(migrated.story.unlockedChapter>1?'simple':null);
  migrated.story.discoveredHotspots=Array.isArray(migrated.story.discoveredHotspots)?[...new Set(migrated.story.discoveredHotspots.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,40):[];
  migrated.story.discoveredEasterEggs=Array.isArray(migrated.story.discoveredEasterEggs)?[...new Set(migrated.story.discoveredEasterEggs.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,40):[];
+ migrated.unbankedPfandCents=Math.max(0,Math.floor(Number(migrated.unbankedPfandCents)||0));
+ migrated.story.quests=migrated.story.quests&&typeof migrated.story.quests==='object'&&!Array.isArray(migrated.story.quests)?Object.fromEntries(Object.entries(migrated.story.quests).filter(([id,state])=>/^[a-z0-9_-]{2,40}$/i.test(id)&&state&&typeof state==='object').map(([id,state])=>[id,{status:['active','complete'].includes(state.status)?state.status:'active',step:Math.max(0,Math.min(20,Math.floor(Number(state.step)||0))),choice:typeof state.choice==='string'?state.choice:null,deliveredTo:Array.isArray(state.deliveredTo)?[...new Set(state.deliveredTo.filter(x=>typeof x==='string'&&/^[a-z0-9_-]{2,40}$/i.test(x)))].slice(0,10):[]}])):{};
+ migrated.story.questItems=Array.isArray(migrated.story.questItems)?[...new Set(migrated.story.questItems.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,100):[];
+ migrated.story.respect=Math.max(0,Math.min(999,Math.floor(Number(migrated.story.respect)||0)));
  delete migrated.pfandCents;delete migrated.points;
  return migrated;
 }
@@ -1216,7 +1220,7 @@ function updateOpenWorld(dt){
   pickup.rotation.y+=dt*2.2;pickup.position.y=.75+Math.sin(clock.elapsedTime*3+pickup.userData.spawnIndex)*.10;
   if(Math.hypot(player.position.x-pickup.position.x,player.position.z-pickup.position.z)<2.15){
    if(pickup.userData.type==='energy')activateEnergyBoost();
-   else{addGameCoins(25);showToast('♻ +0,25 € PFAND GESAMMELT');}
+   else{addPendingPfand(25);showToast('♻ +0,25 € PFAND · NACH DEM RENNEN GUTSCHRIFT');}
    pickup.visible=false;pickup.userData.respawnAt=clock.elapsedTime+18;
   }
  }
@@ -1319,12 +1323,28 @@ function updateHUD(){
  $('speed').textContent=Math.round(speed*3.6)+'';
  $('distance').textContent=Math.floor(scoreDistance)+' m';
  $('points').textContent=formatGameCoins(save.gameCoins);
+ $('pendingPfand').textContent=formatGameCoins(save.unbankedPfandCents)+' ungesichert';
  $('menuPoints').textContent=formatGameCoins(save.gameCoins);
  $('lives').textContent='♥ '.repeat(Math.max(0,lives)).trim()||'0';
  updateRaceHUD();
 }
 function addGameCoins(coins){
  save.gameCoins=Math.max(0,save.gameCoins+Math.floor(coins));runEarnedCoins+=Math.floor(coins);persist();updateHUD();
+}
+function calculatePfandSettlement(balance,pending,raceCompleted){
+ const current=Math.max(0,Math.floor(Number(balance)||0));
+ const held=Math.max(0,Math.floor(Number(pending)||0));
+ return raceCompleted?{balance:current+held,pending:0,banked:held}:{balance:current,pending:held,banked:0};
+}
+function addPendingPfand(cents){
+ const amount=Math.max(0,Math.floor(Number(cents)||0));if(!amount)return;
+ save.unbankedPfandCents=Math.max(0,Math.floor(Number(save.unbankedPfandCents)||0))+amount;
+ persist();updateHUD();
+}
+function bankPendingPfand(){
+ const result=calculatePfandSettlement(save.gameCoins,save.unbankedPfandCents,true);
+ save.gameCoins=result.balance;save.unbankedPfandCents=result.pending;runEarnedCoins+=result.banked;
+ persist();updateHUD();return result.banked;
 }
 function startStoryRace(chapterId){
   $('hud').classList.remove('open-world-active');
@@ -1391,6 +1411,12 @@ function finishRun(reason='failed'){
  }else{
   $('resultHeading').textContent='GUTE FAHRT!';$('finalDistance').textContent=Math.floor(scoreDistance)+' m';
   $('nextChapterBtn').style.display='none';$('storyMenuBtn').style.display='none';$('againBtn').textContent='NOCH EINE RUNDE';
+ }
+ if(gameMode==='story'&&reason==='race-end'&&save.unbankedPfandCents>0){
+  const banked=bankPendingPfand();
+  resultText+=' Das gesammelte Pfand von '+formatGameCoins(banked)+' wurde nach dem regulären Rennabschluss gutgeschrieben.';
+ }else if(save.unbankedPfandCents>0){
+  resultText+=' Ungesichertes Pfand: '+formatGameCoins(save.unbankedPfandCents)+' – es wird erst nach einem regulär abgeschlossenen Rennen gutgeschrieben.';
  }
  persist();renderMenuRaces();$('resultStory').textContent=resultText;
  $('earnedPoints').textContent=formatGameCoins(runEarnedCoins);$('endTotal').textContent=formatGameCoins(save.gameCoins);
@@ -1984,8 +2010,9 @@ function handleObjects(dt){
     o.userData.collected=true;
     if(o.userData.type==='energy')activateEnergyBoost();
     else{
-     addGameCoins(25);showRewardBurst(o.position);
-     showToast(o.userData.type==='sandwich'?'🥪 BONUS +0,25 €':'♻ +0,25 € SPIELGELD');
+     if(o.userData.type==='bottle'||o.userData.type==='can'){
+      addPendingPfand(25);showToast('♻ +0,25 € PFAND · NACH DEM RENNEN GUTSCHRIFT');
+     }else{addGameCoins(25);showRewardBurst(o.position);showToast('🥪 BONUS +0,25 €');}
     }
     scene.remove(o);objects.splice(i,1);continue;
    }else if(boostTime>0&&o.userData.kind==='hazard'){
