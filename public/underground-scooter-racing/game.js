@@ -1860,7 +1860,7 @@ function finishRun(reason='failed'){
   $('worldLogoMenuBtn').classList.remove('visible');$('servicePrompt').style.display='none';
   resetWorldJoystick();
  if(!running)return;
- running=false;paused=false;stopMotionSession();$('gestureHint').style.display='none';$('raceControls').classList.remove('visible');resetRaceJoystick();
+ running=false;paused=false;stopMotionSession();clearCheckpointRally();$('gestureHint').style.display='none';$('raceControls').classList.remove('visible');resetRaceJoystick();
  save.best=Math.max(save.best,Math.floor(scoreDistance));
  let resultText='Du hast die Stadt ein Stück sauberer gemacht.';
  let won=false,rank=0;
