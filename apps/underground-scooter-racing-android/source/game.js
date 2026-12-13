@@ -111,14 +111,104 @@ const chapters=[
  {id:4,title:'Der nasse Hafenring',place:'Hafenring im Regen',distance:640,reward:900,difficulty:0.38,story:'Ein Unwetter zieht über die Stadt. Auf dem Hafenring wird es schneller und rutschiger. Deine Gegner fahren inzwischen abgestimmte Scooter. Ein guter Mix aus Motor, Reifen und Akku entscheidet, ob du mithalten kannst.',goal:'Schlage das eingespielte Dreier-Team auf der längsten Strecke bisher.',tip:'Kombiniere Tempo-Upgrades mit dem Power-Akku. Ein reiner Topspeed-Build ist riskant.',bots:[{name:'Komet',speed:26.8,lane:0,color:0x31dcff},{name:'Juno',speed:27.4,lane:1,color:0xff53aa},{name:'Raze',speed:27.9,lane:2,color:0xffc44c}]},
  {id:5,title:'Das Neon-Finale',place:'Neonviertel – Stadtring',distance:760,reward:1400,difficulty:0.52,story:'Das Finale ist erreicht. Du startest nicht mehr mit einem klapprigen Scooter, sondern mit einer Maschine, die du dir selbst aufgebaut hast. Dein letzter Gegner fährt den schnellsten Aufbau der Szene. Der Sieg steht für mehr als einen Pokal: Du hast dir Respekt, Kontakte und neue Möglichkeiten erarbeitet.',goal:'Gewinne das Finale gegen drei erfahrene Underground-Racer.',tip:'Für das Finale brauchst du einen ausgewogenen Aufbau. Motor und Rahmen liefern Tempo, Reifen Kontrolle, Akku einen zusätzlichen Fehler.',bots:[{name:'Phantom',speed:29.0,lane:0,color:0x9b7aff},{name:'Vanta',speed:29.6,lane:2,color:0x42ffbc},{name:'Kobra',speed:30.2,lane:1,color:0xff4b55}]}
 ];
-function getEventRaceResult(event,reason,playerProgress,botProgresses,gameTime,lives,trickScore){
+function getCheckpointLane(event,index){
+ const sequence=Array.isArray(event?.checkpointLanes)?event.checkpointLanes:[1,0,2,1,2,0];
+ const lane=sequence[index];
+ return Number.isInteger(lane)&&lane>=0&&lane<3?lane:index%3;
+}
+function getCheckpointLaneLabel(lane){
+ return ['LINKS','MITTE','RECHTS'][Math.max(0,Math.min(2,Math.floor(Number(lane)||0)))];
+}
+function resolveCheckpointGate(state,playerX,targetLaneX,tolerance=.46){
+ const checkpoint=Math.max(1,Math.floor(Number(state.checkpoint)||1));
+ const cleared=Number.isFinite(Number(playerX))&&Number.isFinite(Number(targetLaneX))&&Math.abs(Number(playerX)-Number(targetLaneX))<=tolerance;
+ state.checkpoint=checkpoint+1;
+ state.checkpointHits=Math.max(0,Math.floor(Number(state.checkpointHits)||0))+(cleared?1:0);
+ state.checkpointMisses=Math.max(0,Math.floor(Number(state.checkpointMisses)||0))+(cleared?0:1);
+ return {checkpoint,cleared,hits:state.checkpointHits,misses:state.checkpointMisses};
+}
+let checkpointGateView=null,checkpointGateEvent=null;
+function ensureCheckpointGateView(){
+ if(checkpointGateView)return checkpointGateView;
+ const group=new THREE.Group();group.name='Checkpoint_Rally_Gate';
+ const frame=new THREE.MeshStandardMaterial({color:0x8799ad,metalness:.72,roughness:.27});
+ const active=new THREE.MeshStandardMaterial({color:0x61ffc0,emissive:0x0d714b,emissiveIntensity:1.55,metalness:.32,roughness:.24});
+ const activeFloor=new THREE.MeshBasicMaterial({color:0x47ffb4,transparent:true,opacity:.20,depthWrite:false,side:THREE.DoubleSide});
+ const blocked=new THREE.MeshStandardMaterial({color:0xff6485,emissive:0x781d38,emissiveIntensity:.78,metalness:.2,roughness:.36});
+ const blockedFloor=new THREE.MeshBasicMaterial({color:0xff5478,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide});
+ addBox(group,new THREE.BoxGeometry(.22,3.15,.28),frame,-4.95,1.57,0);
+ addBox(group,new THREE.BoxGeometry(.22,3.15,.28),frame,4.95,1.57,0);
+ addBox(group,new THREE.BoxGeometry(10.15,.22,.28),frame,0,3.02,0);
+ const sign=makeNeonSign('CHECKPOINT',0x61ffc0);sign.scale.set(2.65,.83,1);sign.position.set(0,3.75,0);group.add(sign);
+ const markers=[];
+ for(let index=0;index<3;index++){
+  const laneGroup=new THREE.Group();laneGroup.position.x=laneX[index];group.add(laneGroup);
+  const open=new THREE.Group();laneGroup.add(open);
+  addBox(open,new THREE.BoxGeometry(1.78,.06,2.3),activeFloor,0,.045,.30);
+  addBox(open,new THREE.BoxGeometry(.12,1.45,.16),active,-.80,.77,0);
+  addBox(open,new THREE.BoxGeometry(.12,1.45,.16),active,.80,.77,0);
+  addBox(open,new THREE.BoxGeometry(1.72,.12,.16),active,0,1.49,0);
+  const arrow=new THREE.Mesh(new THREE.ConeGeometry(.34,.72,3),active);
+  arrow.position.set(0,2.20,-.03);arrow.rotation.z=Math.PI;open.add(arrow);
+  const closed=new THREE.Group();laneGroup.add(closed);
+  addBox(closed,new THREE.BoxGeometry(1.78,.06,2.3),blockedFloor,0,.045,.30);
+  addStrut(closed,[-.62,.45,0],[.62,1.78,0],.075,blocked);
+  addStrut(closed,[-.62,1.78,0],[.62,.45,0],.075,blocked);
+  markers.push({open,closed});
+ }
+ const light=new THREE.PointLight(0x54ffc0,1.8,11,2);light.position.set(0,2.4,0);group.add(light);
+ group.visible=false;scene.add(group);
+ checkpointGateView={group,markers,light};
+ return checkpointGateView;
+}
+function setupCheckpointRally(event){
+ checkpointGateEvent=event?.raceMode==='checkpoint'?event:null;
+ if(checkpointGateView)checkpointGateView.group.visible=false;
+}
+function clearCheckpointRally(){
+ checkpointGateEvent=null;
+ if(checkpointGateView)checkpointGateView.group.visible=false;
+}
+function showCheckpointGate(index){
+ const view=ensureCheckpointGateView(),targetLane=getCheckpointLane(checkpointGateEvent,index-1);
+ for(let lane=0;lane<view.markers.length;lane++){
+  view.markers[lane].open.visible=lane===targetLane;
+  view.markers[lane].closed.visible=lane!==targetLane;
+ }
+ view.group.position.set(0,0,CHECKPOINT_GATE_Z);view.group.visible=true;
+ view.light.intensity=1.4+Math.sin(clock.elapsedTime*7)*.35;
+}
+function updateCheckpointRally(scroll){
+ const event=checkpointGateEvent;
+ if(gameMode!=='event'||!event||!running)return;
+ const checkpoint=raceModeState.checkpoint;
+ if(checkpoint>event.checkpoints){if(checkpointGateView)checkpointGateView.group.visible=false;return;}
+ const view=ensureCheckpointGateView();
+ if(!view.group.visible){
+  const targetDistance=event.distance*checkpoint/event.checkpoints;
+  if(scoreDistance>=Math.max(0,targetDistance-CHECKPOINT_GATE_LEAD_SCORE))showCheckpointGate(checkpoint);
+ }
+ if(!view.group.visible)return;
+ view.group.position.z+=scroll;
+ view.light.intensity=1.4+Math.sin(clock.elapsedTime*7)*.35;
+ if(view.group.position.z>=playerZ){
+  const targetLane=getCheckpointLane(event,checkpoint-1);
+  const result=resolveCheckpointGate(raceModeState,player.position.x,laneX[targetLane]);
+  view.group.visible=false;
+  if(result.cleared)showToast('CHECKPOINT '+result.checkpoint+'/'+event.checkpoints+' · SPUR '+getCheckpointLaneLabel(targetLane));
+  else showToast('CHECKPOINT '+result.checkpoint+' VERPASST · '+getCheckpointLaneLabel(targetLane)+' ERFORDERLICH');
+  updateRaceHUD();
+ }
+}
+
+function getEventRaceResult(event,reason,playerProgress,botProgresses,gameTime,lives,trickScore,checkpointHits=0){
  const rank=1+botProgresses.filter(progress=>progress>=playerProgress).length;
  const mode=event?.raceMode,distance=Math.max(1,Number(event?.distance)||1);
  let won=false;
  if(mode==='time-trial')won=reason==='race-end'&&gameTime<=event.targetTime;
  else if(mode==='stunt')won=reason==='race-end'&&trickScore>=event.targetTricks;
  else if(mode==='endurance')won=reason==='race-end'&&lives>0;
- else if(mode==='checkpoint')won=reason==='race-end'&&Math.floor(playerProgress/(distance/Math.max(1,event.checkpoints)))>=event.checkpoints;
+ else if(mode==='checkpoint')won=reason==='race-end'&&Math.max(0,Math.floor(Number(checkpointHits)||0))>=Math.max(1,Math.floor(Number(event.checkpoints)||1));
  else won=reason==='race-end'&&rank===1;
  return {rank,won};
 }
@@ -384,6 +474,9 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat(0x070c17));floor
 
 const laneX=[-2.45,0,2.45];
 const playerZ=3.1;
+// Keep checkpoint gate lead-in derived only after the player start position is initialized.
+const CHECKPOINT_GATE_Z=-145;
+const CHECKPOINT_GATE_LEAD_SCORE=Math.abs(playerZ-CHECKPOINT_GATE_Z)*.55;
 const roadObjects=[];
 const movingObjects=[];
 
@@ -799,13 +892,16 @@ function updateRaceHUD(){
  }else if(mode==='time-trial'){
   $('raceProgressText').textContent=Math.min(Math.floor(scoreDistance),distance)+' / '+distance+' m · '+gameTime.toFixed(1)+' s';
  }else if(mode==='checkpoint'){
-  const reached=Math.min(event.checkpoints,Math.floor(scoreDistance/(distance/event.checkpoints)));
-  $('raceProgressText').textContent='CHECKPOINT '+reached+' / '+event.checkpoints;
+  const hits=Math.min(event.checkpoints,Math.max(0,raceModeState.checkpointHits||0));
+  const targetLane=getCheckpointLane(event,Math.max(0,raceModeState.checkpoint-1));
+  const waiting=raceModeState.checkpoint<=event.checkpoints;
+  $('raceProgressText').textContent='CHECKPOINT '+hits+' / '+event.checkpoints+(waiting?' · SPUR '+getCheckpointLaneLabel(targetLane):' · KOMPLETT');
  }else $('raceProgressText').textContent=Math.min(Math.floor(scoreDistance),distance)+' / '+distance+' m';
  const leader=botRacers.slice().sort((a,b)=>b.progress-a.progress)[0];
  $('raceLeader').textContent=mode==='time-trial'?'ZEITLIMIT '+event.targetTime+' SEK'
   :mode==='stunt'?'TRICK-PUNKTE SAMMELN'
   :mode==='endurance'?'DURCHHALTEN · LEBEN '+lives
+  :mode==='checkpoint'?(raceModeState.checkpoint<=event.checkpoints?'ZIELSPUR '+getCheckpointLaneLabel(getCheckpointLane(event,raceModeState.checkpoint-1)):'ALLE KONTROLLPUNKTE ERREICHT')
   :rank===1?'Du liegst vorne':leader?leader.name+' liegt vorne':'Du führst';
 }
 function updateRaceBots(dt){
@@ -1713,6 +1809,7 @@ function startEventRace(event){
  resetWorldJoystick();
  gameMode='event';activeChapter=null;activeEventRace={...event,bots:event.bots||[]};
  setupRaceBots(activeEventRace);resetRun();
+ if(activeEventRace.raceMode==='checkpoint')setupCheckpointRally(activeEventRace);
  $('raceHud').style.display='block';
  $('raceLabel').textContent=(event.type||event.raceMode.toUpperCase())+' · '+event.title;
  $('raceLeader').textContent=event.description||event.subtitle||'Erreiche dein persönliches Rennziel';
@@ -1748,7 +1845,7 @@ function startFreeRun(){
 }
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;clearSmashEffects();
- running=true;paused=false;gameTime=0;runTrickScore=0;raceModeState={checkpoint:1,lap:0,driftCombo:0,driftComboTimer:0};spawnTimer=.5;pedestrianTimer=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;jumpDuration=.78;slideDuration=.78;verticalActionStartedAt=0;boostTime=0;activeTrick=null;trickElapsed=0;pendingTrick=null;trickCombo=0;lastVerticalGestureDirection=null;lastVerticalGestureAt=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?2:0);hitCooldown=0;openWorldBrake=0;
+ running=true;paused=false;gameTime=0;runTrickScore=0;raceModeState={checkpoint:1,checkpointHits:0,checkpointMisses:0,lap:0,driftCombo:0,driftComboTimer:0};clearCheckpointRally();spawnTimer=.5;pedestrianTimer=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;jumpDuration=.78;slideDuration=.78;verticalActionStartedAt=0;boostTime=0;activeTrick=null;trickElapsed=0;pendingTrick=null;trickCombo=0;lastVerticalGestureDirection=null;lastVerticalGestureAt=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?2:0);hitCooldown=0;openWorldBrake=0;
  boostHalo.visible=false;boostGlow.intensity=0;
  player.position.set(0,0,playerZ);player.rotation.y=0;player.rotation.z=0;player.rotation.x=0;openWorldSteer=0;openWorldBrake=0;
  camera.position.set(0,4.35,innerWidth<innerHeight?10.7:9.6);camera.lookAt(0,1.65,-4.8);
@@ -1763,7 +1860,7 @@ function finishRun(reason='failed'){
   $('worldLogoMenuBtn').classList.remove('visible');$('servicePrompt').style.display='none';
   resetWorldJoystick();
  if(!running)return;
- running=false;paused=false;stopMotionSession();$('gestureHint').style.display='none';$('raceControls').classList.remove('visible');resetRaceJoystick();
+ running=false;paused=false;stopMotionSession();clearCheckpointRally();$('gestureHint').style.display='none';$('raceControls').classList.remove('visible');resetRaceJoystick();
  save.best=Math.max(save.best,Math.floor(scoreDistance));
  let resultText='Du hast die Stadt ein Stück sauberer gemacht.';
  let won=false,rank=0;
@@ -1783,7 +1880,7 @@ function finishRun(reason='failed'){
   $('storyMenuBtn').style.display='inline-flex';$('againBtn').textContent='RENNEN WIEDERHOLEN';
  }else if(gameMode==='event'&&activeEventRace){
   const event=activeEventRace,mode=event.raceMode;
-  const eventResult=getEventRaceResult(event,reason,scoreDistance,botRacers.map(bot=>bot.progress),gameTime,lives,runTrickScore);
+  const eventResult=getEventRaceResult(event,reason,scoreDistance,botRacers.map(bot=>bot.progress),gameTime,lives,runTrickScore,raceModeState.checkpointHits||0);
   rank=eventResult.rank;won=eventResult.won;
   if(won){
    save.story.openWorldWins=Math.min(50,getOpenWorldWins()+1);
@@ -1794,7 +1891,7 @@ function finishRun(reason='failed'){
    resultText=mode==='time-trial'?'Zeitlimit verpasst. Bleib sauber in den Kurven und versuche es erneut.'
     :mode==='stunt'?'Dir fehlen noch Trick-Punkte. Saubere Backflips und Scooter-Drehungen zählen.'
     :mode==='endurance'?'Die Ausdauerprüfung ist nicht geschafft. Ein Leben muss bis zur Ziellinie übrig bleiben.'
-    :mode==='checkpoint'?'Nicht alle Kontrollpunkte wurden erreicht. Fahre die Strecke noch einmal.'
+    :mode==='checkpoint'?'Nur '+(raceModeState.checkpointHits||0)+' von '+event.checkpoints+' Kontrollpunkten in der richtigen Spur getroffen. Fahre die Strecke noch einmal.'
     :'Die Rivalen waren schneller. Rüste deinen Scooter auf und probiere es erneut.';
   }else resultText='Event abgebrochen. Der Fortschritt dieses Rennens wird nicht gewertet.';
   $('resultHeading').textContent=won?'EVENT GEWONNEN':'EVENT NICHT GESCHAFFT';
@@ -1845,7 +1942,6 @@ function updateRaceMode(dt){
  if(gameMode==='event'&&activeEventRace){
   const event=activeEventRace;
   if(event.raceMode==='circuit'&&raceModeState.lap<event.laps&&scoreDistance>=event.lapDistance*(raceModeState.lap+1)){raceModeState.lap++;showToast('RUNDE '+raceModeState.lap+' / '+event.laps);}
-  if(event.raceMode==='checkpoint'&&raceModeState.checkpoint<=event.checkpoints&&scoreDistance>=event.distance/event.checkpoints*raceModeState.checkpoint){showToast('CHECKPOINT '+raceModeState.checkpoint+' / '+event.checkpoints);raceModeState.checkpoint++;}
   return;
  }
  if(gameMode!=='story'||!activeChapter)return;
@@ -2506,6 +2602,7 @@ function animate(timestamp){
   for(const wheel of playerWheels)wheel.rotation.x-=scroll/.32;
   for(const seg of roadObjects){seg.position.z+=scroll;if(seg.position.z>24)seg.position.z-=240;}
   handleObjects(dt);
+  updateCheckpointRally(scroll);
   if((gameMode==='story'&&activeChapter)||(gameMode==='event'&&activeEventRace)){
    updateRaceBots(dt);
    const targetDistance=activeEventRace?.distance||activeChapter?.distance||Infinity;

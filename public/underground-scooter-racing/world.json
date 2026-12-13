@@ -255,7 +255,7 @@
     {
       "id": "airfield-checkpoints",
       "title": "Flugfeld Checkpoint Rallye",
-      "subtitle": "Sammle alle Kontrollpunkte, bevor du ins Ziel kommst",
+      "subtitle": "Sechs leuchtende Spur-Tore in der richtigen Reihenfolge",
       "district": "Flugfeld",
       "x": 210,
       "z": 60,
@@ -267,7 +267,15 @@
       "distance": 1080,
       "checkpoints": 6,
       "reward": 2300,
-      "description": "Erreiche sechs Kontrollpunkte und das Ziel"
+      "description": "Durchfahre sechs Kontrolltore in der angezeigten Spur und erreiche das Ziel",
+      "checkpointLanes": [
+        1,
+        0,
+        2,
+        1,
+        2,
+        0
+      ]
     },
     {
       "id": "powerworks-sprint",
