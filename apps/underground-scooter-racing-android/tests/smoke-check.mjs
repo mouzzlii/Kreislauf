@@ -858,5 +858,5 @@ assert.match(game,/function updateCheckpointRally\(scroll\)/,'checkpoint gates m
 assert.match(game,/view\.group\.position\.z\+=scroll/,'checkpoint gates must share the road movement');
 assert.match(game,/view\.group\.position\.z>=playerZ/,'a checkpoint must resolve only at the rider crossing point');
 assert.match(game,/resolveCheckpointGate\(raceModeState,lane,targetLane\)/,'the active driving lane must decide gate success');
-assert.match(game,/checkpointGateView\.markers/,'the renderer must show open and blocked lane gates');
+assert.match(game,/view\.markers\[lane\]\.open\.visible=lane===targetLane/,'the renderer must show the required lane as open and the others blocked');
 assert.match(game,/raceModeState\.checkpointHits\|\|0/,'only physically cleared gates must count toward the rally result');
