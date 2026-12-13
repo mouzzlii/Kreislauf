@@ -834,6 +834,11 @@ assert.equal(canCompleteVanessaReturn(vanessaState),true,'the quest can complete
 assert.match(game,/leftHome:state\.leftHome===true/,'the Vanessa departure state must survive save migration');
 
 
+
+const checkpointConstantIndex=game.indexOf('const CHECKPOINT_GATE_LEAD_SCORE=Math.abs(playerZ-CHECKPOINT_GATE_Z)*.55;');
+const playerSpawnIndex=game.indexOf('const playerZ=3.1;');
+assert.ok(checkpointConstantIndex>playerSpawnIndex,'checkpoint gate timing must initialize after the player spawn constant');
+
 // Checkpoint Rally uses six actual lane gates: the player must occupy the announced lane as each gate reaches the scooter.
 assert.deepEqual(world.hotspots.find(h=>h.id==='airfield-checkpoints').checkpointLanes,[1,0,2,1,2,0],'the six checkpoints must have a fixed, testable lane sequence');
 const laneSource=game.match(/function getCheckpointLane\(event,index\)\{[\s\S]*?\n\}/)?.[0];
