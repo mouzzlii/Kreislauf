@@ -962,7 +962,7 @@ function renderWorldMap(){
  const w=canvas.width,h=canvas.height,b=WORLD_CONFIG.bounds;
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#071321';ctx.fillRect(0,0,w,h);
  ctx.strokeStyle='#506174';ctx.lineWidth=7;
- for(let n=-2;n<=2;n++){
+ for(let n=Math.floor(-b/WORLD_CONFIG.roadSpacing);n<=Math.ceil(b/WORLD_CONFIG.roadSpacing);n++){
   const p=(n*WORLD_CONFIG.roadSpacing+b)/(2*b)*w;
   ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,h);ctx.stroke();
   ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(w,p);ctx.stroke();
@@ -1389,6 +1389,74 @@ function openQuestJournal(){
  showQuestDialogue({data:{name:'Dein Auftragsbuch',role:'NEONSTADT · DEINE GESCHICHTEN',home:'Respekt '+(save.story.respect||0)}},rows.join('\n\n'),[closeQuestAction()]);
 }
 
+function updateOpenWorldStunts(dt){
+ for(const stunt of cityWorld.stuntZones||[]){
+  const data=stunt.data||{};
+  stunt.ring.rotation.z+=dt*.32;
+  stunt.beacon.intensity=.45+Math.sin(clock.elapsedTime*2.7+data.x*.02)*.2;
+  if(worldJumpTime>0||worldSlideTime>0||clock.elapsedTime<(stunt.nextTriggerAt||0))continue;
+  const distance=Math.hypot(player.position.x-data.x,player.position.z-data.z);
+  if(distance>(data.radius||6)||Math.abs(openWorldSpeed)<(data.minSpeed||8))continue;
+  worldJumpDuration=data.type==='skatepark'?1.12:.88;
+  worldJumpTime=worldJumpDuration;
+  stunt.nextTriggerAt=clock.elapsedTime+(data.cooldown||4);
+  showToast(data.type==='skatepark'?'🛹 '+data.name+' · BIG AIR!':'🛴 '+data.name+' · SPRUNG!');
+  break;
+ }
+}
+function updateOpenWorldEncounters(dt){
+ for(const encounter of cityWorld.encounters||[]){
+  const data=encounter.data||{},group=encounter.group;
+  if(data.crossingAxis&&group){
+   const offset=Math.sin(clock.elapsedTime*(data.crossingSpeed||.8)+(data.phase||0))*(data.crossingRange||5);
+   group.position[data.crossingAxis]=(data[data.crossingAxis]||0)+offset;
+   group.rotation.y=Math.cos(clock.elapsedTime*(data.crossingSpeed||.8)+(data.phase||0))>0?Math.PI/2:-Math.PI/2;
+  }
+  encounter.ring.rotation.z+=dt*.35;
+  if(clock.elapsedTime<(encounter.nextTriggerAt||0))continue;
+  const x=group?.position.x??data.x,z=group?.position.z??data.z;
+  const distance=Math.hypot(player.position.x-x,player.position.z-z);
+  if(distance>(data.radius||6))continue;
+  if(data.type==='fake-workshop'&&Math.abs(openWorldSpeed)>9)continue;
+  if(data.type==='scooter-thief'&&Math.abs(openWorldSpeed)>7)continue;
+  encounter.nextTriggerAt=clock.elapsedTime+(data.cooldown||45);
+  if(data.type==='bottle-snatcher'){
+   const available=Math.floor((save.unbankedPfandCents||0)/25);
+   const lost=Math.min(available,2+Math.floor(Math.random()*3));
+   if(lost>0){
+    save.unbankedPfandCents=Math.max(0,save.unbankedPfandCents-lost*25);
+    showToast('😠 SCHNORRER! '+lost+' Pfandflaschen weg.');
+   }else showToast('😠 SCHNORRER! Diesmal hat er nichts erwischt.');
+   persist();updateHUD();
+  }else if(data.type==='fake-workshop'){
+   const fee=Math.min(save.gameCoins,300+Math.floor(Math.random()*401));
+   if(fee>0){
+    save.gameCoins-=fee;showToast('⚠ WERKSTATT-BETRUG! '+formatGameCoins(fee)+' für eine NICHTS-REPARATUR verloren.');
+   }else{
+    const available=Math.floor((save.unbankedPfandCents||0)/25),lost=Math.min(available,1+Math.floor(Math.random()*2));
+    if(lost>0){save.unbankedPfandCents=Math.max(0,save.unbankedPfandCents-lost*25);showToast('⚠ FAKE-WERKSTATT! '+lost+' Pfandflaschen verschwunden.');}
+    else showToast('⚠ FAKE-WERKSTATT! Du bist rechtzeitig weitergefahren.');
+   }
+   persist();updateHUD();
+  }else if(data.type==='scooter-thief'){
+   openWorldSpeed*=.35;showToast('🛵 SCOOTER-DIEB! Pass auf deine Maschine auf!');
+  }
+ }
+}
+function updateExplorationSites(dt){
+ for(const site of cityWorld.explorationSites||[]){
+  if(save.story.discoveredSites.includes(site.data.id)){site.group.visible=false;continue;}
+  site.group.visible=true;site.ring.rotation.z+=dt*.42;site.orb.rotation.y+=dt*.7;
+  site.light.intensity=.8+Math.sin(clock.elapsedTime*2.4)*.3;
+  const distance=Math.hypot(player.position.x-site.data.x,player.position.z-site.data.z);
+  if(distance>(site.data.radius||10))continue;
+  save.story.discoveredSites.push(site.data.id);
+  const added=Math.max(0,Math.floor(site.data.rangeReward||12));
+  persist();renderWorldMap();updateHUD();
+  showToast('KARTE ERWEITERT · '+site.data.name+' · +'+added+' m REICHWEITE');
+ }
+}
+
 function updateOpenWorld(dt){
  const keyLeft=openWorldKeys.has('ArrowLeft')||openWorldKeys.has('KeyA');
  const keyRight=openWorldKeys.has('ArrowRight')||openWorldKeys.has('KeyD');
@@ -1418,10 +1486,11 @@ function updateOpenWorld(dt){
  const distance=openWorldSpeed*dt;
  const dx=Math.sin(openWorldHeading)*distance;
  const dz=-Math.cos(openWorldHeading)*distance;
- const moved=resolveOpenWorldMotion(player.position.x,player.position.z,dx,dz,cityWorld.colliders,WORLD_CONFIG.bounds);
+ const moved=resolveOpenWorldMotion(player.position.x,player.position.z,dx,dz,cityWorld.colliders,getWorldReachRadius());
  player.position.x=moved.x;player.position.z=moved.z;
  if(moved.blockedX||moved.blockedZ)openWorldSpeed*=((moved.blockedX&&moved.blockedZ)?0.78:0.96);
  cityWorld.updateTraffic(dt);cityWorld.updatePedestrians?.(dt);cityWorld.updateEnvironment?.(dt);
+ updateOpenWorldStunts(dt);updateOpenWorldEncounters(dt);updateExplorationSites(dt);
  trafficImpactCooldown=Math.max(0,trafficImpactCooldown-dt);
  if(trafficImpactCooldown<=0){
   for(const vehicle of cityWorld.traffic){
@@ -2416,7 +2485,12 @@ function animate(timestamp){
   for(const wheel of playerWheels)wheel.rotation.x-=scroll/.32;
   for(const seg of roadObjects){seg.position.z+=scroll;if(seg.position.z>24)seg.position.z-=240;}
   handleObjects(dt);
-  if(gameMode==='story'&&activeChapter){updateRaceBots(dt);if(scoreDistance>=activeChapter.distance)finishRun('race-end');}
+  if((gameMode==='story'&&activeChapter)||(gameMode==='event'&&activeEventRace)){
+   updateRaceBots(dt);
+   const targetDistance=activeEventRace?.distance||activeChapter?.distance||Infinity;
+   if(scoreDistance>=targetDistance)finishRun('race-end');
+   else if(activeEventRace?.raceMode==='time-trial'&&gameTime>activeEventRace.targetTime)finishRun('time-limit');
+  }
   spawnTimer-=dt;
   if(spawnTimer<=0){spawnRow();const chapterDensity=gameMode==='story'?2.4-(activeChapter?.difficulty||0)*1.5:1.32;spawnTimer=Math.max(1.2,chapterDensity-(speed-22)*.004);}
   pedestrianTimer-=dt;
