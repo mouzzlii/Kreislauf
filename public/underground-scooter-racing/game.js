@@ -7,7 +7,17 @@ const SAVE_KEY='usr-social-run-save-v3';
 const LEGACY_SAVE_KEY='usr-social-run-save-v2';
 const OLDER_SAVE_KEY='usr-social-run-save-v1';
 // All balances, chapter rewards and shop prices are integer euro cents; each legacy SP unit maps 1:1 to one cent.
-const DEFAULT_SAVE={gameCoins:0,unbankedPfandCents:0,best:0,owned:[],vehicleBattery:100,story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[],discoveredEasterEggs:[],quests:{},questItems:[],respect:0},settings:{controlMode:'buttons',controlModeChosen:false,motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+function getOpenWorldWins(){return Math.max(0,Number(save.story.openWorldWins)||0);}
+function getDiscoveredSiteCount(){return Array.isArray(save.story.discoveredSites)?save.story.discoveredSites.length:0;}
+function getWorldReachRadius(){
+ const base=WORLD_CONFIG.startRadius||132;
+ return Math.min(WORLD_CONFIG.maxRadius||WORLD_CONFIG.bounds-4,base+Math.min(4,getOpenWorldWins())*34+Math.min(5,getDiscoveredSiteCount())*12);
+}
+function isHotspotUnlocked(data){
+ return (!data.chapter||data.chapter<=save.story.unlockedChapter)&&getOpenWorldWins()>=(data.winsRequired||0);
+}
+
+const DEFAULT_SAVE={gameCoins:0,unbankedPfandCents:0,best:0,owned:[],vehicleBattery:100,story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[],discoveredEasterEggs:[],openWorldWins:0,discoveredSites:[],quests:{},questItems:[],respect:0},settings:{controlMode:'buttons',controlModeChosen:false,motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 function migrateSave(old){
  const migrated={...DEFAULT_SAVE,...old};
  migrated.gameCoins=Math.max(0,Math.floor(Number(old.gameCoins??old.pfandCents??((Number(old.points)||0)*5))||0));
@@ -31,6 +41,8 @@ function migrateSave(old){
  migrated.story.path=typeof migrated.story.path==='string'?migrated.story.path:(migrated.story.unlockedChapter>1?'simple':null);
  migrated.story.discoveredHotspots=Array.isArray(migrated.story.discoveredHotspots)?[...new Set(migrated.story.discoveredHotspots.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,40):[];
  migrated.story.discoveredEasterEggs=Array.isArray(migrated.story.discoveredEasterEggs)?[...new Set(migrated.story.discoveredEasterEggs.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,40):[];
+ migrated.story.openWorldWins=Math.max(0,Math.min(50,Math.floor(Number(migrated.story.openWorldWins)||0)));
+ migrated.story.discoveredSites=Array.isArray(migrated.story.discoveredSites)?[...new Set(migrated.story.discoveredSites.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,20):[];
  migrated.unbankedPfandCents=Math.max(0,Math.floor(Number(migrated.unbankedPfandCents)||0));
  migrated.story.quests=migrated.story.quests&&typeof migrated.story.quests==='object'&&!Array.isArray(migrated.story.quests)?Object.fromEntries(Object.entries(migrated.story.quests).filter(([id,state])=>/^[a-z0-9_-]{2,40}$/i.test(id)&&state&&typeof state==='object').map(([id,state])=>[id,{status:['active','complete'].includes(state.status)?state.status:'active',step:Math.max(0,Math.min(20,Math.floor(Number(state.step)||0))),choice:typeof state.choice==='string'?state.choice:null,deliveredTo:Array.isArray(state.deliveredTo)?[...new Set(state.deliveredTo.filter(x=>typeof x==='string'&&/^[a-z0-9_-]{2,40}$/i.test(x)))].slice(0,10):[]}])):{};
  migrated.story.questItems=Array.isArray(migrated.story.questItems)?[...new Set(migrated.story.questItems.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,100):[];
@@ -73,7 +85,7 @@ async function loadWorldConfig(){
  const response=await fetch('./world.json',{cache:'no-store'});
  if(!response.ok)throw new Error('world.json konnte nicht geladen werden: '+response.status);
  const value=await response.json();
- if(value.schemaVersion!==1||!Array.isArray(value.hotspots)||value.hotspots.length<5||!Array.isArray(value.pickups))throw new Error('Ungültige Open-World-Karte.');
+ if(value.schemaVersion!==1||!Array.isArray(value.hotspots)||value.hotspots.length<5||!Array.isArray(value.pickups)||!Array.isArray(value.stuntAreas)||value.stuntAreas.length<3||!Array.isArray(value.encounters)||!Array.isArray(value.explorationSites))throw new Error('Ungültige Open-World-Karte.');
  return value;
 }
 const WORLD_CONFIG=await loadWorldConfig();
@@ -97,6 +109,18 @@ const chapters=[
  {id:4,title:'Der nasse Hafenring',place:'Hafenring im Regen',distance:640,reward:900,difficulty:0.38,story:'Ein Unwetter zieht über die Stadt. Auf dem Hafenring wird es schneller und rutschiger. Deine Gegner fahren inzwischen abgestimmte Scooter. Ein guter Mix aus Motor, Reifen und Akku entscheidet, ob du mithalten kannst.',goal:'Schlage das eingespielte Dreier-Team auf der längsten Strecke bisher.',tip:'Kombiniere Tempo-Upgrades mit dem Power-Akku. Ein reiner Topspeed-Build ist riskant.',bots:[{name:'Komet',speed:26.8,lane:0,color:0x31dcff},{name:'Juno',speed:27.4,lane:1,color:0xff53aa},{name:'Raze',speed:27.9,lane:2,color:0xffc44c}]},
  {id:5,title:'Das Neon-Finale',place:'Neonviertel – Stadtring',distance:760,reward:1400,difficulty:0.52,story:'Das Finale ist erreicht. Du startest nicht mehr mit einem klapprigen Scooter, sondern mit einer Maschine, die du dir selbst aufgebaut hast. Dein letzter Gegner fährt den schnellsten Aufbau der Szene. Der Sieg steht für mehr als einen Pokal: Du hast dir Respekt, Kontakte und neue Möglichkeiten erarbeitet.',goal:'Gewinne das Finale gegen drei erfahrene Underground-Racer.',tip:'Für das Finale brauchst du einen ausgewogenen Aufbau. Motor und Rahmen liefern Tempo, Reifen Kontrolle, Akku einen zusätzlichen Fehler.',bots:[{name:'Phantom',speed:29.0,lane:0,color:0x9b7aff},{name:'Vanta',speed:29.6,lane:2,color:0x42ffbc},{name:'Kobra',speed:30.2,lane:1,color:0xff4b55}]}
 ];
+function getEventRaceResult(event,reason,playerProgress,botProgresses,gameTime,lives,trickScore){
+ const rank=1+botProgresses.filter(progress=>progress>=playerProgress).length;
+ const mode=event?.raceMode,distance=Math.max(1,Number(event?.distance)||1);
+ let won=false;
+ if(mode==='time-trial')won=reason==='race-end'&&gameTime<=event.targetTime;
+ else if(mode==='stunt')won=reason==='race-end'&&trickScore>=event.targetTricks;
+ else if(mode==='endurance')won=reason==='race-end'&&lives>0;
+ else if(mode==='checkpoint')won=reason==='race-end'&&Math.floor(playerProgress/(distance/Math.max(1,event.checkpoints)))>=event.checkpoints;
+ else won=reason==='race-end'&&rank===1;
+ return {rank,won};
+}
+
 function getRaceResult(reason,playerProgress,botProgresses){
  const rank=1+botProgresses.filter(progress=>progress>=playerProgress).length;
  return {rank,won:reason==='race-end'&&rank===1};
@@ -109,7 +133,7 @@ function applyChapterWin(save,chapter){
  save.gameCoins+=reward;
  return reward;
 }
-let gameMode='free',activeChapter=null,selectedChapterId=1,botRacers=[];
+let gameMode='free',activeChapter=null,activeEventRace=null,selectedChapterId=1,botRacers=[],runTrickScore=0;
 let raceModeState={checkpoint:1,lap:0,driftCombo:0,driftComboTimer:0};
 let fromOpenWorld=false,openWorldHeading=0,openWorldSpeed=0,openWorldSteer=0,openWorldBrake=0,openWorldTouch=null,nearbyHotspot=null,nearbyLocation=null,activeInteriorId=null,worldMapTimer=0,navigationTargetId=null,trafficImpactCooldown=0,nearbyQuestGiver=null,currentQuestGiver=null;
 let returnWorldPosition=null;
@@ -733,7 +757,7 @@ function makeBotRider(name,color){
 function clearRaceBots(){for(const bot of botRacers)scene.remove(bot.mesh);botRacers=[]}
 function setupRaceBots(chapter){
  clearRaceBots();
- chapter.bots.forEach((spec,index)=>{
+ (chapter.bots||[]).forEach((spec,index)=>{
   const mesh=makeBotRider(spec.name,spec.color);
   mesh.position.set(laneX[spec.lane],0,-5-index*4.8);
   scene.add(mesh);
@@ -742,26 +766,51 @@ function setupRaceBots(chapter){
 }
 function updateRaceHUD(){
  const panel=$('raceHud');if(!panel)return;
- if(gameMode!=='story'||!activeChapter){panel.style.display='none';return}
+ const storyRace=gameMode==='story'&&activeChapter;
+ const eventRace=gameMode==='event'&&activeEventRace;
+ if(!storyRace&&!eventRace){panel.style.display='none';return;}
  panel.style.display='block';
- const modeLabels={1:'SPRINT',2:'DRIFT',3:'RALLYE',4:'CIRCUIT',5:'FINALE'};
- const id=activeChapter.id;
- const checkpoint=Math.min(3,raceModeState.checkpoint-1);
- const lap=Math.max(0,Math.min(4,raceModeState.lap));
- const modeStatus=id===1?(gameTime<2?'STARTBOOST':'ÜBERHOLEN')
-  :id===2?'COMBO '+raceModeState.driftCombo+'/3'+(raceModeState.driftCombo>0?' · '+Math.max(0,raceModeState.driftComboTimer).toFixed(1).replace('.',',')+'S':'')
-  :id===3?'CHECKPOINT '+checkpoint+'/3'
-  :id===4?'RUNDE '+lap+'/4'
-  :'CP '+checkpoint+'/3 · RUNDE '+lap+'/4';
- $('raceLabel').textContent=(modeLabels[id]||'KAPITELRENNEN')+' · '+modeStatus;
+ if(storyRace){
+  const modeLabels={1:'SPRINT',2:'DRIFT',3:'RALLYE',4:'CIRCUIT',5:'FINALE'};
+  const id=activeChapter.id,checkpoint=Math.min(3,raceModeState.checkpoint-1),lap=Math.max(0,Math.min(4,raceModeState.lap));
+  const modeStatus=id===1?(gameTime<2?'STARTBOOST':'ÜBERHOLEN')
+   :id===2?'COMBO '+raceModeState.driftCombo+'/3'+(raceModeState.driftCombo>0?' · '+Math.max(0,raceModeState.driftComboTimer).toFixed(1).replace('.',',')+'S':'')
+   :id===3?'CHECKPOINT '+checkpoint+'/3'
+   :id===4?'RUNDE '+lap+'/4'
+   :'CP '+checkpoint+'/3 · RUNDE '+lap+'/4';
+  $('raceLabel').textContent=(modeLabels[id]||'KAPITELRENNEN')+' · '+modeStatus;
+  const rank=1+botRacers.filter(bot=>bot.progress>=scoreDistance).length;
+  $('raceRank').textContent=rank+'. PLATZ / '+(botRacers.length+1);
+  $('raceProgressText').textContent=Math.min(Math.floor(scoreDistance),activeChapter.distance)+' / '+activeChapter.distance+' m';
+  const leader=botRacers.slice().sort((a,b)=>b.progress-a.progress)[0];
+  $('raceLeader').textContent=rank===1?'Du liegst vorne':leader?leader.name+' liegt vorne':'Du führst';
+  $('raceProgressFill').style.width=Math.min(100,scoreDistance/activeChapter.distance*100)+'%';
+  return;
+ }
+ const event=activeEventRace,distance=Math.max(1,event.distance||1),mode=event.raceMode;
  const rank=1+botRacers.filter(bot=>bot.progress>=scoreDistance).length;
- $('raceRank').textContent=rank+'. PLATZ / '+(botRacers.length+1);
- $('raceProgressText').textContent=Math.min(Math.floor(scoreDistance),activeChapter.distance)+' / '+activeChapter.distance+' m';
+ $('raceRank').textContent=botRacers.length?rank+'. PLATZ / '+(botRacers.length+1):'SOLO-CHALLENGE';
+ $('raceProgressFill').style.width=Math.min(100,scoreDistance/distance*100)+'%';
+ if(mode==='circuit'){
+  const lap=Math.min(event.laps,Math.floor(scoreDistance/(event.lapDistance||distance/event.laps))+1);
+  $('raceProgressText').textContent='RUNDE '+lap+' / '+event.laps+' · '+Math.floor(scoreDistance%distance)+' m';
+ }else if(mode==='stunt'){
+  $('raceProgressText').textContent='TRICKS '+runTrickScore+' / '+event.targetTricks+' · '+Math.floor(scoreDistance)+' m';
+ }else if(mode==='time-trial'){
+  $('raceProgressText').textContent=Math.min(Math.floor(scoreDistance),distance)+' / '+distance+' m · '+gameTime.toFixed(1)+' s';
+ }else if(mode==='checkpoint'){
+  const reached=Math.min(event.checkpoints,Math.floor(scoreDistance/(distance/event.checkpoints)));
+  $('raceProgressText').textContent='CHECKPOINT '+reached+' / '+event.checkpoints;
+ }else $('raceProgressText').textContent=Math.min(Math.floor(scoreDistance),distance)+' / '+distance+' m';
  const leader=botRacers.slice().sort((a,b)=>b.progress-a.progress)[0];
- $('raceLeader').textContent=rank===1?'Du liegst vorne':leader?leader.name+' liegt vorne':'Du führst';
+ $('raceLeader').textContent=mode==='time-trial'?'ZEITLIMIT '+event.targetTime+' SEK'
+  :mode==='stunt'?'TRICK-PUNKTE SAMMELN'
+  :mode==='endurance'?'DURCHHALTEN · LEBEN '+lives
+  :rank===1?'Du liegst vorne':leader?leader.name+' liegt vorne':'Du führst';
 }
 function updateRaceBots(dt){
- if(gameMode!=='story'||!activeChapter)return;
+ if(!((gameMode==='story'&&activeChapter)||(gameMode==='event'&&activeEventRace)))return;
+ const difficulty=activeChapter?.difficulty??.28;
  for(const bot of botRacers){
   bot.progress+=bot.speed*.55*dt;
   bot.mesh.position.z+=(speed-bot.speed)*dt*.55;
@@ -781,7 +830,7 @@ function updateRaceBots(dt){
    }).sort((a,b)=>b.score-a.score);
    const best=candidates[0];
    if(best&&best.score>-50)bot.lane=best.lane;
-   bot.nextMove=Math.max(.55,1.9-activeChapter.difficulty*1.5)+(bot.style===1?.35:0);
+   bot.nextMove=Math.max(.55,1.9-difficulty*1.5)+(bot.style===1?.35:0);
   }
   bot.mesh.position.x=THREE.MathUtils.lerp(bot.mesh.position.x,laneX[bot.lane],1-Math.exp(-dt*(bot.style===1?4.1:3.3)));
   bot.mesh.position.y=Math.sin(gameTime*5+bot.phase)*.035;
@@ -925,7 +974,7 @@ function renderWorldMap(){
  const w=canvas.width,h=canvas.height,b=WORLD_CONFIG.bounds;
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#071321';ctx.fillRect(0,0,w,h);
  ctx.strokeStyle='#506174';ctx.lineWidth=7;
- for(let n=-2;n<=2;n++){
+ for(let n=Math.floor(-b/WORLD_CONFIG.roadSpacing);n<=Math.ceil(b/WORLD_CONFIG.roadSpacing);n++){
   const p=(n*WORLD_CONFIG.roadSpacing+b)/(2*b)*w;
   ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,h);ctx.stroke();
   ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(w,p);ctx.stroke();
@@ -965,18 +1014,18 @@ function renderMenuRaces(){
   list.append(empty);return;
  }
  for(const hotspot of discovered){
-  const data=hotspot.data,unlocked=data.chapter<=save.story.unlockedChapter;
+  const data=hotspot.data,unlocked=isHotspotUnlocked(data);
   const card=document.createElement('article');card.className='menuRaceCard';
   const info=document.createElement('div');info.className='menuRaceInfo';
   const name=document.createElement('strong');name.textContent=data.title;
   const meta=document.createElement('small');meta.textContent=data.district+' · '+data.type;
   const state=document.createElement('span');state.className='menuRaceState '+(unlocked?'ready':'locked');
-  state.textContent=unlocked?'RENNBEREIT':'AB KAPITEL '+data.chapter;
+  state.textContent=unlocked?'RENNBEREIT':data.winsRequired>getOpenWorldWins()?'AB '+data.winsRequired+' EVENT-SIEGEN':'AB KAPITEL '+data.chapter;
   info.append(name,meta,state);
   const actions=document.createElement('div');actions.className='menuRaceActions';
   const start=document.createElement('button');start.type='button';start.className='primary';
   start.textContent='SOFORT STARTEN';start.disabled=!unlocked;
-  start.addEventListener('click',()=>launchDiscoveredRace(data.chapter));
+  start.addEventListener('click',()=>launchDiscoveredRace(data.chapter,data.id));
   const navigate=document.createElement('button');navigate.type='button';navigate.className='secondary';
   navigate.textContent='NAVIGIEREN';navigate.addEventListener('click',()=>startNavigation(data.id));
   actions.append(start,navigate);card.append(info,actions);list.append(card);
@@ -987,7 +1036,9 @@ function discoverHotspot(hotspot){
  save.story.discoveredHotspots.push(id);persist();renderMenuRaces();
  showToast('RENNEN ENTDECKT · '+hotspot.data.title.toUpperCase());
 }
-function launchDiscoveredRace(chapterId){
+function launchDiscoveredRace(chapterId,hotspotId){
+ const hotspot=cityWorld.hotspots.find(spot=>spot.data.id===hotspotId);
+ if(hotspot?.data.raceMode){if(isHotspotUnlocked(hotspot.data))startEventRace(hotspot.data);return;}
  if(!save.story.path)save.story.path=storyData.paths[0]?.id||'simple';
  persist();startStoryRace(chapterId);
 }
@@ -1350,6 +1401,74 @@ function openQuestJournal(){
  showQuestDialogue({data:{name:'Dein Auftragsbuch',role:'NEONSTADT · DEINE GESCHICHTEN',home:'Respekt '+(save.story.respect||0)}},rows.join('\n\n'),[closeQuestAction()]);
 }
 
+function updateOpenWorldStunts(dt){
+ for(const stunt of cityWorld.stuntZones||[]){
+  const data=stunt.data||{};
+  stunt.ring.rotation.z+=dt*.32;
+  stunt.beacon.intensity=.45+Math.sin(clock.elapsedTime*2.7+data.x*.02)*.2;
+  if(worldJumpTime>0||worldSlideTime>0||clock.elapsedTime<(stunt.nextTriggerAt||0))continue;
+  const distance=Math.hypot(player.position.x-data.x,player.position.z-data.z);
+  if(distance>(data.radius||6)||Math.abs(openWorldSpeed)<(data.minSpeed||8))continue;
+  worldJumpDuration=data.type==='skatepark'?1.12:.88;
+  worldJumpTime=worldJumpDuration;
+  stunt.nextTriggerAt=clock.elapsedTime+(data.cooldown||4);
+  showToast(data.type==='skatepark'?'🛹 '+data.name+' · BIG AIR!':'🛴 '+data.name+' · SPRUNG!');
+  break;
+ }
+}
+function updateOpenWorldEncounters(dt){
+ for(const encounter of cityWorld.encounters||[]){
+  const data=encounter.data||{},group=encounter.group;
+  if(data.crossingAxis&&group){
+   const offset=Math.sin(clock.elapsedTime*(data.crossingSpeed||.8)+(data.phase||0))*(data.crossingRange||5);
+   group.position[data.crossingAxis]=(data[data.crossingAxis]||0)+offset;
+   group.rotation.y=Math.cos(clock.elapsedTime*(data.crossingSpeed||.8)+(data.phase||0))>0?Math.PI/2:-Math.PI/2;
+  }
+  encounter.ring.rotation.z+=dt*.35;
+  if(clock.elapsedTime<(encounter.nextTriggerAt||0))continue;
+  const x=group?.position.x??data.x,z=group?.position.z??data.z;
+  const distance=Math.hypot(player.position.x-x,player.position.z-z);
+  if(distance>(data.radius||6))continue;
+  if(data.type==='fake-workshop'&&Math.abs(openWorldSpeed)>9)continue;
+  if(data.type==='scooter-thief'&&Math.abs(openWorldSpeed)>7)continue;
+  encounter.nextTriggerAt=clock.elapsedTime+(data.cooldown||45);
+  if(data.type==='bottle-snatcher'){
+   const available=Math.floor((save.unbankedPfandCents||0)/25);
+   const lost=Math.min(available,2+Math.floor(Math.random()*3));
+   if(lost>0){
+    save.unbankedPfandCents=Math.max(0,save.unbankedPfandCents-lost*25);
+    showToast('😠 SCHNORRER! '+lost+' Pfandflaschen weg.');
+   }else showToast('😠 SCHNORRER! Diesmal hat er nichts erwischt.');
+   persist();updateHUD();
+  }else if(data.type==='fake-workshop'){
+   const fee=Math.min(save.gameCoins,300+Math.floor(Math.random()*401));
+   if(fee>0){
+    save.gameCoins-=fee;showToast('⚠ WERKSTATT-BETRUG! '+formatGameCoins(fee)+' für eine NICHTS-REPARATUR verloren.');
+   }else{
+    const available=Math.floor((save.unbankedPfandCents||0)/25),lost=Math.min(available,1+Math.floor(Math.random()*2));
+    if(lost>0){save.unbankedPfandCents=Math.max(0,save.unbankedPfandCents-lost*25);showToast('⚠ FAKE-WERKSTATT! '+lost+' Pfandflaschen verschwunden.');}
+    else showToast('⚠ FAKE-WERKSTATT! Du bist rechtzeitig weitergefahren.');
+   }
+   persist();updateHUD();
+  }else if(data.type==='scooter-thief'){
+   openWorldSpeed*=.35;showToast('🛵 SCOOTER-DIEB! Pass auf deine Maschine auf!');
+  }
+ }
+}
+function updateExplorationSites(dt){
+ for(const site of cityWorld.explorationSites||[]){
+  if(save.story.discoveredSites.includes(site.data.id)){site.group.visible=false;continue;}
+  site.group.visible=true;site.ring.rotation.z+=dt*.42;site.orb.rotation.y+=dt*.7;
+  site.light.intensity=.8+Math.sin(clock.elapsedTime*2.4)*.3;
+  const distance=Math.hypot(player.position.x-site.data.x,player.position.z-site.data.z);
+  if(distance>(site.data.radius||10))continue;
+  save.story.discoveredSites.push(site.data.id);
+  const added=Math.max(0,Math.floor(site.data.rangeReward||12));
+  persist();renderWorldMap();updateHUD();
+  showToast('KARTE ERWEITERT · '+site.data.name+' · +'+added+' m REICHWEITE');
+ }
+}
+
 function updateOpenWorld(dt){
  const keyLeft=openWorldKeys.has('ArrowLeft')||openWorldKeys.has('KeyA');
  const keyRight=openWorldKeys.has('ArrowRight')||openWorldKeys.has('KeyD');
@@ -1379,10 +1498,11 @@ function updateOpenWorld(dt){
  const distance=openWorldSpeed*dt;
  const dx=Math.sin(openWorldHeading)*distance;
  const dz=-Math.cos(openWorldHeading)*distance;
- const moved=resolveOpenWorldMotion(player.position.x,player.position.z,dx,dz,cityWorld.colliders,WORLD_CONFIG.bounds);
+ const moved=resolveOpenWorldMotion(player.position.x,player.position.z,dx,dz,cityWorld.colliders,getWorldReachRadius());
  player.position.x=moved.x;player.position.z=moved.z;
  if(moved.blockedX||moved.blockedZ)openWorldSpeed*=((moved.blockedX&&moved.blockedZ)?0.78:0.96);
  cityWorld.updateTraffic(dt);cityWorld.updatePedestrians?.(dt);cityWorld.updateEnvironment?.(dt);
+ updateOpenWorldStunts(dt);updateOpenWorldEncounters(dt);updateExplorationSites(dt);
  trafficImpactCooldown=Math.max(0,trafficImpactCooldown-dt);
  if(trafficImpactCooldown<=0){
   for(const vehicle of cityWorld.traffic){
@@ -1454,9 +1574,9 @@ function updateOpenWorld(dt){
  if(activeInteriorId||nearbyLocation){$('hotspotPrompt').style.display='none'}
  else if(nearbyHotspot&&nearest<14){
   $('hotspotPrompt').style.display='flex';
-  const unlocked=nearbyHotspot.data.chapter<=save.story.unlockedChapter;
+  const unlocked=isHotspotUnlocked(nearbyHotspot.data);
   $('hotspotTitle').textContent=nearbyHotspot.data.title+' · '+nearbyHotspot.data.district;
-  $('hotspotSubtitle').textContent=unlocked?nearbyHotspot.data.subtitle:'Schließe zuerst Kapitel '+(nearbyHotspot.data.chapter-1)+' ab.';
+  $('hotspotSubtitle').textContent=unlocked?nearbyHotspot.data.subtitle:(nearbyHotspot.data.winsRequired>getOpenWorldWins()?'Benötigt '+nearbyHotspot.data.winsRequired+' Event-Siege.':'Schließe zuerst Kapitel '+(nearbyHotspot.data.chapter-1)+' ab.');
   $('hotspotStartBtn').disabled=!unlocked;
   $('hotspotStartBtn').textContent=unlocked?'RENNEN STARTEN':'GESPERRT';
  }else if(!activeInteriorId&&!nearbyLocation)$('hotspotPrompt').style.display='none';
@@ -1486,7 +1606,7 @@ function startOpenWorld(){
  activeInteriorId=resume?.interiorId||null;nearbyLocation=null;$('servicePrompt').style.display='none';
  navigationTargetId=null;
  if(!save.story.path)save.story.path=storyData.paths[0]?.id||'simple';
- persist();gameMode='openworld';activeChapter=null;fromOpenWorld=false;clearRaceBots();
+ persist();gameMode='openworld';activeChapter=null;activeEventRace=null;fromOpenWorld=false;clearRaceBots();
  $('raceHud').style.display='none';resetRun();
  setRunnerRoadVisible(false);cityWorld.group.visible=true;setupCityPickups();
  const spawn=WORLD_CONFIG.spawn||{x:0,z:100,heading:0};
@@ -1507,7 +1627,7 @@ function returnToMainMenu(){
  $('navigationGuide').style.display='none';navigationTargetId=null;nearbyHotspot=null;$('questTracker').style.display='none';$('questPrompt').style.display='none';
  $('hud').classList.remove('open-world-active');cityWorld.group.visible=false;setRunnerRoadVisible(true);
  openWorldTouch=null;openWorldKeys.clear();openWorldSpeed=0;openWorldSteer=0;openWorldBrake=0;
- fromOpenWorld=false;returnWorldPosition=null;gameMode='free';activeChapter=null;clearRaceBots();
+ fromOpenWorld=false;returnWorldPosition=null;gameMode='free';activeChapter=null;activeEventRace=null;clearRaceBots();
  for(const id of ['story','controlsSettings','market','gameover'])$(id).classList.remove('show');
  $('menu').classList.add('show');renderMenuRaces();updateHUD();
 }
@@ -1564,6 +1684,28 @@ function bankPendingPfand(){
  save.gameCoins=result.balance;save.unbankedPfandCents=result.pending;runEarnedCoins+=result.banked;
  persist();updateHUD();return result.banked;
 }
+function isHotspotUnlocked(data){
+ return (!data.chapter||data.chapter<=save.story.unlockedChapter)&&getOpenWorldWins()>=(data.winsRequired||0);
+}
+function startEventRace(event){
+ if(!event||!isHotspotUnlocked(event))return;
+ fromOpenWorld=gameMode==='openworld'||fromOpenWorld||save.story.discoveredHotspots.includes(event.id);
+ if(gameMode==='openworld')returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading,interiorId:activeInteriorId};
+ cityWorld.group.visible=false;setRunnerRoadVisible(true);
+ $('worldMap').style.display='none';$('worldStatus').style.display='none';$('hotspotPrompt').style.display='none';
+ $('questTracker').style.display='none';$('questPrompt').style.display='none';
+ $('navigationGuide').style.display='none';navigationTargetId=null;
+ openWorldTouch=null;openWorldKeys.clear();
+ $('hud').classList.remove('open-world-active');$('worldJoystick').classList.remove('visible');$('worldActionControls').classList.remove('visible');$('worldLogoMenuBtn').classList.remove('visible');
+ resetWorldJoystick();
+ gameMode='event';activeChapter=null;activeEventRace={...event,bots:event.bots||[]};
+ setupRaceBots(activeEventRace);resetRun();
+ $('raceHud').style.display='block';
+ $('raceLabel').textContent=(event.type||event.raceMode.toUpperCase())+' · '+event.title;
+ $('raceLeader').textContent=event.description||event.subtitle||'Erreiche dein persönliches Rennziel';
+ updateRaceHUD();showToast('EVENT START · '+event.raceMode.toUpperCase());
+}
+
 function startStoryRace(chapterId){
   $('hud').classList.remove('open-world-active');
   $('worldJoystick').classList.remove('visible');
@@ -1577,7 +1719,7 @@ function startStoryRace(chapterId){
  if(gameMode==='openworld'){returnWorldPosition={x:player.position.x,z:player.position.z,heading:openWorldHeading,interiorId:activeInteriorId};persist();}
  cityWorld.group.visible=false;setRunnerRoadVisible(true);
  $('worldMap').style.display='none';$('hotspotPrompt').style.display='none';$('questTracker').style.display='none';$('questPrompt').style.display='none';openWorldTouch=null;openWorldKeys.clear();
- gameMode='story';activeChapter=getStoryChapter(chapter);setupRaceBots(activeChapter);resetRun();
+ gameMode='story';activeEventRace=null;activeChapter=getStoryChapter(chapter);setupRaceBots(activeChapter);resetRun();
  $('raceHud').style.display='block';$('raceLabel').textContent='KAPITEL '+chapter.id+' · '+activeChapter.title;
  updateRaceHUD();
 }
@@ -1588,12 +1730,12 @@ function startFreeRun(){
   worldJumpTime=0;worldSlideTime=0;worldActionStartedAt=0;worldLastAction=null;worldTrickType=null;worldTrickElapsed=0;player.position.y=0;rider.position.y=.8;rider.rotation.x=0;rider.rotation.y=0;
   $('worldLogoMenuBtn').classList.remove('visible');$('servicePrompt').style.display='none';
   resetWorldJoystick();
- fromOpenWorld=false;gameMode='free';activeChapter=null;clearRaceBots();cityWorld.group.visible=false;setRunnerRoadVisible(true);
+ fromOpenWorld=false;gameMode='free';activeChapter=null;activeEventRace=null;clearRaceBots();cityWorld.group.visible=false;setRunnerRoadVisible(true);
  $('worldMap').style.display='none';$('hotspotPrompt').style.display='none';$('raceHud').style.display='none';resetRun();
 }
 function resetRun(){
  for(const o of objects)scene.remove(o);objects.length=0;clearSmashEffects();
- running=true;paused=false;gameTime=0;raceModeState={checkpoint:1,lap:0,driftCombo:0,driftComboTimer:0};spawnTimer=.5;pedestrianTimer=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;jumpDuration=.78;slideDuration=.78;verticalActionStartedAt=0;boostTime=0;activeTrick=null;trickElapsed=0;pendingTrick=null;trickCombo=0;lastVerticalGestureDirection=null;lastVerticalGestureAt=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?2:0);hitCooldown=0;openWorldBrake=0;
+ running=true;paused=false;gameTime=0;runTrickScore=0;raceModeState={checkpoint:1,lap:0,driftCombo:0,driftComboTimer:0};spawnTimer=.5;pedestrianTimer=gameMode==='story'?13.5-(activeChapter?.difficulty||0)*5:3.8;scoreDistance=0;runEarnedCoins=0;speed=22+getSpeedUpgrade();lane=1;laneCooldown=0;jumpTime=0;slideTime=0;jumpDuration=.78;slideDuration=.78;verticalActionStartedAt=0;boostTime=0;activeTrick=null;trickElapsed=0;pendingTrick=null;trickCombo=0;lastVerticalGestureDirection=null;lastVerticalGestureAt=0;lives=3+getExtraLives()+(gameMode==='story'&&activeChapter?.id===1?2:0);hitCooldown=0;openWorldBrake=0;
  boostHalo.visible=false;boostGlow.intensity=0;
  player.position.set(0,0,playerZ);player.rotation.y=0;player.rotation.z=0;player.rotation.x=0;openWorldSteer=0;openWorldBrake=0;
  camera.position.set(0,4.35,innerWidth<innerHeight?10.7:9.6);camera.lookAt(0,1.65,-4.8);
@@ -1626,11 +1768,30 @@ function finishRun(reason='failed'){
   $('nextChapterBtn').style.display=won&&activeChapter.id<5?'inline-flex':'none';
   $('nextChapterBtn').textContent=activeChapter.id<5?'KAPITEL '+(activeChapter.id+1)+' STARTEN':'STORY ABSCHLIESSEN';
   $('storyMenuBtn').style.display='inline-flex';$('againBtn').textContent='RENNEN WIEDERHOLEN';
+ }else if(gameMode==='event'&&activeEventRace){
+  const event=activeEventRace,mode=event.raceMode;
+  const eventResult=getEventRaceResult(event,reason,scoreDistance,botRacers.map(bot=>bot.progress),gameTime,lives,runTrickScore);
+  rank=eventResult.rank;won=eventResult.won;
+  if(won){
+   save.story.openWorldWins=Math.min(50,getOpenWorldWins()+1);
+   const reward=Math.max(0,Math.floor(event.reward||0));
+   save.gameCoins+=reward;runEarnedCoins+=reward;
+   resultText=event.title+' geschafft! '+(event.description||event.subtitle||'Du hast die Herausforderung gemeistert.')+' Preisgeld: '+formatGameCoins(reward)+'. Die Stadtgrenze wächst auf '+Math.round(getWorldReachRadius())+' m.';
+  }else if(reason==='race-end'){
+   resultText=mode==='time-trial'?'Zeitlimit verpasst. Bleib sauber in den Kurven und versuche es erneut.'
+    :mode==='stunt'?'Dir fehlen noch Trick-Punkte. Saubere Backflips und Scooter-Drehungen zählen.'
+    :mode==='endurance'?'Die Ausdauerprüfung ist nicht geschafft. Ein Leben muss bis zur Ziellinie übrig bleiben.'
+    :mode==='checkpoint'?'Nicht alle Kontrollpunkte wurden erreicht. Fahre die Strecke noch einmal.'
+    :'Die Rivalen waren schneller. Rüste deinen Scooter auf und probiere es erneut.';
+  }else resultText='Event abgebrochen. Der Fortschritt dieses Rennens wird nicht gewertet.';
+  $('resultHeading').textContent=won?'EVENT GEWONNEN':'EVENT NICHT GESCHAFFT';
+  $('finalDistance').textContent=Math.floor(scoreDistance)+' m'+(botRacers.length?' · '+rank+'. PLATZ':'');
+  $('nextChapterBtn').style.display='none';$('storyMenuBtn').style.display='none';$('againBtn').textContent='EVENT WIEDERHOLEN';
  }else{
   $('resultHeading').textContent='GUTE FAHRT!';$('finalDistance').textContent=Math.floor(scoreDistance)+' m';
   $('nextChapterBtn').style.display='none';$('storyMenuBtn').style.display='none';$('againBtn').textContent='NOCH EINE RUNDE';
  }
- if(gameMode==='story'&&reason==='race-end'&&save.unbankedPfandCents>0){
+ if((gameMode==='story'||gameMode==='event')&&reason==='race-end'&&save.unbankedPfandCents>0){
   const banked=bankPendingPfand();
   resultText+=' Das gesammelte Pfand von '+formatGameCoins(banked)+' wurde nach dem regulären Rennabschluss gutgeschrieben.';
  }else if(save.unbankedPfandCents>0){
@@ -1668,6 +1829,12 @@ function registerDriftLaneChange(state){
  return false;
 }
 function updateRaceMode(dt){
+ if(gameMode==='event'&&activeEventRace){
+  const event=activeEventRace;
+  if(event.raceMode==='circuit'&&raceModeState.lap<event.laps&&scoreDistance>=event.lapDistance*(raceModeState.lap+1)){raceModeState.lap++;showToast('RUNDE '+raceModeState.lap+' / '+event.laps);}
+  if(event.raceMode==='checkpoint'&&raceModeState.checkpoint<=event.checkpoints&&scoreDistance>=event.distance/event.checkpoints*raceModeState.checkpoint){showToast('CHECKPOINT '+raceModeState.checkpoint+' / '+event.checkpoints);raceModeState.checkpoint++;}
+  return;
+ }
  if(gameMode!=='story'||!activeChapter)return;
  const id=activeChapter.id;
  if([2,5].includes(id))advanceDriftCombo(raceModeState,dt);
@@ -1704,6 +1871,7 @@ function getTrickRewardCents(combo){
 function completeTrickLanding(type){
  if(!pendingTrick||pendingTrick.type!==type)return;
  if(pendingTrick.completed){
+  if(gameMode==='event'&&activeEventRace?.raceMode==='stunt')runTrickScore+=type==='backflip'?2:1;
   trickCombo=Math.min(9,trickCombo+1);
   const reward=getTrickRewardCents(trickCombo);
   addGameCoins(reward);
@@ -1874,7 +2042,7 @@ function renderMarket(){
  }
 }
 $('storyBtn').addEventListener('click',openStory);
-$('hotspotStartBtn').addEventListener('click',()=>{if(nearbyHotspot&&nearbyHotspot.data.chapter<=save.story.unlockedChapter)startStoryRace(nearbyHotspot.data.chapter)});
+$('hotspotStartBtn').addEventListener('click',()=>{if(nearbyHotspot&&isHotspotUnlocked(nearbyHotspot.data))launchDiscoveredRace(nearbyHotspot.data.chapter,nearbyHotspot.data.id)});
 $('returnCityBtn').addEventListener('click',startOpenWorld);
 $('worldLogoMenuBtn').addEventListener('click',returnToMainMenu);
 $('questInteractBtn').addEventListener('click',()=>{if(nearbyQuestGiver)interactWithQuestGiver(nearbyQuestGiver)});
@@ -1905,7 +2073,7 @@ $('controlMode').addEventListener('change',event=>setControlMode(event.target.va
 $('motionSensitivity').addEventListener('input',event=>{const value=Math.max(.7,Math.min(1.5,Number(event.target.value)||1));save.settings.motionSensitivity=value;persist();$('motionSensitivityValue').textContent=Math.round(value*100)+' %'});
 $('calibrateMotionBtn').addEventListener('click',()=>{motionControl.calibrated=false;motionControl.samples=[];motionControl.baselineBeta=0;motionControl.baselineGamma=0;setMotionStatus('Kalibrierung zurückgesetzt. Die neutrale Haltung wird beim nächsten Rennstart neu erfasst.');});
 $('startBtn').addEventListener('click',startOpenWorld);
-$('againBtn').addEventListener('click',()=>gameMode==='story'&&activeChapter?startStoryRace(activeChapter.id):startFreeRun());
+$('againBtn').addEventListener('click',()=>gameMode==='story'&&activeChapter?startStoryRace(activeChapter.id):gameMode==='event'&&activeEventRace?startEventRace(activeEventRace):startFreeRun());
 $('chapterStartBtn').addEventListener('click',()=>startStoryRace(selectedChapterId));
 $('storyBackBtn').addEventListener('click',()=>{$('story').classList.remove('show');$('menu').classList.add('show')});
 $('storyMarketBtn').addEventListener('click',openMarket);
@@ -2325,7 +2493,12 @@ function animate(timestamp){
   for(const wheel of playerWheels)wheel.rotation.x-=scroll/.32;
   for(const seg of roadObjects){seg.position.z+=scroll;if(seg.position.z>24)seg.position.z-=240;}
   handleObjects(dt);
-  if(gameMode==='story'&&activeChapter){updateRaceBots(dt);if(scoreDistance>=activeChapter.distance)finishRun('race-end');}
+  if((gameMode==='story'&&activeChapter)||(gameMode==='event'&&activeEventRace)){
+   updateRaceBots(dt);
+   const targetDistance=activeEventRace?.distance||activeChapter?.distance||Infinity;
+   if(scoreDistance>=targetDistance)finishRun('race-end');
+   else if(activeEventRace?.raceMode==='time-trial'&&gameTime>activeEventRace.targetTime)finishRun('time-limit');
+  }
   spawnTimer-=dt;
   if(spawnTimer<=0){spawnRow();const chapterDensity=gameMode==='story'?2.4-(activeChapter?.difficulty||0)*1.5:1.32;spawnTimer=Math.max(1.2,chapterDensity-(speed-22)*.004);}
   pedestrianTimer-=dt;
