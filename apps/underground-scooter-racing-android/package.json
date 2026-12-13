@@ -1,0 +1,20 @@
+{
+  "name": "underground-scooter-racing-android",
+  "version": "0.9.11",
+  "private": true,
+  "description": "Local-first Android wrapper for UNDERGROUND SCOOTER RACING",
+  "scripts": {
+    "test": "node tests/smoke-check.mjs",
+    "build:mobile": "node prepare-mobile.mjs",
+    "build:web": "node prepare-web.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.4.3",
+    "@capacitor/core": "7.4.3",
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.4.3",
+    "esbuild": "0.25.0"
+  }
+}

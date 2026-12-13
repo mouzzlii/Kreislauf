@@ -1,0 +1,49 @@
+name: Underground Scooter Racing Web Validation
+
+on:
+  push:
+    branches:
+      - main
+      - feature/underground-scooter-masterpiece-20261213
+    paths:
+      - 'apps/underground-scooter-racing-android/**'
+      - 'public/underground-scooter-racing/**'
+      - '.github/workflows/underground-scooter-racing-web.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'apps/underground-scooter-racing-android/**'
+      - 'public/underground-scooter-racing/**'
+      - '.github/workflows/underground-scooter-racing-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-web-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        working-directory: apps/underground-scooter-racing-android
+        run: npm install --no-audit --no-fund
+      - name: Run game regression checks
+        working-directory: apps/underground-scooter-racing-android
+        run: npm test
+      - name: Verify Android and browser sources are identical
+        shell: bash
+        run: |
+          set -eu
+          for file in boot.js city-world.js game.js index.html story.json world.json; do
+            cmp "apps/underground-scooter-racing-android/source/$file" "public/underground-scooter-racing/$file"
+          done
+      - name: Build self-contained browser bundle
+        working-directory: apps/underground-scooter-racing-android
+        run: npm run build:web
