@@ -659,7 +659,7 @@ assert.equal(world.encounters.length,6,'six street encounters must be configured
 assert.equal(world.explorationSites.length,5,'five frontier beacons must be configured');
 assert.equal(new Set(world.hotspots.map(h=>h.id)).size,world.hotspots.length,'hotspot IDs must be unique');
 const eventModes=new Set(world.hotspots.filter(h=>h.raceMode).map(h=>h.raceMode));
-assert.deepEqual([...eventModes].sort(),['checkpoint','circuit','endurance','stunt','time-trial'].sort(),'the city must expose five standalone race modes');
+assert.deepEqual([...eventModes].sort(),['checkpoint','circuit','endurance','sprint','stunt','time-trial'].sort(),'the city must expose six standalone event formats');
 const blockCount=Math.ceil(world.bounds/world.roadSpacing)*2;
 for(const location of world.locations){
  const block=Math.floor(location.buildingIndex/4),slot=location.buildingIndex%4;
