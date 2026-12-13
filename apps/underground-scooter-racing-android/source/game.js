@@ -109,6 +109,18 @@ const chapters=[
  {id:4,title:'Der nasse Hafenring',place:'Hafenring im Regen',distance:640,reward:900,difficulty:0.38,story:'Ein Unwetter zieht über die Stadt. Auf dem Hafenring wird es schneller und rutschiger. Deine Gegner fahren inzwischen abgestimmte Scooter. Ein guter Mix aus Motor, Reifen und Akku entscheidet, ob du mithalten kannst.',goal:'Schlage das eingespielte Dreier-Team auf der längsten Strecke bisher.',tip:'Kombiniere Tempo-Upgrades mit dem Power-Akku. Ein reiner Topspeed-Build ist riskant.',bots:[{name:'Komet',speed:26.8,lane:0,color:0x31dcff},{name:'Juno',speed:27.4,lane:1,color:0xff53aa},{name:'Raze',speed:27.9,lane:2,color:0xffc44c}]},
  {id:5,title:'Das Neon-Finale',place:'Neonviertel – Stadtring',distance:760,reward:1400,difficulty:0.52,story:'Das Finale ist erreicht. Du startest nicht mehr mit einem klapprigen Scooter, sondern mit einer Maschine, die du dir selbst aufgebaut hast. Dein letzter Gegner fährt den schnellsten Aufbau der Szene. Der Sieg steht für mehr als einen Pokal: Du hast dir Respekt, Kontakte und neue Möglichkeiten erarbeitet.',goal:'Gewinne das Finale gegen drei erfahrene Underground-Racer.',tip:'Für das Finale brauchst du einen ausgewogenen Aufbau. Motor und Rahmen liefern Tempo, Reifen Kontrolle, Akku einen zusätzlichen Fehler.',bots:[{name:'Phantom',speed:29.0,lane:0,color:0x9b7aff},{name:'Vanta',speed:29.6,lane:2,color:0x42ffbc},{name:'Kobra',speed:30.2,lane:1,color:0xff4b55}]}
 ];
+function getEventRaceResult(event,reason,playerProgress,botProgresses,gameTime,lives,trickScore){
+ const rank=1+botProgresses.filter(progress=>progress>=playerProgress).length;
+ const mode=event?.raceMode,distance=Math.max(1,Number(event?.distance)||1);
+ let won=false;
+ if(mode==='time-trial')won=reason==='race-end'&&gameTime<=event.targetTime;
+ else if(mode==='stunt')won=reason==='race-end'&&trickScore>=event.targetTricks;
+ else if(mode==='endurance')won=reason==='race-end'&&lives>0;
+ else if(mode==='checkpoint')won=reason==='race-end'&&Math.floor(playerProgress/(distance/Math.max(1,event.checkpoints)))>=event.checkpoints;
+ else won=reason==='race-end'&&rank===1;
+ return {rank,won};
+}
+
 function getRaceResult(reason,playerProgress,botProgresses){
  const rank=1+botProgresses.filter(progress=>progress>=playerProgress).length;
  return {rank,won:reason==='race-end'&&rank===1};
@@ -1758,12 +1770,8 @@ function finishRun(reason='failed'){
   $('storyMenuBtn').style.display='inline-flex';$('againBtn').textContent='RENNEN WIEDERHOLEN';
  }else if(gameMode==='event'&&activeEventRace){
   const event=activeEventRace,mode=event.raceMode;
-  rank=1+botRacers.filter(bot=>bot.progress>=scoreDistance).length;
-  if(mode==='time-trial')won=reason==='race-end'&&gameTime<=event.targetTime;
-  else if(mode==='stunt')won=reason==='race-end'&&runTrickScore>=event.targetTricks;
-  else if(mode==='endurance')won=reason==='race-end'&&lives>0;
-  else if(mode==='checkpoint')won=reason==='race-end'&&Math.floor(scoreDistance/(event.distance/event.checkpoints))>=event.checkpoints;
-  else won=reason==='race-end'&&rank===1;
+  const eventResult=getEventRaceResult(event,reason,scoreDistance,botRacers.map(bot=>bot.progress),gameTime,lives,runTrickScore);
+  rank=eventResult.rank;won=eventResult.won;
   if(won){
    save.story.openWorldWins=Math.min(50,getOpenWorldWins()+1);
    const reward=Math.max(0,Math.floor(event.reward||0));
