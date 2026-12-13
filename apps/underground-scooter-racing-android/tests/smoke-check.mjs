@@ -816,3 +816,17 @@ assert.doesNotMatch(game,/save\.gameCoins-=fee/,"a fake workshop must never debi
 assert.match(game,/kein Kauf und keine Zahlung ausgelöst/,'fake workshop must clearly warn without executing a purchase');
 assert.match(game,/state\.status==='active'&&state\.step===1.*Du bist tatsächlich wiedergekommen/,'Vanessa must require a later return after the player accepts the quest');
 assert.match(game,/questId==='vanessa-meet'.*komm später noch einmal vorbei/,'Vanessa must not complete immediately when the quest is accepted');
+
+
+// Vanessa's promise quest requires a real departure from her meeting point and a later return.
+const departureSource=game.match(/function recordVanessaDeparture\(state,distance\)\{[\s\S]*?\n\}/)?.[0];
+const returnSource=game.match(/function canCompleteVanessaReturn\(state\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(departureSource&&returnSource,'Vanessa return helpers must be independently testable');
+const recordVanessaDeparture=new Function(departureSource+'; return recordVanessaDeparture;')();
+const canCompleteVanessaReturn=new Function(returnSource+'; return canCompleteVanessaReturn;')();
+const vanessaState={status:'active',step:1,leftHome:false};
+assert.equal(recordVanessaDeparture(vanessaState,20),false,'standing near Vanessa must not count as leaving');
+assert.equal(canCompleteVanessaReturn(vanessaState),false,'the quest cannot complete before the player leaves');
+assert.equal(recordVanessaDeparture(vanessaState,42),true,'the player must leave the meeting area by at least 42 metres');
+assert.equal(canCompleteVanessaReturn(vanessaState),true,'the quest can complete only after leaving and returning');
+assert.match(game,/leftHome:state\.leftHome===true/,'the Vanessa departure state must survive save migration');
