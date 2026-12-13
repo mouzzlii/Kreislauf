@@ -20,6 +20,7 @@ canvas{display:block;touch-action:none}button{touch-action:manipulation}
 .brand small{display:block;font-size:9px;letter-spacing:2.5px;color:#a8bed0}
 .statbox{display:flex;gap:18px;text-align:right;font-size:10px;color:#b9cede;align-items:center}
 .statbox b{display:block;font-size:18px;color:#fff;line-height:1.2}
+.statbox .currency small{display:block;margin-top:3px;color:#ffd88a;font-size:9px;white-space:nowrap}
 .statbox .currency b{color:#8fffc0}
 #marketHud{pointer-events:auto;border:1px solid #ffd35bcc;background:linear-gradient(120deg,#45300b,#21170b);color:#ffe7a0;border-radius:13px;padding:11px 15px;font-weight:1000;font-size:11px;box-shadow:0 0 24px #ffb82a22}
 .bottomHud{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
@@ -175,7 +176,7 @@ button{font:inherit;cursor:pointer}
    <div><span>STRECKE</span><b id="distance">0 m</b></div>
    <div><span>LEBEN</span><b id="lives">♥ ♥ ♥</b></div>
    <div id="batteryHud" class="batteryStat" data-level="normal"><span>AKKU</span><b id="batteryPct">100 %</b><div class="batteryMeter"><i id="batteryBar" style="width:100%"></i></div></div>
-   <div class="currency"><span>GUTHABEN (€)</span><b id="points">0,00 €</b></div>
+   <div class="currency"><span>GUTHABEN (€)</span><b id="points">0,00 €</b><small id="pendingPfand">0,00 € ungesichert</small></div>
    <button id="marketHud">SOZIALMARKT</button>
   </div>
  </div>
