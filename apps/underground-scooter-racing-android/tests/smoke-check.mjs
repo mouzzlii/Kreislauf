@@ -126,7 +126,7 @@ assert.equal(new Set(world.locations.map(location=>location.buildingIndex)).size
 assert.equal(world.locations.filter(location=>location.type==='garage').length,2,'two garages must be available inside city buildings');
 assert.equal(world.locations.filter(location=>location.type==='easteregg').length,3,'three Easter eggs must be placed inside buildings');
 for(const location of world.locations){
- assert.ok(Number.isInteger(location.buildingIndex)&&location.buildingIndex>=0&&location.buildingIndex<Math.ceil(world.bounds/world.roadSpacing)**2*4,'building location must point to an existing procedural building');
+ assert.ok(Number.isInteger(location.buildingIndex)&&location.buildingIndex>=0&&location.buildingIndex<(Math.ceil(world.bounds/world.roadSpacing)*2)**2*4,'building location must point to an existing procedural building');
  assert.ok(location.title&&location.district,'building location needs a visible name and district');
  if(location.type==='easteregg')assert.ok(Number.isInteger(location.rewardCents)&&location.rewardCents>=0,'Easter eggs must award integer cents');
  else assert.equal(location.charger,true,'each garage must provide a battery charger');
@@ -715,6 +715,19 @@ assert.match(game,/PCFSoftShadowMap/,'high tier devices must use soft shadow fil
 assert.match(game,/nativeRatio\*renderQualityScale/,'render resolution must scale with device pixel ratio and adaptive quality');
 assert.match(game,/cityWorld\.updatePedestrians\?\.\(dt\)/,'pedestrians must animate during open-world driving');
 
+
+
+assert.equal(new Set(world.stuntAreas.map(x=>x.id)).size,world.stuntAreas.length,'stunt zone IDs must be unique');
+assert.equal(new Set(world.encounters.map(x=>x.id)).size,world.encounters.length,'encounter IDs must be unique');
+assert.equal(new Set(world.explorationSites.map(x=>x.id)).size,world.explorationSites.length,'frontier site IDs must be unique');
+for(const area of world.stuntAreas)assert.ok(Math.abs(area.x)<world.bounds&&Math.abs(area.z)<world.bounds,'stunt areas must stay within city bounds');
+for(const encounter of world.encounters)assert.ok(Math.abs(encounter.x)<world.bounds&&Math.abs(encounter.z)<world.bounds,'street encounters must stay within city bounds');
+for(const site of world.explorationSites)assert.ok(Math.abs(site.x)<world.bounds&&Math.abs(site.z)<world.bounds,'frontier sites must stay within city bounds');
+assert.match(game,/function isHotspotUnlocked\(/,'race unlock rules must be centralized');
+assert.match(game,/data\.winsRequired/,'event race unlocks must respect the required event wins');
+assert.match(game,/function startEventRace\(/,'event starts must be handled independently from story chapters');
+assert.match(game,/gameMode==='event'&&activeEventRace/,'the race loop must update standalone event races');
+assert.match(game,/function getEventRaceResult\(/,'event win conditions must be testable');
 
 // Pfand stays pending until a race reaches its normal finish line; abandoning/failing a run does not bank it.
 assert.match(game,/function calculatePfandSettlement\(balance,pending,raceCompleted\)/,'Pfand settlement must use one testable rule');
