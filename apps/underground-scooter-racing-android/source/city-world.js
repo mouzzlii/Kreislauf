@@ -486,9 +486,9 @@ export function buildCityWorld(THREE,config){
    const width=data.width||8,length=data.length||5;
    const ramp=add(new THREE.BoxGeometry(width,.36,length),stuntSurface,0,.20,0,group);
    ramp.rotation.x=-.24;
-   const lip=add(new THREE.BoxGeometry(width,.12,.24),stuntEdge,0,.42,length/2-.15,group);
-   const edge=add(new THREE.BoxGeometry(.14,.28,length),stuntEdge,-width/2+.1,.22,0,group);
-   const edge2=add(new THREE.BoxGeometry(.14,.28,length),stuntEdge,width/2-.1,.22,0,group);
+   add(new THREE.BoxGeometry(width,.12,.24),stuntEdge,0,.42,length/2-.15,group);
+   add(new THREE.BoxGeometry(.14,.28,length),stuntEdge,-width/2+.1,.22,0,group);
+   add(new THREE.BoxGeometry(.14,.28,length),stuntEdge,width/2-.1,.22,0,group);
    if(Number.isFinite(data.rotationY))group.rotation.y=data.rotationY;
   }
   const ring=add(new THREE.TorusGeometry(data.radius||6,.075,7,28),new THREE.MeshBasicMaterial({color:data.color||0x42eaff,transparent:true,opacity:.66}),0,.08,0,group);ring.rotation.x=Math.PI/2;
@@ -500,7 +500,7 @@ export function buildCityWorld(THREE,config){
   const group=new THREE.Group();group.name='Exploration_Site_'+data.id;group.position.set(data.x,.02,data.z);
   const color=new THREE.Color(data.color||0x42eaff);
   const ring=add(new THREE.TorusGeometry(2.6,.105,8,36),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.86}),0,.18,0,group);ring.rotation.x=Math.PI/2;
-  const mast=add(new THREE.CylinderGeometry(.08,.14,3.8,8),stuntEdge,0,1.9,0,group);
+  add(new THREE.CylinderGeometry(.08,.14,3.8,8),stuntEdge,0,1.9,0,group);
   const orb=add(new THREE.OctahedronGeometry(.52,1),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.9,metalness:.35,roughness:.2}),0,4.0,0,group);
   const light=new THREE.PointLight(color,1.2,16);light.position.y=3.8;group.add(light);
   const label=billboard(data.name,data.color||0x42eaff);label.scale.set(6.6,1.2,1);label.position.y=5.1;group.add(label);
