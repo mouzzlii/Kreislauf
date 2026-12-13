@@ -324,7 +324,7 @@ assert.match(game,/updateRaceMode\(dt\)/,'race loop must pass its measured frame
 assert.match(game,/\$\('raceLabel'\)\.textContent=\(modeLabels\[id\]\|\|'KAPITELRENNEN'\)\+' · '\+modeStatus/,'race HUD must show the current race mode and live objective');
 assert.match(game,/CHECKPOINT '\+checkpoint/,'rally objective must show checkpoint progress');
 assert.match(game,/RUNDE '\+lap/,'circuit objective must show lap progress');
-assert.match(game,/const lap=Math.max\(0,Math.min\(4,raceModeState\.lap\)\)/,'circuit HUD must show zero completed laps before the first lap');
+assert.match(game,/lap=Math.max\(0,Math.min\(4,raceModeState\.lap\)\)/,'circuit HUD must show zero completed laps before the first lap');
 assert.match(game,/modeStartBoost/,'sprint and finale must have a start acceleration mechanic');
 assert.match(game,/function registerDriftLaneChange\(state\)/,'drift mode must register actual lane changes');
 assert.match(game,/function advanceDriftCombo\(state,dt\)/,'drift combos must expire when lane changes are too far apart');
