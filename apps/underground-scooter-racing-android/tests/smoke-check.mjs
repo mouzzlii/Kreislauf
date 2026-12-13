@@ -81,7 +81,8 @@ assert.match(game,/discoveredHotspots:\[\]/,'save format must include discovered
 assert.match(game,/function discoverHotspot\(hotspot\)/,'approaching a hotspot must unlock it in the menu directory');
 assert.match(game,/if\(nearbyHotspot&&nearest<28\)discoverHotspot\(nearbyHotspot\)/,'race discovery must happen when driving close to a hotspot');
 assert.match(game,/function renderMenuRaces\(\)/,'the main menu must list discovered races');
-assert.match(game,/function launchDiscoveredRace\(chapterId\)/,'discovered races must be startable directly');
+assert.match(game,/function launchDiscoveredRace\(chapterId,hotspotId\)/,'discovered story and event races must be startable directly');
+assert.match(game,/if\(hotspot\?\.data\.raceMode\).*startEventRace/,'race directory must dispatch standalone events separately from story chapters');
 assert.match(game,/function startNavigation\(hotspotId\)/,'discovered races must support navigation');
 for(const transition of ['startStoryRace','startFreeRun']){
  const body=game.match(new RegExp('function '+transition+'\\([\\s\\S]*?\\n}'))?.[0];
