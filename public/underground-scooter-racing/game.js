@@ -1743,7 +1743,7 @@ function updateOpenWorld(dt){
  }
  worldMapTimer-=dt;if(worldMapTimer<=0){renderWorldMap();worldMapTimer=.22}
 }
-function resetTrafficNearMisses(){trafficNearMissStates=new WeakMap();nearMissCombo=0;nearMissComboTimer=0;}
+function resetTrafficNearMisses(){trafficNearMissStates=new WeakMap();nearMissCombo=0;nearMissComboTimer=0;trafficImpactCooldown=0;}
 function registerTrafficNearMiss(distance){
  nearMissCombo=Math.min(10,nearMissCombo+1);nearMissComboTimer=4.5;
  const reward=getTrafficNearMissRewardCents(nearMissCombo);
