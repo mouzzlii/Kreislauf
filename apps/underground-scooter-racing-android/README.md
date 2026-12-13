@@ -31,6 +31,17 @@ This folder builds a native Android APK around the existing 3D endless-runner ga
 - It installs alongside the existing app instead of replacing it. The existing installation and its local save remain untouched.
 - The isolated test app starts with its own local save; it does not automatically import progress from the existing app.
 
+## Interaktive Stadtaufträge (Meisterwerk-Entwicklungszweig)
+
+- Neonstadt enthält sieben eigenständige Bewohner mit fünf Questlinien: MC Kobalt/DJ Mira/Rex, Baba Turbo, Leni Pixel, Nora Night und Vanessa Velvet.
+- Die Aufgaben bestehen aus Sammelobjekten, Dialogen, Entscheidungen, Lieferungen und Belohnungen. Kobalts Quest bietet mehrere faire Lösungswege; Leni bietet eine Gemeinschafts- oder Einzelgestaltung.
+- Bewohner, Sammelobjekte und Markierungen werden prozedural aus lokalen 3D-Geometrien erzeugt. Es gibt keine zusätzlichen Bilddateien, Portrait-Downloads oder Laufzeit-Netzwerkaufrufe.
+- Questfortschritt, Entscheidungen, Respekt und gesammelte Questobjekte werden lokal gespeichert und bei der Save-Migration validiert.
+
+## Pfandregel
+
+Flaschen und Dosen erhöhen zunächst nur das separate, ungesicherte Pfandguthaben. Dieses wird erst bei regulärem Story-Rennabschluss in das ausgebbare Spielguthaben übertragen. Bei Abbruch oder Ausfall bleibt es erhalten.
+
 ## Open source and story contributions
 
 - This app folder is licensed under **GNU GPL-3.0-or-later**. See `LICENSE`.
