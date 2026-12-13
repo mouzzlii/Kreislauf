@@ -770,7 +770,7 @@ assert.match(game,/function questReward\(/,'quest completion must use a single r
 
 
 // Standalone event races must validate each mode's own objective, including ties and interrupted events.
-const eventResultSource=game.match(/function getEventRaceResult\(event,reason,playerProgress,botProgresses,gameTime,lives,trickScore\)\{[\s\S]*?\n\}/)?.[0];
+const eventResultSource=game.match(/function getEventRaceResult\(event,reason,playerProgress,botProgresses,gameTime,lives,trickScore,checkpointHits=0\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(eventResultSource,'event result helper must be extractable for behavior tests');
 const getEventRaceResult=new Function(eventResultSource+'; return getEventRaceResult;')();
 const timeTrial={raceMode:'time-trial',distance:660,targetTime:48};
@@ -783,8 +783,9 @@ const enduro={raceMode:'endurance',distance:1320};
 assert.equal(getEventRaceResult(enduro,'race-end',1320,[],60,1,0).won,true,'an enduro must finish with at least one life');
 assert.equal(getEventRaceResult(enduro,'race-end',1320,[],60,0,0).won,false,'an enduro with no remaining life must fail');
 const checkpoint={raceMode:'checkpoint',distance:1080,checkpoints:6};
-assert.equal(getEventRaceResult(checkpoint,'race-end',1080,[],60,3,0).won,true,'all checkpoints must be reached before the finish');
-assert.equal(getEventRaceResult(checkpoint,'race-end',890,[],60,3,0).won,false,'missing checkpoints must fail the rally');
+assert.equal(getEventRaceResult(checkpoint,'race-end',1080,[],60,3,0,0).won,false,'distance alone must never complete the checkpoint rally');
+assert.equal(getEventRaceResult(checkpoint,'race-end',1080,[],60,3,0,6).won,true,'all six physically cleared gates must win the rally');
+assert.equal(getEventRaceResult(checkpoint,'race-end',1080,[],60,3,0,5).won,false,'one missed lane gate must fail the rally');
 const sprint={raceMode:'sprint',distance:760};
 assert.equal(getEventRaceResult(sprint,'race-end',760,[740,730],60,3,0).won,true,'a sprint must require first place');
 assert.equal(getEventRaceResult(sprint,'race-end',760,[760,730],60,3,0).won,false,'an event tie must not count as a win');
@@ -831,3 +832,25 @@ assert.equal(canCompleteVanessaReturn(vanessaState),false,'the quest cannot comp
 assert.equal(recordVanessaDeparture(vanessaState,42),true,'the player must leave the meeting area by at least 42 metres');
 assert.equal(canCompleteVanessaReturn(vanessaState),true,'the quest can complete only after leaving and returning');
 assert.match(game,/leftHome:state\.leftHome===true/,'the Vanessa departure state must survive save migration');
+
+
+// Checkpoint Rally uses six actual lane gates: the player must occupy the announced lane as each gate reaches the scooter.
+assert.deepEqual(world.hotspots.find(h=>h.id==='airfield-checkpoints').checkpointLanes,[1,0,2,1,2,0],'the six checkpoints must have a fixed, testable lane sequence');
+const laneSource=game.match(/function getCheckpointLane\(event,index\)\{[\s\S]*?\n\}/)?.[0];
+const gateSource=game.match(/function resolveCheckpointGate\(state,playerLane,targetLane\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(laneSource&&gateSource,'checkpoint lane and gate rules must be independently testable');
+const getCheckpointLane=new Function(laneSource+'; return getCheckpointLane;')();
+const resolveCheckpointGate=new Function(gateSource+'; return resolveCheckpointGate;')();
+const laneEvent={checkpointLanes:[1,0,2,1,2,0]};
+assert.deepEqual(laneEvent.checkpointLanes.map((_,i)=>getCheckpointLane(laneEvent,i)),[1,0,2,1,2,0],'each gate must ask for the configured lane in order');
+assert.equal(getCheckpointLane({checkpointLanes:[9]},0),0,'an invalid lane config must safely fall back to a real lane');
+const rallyState={checkpoint:1,checkpointHits:0,checkpointMisses:0};
+assert.deepEqual(resolveCheckpointGate(rallyState,1,1),{checkpoint:1,cleared:true,hits:1,misses:0},'the correct lane must clear a gate');
+assert.deepEqual(resolveCheckpointGate(rallyState,2,0),{checkpoint:2,cleared:false,hits:1,misses:1},'the wrong lane must count as a miss, not a clear');
+assert.deepEqual(resolveCheckpointGate(rallyState,2,2),{checkpoint:3,cleared:true,hits:2,misses:1},'a later correct gate must continue the sequence');
+assert.match(game,/function updateCheckpointRally\(scroll\)/,'checkpoint gates must physically move toward the rider');
+assert.match(game,/view\.group\.position\.z\+=scroll/,'checkpoint gates must share the road movement');
+assert.match(game,/view\.group\.position\.z>=playerZ/,'a checkpoint must resolve only at the rider crossing point');
+assert.match(game,/resolveCheckpointGate\(raceModeState,lane,targetLane\)/,'the active driving lane must decide gate success');
+assert.match(game,/checkpointGateView\.markers/,'the renderer must show open and blocked lane gates');
+assert.match(game,/raceModeState\.checkpointHits\|\|0/,'only physically cleared gates must count toward the rally result');
