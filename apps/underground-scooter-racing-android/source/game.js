@@ -1684,9 +1684,6 @@ function bankPendingPfand(){
  save.gameCoins=result.balance;save.unbankedPfandCents=result.pending;runEarnedCoins+=result.banked;
  persist();updateHUD();return result.banked;
 }
-function isHotspotUnlocked(data){
- return (!data.chapter||data.chapter<=save.story.unlockedChapter)&&getOpenWorldWins()>=(data.winsRequired||0);
-}
 function startEventRace(event){
  if(!event||!isHotspotUnlocked(event))return;
  fromOpenWorld=gameMode==='openworld'||fromOpenWorld||save.story.discoveredHotspots.includes(event.id);
