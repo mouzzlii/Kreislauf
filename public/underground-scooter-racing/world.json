@@ -88,8 +88,8 @@
       "id": "windpark",
       "title": "Windpark",
       "center": {
-        "x": -180,
-        "z": -180
+        "x": -150,
+        "z": -160
       },
       "unlockWins": 3,
       "unlockedAfter": 4
@@ -109,7 +109,7 @@
       "title": "Energiewerke",
       "center": {
         "x": 150,
-        "z": 210
+        "z": 170
       },
       "unlockWins": 4,
       "unlockedAfter": 5
@@ -193,7 +193,7 @@
       "title": "Kanal-Zeitprüfung",
       "subtitle": "Allein gegen die Uhr – jede Sekunde zählt",
       "district": "Kanalviertel",
-      "x": 180,
+      "x": 150,
       "z": 30,
       "chapter": 2,
       "type": "TIME TRIAL",
@@ -241,8 +241,8 @@
       "title": "Windpark Enduro",
       "subtitle": "Lange Distanz – deine Ausdauer und dein Akku entscheiden",
       "district": "Windpark",
-      "x": -180,
-      "z": -180,
+      "x": -150,
+      "z": -150,
       "chapter": 4,
       "type": "ENDURO",
       "color": 8388607,
@@ -274,8 +274,8 @@
       "title": "Energiewerke Sprint",
       "subtitle": "Ein kompromissloser Sprint gegen zwei schnelle Fahrer",
       "district": "Energiewerke",
-      "x": 150,
-      "z": 210,
+      "x": 160,
+      "z": 170,
       "chapter": 5,
       "type": "SPRINT",
       "color": 16730295,
@@ -411,8 +411,8 @@
       "type": "bottle"
     },
     {
-      "x": 200,
-      "z": 140,
+      "x": 164,
+      "z": 115,
       "type": "can"
     },
     {
@@ -431,8 +431,8 @@
       "type": "bottle"
     },
     {
-      "x": -200,
-      "z": -200,
+      "x": -164,
+      "z": -164,
       "type": "can"
     },
     {
@@ -838,7 +838,7 @@
       "id": "canal-scammer",
       "type": "fake-workshop",
       "name": "Volt-Falle",
-      "x": 165,
+      "x": 150,
       "z": -25,
       "radius": 9,
       "cooldown": 70
@@ -847,7 +847,7 @@
       "id": "windpark-snatcher",
       "type": "bottle-snatcher",
       "name": "Windpark-Schnorrer",
-      "x": -195,
+      "x": -160,
       "z": -150,
       "radius": 6,
       "crossingAxis": "x",
@@ -860,7 +860,7 @@
       "id": "airfield-thief",
       "type": "scooter-thief",
       "name": "Flugfeld-Dieb",
-      "x": 200,
+      "x": 180,
       "z": 150,
       "radius": 8,
       "cooldown": 90
@@ -948,8 +948,8 @@
     {
       "id": "windpark-charge",
       "name": "WINDPARK-GARAGE",
-      "x": -194,
-      "z": -163,
+      "x": -160,
+      "z": -160,
       "type": "fast",
       "unlockWins": 3,
       "chargeRate": 24
