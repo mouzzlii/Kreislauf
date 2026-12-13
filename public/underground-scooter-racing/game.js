@@ -119,9 +119,9 @@ function getCheckpointLane(event,index){
 function getCheckpointLaneLabel(lane){
  return ['LINKS','MITTE','RECHTS'][Math.max(0,Math.min(2,Math.floor(Number(lane)||0)))];
 }
-function resolveCheckpointGate(state,playerLane,targetLane){
+function resolveCheckpointGate(state,playerX,targetLaneX,tolerance=.46){
  const checkpoint=Math.max(1,Math.floor(Number(state.checkpoint)||1));
- const cleared=Number(playerLane)===Number(targetLane);
+ const cleared=Number.isFinite(Number(playerX))&&Number.isFinite(Number(targetLaneX))&&Math.abs(Number(playerX)-Number(targetLaneX))<=tolerance;
  state.checkpoint=checkpoint+1;
  state.checkpointHits=Math.max(0,Math.floor(Number(state.checkpointHits)||0))+(cleared?1:0);
  state.checkpointMisses=Math.max(0,Math.floor(Number(state.checkpointMisses)||0))+(cleared?0:1);
@@ -193,7 +193,7 @@ function updateCheckpointRally(scroll){
  view.light.intensity=1.4+Math.sin(clock.elapsedTime*7)*.35;
  if(view.group.position.z>=playerZ){
   const targetLane=getCheckpointLane(event,checkpoint-1);
-  const result=resolveCheckpointGate(raceModeState,lane,targetLane);
+  const result=resolveCheckpointGate(raceModeState,player.position.x,laneX[targetLane]);
   view.group.visible=false;
   if(result.cleared)showToast('CHECKPOINT '+result.checkpoint+'/'+event.checkpoints+' · SPUR '+getCheckpointLaneLabel(targetLane));
   else showToast('CHECKPOINT '+result.checkpoint+' VERPASST · '+getCheckpointLaneLabel(targetLane)+' ERFORDERLICH');
