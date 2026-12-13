@@ -245,5 +245,195 @@
       "color": 16730295,
       "rewardCents": 750
     }
+  ],
+  "questGivers": [
+    {
+      "id": "mc-kobalt",
+      "name": "MC Kobalt",
+      "role": "Rapper · Blocklegende",
+      "archetype": "rapper",
+      "personality": "Stolz und wortgewandt. Ein aus dem Zusammenhang gerissener Clip hat seinen Respekt beschädigt.",
+      "x": 53,
+      "z": 120,
+      "home": "Block 17 · Hinterhofstudio",
+      "color": 16730472,
+      "accent": 4388095,
+      "unlockWins": 0,
+      "questId": "kobalt-respect",
+      "marker": "!"
+    },
+    {
+      "id": "dj-mira",
+      "name": "DJ Mira",
+      "role": "Beatmaker · Vinyl-Nerd",
+      "archetype": "dj",
+      "personality": "Direkt, clever und fair. Sie achtet auf ehrliche Credits.",
+      "x": 53,
+      "z": 60,
+      "home": "Kellerclub · Frequenzraum",
+      "color": 4388095,
+      "accent": 16730472,
+      "unlockWins": 0,
+      "questId": "kobalt-respect",
+      "marker": "♫"
+    },
+    {
+      "id": "rex",
+      "name": "Rex",
+      "role": "Freestyle-Rivale · Crew Haze",
+      "archetype": "rival",
+      "personality": "Laut nach außen, nachdenklich im Gespräch. Er kennt die Vorgeschichte des Clips.",
+      "x": -53,
+      "z": -60,
+      "home": "Altstadt · Haze-Treff",
+      "color": 16760913,
+      "accent": 8388607,
+      "unlockWins": 0,
+      "questId": "kobalt-respect",
+      "marker": "VS"
+    },
+    {
+      "id": "baba-turbo",
+      "name": "Baba Turbo",
+      "role": "Schrauber · Tüftler",
+      "archetype": "mechanic",
+      "personality": "Ein alter Scooter-Schrauber mit trockenem Humor.",
+      "x": -53,
+      "z": 60,
+      "home": "Garage 86 · Seitenhof",
+      "color": 4388095,
+      "accent": 16760913,
+      "unlockWins": 0,
+      "questId": "baba-parts",
+      "marker": "⚙"
+    },
+    {
+      "id": "leni-pixel",
+      "name": "Leni Pixel",
+      "role": "Street-Art-Künstlerin",
+      "archetype": "artist",
+      "personality": "Kreativ und ruhig. Sie möchte eine Wand gestalten, die dem ganzen Viertel gehört.",
+      "x": 113,
+      "z": 60,
+      "home": "Pixelhof · Atelier 4",
+      "color": 16730472,
+      "accent": 8388607,
+      "unlockWins": 0,
+      "questId": "leni-mural",
+      "marker": "✦"
+    },
+    {
+      "id": "nora-night",
+      "name": "Nora Night",
+      "role": "Nachtbotin · Kiezhelferin",
+      "archetype": "messenger",
+      "personality": "Schnell, aufmerksam und hilfsbereit. Sie verbindet Menschen im Viertel.",
+      "x": 173,
+      "z": 0,
+      "home": "Kanalviertel · Paketfenster",
+      "color": 8375295,
+      "accent": 4388095,
+      "unlockWins": 0,
+      "questId": "nora-delivery",
+      "marker": "✉"
+    },
+    {
+      "id": "vanessa-velvet",
+      "name": "Vanessa „Vee“ Velvet",
+      "role": "Nachtleben · Ex-Performerin",
+      "archetype": "glamour",
+      "personality": "Selbstbewusst und glamourös, aber sie will ernst genommen werden.",
+      "x": -127,
+      "z": -120,
+      "home": "Neonboulevard · Velvet Lounge",
+      "color": 16730472,
+      "accent": 16760913,
+      "unlockWins": 0,
+      "questId": "vanessa-meet",
+      "marker": "♥"
+    }
+  ],
+  "questItems": [
+    {
+      "id": "kobalt-tape-1",
+      "questId": "kobalt-respect",
+      "label": "DEMO-SPLITTER 01",
+      "kind": "tape",
+      "x": 22,
+      "z": 120,
+      "color": 16730472
+    },
+    {
+      "id": "kobalt-tape-2",
+      "questId": "kobalt-respect",
+      "label": "DEMO-SPLITTER 02",
+      "kind": "tape",
+      "x": 60,
+      "z": 96,
+      "color": 16730472
+    },
+    {
+      "id": "kobalt-tape-3",
+      "questId": "kobalt-respect",
+      "label": "DEMO-SPLITTER 03",
+      "kind": "tape",
+      "x": 98,
+      "z": 120,
+      "color": 16730472
+    },
+    {
+      "id": "baba-part-1",
+      "questId": "baba-parts",
+      "label": "MOTOR-KONTAKT",
+      "kind": "part",
+      "x": -60,
+      "z": 24,
+      "color": 4388095
+    },
+    {
+      "id": "baba-part-2",
+      "questId": "baba-parts",
+      "label": "AKKU-REGLER",
+      "kind": "part",
+      "x": -96,
+      "z": 60,
+      "color": 4388095
+    },
+    {
+      "id": "baba-part-3",
+      "questId": "baba-parts",
+      "label": "ROLLENLAGER",
+      "kind": "part",
+      "x": -24,
+      "z": 60,
+      "color": 4388095
+    },
+    {
+      "id": "leni-cap-1",
+      "questId": "leni-mural",
+      "label": "CYAN-SPRÜHKAPPE",
+      "kind": "paint",
+      "x": 96,
+      "z": 60,
+      "color": 16730472
+    },
+    {
+      "id": "leni-cap-2",
+      "questId": "leni-mural",
+      "label": "PINK-SPRÜHKAPPE",
+      "kind": "paint",
+      "x": 120,
+      "z": 24,
+      "color": 16730472
+    },
+    {
+      "id": "leni-cap-3",
+      "questId": "leni-mural",
+      "label": "GOLD-SPRÜHKAPPE",
+      "kind": "paint",
+      "x": 144,
+      "z": 60,
+      "color": 16760913
+    }
   ]
 }
