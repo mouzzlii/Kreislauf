@@ -54,7 +54,7 @@ const cosmeticParts=[...new Set([...cosmeticFunction.matchAll(/playerParts\.([A-
 for(const part of cosmeticParts){
  assert.match(
   cosmeticSetup,
-  new RegExp('playerParts\.'+part+'\s*='),
+  new RegExp('playerParts\\.'+part+'\\s*='),
   'playerParts.'+part+' must be constructed before applyCosmetics() runs'
  );
 }
