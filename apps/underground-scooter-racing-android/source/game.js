@@ -11,7 +11,9 @@ function getOpenWorldWins(){return Math.max(0,Number(save.story.openWorldWins)||
 function getDiscoveredSiteCount(){return Array.isArray(save.story.discoveredSites)?save.story.discoveredSites.length:0;}
 function getWorldReachRadius(){
  const base=WORLD_CONFIG.startRadius||132;
- return Math.min(WORLD_CONFIG.maxRadius||WORLD_CONFIG.bounds-4,base+Math.min(4,getOpenWorldWins())*34+Math.min(5,getDiscoveredSiteCount())*12);
+ const wins=Math.max(0,Number(save.story.openWorldWins)||0);
+ const sites=Array.isArray(save.story.discoveredSites)?save.story.discoveredSites.length:0;
+ return Math.min(WORLD_CONFIG.maxRadius||WORLD_CONFIG.bounds-4,base+Math.min(4,wins)*34+Math.min(5,sites)*12);
 }
 function isHotspotUnlocked(data){
  return (!data.chapter||data.chapter<=save.story.unlockedChapter)&&getOpenWorldWins()>=(data.winsRequired||0);
