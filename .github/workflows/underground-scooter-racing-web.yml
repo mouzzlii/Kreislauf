@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/underground-scooter-traffic-nearmiss-20261214
       - feature/underground-scooter-masterpiece-20261213
     paths:
       - 'apps/underground-scooter-racing-android/**'
