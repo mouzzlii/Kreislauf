@@ -711,3 +711,5 @@ Auf dem Spielcode-Commit `6636ac2a5f542eab24bd9880c4ce14cafb430e21` waren alle d
 - Nächster Schritt: CI-Ursache für den neuen PR klären bzw. eine echte lokale Node-/Android-Ausführung ermöglichen. Bis dahin Draft belassen; kein Merge, Release oder Deployment.
 
 - **Zusätzliche lokale Parse-Prüfung nach dem PR-Update:** Spielmodul und Smoke-Check-Datei wurden im Code-Mode syntaktisch geparst (statische Imports entfernt; `import.meta.dirname` für den Parser-Wrapper normalisiert). Android-/Browser-Quellcode erneut bytegleich. Das ist ausdrücklich kein vollständiger `npm test`- oder APK-Build.
+
+- **Zusätzliche Scooter-Prüfung auf PR #82:** Das komplette `tests/smoke-check.mjs` wurde im isolierten Node-kompatiblen Harness mit allen 15 gelesenen Repo-Dateien plus echtem 5.035-Byte-JPEG-Icon ausgeführt; alle Smoke-Assertions bestanden. Syntaxprüfungen wurden durch einen isolierten Parser-Wrapper mit ESM-/`import.meta`-Normalisierung ersetzt. Daher ausdrücklich kein nativer Node-Prozess, kein `npm test`, kein Android-Gradle-Build. GitHub Actions bleibt ohne Lauf auf PR-Head; Ergebnis im PR-Kommentar festgehalten.
