@@ -698,3 +698,14 @@ Auf dem Spielcode-Commit `6636ac2a5f542eab24bd9880c4ce14cafb430e21` waren alle d
 - Zusätzlich wurde aus genau diesen APK-Webassets ein separates PC-Testpaket gebaut: `Underground-Scooter-Racing-PC-0.9.14.zip`, 309 KB, SHA-256 `a76d287a3468be8d2138db1b45c34913d08dd14c3377550c8b6ee1800f919500`. Enthält `index.html`, `boot.js`, `game.bundle.js`, `world.json`, `story.json`, App-Icon und Windows-Testanleitung. ZIP-Integrität, JSON und JS-Syntax lokal geprüft.
 - Für den PC-Test muss das ZIP entpackt und ein lokaler HTTP-Server gestartet werden (Anleitung im Paket); nicht direkt über `file://` öffnen. Windows-Beispiel: `py -m http.server 8000`, dann `http://127.0.0.1:8000/`.
 - **Grenze:** Der lokale Bundle-Check und CI ersetzen weder APK-Installation noch Pixel-10-Pro-/HP-Display-, Sensor-, FPS-, Wärme- oder Akkutest. Es wurde kein Gerät angeschlossen oder die App installiert.
+
+
+## Underground Scooter Racing – Near-Miss-Combo-Regression, 16.12.2026
+
+- Neue isolierte Arbeitsbranch `feature/scooter-nearmiss-combo-regression-20261216` auf dem aktuellen main-Dokumentationsstand `c3e5d90c8c90b36d55cfb855407c9640e8622ea7` erstellt; main blieb unverändert.
+- PR [#82](https://github.com/mouzzlii/Kreislauf/pull/82) ist Draft/offen/unmerged. Head: `4fc73a4334e2b12199fbcc2eacde5f8017028ba0`.
+- Die Near-Miss-Combo-Zeitsteuerung wurde in die reine Funktion `advanceNearMissCombo()` extrahiert. Android- und Browser-Quellcode bleiben bytegleich. Die Änderung erhält das normale 4,5-Sekunden-Verhalten, begrenzt fehlerhafte Timer-/Combo-Werte und macht die Ablaufgrenze testbar.
+- Acht Regression-Assertions ergänzt: frische Combo, knapp vor Ablauf, exakte Ablaufgrenze, überlange Framezeit, negative Framezeit, überhöhte Combo, ungültige Timerwerte und Nutzung im Open-World-Update.
+- **Direkt ausgeführt:** sieben Grenzfälle der extrahierten Funktion im Code-Mode bestanden; Android-/Browser-Dateien bytegleich bestätigt. Das ist ein gezielter Helper-Test, kein vollständiger Node-/Android-Build.
+- **CI-Grenze:** Für den PR-Head wurden keine GitHub-Actions-Läufe gefunden. Der einzige sichtbare Combined-Status ist Vercel und zählt nicht als Testnachweis. Vollständige Smoke-/Android-/Web-Regression daher noch nicht bestätigt.
+- Nächster Schritt: CI-Ursache für den neuen PR klären bzw. eine echte lokale Node-/Android-Ausführung ermöglichen. Bis dahin Draft belassen; kein Merge, Release oder Deployment.
