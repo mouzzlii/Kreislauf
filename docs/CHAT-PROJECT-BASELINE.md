@@ -689,3 +689,12 @@ Auf dem Spielcode-Commit `6636ac2a5f542eab24bd9880c4ce14cafb430e21` waren alle d
 - Kein Deployment oder Release aus diesem Read-back ausgelöst.
 
 **Nächste sinnvolle Arbeit:** Den aktuellen 0.9.14-Hauptstand als Basis sichern und die reale Pixel-/PC-Abnahme vorbereiten; erst anhand dieser Messungen gezielt Performance- oder Steuerungsänderungen vornehmen.
+
+### 0.9.14-Testartefakte – Read-back und lokale Paketprüfung (16.12.2026)
+
+- GitHub Actions Android-Run [#49178982725](https://github.com/mouzzlii/Kreislauf/actions/runs/49178982725) enthält Artifact **underground-scooter-racing-apk**, ID `16702728489`, SHA-256 des ZIP-Artefakts `2ab472e48659b11a10acc7fe4404b46da66d99588585487c2a7476ea6d0399fc`, Größe 4.002.624 Bytes, Ablaufdatum 27.12.2026.
+- Das Artefakt wurde in dieser Sitzung tatsächlich heruntergeladen und entpackt. APK-Datei: 4.404.194 Bytes, SHA-256 `8f1379ff8598e80340dde0e5e42e7f7d430746625abd8d9a1c7f67c5eebcae94`. Dateityp wurde als Android APK erkannt; der enthaltene lokale Spielbundle-Pfad ist vorhanden.
+- Das eingebettete `game.bundle.js` wurde lokal mit `node --check` geprüft; Ergebnis erfolgreich. Die enthaltenen `world.json` und `story.json` sind gültiges JSON. Die Bundle-Prüfung bestätigt die Checkpoint- und Near-Miss-Funktionen; im Bundle wurde keine externe Runtime-CDN-Abhängigkeit gefunden.
+- Zusätzlich wurde aus genau diesen APK-Webassets ein separates PC-Testpaket gebaut: `Underground-Scooter-Racing-PC-0.9.14.zip`, 309 KB, SHA-256 `a76d287a3468be8d2138db1b45c34913d08dd14c3377550c8b6ee1800f919500`. Enthält `index.html`, `boot.js`, `game.bundle.js`, `world.json`, `story.json`, App-Icon und Windows-Testanleitung. ZIP-Integrität, JSON und JS-Syntax lokal geprüft.
+- Für den PC-Test muss das ZIP entpackt und ein lokaler HTTP-Server gestartet werden (Anleitung im Paket); nicht direkt über `file://` öffnen. Windows-Beispiel: `py -m http.server 8000`, dann `http://127.0.0.1:8000/`.
+- **Grenze:** Der lokale Bundle-Check und CI ersetzen weder APK-Installation noch Pixel-10-Pro-/HP-Display-, Sensor-, FPS-, Wärme- oder Akkutest. Es wurde kein Gerät angeschlossen oder die App installiert.
