@@ -709,3 +709,5 @@ Auf dem Spielcode-Commit `6636ac2a5f542eab24bd9880c4ce14cafb430e21` waren alle d
 - **Direkt ausgeführt:** sieben Grenzfälle der extrahierten Funktion im Code-Mode bestanden; Android-/Browser-Dateien bytegleich bestätigt. Das ist ein gezielter Helper-Test, kein vollständiger Node-/Android-Build.
 - **CI-Grenze:** Für den PR-Head wurden keine GitHub-Actions-Läufe gefunden. Der einzige sichtbare Combined-Status ist Vercel und zählt nicht als Testnachweis. Vollständige Smoke-/Android-/Web-Regression daher noch nicht bestätigt.
 - Nächster Schritt: CI-Ursache für den neuen PR klären bzw. eine echte lokale Node-/Android-Ausführung ermöglichen. Bis dahin Draft belassen; kein Merge, Release oder Deployment.
+
+- **Zusätzliche lokale Parse-Prüfung nach dem PR-Update:** Spielmodul und Smoke-Check-Datei wurden im Code-Mode syntaktisch geparst (statische Imports entfernt; `import.meta.dirname` für den Parser-Wrapper normalisiert). Android-/Browser-Quellcode erneut bytegleich. Das ist ausdrücklich kein vollständiger `npm test`- oder APK-Build.
