@@ -646,3 +646,46 @@ Dieser Nachtrag aktualisiert die KREISLAUF-/Underground-Scooter-Quellen auf Basi
 - **Abnahmegrenze:** Erfolgreiche GitHub-CI ist kein physischer Pixel-10-Pro-Test. FPS, Wärme, Akkulast, Bewegungssensoren, Touch-/Joystick-Steuerung und tatsächliches Spielgefühl auf dem Gerät bleiben offen. Kein Release, kein Deployment und kein Merge wurde ausgeführt.
 - **Globale Arbeitsverfassung:** MAINPROMPT **4.0.1** auf `mouzzlii/KI-Arbeitsplatz/main` ist kanonisch. CHRONOS bleibt gemäß der aktuellen Nutzerentscheidung ein DOUBLEYOU-internes/modulares Arbeitspaket und kein eigenständiger Produktstrang.
 
+
+
+## Aktueller Read-back – Underground Scooter Racing 0.9.14 (16.12.2026)
+
+Dieser Nachtrag ersetzt für den aktuellen Spielstand die älteren Scooter-Statusangaben weiter oben; frühere PR-/Branchnotizen bleiben historische Quellen.
+
+### Maßgeblicher Stand
+
+- **Kanonischer Entwicklungsstand ist aktuell `main`**, nicht der ältere Masterpiece-Feature-Branch.
+- Aktueller `main`-Head beim Read-back: `7b7e798592f1e209c91d8aa3bd58459f3b34d921`. Dieser letzte Commit ist ein Portfolio-Dokumentationscommit; der letzte Spielcode-Commit ist `6636ac2a5f542eab24bd9880c4ce14cafb430e21` (0.9.14).
+- Android-Testversion: **0.9.14**. Der Spielcode enthält die 0.9.12-Neonstadt-Erweiterung, die 0.9.13-Checkpoint-Rallye und das 0.9.14-Traffic-Near-Miss-System.
+- Die befahrbare Stadt umfasst laut Quell-/Projektstand 256 instanzierte Gebäude in elf Bezirken, elf Event-/Renn-Hotspots, acht Stuntzonen, fünf Erkundungsbeacons, sechs Begegnungsorte und sieben interaktive Bewohner. Die Karte wächst durch Siege/Erkundung; das ist ein ausgebauter Open-World-Prototyp, kein nahtloses AAA-Stadtspiel.
+- Checkpoint Rally: sechs physische Dreispur-Tore, feste Spurfolge `[1,0,2,1,2,0]`, ein Tor zählt nur bei tatsächlichem Durchfahren des offenen Korridors; Distanz allein reicht nicht zum Sieg.
+- Traffic Near-Miss: sauberer Hochgeschwindigkeits-Pass in einer definierten Distanzzone, Combo-/Belohnungslogik und Cooldown pro Fahrzeug; zu enge Durchfahrten bleiben Kollision/Abbremsung und werden nicht belohnt.
+- Bestehende Fahrsteuerung, freie Erkundung, Storypfade, Scooter-Upgrades, Pfand-Sammeln und Begegnungen bleiben Teil der Hauptlinie. Android- und Browserquellen sind im CI-Paritätscheck synchronisiert.
+
+### Exakte CI-Nachweise
+
+Auf dem Spielcode-Commit `6636ac2a5f542eab24bd9880c4ce14cafb430e21` waren alle drei Workflows erfolgreich:
+
+- Android APK [Run #49178982725](https://github.com/mouzzlii/Kreislauf/actions/runs/49178982725): Job `build-android`, 20/20 Schritte erfolgreich – Quell-/Steuerungschecks, Offline-Bundle, Android-Projektgenerierung, Icon, Capacitor-Sync, APK-Build und Artefakt-Upload.
+- Web-Parität [Run #49178982665](https://github.com/mouzzlii/Kreislauf/actions/runs/49178982665): Job `validate-web-parity`, 10/10 Schritte erfolgreich – Smoke-/Regressionstests, Android-/Browser-Quellenvergleich und selbstständiges Browserbundle.
+- KREISLAUF [Run #49178982728](https://github.com/mouzzlii/Kreislauf/actions/runs/49178982728): Job `build`, 11/11 Schritte erfolgreich – TypeScript, Tests, Qualität und Produktionsbuild der Plattform.
+- Die vorangehenden Feature-Commits 0.9.12 (`c9f004550004b2cc385e1b130617f9cae9770309`) und 0.9.13 (`82da750f571bd13616275f7d9bbde3988114b3ef`) hatten ebenfalls jeweils erfolgreiche Android-, Web- und KREISLAUF-Läufe.
+- Der Dokumentations-Head `7b7e798...` hatte zusätzlich KREISLAUF-Run [#49256359271](https://github.com/mouzzlii/Kreislauf/actions/runs/49256359271) erfolgreich. Kein neuer Android-/Web-Build auf diesem reinen Dokumentationscommit wird behauptet; der zugrunde liegende Spielcode-Commit 0.9.14 besitzt die oben genannten exakten grünen Läufe.
+
+### Branch- und PR-Konsolidierung
+
+- `feature/underground-scooter-masterpiece-20261213` Head `06fb02d8ecdc79948d5b95561abaff428be7ee7f`: **68 Commits voraus / 10 zurück** gegenüber aktuellem `main`. Sein dokumentierter Stand ist 0.9.12. Android-/Web-CI war auf genau diesem Head erfolgreich (Android #49171405085, Web #49171405236), aber der Branch ist gegenüber main älter.
+- Der Quellvergleich zeigt: `city-world.js` und `index.html` sind zwischen diesem Branch und main bytegleich; `world.json` unterscheidet sich nur durch die explizite Checkpoint-Spurfolge; die Funktionsdeklarationen aus dem Masterpiece-Branch sind vollständig in main vorhanden. Main ergänzt zwölf Funktionen für physische Checkpoint-Tore und Near-Miss-System, die im älteren Branch fehlen. Main hat daher den stärkeren aktuellen Funktionsstand.
+- PR #80 bleibt ein offener Draft auf einer älteren Gameplay-Basis, nicht der aktuelle Integrationsweg. PR #72/#73/#74/#77 haben eigene ältere/verzweigte Basen; nicht blind zusammenführen. PR #77 ist ein separater In-Game-Advertising-Prototyp und im aktuellen 0.9.14-Spielcode nicht als integriertes DOUBLEYOU-Werbesystem nachgewiesen.
+- **Arbeitsentscheidung:** Keine neue parallele Entwicklung auf dem älteren Masterpiece-/PR-80-Zweig beginnen. Neue Änderungen auf aktuellem `main` aufbauen. Einzigartige Inhalte aus alten PRs nur nach konkretem Datei-/Funktionsvergleich übernehmen; keine PR-Merges oder Branchlöschungen ohne gesonderte Freigabe.
+
+### Noch offene Abnahme
+
+- Kein physischer Pixel-10-Pro-Test des 0.9.14-APK nachgewiesen.
+- Keine belastbare FPS-/Frametime-/Temperatur-/Akkumessung auf dem HP ProBook oder Pixel.
+- Kein bestätigter Test des Motion-Sensor-Verhaltens auf Pixel 10 Pro.
+- Web-/CI-Parität beweist keine visuelle Gleichwertigkeit auf realen Displays.
+- Spielwährung bleibt fiktiv; keine realen Geld-/Pfandtransaktionen.
+- Kein Deployment oder Release aus diesem Read-back ausgelöst.
+
+**Nächste sinnvolle Arbeit:** Den aktuellen 0.9.14-Hauptstand als Basis sichern und die reale Pixel-/PC-Abnahme vorbereiten; erst anhand dieser Messungen gezielt Performance- oder Steuerungsänderungen vornehmen.
