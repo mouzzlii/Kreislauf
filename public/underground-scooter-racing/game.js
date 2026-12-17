@@ -1230,6 +1230,12 @@ function stepOpenWorldSpeed(current,throttle,reverseInput,dt,maxForward,forwardA
  if(current<0)return Math.min(0,current+1.55*dt);
  return 0;
 }
+function getOpenWorldTurnRate(speed,handlingBonus){
+ const velocity=Math.abs(Number(speed)||0);
+ if(!Number.isFinite(velocity)||velocity<.8)return 0;
+ const handling=Number.isFinite(Number(handlingBonus))?Math.max(0,Math.min(.12,Number(handlingBonus))):0;
+ return (.24+Math.min(velocity,32)*.075)*(1+handling*2.5);
+}
 function resolveOpenWorldMotion(x,z,dx,dz,colliders,bounds){
  const stepCount=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/.35));
  const stepX=dx/stepCount,stepZ=dz/stepCount,margin=.35;
@@ -1635,7 +1641,7 @@ function updateOpenWorld(dt){
   if(save.vehicleBattery<10&&!batteryLowNotified){showToast('AKKU FAST LEER · FAHRE ZUR GARAGE');batteryLowNotified=true}
  }
  openWorldSteer=THREE.MathUtils.lerp(openWorldSteer,steerTarget,1-Math.exp(-dt*(Math.abs(steerTarget)>.02?24:16)));
- const turnRate=.24+Math.min(Math.abs(openWorldSpeed),32)*.075;
+ const turnRate=getOpenWorldTurnRate(openWorldSpeed,getHandlingBonus());
  const travelDirection=openWorldSpeed<-.15||(Math.abs(openWorldSpeed)<=.15&&reverseInput)?-1:1;
  openWorldHeading+=openWorldSteer*dt*turnRate*travelDirection;
  const distance=openWorldSpeed*dt;
