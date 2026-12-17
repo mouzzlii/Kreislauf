@@ -226,6 +226,13 @@ function updateTrafficNearMiss(state,distance,speed,now){
  state.previousDistance=currentDistance;
  return result;
 }
+function advanceNearMissCombo(combo,timer,dt){
+ const safeTimer=Number.isFinite(Number(timer))?Math.max(0,Number(timer)):0;
+ const elapsed=Number.isFinite(Number(dt))?Math.max(0,Number(dt)):0;
+ const remaining=Math.max(0,safeTimer-elapsed);
+ const count=Math.min(10,Math.max(0,Math.floor(Number(combo)||0)));
+ return {combo:remaining>0?count:0,timer:remaining};
+}
 function getTrafficNearMissRewardCents(combo){
  const count=Math.max(0,Math.min(10,Math.floor(Number(combo)||0)));
  return count===0?0:Math.min(25,5*Math.ceil(count/2));
@@ -1647,8 +1654,8 @@ function updateOpenWorld(dt){
  cityWorld.updateTraffic(dt);cityWorld.updatePedestrians?.(dt);cityWorld.updateEnvironment?.(dt);
  updateOpenWorldStunts(dt);updateOpenWorldEncounters(dt);updateExplorationSites(dt);
  trafficImpactCooldown=Math.max(0,trafficImpactCooldown-dt);
- nearMissComboTimer=Math.max(0,nearMissComboTimer-dt);
- if(nearMissComboTimer===0)nearMissCombo=0;
+ const comboState=advanceNearMissCombo(nearMissCombo,nearMissComboTimer,dt);
+ nearMissCombo=comboState.combo;nearMissComboTimer=comboState.timer;
  for(const vehicle of cityWorld.traffic){
   const distance=Math.hypot(player.position.x-vehicle.position.x,player.position.z-vehicle.position.z);
   let passState=trafficNearMissStates.get(vehicle);
