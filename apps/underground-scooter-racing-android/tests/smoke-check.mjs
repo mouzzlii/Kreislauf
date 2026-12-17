@@ -10,7 +10,7 @@ const mobileBoot=await readFile(resolve(root,'source/mobile-boot.js'),'utf8');
 const packageData=JSON.parse(await readFile(resolve(root,'package.json'),'utf8'));
 const capacitorConfig=JSON.parse(await readFile(resolve(root,'capacitor.config.json'),'utf8'));
 const gradleMirrorPatch=await readFile(resolve(root,'patch-gradle-mirror.mjs'),'utf8');
-assert.match(gradleMirrorPatch,/node_modules\\/@capacitor\\/android/,'Maven Central mirror patch must also scan the Capacitor Android plugin outside the generated android/ directory');
+assert.ok(gradleMirrorPatch.includes("node_modules/@capacitor/android"),"Maven Central mirror patch must also scan the Capacitor Android plugin outside the generated android/ directory");
 assert.match(gradleMirrorPatch,/Capacitor Android buildscript was not patched/,'Android packaging must fail early if the Capacitor plugin buildscript bypasses the mirror');
 const packager=await readFile(resolve(root,'prepare-mobile.mjs'),'utf8');
 const webPackager=await readFile(resolve(root,'prepare-web.mjs'),'utf8');
