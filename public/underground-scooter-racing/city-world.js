@@ -51,26 +51,26 @@ export function buildCityWorld(THREE,config){
   }
  }
  finish(roadBatch,roadCount);finish(sidewalkBatch,sidewalkCount);finish(curbBatch,curbCount);
- const dashGeo=new THREE.BoxGeometry(.22,.035,6),dashes=new THREE.InstancedMesh(dashGeo,lineMat,180);let dashCount=0;
+ const dashGeo=new THREE.BoxGeometry(.22,.035,6),dashes=new THREE.InstancedMesh(dashGeo,lineMat,180);let dashCount=0;dummy.scale.set(1,1,1);
  for(let n=-2;n<=2;n++){const p=n*spacing;for(let v=-bounds;v<=bounds;v+=18){
   dummy.position.set(p,-.005,v);dummy.rotation.set(0,0,0);dummy.updateMatrix();dashes.setMatrixAt(dashCount++,dummy.matrix);
   dummy.position.set(v,-.004,p);dummy.rotation.set(0,Math.PI/2,0);dummy.updateMatrix();dashes.setMatrixAt(dashCount++,dummy.matrix);
  }}
  dashes.count=dashCount;dashes.instanceMatrix.needsUpdate=true;roads.add(dashes);
  const crossGeo=new THREE.BoxGeometry(1.15,.035,5.8),crossMat=new THREE.MeshStandardMaterial({color:0xa9bbc7,emissive:0x283c4c,emissiveIntensity:.35});
- const cross=new THREE.InstancedMesh(crossGeo,crossMat,400);let crossCount=0;
+ const cross=new THREE.InstancedMesh(crossGeo,crossMat,400);let crossCount=0;dummy.scale.set(1,1,1);
  for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){const cx=x*spacing,cz=z*spacing;for(let s=-3;s<=3;s++){
   dummy.position.set(cx+s*1.65,-.005,cz-10.3);dummy.rotation.set(0,0,0);dummy.updateMatrix();cross.setMatrixAt(crossCount++,dummy.matrix);
  }}
  cross.count=crossCount;cross.instanceMatrix.needsUpdate=true;roads.add(cross);
- const palettes=[0x18263a,0x211d34,0x18313a,0x292439,0x172d42];
+ const palettes=[0xffffff,0xffffff,0xffffff,0xffffff,0xffffff];
  const facadeMats=palettes.map(color=>new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.12}));
  const districtVisuals={
   station:{minHeight:16,maxHeight:38,colors:[0x506879,0x40596b,0x687b86,0x3d5365],signColor:0x45dfff,sign:'BAHNHOF'},
-  oldtown:{minHeight:8,maxHeight:19,colors:[0x846b58,0x947a63,0x69555b,0x9b8067],signColor:0xffbd78,sign:'ALTSTADT'},
+  oldtown:{minHeight:8,maxHeight:19,colors:[0xd6c4a4,0xe4d6bd,0xb7c5b5,0xd4b2a1],signColor:0xffbd78,sign:'ALTSTADT'},
   industrial:{minHeight:9,maxHeight:27,colors:[0x596267,0x6d5948,0x485c68,0x7b5c42],signColor:0xff9a5c,sign:'INDUSTRIEHAFEN'},
   harbor:{minHeight:10,maxHeight:25,colors:[0x3e6170,0x50717d,0x53616b,0x3b5664],signColor:0x62dcff,sign:'HAFENRING'},
-  neon:{minHeight:21,maxHeight:52,colors:[0x34304f,0x4b3562,0x273d5d,0x59406b],signColor:0xff58c8,sign:'NEON CITY'}
+  neon:{minHeight:21,maxHeight:52,colors:[0xb8b3a7,0x9faeb5,0xc9c3b6,0xa8a3a0],signColor:0xff58c8,sign:'NEON CITY'}
  };
  const resolveDistrict=(x,z)=>{
   let nearest=null,best=Infinity;
