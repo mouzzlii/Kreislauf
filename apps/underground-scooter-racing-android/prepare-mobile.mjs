@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { copyFile, mkdir, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, cp, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
@@ -13,6 +13,7 @@ await mkdir(web,{recursive:true});
 for (const name of ['index.html','story.json','world.json']) {
   await copyFile(resolve(source,name),resolve(web,name));
 }
+if(await access(resolve(source,'materials')).then(()=>true,()=>false)) await cp(resolve(source,'materials'),resolve(web,'materials'),{recursive:true});
 await copyFile(resolve(here,'assets/app-icon.jpg'),resolve(web,'app-icon.jpg'));
 await copyFile(resolve(source,'mobile-boot.js'),resolve(web,'boot.js'));
 

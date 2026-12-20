@@ -55,6 +55,10 @@ jobs:
         working-directory: apps/underground-scooter-racing-android
         run: npm test
 
+      - name: Fetch and verify CC0 asphalt texture
+        working-directory: apps/underground-scooter-racing-android
+        run: node fetch-materials.mjs
+
       - name: Prepare offline game bundle
         working-directory: apps/underground-scooter-racing-android
         run: npm run build:mobile

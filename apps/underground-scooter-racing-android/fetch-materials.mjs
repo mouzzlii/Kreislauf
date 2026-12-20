@@ -1,0 +1,17 @@
+import {mkdir,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const id='asphalt_02';
+const response=await fetch('https://api.polyhaven.com/files/'+id,{signal:AbortSignal.timeout(30000)});
+if(!response.ok)throw Error('Asset metadata HTTP '+response.status);
+const metadata=await response.json();
+const file=metadata.diff?.['1k']?.jpg;
+if(!file?.url||!file.md5)throw Error('Missing 1K JPG or checksum');
+const url=new URL(file.url);
+if(url.protocol!=='https:'||url.hostname!=='dl.polyhaven.org')throw Error('Unexpected asset host');
+const download=await fetch(url,{signal:AbortSignal.timeout(60000)});
+if(!download.ok)throw Error('Asset HTTP '+download.status);
+const bytes=Buffer.from(await download.arrayBuffer());
+if(bytes.length>4000000||bytes[0]!==255||bytes[1]!==216||createHash('md5').update(bytes).digest('hex')!==file.md5)throw Error('Asset validation failed');
+await mkdir('source/materials',{recursive:true});
+await writeFile('source/materials/asphalt.jpg',bytes);
+await writeFile('source/materials/NOTICE.txt','Asphalt 02 — Poly Haven, CC0. https://polyhaven.com/a/asphalt_02\nSource: '+url+'\nSHA256: '+createHash('sha256').update(bytes).digest('hex')+'\n');

@@ -35,6 +35,17 @@ export function buildCityWorld(THREE,config){
  add(new THREE.PlaneGeometry(length,length),groundMat,0,-.16,0).rotation.x=-Math.PI/2;
  const roads=new THREE.Group();roads.name='Road_Network';root.add(roads);
  const roadUnit=new THREE.BoxGeometry(1,1,1);
+ // World-space asphalt UVs keep the texture scale consistent across road instances.
+ roadMat.onBeforeCompile=shader=>{
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vRoadXZ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 roadPos=vec4(position,1.0);\n#ifdef USE_INSTANCING\nroadPos=instanceMatrix*roadPos;\n#endif\nvRoadXZ=(modelMatrix*roadPos).xz;');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vRoadXZ;').replace('#include <map_fragment>','#ifdef USE_MAP\ndiffuseColor *= texture2D(map,vRoadXZ/4.0);\n#endif');
+ };
+ if(typeof document!=='undefined'){
+  new THREE.TextureLoader().load('./materials/asphalt.jpg',texture=>{
+   texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.colorSpace=THREE.SRGBColorSpace;
+   roadMat.map=texture;roadMat.color.set(0xffffff);roadMat.needsUpdate=true;
+  },undefined,()=>{ /* Offline fallback retains the original road material. */ });
+ }
  const roadBatch=makeBatch('Road_Surface_Batch',roadUnit,roadMat,10,roads);
  const sidewalkBatch=makeBatch('Sidewalk_Batch',roadUnit,walkMat,20,roads);
  const curbBatch=makeBatch('Curb_Batch',roadUnit,curbMat,20,roads);
