@@ -1,6 +1,6 @@
 // License-clean procedural neon city. Edit world.json to change districts and event hotspots.
 export function buildCityWorld(THREE,config){
- const root=new THREE.Group();root.name='Neonstadt_Open_World';
+ const root=new THREE.Group();root.name='Linz_Open_World';
  const bounds=config.bounds||132,spacing=config.roadSpacing||60,width=config.roadWidth||14,length=bounds*2+30;
  const colliders=[],hotspots=[],locations=[],chargers=[],easterEggs=[],dummy=new THREE.Object3D();
  const locationByIndex=new Map((config.locations||[]).filter(item=>Number.isInteger(item.buildingIndex)&&typeof item.id==='string').map(item=>[item.buildingIndex,item]));
@@ -66,11 +66,11 @@ export function buildCityWorld(THREE,config){
  const palettes=[0xffffff,0xffffff,0xffffff,0xffffff,0xffffff];
  const facadeMats=palettes.map(color=>new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.12}));
  const districtVisuals={
-  station:{minHeight:16,maxHeight:38,colors:[0x506879,0x40596b,0x687b86,0x3d5365],signColor:0x45dfff,sign:'BAHNHOF'},
-  oldtown:{minHeight:8,maxHeight:19,colors:[0xd6c4a4,0xe4d6bd,0xb7c5b5,0xd4b2a1],signColor:0xffbd78,sign:'ALTSTADT'},
+  station:{minHeight:16,maxHeight:38,colors:[0x506879,0x40596b,0x687b86,0x3d5365],signColor:0x45dfff,sign:'LINZ HBF'},
+  oldtown:{minHeight:8,maxHeight:19,colors:[0xd6c4a4,0xe4d6bd,0xb7c5b5,0xd4b2a1],signColor:0xffbd78,sign:'HAUPTPLATZ'},
   industrial:{minHeight:9,maxHeight:27,colors:[0x596267,0x6d5948,0x485c68,0x7b5c42],signColor:0xff9a5c,sign:'INDUSTRIEHAFEN'},
-  harbor:{minHeight:10,maxHeight:25,colors:[0x3e6170,0x50717d,0x53616b,0x3b5664],signColor:0x62dcff,sign:'HAFENRING'},
-  neon:{minHeight:21,maxHeight:52,colors:[0xb8b3a7,0x9faeb5,0xc9c3b6,0xa8a3a0],signColor:0xff58c8,sign:'NEON CITY'}
+  harbor:{minHeight:10,maxHeight:25,colors:[0x3e6170,0x50717d,0x53616b,0x3b5664],signColor:0x62dcff,sign:'LINZ HAFEN'},
+  neon:{minHeight:21,maxHeight:52,colors:[0xb8b3a7,0x9faeb5,0xc9c3b6,0xa8a3a0],signColor:0xff58c8,sign:'LANDSTRASSE'}
  };
  const resolveDistrict=(x,z)=>{
   let nearest=null,best=Infinity;
