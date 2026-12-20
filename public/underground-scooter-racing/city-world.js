@@ -381,7 +381,7 @@ export function buildCityWorld(THREE,config){
    const headlamp=new THREE.Mesh(new THREE.BoxGeometry(.24,.12,.06),carLampMat);headlamp.position.set(x,.63,-1.38);car.add(headlamp);
    const tailLamp=new THREE.Mesh(new THREE.BoxGeometry(.24,.12,.06),carTailMat);tailLamp.position.set(x,.63,1.38);car.add(tailLamp);
   }
-  spec.wheels=wheels;
+  spec.wheels=wheels;spec.wheelRadius=.3;
   if(spec.axis==='z'){car.position.set(spec.fixed+spec.lane,0,spec.position);car.rotation.y=spec.direction>0?Math.PI:0}
   else{car.position.set(spec.position,0,spec.fixed+spec.lane);car.rotation.y=spec.direction>0?Math.PI/2:-Math.PI/2}
   car.userData=spec;root.add(car);traffic.push(car);
@@ -393,7 +393,7 @@ export function buildCityWorld(THREE,config){
    if(spec.position>limit)spec.position=-limit;
    else if(spec.position< -limit)spec.position=limit;
    if(spec.axis==='z')vehicle.position.z=spec.position;else vehicle.position.x=spec.position;
-   for(const wheel of spec.wheels)wheel.rotation.x+=dt*spec.speed/.19;
+   for(const wheel of spec.wheels)wheel.rotation.x+=dt*spec.speed/(spec.wheelRadius||.19);
   }
  };
  // Small, low-poly pedestrians add life to sidewalks without expensive character rigs.
@@ -438,6 +438,14 @@ export function buildCityWorld(THREE,config){
    spec.arms[0].rotation.x=-stride*.72;spec.arms[1].rotation.x=stride*.72;
   }
  };
+ // Linz-inspired embedded tram tracks; decorative, flush with the road surface.
+ const railMat=new THREE.MeshStandardMaterial({color:0x89949b,metalness:.8,roughness:.36});
+ const railBatch=makeBatch('Landstrasse_Tram_Rails',new THREE.BoxGeometry(.075,.018,spacing-.15),railMat,8);
+ let railCount=0;
+ for(let segment=-2;segment<2;segment++)for(const side of [-1,1]){
+  place(railBatch,railCount++,120+side*.5,.025,(segment+.5)*spacing);
+ }
+ finish(railBatch,railCount);
  const steel=new THREE.MeshStandardMaterial({color:0x61758b,metalness:.62,roughness:.34});
  const lampGlow=new THREE.MeshStandardMaterial({color:0xa6f1ff,emissive:0x45dfff,emissiveIntensity:1.9});
  const binMat=new THREE.MeshStandardMaterial({color:0x247e69,roughness:.65});
