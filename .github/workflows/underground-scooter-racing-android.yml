@@ -6,6 +6,7 @@ on:
       - fix/underground-scooter-performance-20261203
       - feat/underground-scooter-gameplay-20261203
       - feat/usr-web-reconciled-20261206
+      - feat/usr-linz-visual-foundation-20261220
     paths:
       - 'apps/underground-scooter-racing-android/**'
       - '.github/workflows/underground-scooter-racing-android.yml'
@@ -85,11 +86,18 @@ jobs:
       - name: Name APK
         run: cp apps/underground-scooter-racing-android/android/app/build/outputs/apk/debug/app-debug.apk underground-scooter-racing.apk
 
+      - name: Verify APK signature and checksum
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose underground-scooter-racing.apk
+          sha256sum underground-scooter-racing.apk > SHA256SUMS.txt
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: underground-scooter-racing-apk
-          path: underground-scooter-racing.apk
+          path: |
+            underground-scooter-racing.apk
+            SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
 
