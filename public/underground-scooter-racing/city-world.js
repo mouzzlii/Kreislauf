@@ -130,24 +130,24 @@ export function buildCityWorld(THREE,config){
   const roomBox=(width,height,depth,material,px,py,pz)=>add(new THREE.BoxGeometry(width,height,depth),material,px,py,pz,group);
   roomBox(w-.25,.18,d-.25,interiorFloorMat,0,.09,0);
   const backZ=z-d/2+wall/2,frontZ=z+d/2-wall/2,leftX=x-w/2+wall/2,rightX=x+w/2-wall/2;
-  if(doorSide!=='north')addLocationCollider(x,backZ,w,wall);
-  if(doorSide!=='west')addLocationCollider(leftX,z,wall,d);
-  if(doorSide!=='east')addLocationCollider(rightX,z,wall,d);
-  if(doorSide!=='south')addLocationCollider(x,frontZ,w,wall);
+  if(doorSide!=='north'){addLocationCollider(x,backZ,w,wall);roomBox(w,roomHeight,wall,interiorWallMat,x-x,roomHeight/2,backZ-z);}
+  if(doorSide!=='west'){addLocationCollider(leftX,z,wall,d);roomBox(wall,roomHeight,d,interiorWallMat,leftX-x,roomHeight/2,z-z);}
+  if(doorSide!=='east'){addLocationCollider(rightX,z,wall,d);roomBox(wall,roomHeight,d,interiorWallMat,rightX-x,roomHeight/2,z-z);}
+  if(doorSide!=='south'){addLocationCollider(x,frontZ,w,wall);roomBox(w,roomHeight,wall,interiorWallMat,x-x,roomHeight/2,frontZ-z);}
   if(doorAlongX){
    const doorZ=doorSide==='north'?backZ:frontZ;
-   roomBox(panelSpan,roomHeight,wall,interiorWallMat,-(doorWidth/2+panelSpan/2),roomHeight/2,doorZ);
-   roomBox(panelSpan,roomHeight,wall,interiorWallMat,doorWidth/2+panelSpan/2,roomHeight/2,doorZ);
+   roomBox(panelSpan,roomHeight,wall,interiorWallMat,-(doorWidth/2+panelSpan/2),roomHeight/2,doorZ-z);
+   roomBox(panelSpan,roomHeight,wall,interiorWallMat,doorWidth/2+panelSpan/2,roomHeight/2,doorZ-z);
    addLocationCollider(x-(doorWidth/2+panelSpan/2),doorZ,panelSpan,wall);
    addLocationCollider(x+(doorWidth/2+panelSpan/2),doorZ,panelSpan,wall);
-   roomBox(doorWidth,.72,wall,interiorTrimMat,0,roomHeight-.36,doorZ);
+   roomBox(doorWidth,.72,wall,interiorTrimMat,0,roomHeight-.36,doorZ-z);
   }else{
    const doorX=doorSide==='east'?rightX:leftX;
-   roomBox(wall,roomHeight,panelSpan,interiorWallMat,doorX,roomHeight/2,-(doorWidth/2+panelSpan/2));
-   roomBox(wall,roomHeight,panelSpan,interiorWallMat,doorX,roomHeight/2,doorWidth/2+panelSpan/2);
+   roomBox(wall,roomHeight,panelSpan,interiorWallMat,doorX-x,roomHeight/2,-(doorWidth/2+panelSpan/2));
+   roomBox(wall,roomHeight,panelSpan,interiorWallMat,doorX-x,roomHeight/2,doorWidth/2+panelSpan/2);
    addLocationCollider(doorX,z-(doorWidth/2+panelSpan/2),wall,panelSpan);
    addLocationCollider(doorX,z+(doorWidth/2+panelSpan/2),wall,panelSpan);
-   roomBox(wall,.72,doorWidth,interiorTrimMat,doorX,roomHeight-.36,0);
+   roomBox(wall,.72,doorWidth,interiorTrimMat,doorX-x,roomHeight-.36,0);
   }
   roomBox(w,.25,d,interiorWallMat,0,roomHeight,0);
   if(h>roomHeight+1.1)roomBox(w,h-roomHeight,d,facadeMats[index%facadeMats.length],0,roomHeight+(h-roomHeight)/2,0);
@@ -180,7 +180,7 @@ export function buildCityWorld(THREE,config){
    const eggLight=new THREE.PointLight(location.color||0xffca58,1.25,7,2);eggLight.position.y=.4;eggGroup.add(eggLight);
    easterEggs.push({data:location,group:eggGroup,mesh:egg,position:{x,z:z-d*.18}});
   }
-  locations.push({data:location,buildingIndex:index,x,z,width:w,depth:d,doorSide,entrance:entry,interior,exit:{...entry},group});
+  locations.push({data:location,buildingIndex:index,x,z,width:w,depth:d,doorSide,entrance:entry,interior,exit:doorAlongX?{x,z:roadZ}:{x:roadX,z},group});
  };
  for(let bx=-2;bx<=1;bx++)for(let bz=-2;bz<=1;bz++){
   const blockX=bx*spacing+spacing/2,blockZ=bz*spacing+spacing/2;
