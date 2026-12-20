@@ -70,7 +70,7 @@ export function buildCityWorld(THREE,config){
   oldtown:{minHeight:8,maxHeight:19,colors:[0xd6c4a4,0xe4d6bd,0xb7c5b5,0xd4b2a1],signColor:0xffbd78,sign:'HAUPTPLATZ'},
   industrial:{minHeight:9,maxHeight:27,colors:[0x596267,0x6d5948,0x485c68,0x7b5c42],signColor:0xff9a5c,sign:'INDUSTRIEHAFEN'},
   harbor:{minHeight:10,maxHeight:25,colors:[0x3e6170,0x50717d,0x53616b,0x3b5664],signColor:0x62dcff,sign:'LINZ HAFEN'},
-  neon:{minHeight:21,maxHeight:52,colors:[0xb8b3a7,0x9faeb5,0xc9c3b6,0xa8a3a0],signColor:0xff58c8,sign:'LANDSTRASSE'}
+  neon:{minHeight:12,maxHeight:25,colors:[0xb8b3a7,0x9faeb5,0xc9c3b6,0xa8a3a0],signColor:0xff58c8,sign:'LANDSTRASSE'}
  };
  const resolveDistrict=(x,z)=>{
   let nearest=null,best=Infinity;
@@ -266,10 +266,20 @@ export function buildCityWorld(THREE,config){
  const roofBatch=makeBatch('Building_Roofs',roofUnit,roofMat,buildings.length);
  const cyanRoof=makeBatch('Cyan_Rooftop_Neon',roofUnit,new THREE.MeshStandardMaterial({color:0x43e8ff,emissive:0x43e8ff,emissiveIntensity:1.8}),buildings.length);
  const pinkRoof=makeBatch('Pink_Rooftop_Neon',roofUnit,new THREE.MeshStandardMaterial({color:0xff47bb,emissive:0xff47bb,emissiveIntensity:1.8}),buildings.length);
+ const historicRoofGeo=new THREE.CylinderGeometry(0,1,1,4);historicRoofGeo.rotateY(Math.PI/4);
+ const historicRoofs=makeBatch('Linz_Historic_Roofs',historicRoofGeo,new THREE.MeshStandardMaterial({color:0x75463b,roughness:.92}),buildings.length);
+ const historicCornices=makeBatch('Linz_Historic_Cornices',roofUnit,new THREE.MeshStandardMaterial({color:0xe4d8c0,roughness:.88}),buildings.length*2);
+ let historicRoofCount=0,historicCorniceCount=0;
  let roofCount=0,cyanRoofCount=0,pinkRoofCount=0;
  for(let i=0;i<buildings.length;i++){
   const b=buildings[i];
   place(roofBatch,roofCount++,b.x,b.height+.12,b.z,0,0,0,b.width+.4,.28,b.depth+.4);
+  if(b.districtId==='oldtown'||b.districtId==='neon'){
+   const rh=Math.min(3.8,b.width*.24);
+   place(historicRoofs,historicRoofCount++,b.x,b.height+rh/2+.24,b.z,0,0,0,(b.width+.7)/Math.SQRT2,rh,(b.depth+.7)/Math.SQRT2);
+   for(const y of [b.height-.25,Math.min(3.5,b.height*.4)])place(historicCornices,historicCorniceCount++,b.x,y,b.z,0,0,0,b.width+.24,.19,b.depth+.24);
+   continue;
+  }
   if(i%3===0){
    if(rooftopUnitCount<128)place(rooftopUnits,rooftopUnitCount++,b.x+b.width*.2,b.height+.75,b.z-b.depth*.16,0,0,0,2.35,1.15,1.55);
    for(const offset of [-.42,.42]){
@@ -281,6 +291,7 @@ export function buildCityWorld(THREE,config){
    else place(pinkRoof,pinkRoofCount++,b.x,b.height+.42,b.z,0,0,0,2.8,.18,.25);
   }
  }
+ finish(historicRoofs,historicRoofCount);finish(historicCornices,historicCorniceCount);
  finish(roofBatch,roofCount);finish(cyanRoof,cyanRoofCount);finish(pinkRoof,pinkRoofCount);
  rooftopUnits.count=rooftopUnitCount;rooftopVents.count=rooftopVentCount;
  rooftopUnits.instanceMatrix.needsUpdate=true;rooftopVents.instanceMatrix.needsUpdate=true;
