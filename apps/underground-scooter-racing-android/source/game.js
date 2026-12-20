@@ -91,7 +91,7 @@ const chapters=[
  {id:2,title:'Die Neon-Unterführung',place:'Alter U-Bahn-Tunnel',distance:460,reward:550,difficulty:0.12,story:'Der erste Sieg spricht sich herum. Zora und Tekk nehmen dich nicht mehr als Zufallstreffer wahr. Der Tunnel ist enger, die Hindernisse dichter. Du merkst: Ein schneller Motor hilft – aber ohne gute Rollen kommst du nicht sauber durch die Kurven.',goal:'Besiege zwei Rivalen und beweise, dass dein erster Sieg kein Glück war.',tip:'Rennrollen verkürzen die Spurwechsel-Pause. Ein stärkerer Motor hilft auf den langen Geraden.',bots:[{name:'Zora',speed:23.4,lane:0,color:0xff4bbf},{name:'Tekk',speed:24.0,lane:2,color:0xffc64a}]},
  {id:3,title:'Güterbahnhof bei Nacht',place:'Güterbahnhof & Rangiergleise',distance:540,reward:700,difficulty:0.24,story:'Am Güterbahnhof wartet ein ganzes Team. Die Strecke ist unübersichtlich, und die Fahrer wechseln ständig ihre Linie. Ein robuster Akku kann dir einen zusätzlichen Fehler verzeihen. Du musst entscheiden, ob du zuerst Tempo oder Sicherheit kaufst.',goal:'Komme gegen drei Bots als Erster ins Ziel.',tip:'Der Power-Akku gibt dir ein zusätzliches Leben. Für dieses Kapitel ist das eine echte Sicherheitsreserve.',bots:[{name:'Bolt',speed:24.9,lane:0,color:0x7dff9d},{name:'Mox',speed:25.5,lane:1,color:0xb78cff},{name:'Vex',speed:25.9,lane:2,color:0xff824c}]},
  {id:4,title:'Der nasse Hafenring',place:'Hafenring im Regen',distance:640,reward:900,difficulty:0.38,story:'Ein Unwetter zieht über die Stadt. Auf dem Hafenring wird es schneller und rutschiger. Deine Gegner fahren inzwischen abgestimmte Scooter. Ein guter Mix aus Motor, Reifen und Akku entscheidet, ob du mithalten kannst.',goal:'Schlage das eingespielte Dreier-Team auf der längsten Strecke bisher.',tip:'Kombiniere Tempo-Upgrades mit dem Power-Akku. Ein reiner Topspeed-Build ist riskant.',bots:[{name:'Komet',speed:26.8,lane:0,color:0x31dcff},{name:'Juno',speed:27.4,lane:1,color:0xff53aa},{name:'Raze',speed:27.9,lane:2,color:0xffc44c}]},
- {id:5,title:'Das Neon-Finale',place:'Neonviertel – Stadtring',distance:760,reward:1400,difficulty:0.52,story:'Das Finale ist erreicht. Du startest nicht mehr mit einem klapprigen Scooter, sondern mit einer Maschine, die du dir selbst aufgebaut hast. Dein letzter Gegner fährt den schnellsten Aufbau der Szene. Der Sieg steht für mehr als einen Pokal: Du hast dir Respekt, Kontakte und neue Möglichkeiten erarbeitet.',goal:'Gewinne das Finale gegen drei erfahrene Underground-Racer.',tip:'Für das Finale brauchst du einen ausgewogenen Aufbau. Motor und Rahmen liefern Tempo, Reifen Kontrolle, Akku einen zusätzlichen Fehler.',bots:[{name:'Phantom',speed:29.0,lane:0,color:0x9b7aff},{name:'Vanta',speed:29.6,lane:2,color:0x42ffbc},{name:'Kobra',speed:30.2,lane:1,color:0xff4b55}]}
+ {id:5,title:'Das Neon-Finale',place:'Landstraße – Stadtring',distance:760,reward:1400,difficulty:0.52,story:'Das Finale ist erreicht. Du startest nicht mehr mit einem klapprigen Scooter, sondern mit einer Maschine, die du dir selbst aufgebaut hast. Dein letzter Gegner fährt den schnellsten Aufbau der Szene. Der Sieg steht für mehr als einen Pokal: Du hast dir Respekt, Kontakte und neue Möglichkeiten erarbeitet.',goal:'Gewinne das Finale gegen drei erfahrene Underground-Racer.',tip:'Für das Finale brauchst du einen ausgewogenen Aufbau. Motor und Rahmen liefern Tempo, Reifen Kontrolle, Akku einen zusätzlichen Fehler.',bots:[{name:'Phantom',speed:29.0,lane:0,color:0x9b7aff},{name:'Vanta',speed:29.6,lane:2,color:0x42ffbc},{name:'Kobra',speed:30.2,lane:1,color:0xff4b55}]}
 ];
 function getRaceResult(reason,playerProgress,botProgresses){
  const rank=1+botProgresses.filter(progress=>progress>=playerProgress).length;
@@ -1090,7 +1090,7 @@ function leaveBuilding(){
  player.position.set(location.exit.x,0,location.exit.z);openWorldHeading=outwardHeading;player.rotation.y=-openWorldHeading;
  onFootAvatar.visible=false;parkedScooter.visible=false;player.visible=true;
  openWorldSpeed=0;openWorldSteer=0;activeInteriorId=null;nearbyLocation=null;
- $('servicePrompt').style.display='none';showToast('ZURÜCK IN NEONSTADT · SCOOTER AUFGENOMMEN');
+ $('servicePrompt').style.display='none';showToast('ZURÜCK IN LINZ · SCOOTER AUFGENOMMEN');
 }
 function chargeVehicleBattery(){
  const charger=cityWorld.chargers.find(item=>item.locationId===activeInteriorId);
@@ -1282,7 +1282,7 @@ function startOpenWorld(){
  player.rotation.y=-openWorldHeading;player.rotation.z=0;
  $('worldMap').style.display='block';$('hotspotPrompt').style.display='none';
  $('gestureHint').textContent='ZIEHEN · LINKS/RECHTS LENKEN · HOCH = VORWÄRTS · RUNTER = BREMSEN / RÜCKWÄRTS';
- updateOpenWorld(0);showToast('NEONSTADT · FINDE EINEN RENN-HOTSPOT');
+ updateOpenWorld(0);showToast('LINZ · FINDE EINEN RENN-HOTSPOT');
 }
 function returnToMainMenu(){
  if(gameMode!=='openworld')return;
