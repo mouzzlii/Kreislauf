@@ -130,10 +130,14 @@ export function buildCityWorld(THREE,config){
   const roomBox=(width,height,depth,material,px,py,pz)=>add(new THREE.BoxGeometry(width,height,depth),material,px,py,pz,group);
   roomBox(w-.25,.18,d-.25,interiorFloorMat,0,.09,0);
   const backZ=z-d/2+wall/2,frontZ=z+d/2-wall/2,leftX=x-w/2+wall/2,rightX=x+w/2-wall/2;
-  if(doorSide!=='north'){addLocationCollider(x,backZ,w,wall);roomBox(w,roomHeight,wall,interiorWallMat,x-x,roomHeight/2,backZ-z);}
-  if(doorSide!=='west'){addLocationCollider(leftX,z,wall,d);roomBox(wall,roomHeight,d,interiorWallMat,leftX-x,roomHeight/2,z-z);}
-  if(doorSide!=='east'){addLocationCollider(rightX,z,wall,d);roomBox(wall,roomHeight,d,interiorWallMat,rightX-x,roomHeight/2,z-z);}
-  if(doorSide!=='south'){addLocationCollider(x,frontZ,w,wall);roomBox(w,roomHeight,wall,interiorWallMat,x-x,roomHeight/2,frontZ-z);}
+  if(doorSide!=='north')addLocationCollider(x,backZ,w,wall);
+  if(doorSide!=='north')roomBox(w,roomHeight,wall,interiorWallMat,x-x,roomHeight/2,backZ-z);
+  if(doorSide!=='west')addLocationCollider(leftX,z,wall,d);
+  if(doorSide!=='west')roomBox(wall,roomHeight,d,interiorWallMat,leftX-x,roomHeight/2,z-z);
+  if(doorSide!=='east')addLocationCollider(rightX,z,wall,d);
+  if(doorSide!=='east')roomBox(wall,roomHeight,d,interiorWallMat,rightX-x,roomHeight/2,z-z);
+  if(doorSide!=='south')addLocationCollider(x,frontZ,w,wall);
+  if(doorSide!=='south')roomBox(w,roomHeight,wall,interiorWallMat,x-x,roomHeight/2,frontZ-z);
   if(doorAlongX){
    const doorZ=doorSide==='north'?backZ:frontZ;
    roomBox(panelSpan,roomHeight,wall,interiorWallMat,-(doorWidth/2+panelSpan/2),roomHeight/2,doorZ-z);
