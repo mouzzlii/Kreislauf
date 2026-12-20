@@ -386,7 +386,28 @@ export function buildCityWorld(THREE,config){
   else{car.position.set(spec.position,0,spec.fixed+spec.lane);car.rotation.y=spec.direction>0?Math.PI/2:-Math.PI/2}
   car.userData=spec;root.add(car);traffic.push(car);
  }
+ // Compact articulated tram on the dedicated Landstrasse rail corridor.
+ const tram=new THREE.Group();tram.name='Linz_Tram';
+ const tramRed=new THREE.MeshStandardMaterial({color:0xb72d35,roughness:.48,metalness:.18});
+ const tramWhite=new THREE.MeshStandardMaterial({color:0xe9e6df,roughness:.52});
+ const tramWindow=new THREE.MeshStandardMaterial({color:0x344c5c,roughness:.24,metalness:.35});
+ const tramGeo=new THREE.BoxGeometry(1.95,1.9,5.4);
+ const tramWindowGeo=new THREE.BoxGeometry(.035,.65,.95);
+ for(const z of [-5.6,0,5.6]){
+  add(tramGeo,tramWhite,0,1.45,z,tram);
+  add(new THREE.BoxGeometry(1.98,.52,5.42),tramRed,0,.65,z,tram);
+ }
+ // Side windows share geometry and material.
+ for(const z of [-5.6,0,5.6])for(const side of [-1,1])for(let j=-2;j<=2;j++){
+  const m=new THREE.Mesh(tramWindowGeo,tramWindow);m.position.set(side*.99,1.78,z+j);tram.add(m);
+ }
+ tram.position.set(120,0,-90);root.add(tram);
+ let tramDirection=1;
  const updateTraffic=dt=>{
+  tram.position.z+=tramDirection*5.2*dt;
+  if(tram.position.z>=108){tram.position.z=108;tramDirection=-1}
+  else if(tram.position.z<=-108){tram.position.z=-108;tramDirection=1}
+
   for(const vehicle of traffic){
    const spec=vehicle.userData,limit=bounds+10;
    spec.position+=spec.direction*spec.speed*dt;
