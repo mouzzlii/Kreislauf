@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "title": "NEONSTADT",
+  "title": "LINZ",
   "bounds": 132,
   "roadSpacing": 60,
   "roadWidth": 14,
@@ -12,7 +12,7 @@
   "districts": [
     {
       "id": "station",
-      "title": "Bahnhofsviertel",
+      "title": "Hauptbahnhof",
       "center": {
         "x": 0,
         "z": 72
@@ -21,7 +21,7 @@
     },
     {
       "id": "oldtown",
-      "title": "Altstadt",
+      "title": "Altstadt / Hauptplatz",
       "center": {
         "x": -60,
         "z": 0
@@ -30,7 +30,7 @@
     },
     {
       "id": "industrial",
-      "title": "Industriehafen",
+      "title": "Industriegebiet",
       "center": {
         "x": 60,
         "z": -60
@@ -39,7 +39,7 @@
     },
     {
       "id": "harbor",
-      "title": "Hafenring",
+      "title": "Hafenviertel",
       "center": {
         "x": 0,
         "z": -120
@@ -48,7 +48,7 @@
     },
     {
       "id": "neon",
-      "title": "Neonviertel",
+      "title": "Landstraße",
       "center": {
         "x": 120,
         "z": 0
@@ -61,7 +61,7 @@
       "id": "underpass",
       "title": "Unterführungs-Sprint",
       "subtitle": "Dein erstes Straßenrennen",
-      "district": "Bahnhofsviertel",
+      "district": "Hauptbahnhof",
       "x": 0,
       "z": 60,
       "chapter": 1,
@@ -72,7 +72,7 @@
       "id": "oldtown-drift",
       "title": "Altstadt-Drift",
       "subtitle": "Enge Kurven, kurze Wege",
-      "district": "Altstadt",
+      "district": "Altstadt / Hauptplatz",
       "x": -60,
       "z": 0,
       "chapter": 2,
@@ -83,7 +83,7 @@
       "id": "cargo-run",
       "title": "Güterbahnhof-Rallye",
       "subtitle": "Lange Geraden und Hindernisse",
-      "district": "Industriehafen",
+      "district": "Industriegebiet",
       "x": 60,
       "z": -60,
       "chapter": 3,
@@ -94,7 +94,7 @@
       "id": "harbor-circuit",
       "title": "Hafenring-Nachtlauf",
       "subtitle": "Nasse Straßen und hohe Geschwindigkeit",
-      "district": "Hafenring",
+      "district": "Hafenviertel",
       "x": 0,
       "z": -120,
       "chapter": 4,
@@ -105,7 +105,7 @@
       "id": "neon-final",
       "title": "Neon-Stadtring",
       "subtitle": "Das große Underground-Finale",
-      "district": "Neonviertel",
+      "district": "Landstraße",
       "x": 120,
       "z": 0,
       "chapter": 5,
@@ -196,7 +196,7 @@
       "type": "garage",
       "buildingIndex": 9,
       "title": "BAHNHOF-GARAGE",
-      "district": "Bahnhofsviertel",
+      "district": "Hauptbahnhof",
       "color": 4471039,
       "charger": true
     },
@@ -205,7 +205,7 @@
       "type": "garage",
       "buildingIndex": 38,
       "title": "HAFEN-GARAGE",
-      "district": "Industriehafen",
+      "district": "Industriegebiet",
       "color": 16730472,
       "charger": true
     },
@@ -214,7 +214,7 @@
       "type": "easteregg",
       "buildingIndex": 21,
       "title": "VERGESSENER WERKZEUGKASTEN",
-      "district": "Altstadt",
+      "district": "Altstadt / Hauptplatz",
       "color": 16760913,
       "rewardCents": 250
     },
@@ -223,7 +223,7 @@
       "type": "easteregg",
       "buildingIndex": 45,
       "title": "ALTES NEON-ABZEICHEN",
-      "district": "Neonviertel",
+      "district": "Landstraße",
       "color": 8375295,
       "rewardCents": 500
     },
@@ -232,7 +232,7 @@
       "type": "easteregg",
       "buildingIndex": 60,
       "title": "UNDERGROUND-RENNABZEICHEN",
-      "district": "Neonviertel",
+      "district": "Landstraße",
       "color": 16730295,
       "rewardCents": 750
     }
