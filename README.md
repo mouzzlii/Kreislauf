@@ -95,7 +95,7 @@ npm run build
 Die zentrale Projektportfolio- und Entscheidungsübersicht liegt in [docs/CHAT-PROJECT-BASELINE.md](docs/CHAT-PROJECT-BASELINE.md). Sie bündelt bestätigte Projektentscheidungen, kanonische Repositories, Statusgrenzen und offene Aufgaben. Die globale Arbeitsverfassung ist ausschließlich der MAINPROMPT im Repository KI-Arbeitsplatz; die operative KREISLAUF-Kurzkoordination steht in [docs/PROJECT-COORDINATION.md](docs/PROJECT-COORDINATION.md).
 
 
-Die KI-Team-Koordination für KREISLAUF, TRAKUNA, SCAN-PROFIT und CHRONOS läuft über das zentrale [Koordinations-Issue](https://github.com/mouzzlii/Kreislauf/issues/11). Der sichere Relay ist in `main` integriert: GPT → Claude → dritter Agent (Meta Muse über Meta Model API oder echtes Llama über einen eigenen HTTPS-Inference-Host) → GPT. Er bleibt bis zur Einrichtung der passenden Provider-Secrets, Modellkennungen, Llama-Endpoint bei Bedarf, Anbieter-Ausgabenlimits und ausdrücklichen Budgetfreigabe gesperrt.
+Die historische KI-Team-Koordination ist im [Koordinations-Issue](https://github.com/mouzzlii/Kreislauf/issues/11) dokumentiert. **Der produktive Multi-Modell-Relay ist derzeit nicht freigegeben.** Auf `main` verhindert `false &&` im Workflow-Job den Jobstart; der Workflow-Trigger `issue_comment.created` kann dadurch weiterhin einen Workflow-Lauf erfassen. Zusätzlich fehlt auf `main` noch das unabhängige Runtime-Gate vor dem Lesen der Event-Datei und vor Netzwerkzugriffen. Der Legacy-Relay darf deshalb nicht ausgelöst werden. PR [#62](https://github.com/mouzzlii/Kreislauf/pull/62) enthält den vorgesehenen Runtime-Schutz, ist aber noch Draft und nicht integriert. **Issue #11 nicht auslösen.** Es wurden keine Provider, Secrets oder Live-Modelle freigegeben.
 
 ---
 
