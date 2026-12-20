@@ -1106,7 +1106,12 @@ function updateBuildingInteraction(){
   if(!location){activeInteriorId=null;prompt.style.display='none';return}
   const charger=cityWorld.chargers.find(item=>item.locationId===activeInteriorId);
   const closeToCharger=charger&&Math.hypot(player.position.x-charger.position.x,player.position.z-charger.position.z)<4.8;
-  if(closeToCharger&&save.vehicleBattery<99.5){
+  const egg=cityWorld.easterEggs.find(item=>item.data.id===activeInteriorId&&item.group.visible);
+  if(egg){
+   $('serviceTitle').textContent=egg.data.title;
+   $('serviceSubtitle').textContent='Versteckten Schatz einsammeln';
+   button.textContent='SCHATZ EINSAMMELN';button.dataset.action='collect';button.disabled=false;
+  }else if(closeToCharger&&save.vehicleBattery<99.5){
    $('serviceTitle').textContent='AKKU-LADESTATION';
    $('serviceSubtitle').textContent='Ladestand '+Math.round(save.vehicleBattery)+' % · kostenlos auf 100 % laden';
    button.textContent='AKKU AUFLADEN';button.dataset.action='charge';button.disabled=false;
@@ -1122,7 +1127,7 @@ function updateBuildingInteraction(){
   const distance=Math.hypot(player.position.x-location.entrance.x,player.position.z-location.entrance.z);
   if(distance<nearest){nearest=distance;nearbyLocation=location}
  }
- if(!nearbyLocation||nearest>10){prompt.style.display='none';return}
+ if(!nearbyLocation||nearest>10){nearbyLocation=null;prompt.style.display='none';return}
  const garage=nearbyLocation.data.type==='garage';
  $('serviceTitle').textContent=garage?nearbyLocation.data.title:'VERLASSENES GEBÄUDE';
  $('serviceSubtitle').textContent=garage?'Zugang zur Werkstatt und Ladestation':'Ein offener Zugang führt in das Gebäude neben der Straße.';
@@ -1135,6 +1140,16 @@ function handleServiceAction(){
  if(action==='enter')enterBuilding($('serviceActionBtn').dataset.locationId);
  else if(action==='exit')leaveBuilding();
  else if(action==='charge')chargeVehicleBattery();
+ else if(action==='collect'){
+  const egg=cityWorld.easterEggs.find(item=>item.data.id===activeInteriorId&&item.group.visible);
+  if(egg)collectEasterEgg(egg);
+ }
+}
+function collectEasterEgg(egg){
+ if(!egg.group.visible||save.story.discoveredEasterEggs.includes(egg.data.id))return;
+ egg.group.visible=false;save.story.discoveredEasterEggs.push(egg.data.id);
+ addGameCoins(Math.max(0,Math.floor(Number(egg.data.rewardCents)||250)));persist();
+ showToast('EASTER EGG ENTDECKT · '+egg.data.title);
 }
 function updateOpenWorld(dt){
  const keyLeft=openWorldKeys.has('ArrowLeft')||openWorldKeys.has('KeyA');
@@ -1251,14 +1266,7 @@ function updateOpenWorld(dt){
  for(const egg of cityWorld.easterEggs){
   if(!egg.group.visible)continue;
   egg.mesh.rotation.y+=dt*.8;egg.group.rotation.y+=dt*.25;
-  if(Math.hypot(player.position.x-egg.position.x,player.position.z-egg.position.z)<1.9){
-   egg.group.visible=false;
-   if(!save.story.discoveredEasterEggs.includes(egg.data.id)){
-    save.story.discoveredEasterEggs.push(egg.data.id);
-    addGameCoins(Math.max(0,Math.floor(Number(egg.data.rewardCents)||250)));
-    showToast('EASTER EGG ENTDECKT · '+egg.data.title);
-   }
-  }
+  if(activeInteriorId===egg.data.id&&Math.hypot(player.position.x-egg.position.x,player.position.z-egg.position.z)<1.9)collectEasterEgg(egg);
  }
  worldMapTimer-=dt;if(worldMapTimer<=0){renderWorldMap();worldMapTimer=.22}
 }
