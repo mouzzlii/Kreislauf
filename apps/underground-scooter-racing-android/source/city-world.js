@@ -19,10 +19,10 @@ export function buildCityWorld(THREE,config){
  };
  const finish=(mesh,count)=>{mesh.count=count;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere?.();return mesh;};
  const groundMat=new THREE.MeshStandardMaterial({color:0x111a26,roughness:.98,metalness:.02});
- const roadMat=new THREE.MeshStandardMaterial({color:0x111a28,roughness:.68,metalness:.22});
- const walkMat=new THREE.MeshStandardMaterial({color:0x465366,roughness:.82,metalness:.08});
- const curbMat=new THREE.MeshStandardMaterial({color:0x9aaabd,emissive:0x1b2b3c,emissiveIntensity:.22,roughness:.62,metalness:.32});
- const lineMat=new THREE.MeshStandardMaterial({color:0xb0cadc,emissive:0x326982,emissiveIntensity:.48,roughness:.48,metalness:.16});
+ const roadMat=new THREE.MeshStandardMaterial({color:0x454545,roughness:.91,metalness:.02});
+ const walkMat=new THREE.MeshStandardMaterial({color:0x8c8981,roughness:.94,metalness:.01});
+ const curbMat=new THREE.MeshStandardMaterial({color:0xa5a39a,roughness:.9,metalness:.01});
+ const lineMat=new THREE.MeshStandardMaterial({color:0xd9d7c8,roughness:.85,metalness:.01});
  const facadeMetalMat=new THREE.MeshStandardMaterial({color:0x65788c,roughness:.4,metalness:.72});
  const facadeDarkMat=new THREE.MeshStandardMaterial({color:0x101b2a,roughness:.5,metalness:.42});
  const balconyGlassMat=new THREE.MeshStandardMaterial({color:0x50cde3,roughness:.2,metalness:.48,transparent:true,opacity:.66});
@@ -83,8 +83,8 @@ export function buildCityWorld(THREE,config){
  };
  const buildingBatches=facadeMats.map(material=>{const batch=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),material,24);batch.count=0;return batch;});
  const windowGeo=new THREE.BoxGeometry(1.45,.95,.1),maxWindows=2400;
- const cool=new THREE.InstancedMesh(windowGeo,new THREE.MeshStandardMaterial({color:0x8beaff,emissive:0x25c9ff,emissiveIntensity:1.18,roughness:.38,metalness:.12}),maxWindows);
- const warm=new THREE.InstancedMesh(windowGeo,new THREE.MeshStandardMaterial({color:0xffdca0,emissive:0xffa34a,emissiveIntensity:.92,roughness:.42,metalness:.08}),maxWindows);
+ const cool=new THREE.InstancedMesh(windowGeo,new THREE.MeshStandardMaterial({color:0x60717a,emissive:0x273c48,emissiveIntensity:.18,roughness:.38,metalness:.12}),maxWindows);
+ const warm=new THREE.InstancedMesh(windowGeo,new THREE.MeshStandardMaterial({color:0xb7a58c,emissive:0x8d653c,emissiveIntensity:.25,roughness:.42,metalness:.08}),maxWindows);
  const facadeWindowFrames=makeBatch('Facade_Window_Frames',new THREE.BoxGeometry(1,1,1),facadeDarkMat,maxWindows);
  const facadeWindowMullions=makeBatch('Facade_Window_Mullions',new THREE.BoxGeometry(1,1,1),facadeMetalMat,maxWindows);
  const facadeSills=makeBatch('Facade_Window_Sills',new THREE.BoxGeometry(1,1,1),facadeMetalMat,maxWindows);
