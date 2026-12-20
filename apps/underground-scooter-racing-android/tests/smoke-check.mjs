@@ -627,8 +627,10 @@ assert.equal(getWorldJoystickInput(.1,0).steer,0,'small joystick drift must be f
 assert.match(game,/const threshold=Math\.max\(16,Math\.min\(28,innerHeight\*\.022\)\)/,'swipe controls must activate with a shorter gesture');
 assert.match(game,/swipeOrigin=null;\s*registerRaceSwipe\(dx,dy\)/,'swipe actions must trigger before the finger is released');
 
-assert.match(game,/ctx\.rotate\(openWorldHeading\)/,'minimap rider arrow must rotate clockwise with right turns');
-assert.doesNotMatch(game,/ctx\.rotate\(-openWorldHeading\)/,'minimap rider arrow must not mirror the rider heading');
+const mapSource=game.match(/function renderWorldMap\(\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(mapSource,'minimap renderer must exist');
+assert.match(mapSource,/ctx\.translate\(w\/2,h\/2\);ctx\.rotate\(-openWorldHeading\);ctx\.translate\(-px,-py\)/,'map must rotate around centered rider');
+assert.match(mapSource,/ctx\.restore\(\);\s*ctx\.save\(\);ctx\.translate\(w\/2,h\/2\);\s*ctx\.fillStyle=.*?ctx\.moveTo\(0,-7\)/,'rider arrow must stay centered and point up');
 
 assert.match(game,/function getRaceResult\(reason,playerProgress,botProgresses\)/,'race result must be calculated by one shared, testable winner check');
 const raceResultSource=game.match(/function getRaceResult\(reason,playerProgress,botProgresses\)\{[\s\S]*?\n\}/)?.[0];
