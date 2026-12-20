@@ -304,7 +304,7 @@ export function buildCityWorld(THREE,config){
   return new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
  };
  const signs=['NACHTMARKT','PFAND 24/7','TUNING','OPEN ALL NIGHT'];
- const shopNames=['NIGHT CAFE','24/7 MARKET','SCOOTER LAB','RE:USE DEPOT','ARCADE','CITY FOOD'];
+ const shopNames=['KAFFEEHAUS','KRONENMARKT','VOLT & WRENCH','PFANDDEPOT','POSTBOX 24','KROKO BURGER'];
  shopfronts.filter((shop,i)=>i%2===0).slice(0,shopNames.length).forEach((shop,i)=>{
   const sign=billboard(shopNames[i],[0xffbd78,0x45dfff,0xff58c8,0x62dcff,0x8b7bff,0x55ffb1][i]);
   sign.scale.set(4.5,1.05,1);sign.position.set(shop.x,shop.y,shop.z);sign.rotation.y=shop.rotation;root.add(sign);
@@ -452,8 +452,8 @@ export function buildCityWorld(THREE,config){
    const lowerLeg=new THREE.Mesh(pedestrianLegGeo,pedestrianHair);lowerLeg.position.y=-.3;leg.add(lowerLeg);vehicle.add(leg);legs.push(leg);
   }
   const spec={axis,side,position:-92+i*23,direction:i%2===0?1:-1,speed:1.05+(i%3)*.18,arms,legs,phase:i*.9};
-  if(axis==='z')vehicle.position.set(-60+road*120+side*(width/2+4.4),0,spec.position);
-  else vehicle.position.set(spec.position,0,-60+road*120+side*(width/2+4.4));
+  if(axis==='z')vehicle.position.set(-60+road*120+side*(width/2+1.3),0,spec.position);
+  else vehicle.position.set(spec.position,0,-60+road*120+side*(width/2+1.3));
   vehicle.rotation.y=axis==='z'?(spec.direction>0?0:Math.PI):(spec.direction>0?Math.PI/2:-Math.PI/2);
   vehicle.userData=spec;root.add(vehicle);pedestrians.push(vehicle);
  }
@@ -500,6 +500,17 @@ export function buildCityWorld(THREE,config){
  }
  finish(poleBatch,poleCount);finish(armBatch,armCount);finish(headBatch,headCount);
  finish(binBodyBatch,binBodyCount);finish(binLidBatch,binLidCount);
+ // Street greenery on the outer sidewalk edge, away from intersections and entrances.
+ const treeTrunks=makeBatch('Linz_Street_Tree_Trunks',new THREE.CylinderGeometry(.13,.21,2.7,7),new THREE.MeshStandardMaterial({color:0x66513d,roughness:1}),16);
+ const treeCrowns=makeBatch('Linz_Street_Tree_Crowns',new THREE.IcosahedronGeometry(1.45,1),new THREE.MeshStandardMaterial({color:0x466344,roughness:1}),16);
+ let treeCount=0;
+ for(const road of [-1,0,1,2])for(const side of [-1,1])for(const z of [-42,42]){
+  const x=road*spacing+side*(width/2+2.25);
+  if(locations.some(l=>Math.hypot(l.entrance.x-x,l.entrance.z-z)<5))continue;
+  if((config.hotspots||[]).some(l=>Math.hypot(l.x-x,l.z-z)<6))continue;
+  place(treeTrunks,treeCount,x,1.35,z);place(treeCrowns,treeCount,x,3.2,z,0,treeCount*.8,0,.8,1.1,.8);treeCount++;
+ }
+ finish(treeTrunks,treeCount);finish(treeCrowns,treeCount);
  for(const spot of config.hotspots||[]){
   const group=new THREE.Group();group.position.set(spot.x,.08,spot.z);group.userData={...spot};const color=new THREE.Color(spot.color);
   const ringMat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:2,metalness:.35,roughness:.32,transparent:true,opacity:.95});
