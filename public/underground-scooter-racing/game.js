@@ -927,6 +927,8 @@ function renderWorldMap(){
  const ctx=canvas.getContext('2d');if(!ctx)return;
  const w=canvas.width,h=canvas.height,b=WORLD_CONFIG.bounds;
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#071321';ctx.fillRect(0,0,w,h);
+ const px=(player.position.x+b)/(2*b)*w,py=(player.position.z+b)/(2*b)*h;
+ ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-openWorldHeading);ctx.translate(-px,-py);
  ctx.strokeStyle='#506174';ctx.lineWidth=7;
  for(let n=-2;n<=2;n++){
   const p=(n*WORLD_CONFIG.roadSpacing+b)/(2*b)*w;
@@ -949,8 +951,8 @@ function renderWorldMap(){
   ctx.fillStyle=found?(unlocked?'#ff4bb8':'#d18bff'):'#657488';
   ctx.beginPath();ctx.arc(x,y,found?4.5:3.2,0,Math.PI*2);ctx.fill();
  }
- const px=(player.position.x+b)/(2*b)*w,py=(player.position.z+b)/(2*b)*h;
- ctx.save();ctx.translate(px,py);ctx.rotate(openWorldHeading);
+ ctx.restore();
+ ctx.save();ctx.translate(w/2,h/2);
  ctx.fillStyle='#5bffcf';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
 }
 function renderMenuRaces(){
@@ -1268,7 +1270,7 @@ function updateOpenWorld(dt){
   egg.mesh.rotation.y+=dt*.8;egg.group.rotation.y+=dt*.25;
   if(activeInteriorId===egg.data.id&&Math.hypot(player.position.x-egg.position.x,player.position.z-egg.position.z)<1.9)collectEasterEgg(egg);
  }
- worldMapTimer-=dt;if(worldMapTimer<=0){renderWorldMap();worldMapTimer=.22}
+ worldMapTimer-=dt;if(worldMapTimer<=0){renderWorldMap();worldMapTimer=.05}
 }
 function startOpenWorld(){
   resetWorldJoystick();
