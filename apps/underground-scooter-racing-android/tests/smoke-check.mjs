@@ -524,9 +524,9 @@ assert.match(game,/smashEffects\.push\(\{mesh:shard/,'obstacle fragments must ha
 assert.match(game,/Math\.PI\*2\*progress/,'tricks must animate a complete rotation');
 
 assert.match(cityWorld,/City_Traffic_Scooter_/,'Neonstadt must contain lightweight moving scooter traffic');
-assert.match(cityWorld,/const updateTraffic=dt=>/,'city traffic must update using frame delta');
+assert.match(cityWorld,/const updateTraffic=\(dt,playerPosition=null\)=>/,'city traffic must update using frame delta');
 assert.match(cityWorld,/traffic,updateTraffic/,'traffic objects and their update hook must be exposed to the game');
-assert.match(game,/cityWorld\.updateTraffic\(dt\)/,'open-world loop must animate city traffic');
+assert.match(game,/cityWorld\.updateTraffic\(dt,activeInteriorId\?null:player\.position\)/,'open-world loop must animate city traffic');
 assert.match(game,/trafficImpactCooldown/,'traffic contact must have a cooldown to prevent repeated collision spam');
 assert.match(game,/GEGENVERKEHR/,'traffic contact must provide feedback to the rider');
 assert.match(game,/openWorldSteer=THREE\.MathUtils\.lerp/,'cornering input must be smoothed');

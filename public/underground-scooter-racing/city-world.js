@@ -568,35 +568,180 @@ vRoughnessMapUv=surfaceUV;
   else{car.position.set(spec.position,0,spec.fixed+spec.lane);car.rotation.y=spec.direction>0?Math.PI/2:-Math.PI/2}
   car.userData=spec;root.add(car);traffic.push(car);
  }
- // Compact articulated tram on the dedicated Landstrasse rail corridor.
+ // Original, low-poly Cityrunner-2-inspired model. Actual outer proportions
+ // from Bombardier/LINZ AG vehicle layout (2011); no copied photograph or logo.
  const tram=new THREE.Group();tram.name='Linz_Tram';
- const tramRed=new THREE.MeshStandardMaterial({color:0xb72d35,roughness:.48,metalness:.18});
- const tramWhite=new THREE.MeshStandardMaterial({color:0xe9e6df,roughness:.52});
- const tramWindow=new THREE.MeshStandardMaterial({color:0x344c5c,roughness:.24,metalness:.35});
- const tramGeo=new THREE.BoxGeometry(1.95,1.9,5.4);
- const tramWindowGeo=new THREE.BoxGeometry(.035,.65,.95);
- for(const z of [-5.6,0,5.6]){
-  add(tramGeo,tramWhite,0,1.45,z,tram);
-  add(new THREE.BoxGeometry(1.98,.52,5.42),tramRed,0,.65,z,tram);
+ const tramUnit=new THREE.BoxGeometry(1,1,1);
+ const tramPaint=new THREE.MeshStandardMaterial({color:0xe6e5e0,roughness:.43,metalness:.18});
+ const tramDark=new THREE.MeshStandardMaterial({color:0x1d242a,roughness:.74,metalness:.06});
+ const tramGlass=new THREE.MeshStandardMaterial({color:0x314652,roughness:.20,metalness:.24});
+ const tramOrange=new THREE.MeshStandardMaterial({color:0xf1a127,roughness:.53,metalness:.05});
+ const tramSilver=new THREE.MeshStandardMaterial({color:0x7f8588,roughness:.45,metalness:.48});
+ const tramWhiteLight=new THREE.MeshStandardMaterial({color:0xfff6d4,emissive:0xfff0cc,emissiveIntensity:1.55,roughness:.28});
+ const tramRedLight=new THREE.MeshStandardMaterial({color:0x8c1d20,emissive:0xe42c24,emissiveIntensity:.7,roughness:.32});
+ const tray={dark:[],glass:[],orange:[],silver:[],paint:[],whiteLight:[],redLight:[]};
+ const tbox=(kind,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>tray[kind].push([x,y,z,rx,ry,rz,w,h,d]);
+ const sectionLengths=[6.3,7,3.5,7,3.5,7,6.3],halfLength=20.3,sectionInfo=[];
+ const shellVerts=[],shellIndices=[],wrapVerts=[],wrapIndices=[];
+ const profile=[[-.90,.34],[.90,.34],[1.10,.55],[1.14,1.02],[1.14,2.88],[.99,3.25],[.72,3.42],[-.72,3.42],[-.99,3.25],[-1.14,2.88],[-1.14,1.02],[-1.10,.55]];
+ const appendShell=rings=>{
+  const first=shellVerts.length/3,m=profile.length;
+  for(const [z,s] of rings)for(const [x,y] of profile)shellVerts.push(x*s,y,z);
+  for(let r=0;r<rings.length-1;r++)for(let j=0;j<m;j++){
+   const a=first+r*m+j,b=first+r*m+(j+1)%m,c=b+m,d=a+m;shellIndices.push(a,b,c,a,c,d);
+  }
+  for(let j=1;j<m-1;j++){
+   shellIndices.push(first,first+j+1,first+j);
+   const end=first+(rings.length-1)*m;shellIndices.push(end,end+j,end+j+1);
+  }
+ };
+ const quad=points=>{const at=wrapVerts.length/3;for(const point of points)wrapVerts.push(...point);wrapIndices.push(at,at+1,at+2,at,at+2,at+3);};
+ let cursor=-halfLength;
+ for(let k=0;k<sectionLengths.length;k++){
+  const nominal=sectionLengths[k],from=cursor+(k?.15:0),to=cursor+nominal-(k===6?0:.15),center=(from+to)/2;
+  cursor+=nominal;sectionInfo.push({from,to,center,length:to-from});
+  const first=k===0,last=k===6;
+  const rings=first?[[from,.73],[from+.65,.94],[from+1.25,1],[to,1]]:last?[[from,1],[to-1.25,1],[to-.65,.94],[to,.73]]:[[from,1],[to,1]];
+  appendShell(rings);
+  const sideFrom=first?from+1.25:from,sideTo=last?to-1.25:to,sideLength=sideTo-sideFrom,sideCenter=(sideFrom+sideTo)/2;
+  for(const side of [-1,1]){
+   tbox('dark',side*1.145,2.03,sideCenter,.016,1.54,sideLength-.11);
+   tbox('orange',side*1.145,1.195,sideCenter,.018,.115,sideLength-.09);
+   tbox('silver',side*1.045,.52,sideCenter,.08,.23,sideLength-.12);
+   const doors=side===1?(k===0?[from+2.0]:k===6?[to-2.0]:k%2===1?[center-1.86,center+1.86]:[]):[];
+   const doorW=(first||last)?.8:1.305;
+   for(const z of doors){
+    tbox('dark',side*1.153,1.61,z,.026,2.48,doorW+.14);
+    tbox('paint',side*1.169,.68,z,.014,.52,doorW+.07);
+    tbox('glass',side*1.168,1.96,z,.014,1.64,doorW-.12);
+    if(!first&&!last)tbox('dark',side*1.178,1.62,z,.012,2.47,.05);
+    tbox('orange',side*1.178,1.19,z,.012,.08,doorW-.15);
+   }
+   const panes=Math.max(2,Math.floor(sideLength/1.26)),step=(sideLength-.26)/panes;
+   for(let j=0;j<panes;j++){
+    const z=sideFrom+.13+step*(j+.5),pw=step-.09;
+    if(doors.some(d=>Math.abs(d-z)<(doorW+.14+pw)/2+.05))continue;
+    tbox('glass',side*1.156,2.06,z,.012,1.30,pw);
+    if((j+side+k)%3===0)tbox('dark',side*1.164,2.64,z,.012,.055,pw);
+   }
+  }
+  if(k<6){const z=cursor;tbox('dark',0,1.82,z,2.12,2.76,.30);for(const dz of [-.10,0,.10])tbox('silver',0,1.82,z+dz,2.16,2.79,.028);}
+  if(k%2===0){const z=center+(first?.65:last?-.65:0);tbox('dark',0,.35,z,1.70,.47,1.92);for(const side of [-1,1])tbox('silver',side*.98,.43,z,.18,.52,1.75);}
+  if(k===1||k===3||k===5){tbox('silver',0,3.41,center,1.58,.22,1.60);for(const dz of [-.55,-.25,.05,.35,.65])tbox('dark',0,3.53,center+dz,1.22,.025,.055);}
  }
- // Side windows share geometry and material.
- for(const z of [-5.6,0,5.6])for(const side of [-1,1])for(let j=-2;j<=2;j++){
-  const m=new THREE.Mesh(tramWindowGeo,tramWindow);m.position.set(side*.99,1.78,z+j);tram.add(m);
+ // Panoramic cab mask wraps the tapered front/rear cap.
+ for(const sign of [-1,1]){
+  const frontZ=sign*halfLength, midZ=frontZ-sign*.65, sideZ=frontZ-sign*1.25;
+  quad([[-.83,1.06,frontZ+sign*.012],[.83,1.06,frontZ+sign*.012],[.83,2.87,frontZ+sign*.012],[-.83,2.87,frontZ+sign*.012]]);
+  for(const side of [-1,1]){
+   quad([[side*.84,1.06,frontZ+sign*.012],[side*1.082,1.06,midZ],[side*1.082,2.87,midZ],[side*.84,2.87,frontZ+sign*.012]]);
+   quad([[side*1.082,1.06,midZ],[side*1.151,1.06,sideZ],[side*1.151,2.87,sideZ],[side*1.082,2.87,midZ]]);
+  }
+  tbox('dark',0,.40,frontZ-sign*.03,1.64,.20,.06);
+  for(const x of [-.6,.6]){
+   tbox(sign>0?'whiteLight':'redLight',x,.91,frontZ-sign*.012,.20,.165,.045);
+   tbox('silver',x,.72,frontZ-sign*.018,.14,.075,.04);
+  }
+  tbox('dark',0,1.70,frontZ+sign*.023,.025,1.02,.024,0,0,-.32*sign);
  }
+ // Decorative roof collector and light equipment; original simplified model.
+ tbox('dark',0,3.45,3.6,.98,.14,.78);
+ tbox('silver',0,3.87,3.30,.095,.095,1.27,.68);
+ tbox('silver',0,4.44,3.32,.095,.095,1.22,-.72);
+ tbox('dark',0,4.86,3.75,1.42,.06,.12);
+ const makeGeo=(positions,indices)=>{const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setIndex(indices);geometry.computeVertexNormals();return geometry;};
+ const shell=new THREE.Mesh(makeGeo(shellVerts,shellIndices),tramPaint);shell.name='Cityrunner_Seven_Sections';tram.add(shell);
+ const wrap=new THREE.Mesh(makeGeo(wrapVerts,wrapIndices),new THREE.MeshStandardMaterial({color:0x273b4a,roughness:.21,metalness:.24,side:THREE.DoubleSide}));wrap.name='Cityrunner_Cab_Panorama';tram.add(wrap);
+ const tramMats={dark:tramDark,glass:tramGlass,orange:tramOrange,silver:tramSilver,paint:tramPaint,whiteLight:tramWhiteLight,redLight:tramRedLight};
+ for(const [kind,parts] of Object.entries(tray)){
+  if(!parts.length)continue;
+  const batch=makeBatch('Cityrunner_'+kind,tramUnit,tramMats[kind],parts.length,tram);
+  parts.forEach((args,i)=>place(batch,i,...args));finish(batch,parts.length);
+ }
+ const wheelGeo=new THREE.CylinderGeometry(.291,.291,.11,12),wheelBatch=makeBatch('Cityrunner_Wheels',wheelGeo,tramDark,16,tram);
+ let wheelCount=0;
+ for(const k of [0,2,4,6]){
+  const c=sectionInfo[k].center+(k===0?.65:k===6?-.65:0);
+  for(const z of [c-.70,c+.70])for(const x of [-.45,.45])place(wheelBatch,wheelCount++,x,.30,z,0,0,Math.PI/2);
+ }
+ finish(wheelBatch,wheelCount);
+ const tramDisplayCanvas=document.createElement('canvas');tramDisplayCanvas.width=256;tramDisplayCanvas.height=64;
+ const td=tramDisplayCanvas.getContext('2d');td.fillStyle='#111719';td.fillRect(0,0,256,64);
+ td.fillStyle='#ffc65b';td.font='bold 34px monospace';td.textAlign='center';td.textBaseline='middle';td.fillText('2 solarCity',128,32,246);
+ const tramDisplayTex=new THREE.CanvasTexture(tramDisplayCanvas);tramDisplayTex.colorSpace=THREE.SRGBColorSpace;
+ const tramDisplayMat=new THREE.MeshBasicMaterial({map:tramDisplayTex});
+ for(const sign of [-1,1]){
+  const panel=new THREE.Mesh(new THREE.PlaneGeometry(1.40,.33),tramDisplayMat);panel.position.set(0,2.72,sign*(halfLength+.027));panel.rotation.y=sign<0?Math.PI:0;panel.name='Cityrunner_Destination';tram.add(panel);
+ }
+ const adCanvas=document.createElement('canvas');adCanvas.width=256;adCanvas.height=48;
+ const adCtx=adCanvas.getContext('2d');adCtx.fillStyle='#e7e5df';adCtx.fillRect(0,0,256,48);adCtx.font='bold 22px sans-serif';adCtx.textAlign='center';adCtx.textBaseline='middle';adCtx.fillStyle='#495457';adCtx.fillText('WERBEFLÄCHE FREI',128,24,248);
+ const adTex=new THREE.CanvasTexture(adCanvas);adTex.colorSpace=THREE.SRGBColorSpace;const adMat=new THREE.MeshBasicMaterial({map:adTex});
+ for(const side of [-1,1]){const ad=new THREE.Mesh(new THREE.PlaneGeometry(1.65,.31),adMat);ad.position.set(side*1.159,.73,0);ad.rotation.y=side*Math.PI/2;ad.name='Cityrunner_Ad_Placeholder';tram.add(ad);}
+ tram.userData.visualSections=sectionInfo;tram.userData.visualHalfWidth=1.19;tram.userData.visualHalfDepth=20.34;
+ let tramVisualDirection=1;
+ const updateTramVisualDirection=direction=>{
+  const next=direction<0?-1:1;if(next===tramVisualDirection)return;tramVisualDirection=next;
+  const front=next>0?tramWhiteLight:tramRedLight,rear=next>0?tramRedLight:tramWhiteLight;
+  front.color.setHex(0xfff6d4);front.emissive.setHex(0xfff0cc);front.emissiveIntensity=1.55;
+  rear.color.setHex(0x8c1d20);rear.emissive.setHex(0xe42c24);rear.emissiveIntensity=.7;
+  td.fillStyle='#111719';td.fillRect(0,0,256,64);td.fillStyle='#ffc65b';td.fillText(next>0?'2 solarCity':'2 Universität',128,32,246);tramDisplayTex.needsUpdate=true;
+ };
  tram.position.set(120,0,-90);root.add(tram);
- let tramDirection=1;
- const updateTraffic=dt=>{
-  tram.position.z+=tramDirection*5.2*dt;
-  if(tram.position.z>=108){tram.position.z=108;tramDirection=-1}
-  else if(tram.position.z<=-108){tram.position.z=-108;tramDirection=1}
+ const stopShelter=new THREE.Group();stopShelter.name='Bim_Stop_Shelters';root.add(stopShelter);
+ const stopSteel=new THREE.MeshStandardMaterial({color:0x5b6468,metalness:.48,roughness:.48});
+ const stopGlass=new THREE.MeshStandardMaterial({color:0xb6d0d5,roughness:.25,transparent:true,opacity:.38,depthWrite:false});
+ const stopRoof=new THREE.MeshStandardMaterial({color:0xd9d8d2,metalness:.15,roughness:.62});
+ const stopPosts=makeBatch('Bim_Stop_Posts',tramUnit,stopSteel,4,stopShelter),stopCanopies=makeBatch('Bim_Stop_Canopies',tramUnit,stopRoof,2,stopShelter),stopScreens=makeBatch('Bim_Stop_Screens',tramUnit,stopGlass,2,stopShelter),stopBenches=makeBatch('Bim_Stop_Benches',tramUnit,stopSteel,2,stopShelter);
+ let sp=0,st=0;
+ for(const z of [-30,30]){
+  const x=120+width/2+2.6;
+  for(const dz of [-1.72,1.72])place(stopPosts,sp++,x+.85,1.35,z+dz,0,0,0,.13,2.7,.13);
+  place(stopCanopies,st,x,2.76,z,0,0,0,2.2,.15,4.35);
+  place(stopScreens,st,x+.85,1.64,z,0,0,0,.055,1.85,3.8);
+  place(stopBenches,st,x+.40,.52,z,0,0,0,.48,.12,2.35);
+  const sign=billboard(z<0?'BIM · HALT NORD':'BIM · HALT SÜD',0xffb95a);sign.position.set(x,3.15,z);sign.scale.set(2.45,.55,1);stopShelter.add(sign);st++;
+ }
+ finish(stopPosts,sp);finish(stopCanopies,st);finish(stopScreens,st);finish(stopBenches,st);
 
+ // The entire articulated body stays on the rail corridor; never wrap or reverse instantly.
+ const tramBox=new THREE.Box3().setFromObject(tram);
+ const tramCollider={x:tram.position.x,z:tram.position.z,halfWidth:Math.max(tram.position.x-tramBox.min.x,tramBox.max.x-tram.position.x),halfDepth:Math.max(tram.position.z-tramBox.min.z,tramBox.max.z-tram.position.z)};
+ const tramLimit=2*spacing-tramCollider.halfDepth-.2;
+ const tramStops=[-tramLimit,-spacing/2,spacing/2,tramLimit];
+ const crossingSize=vehicle=>vehicle.name.startsWith('City_Traffic_Car_')?{along:1.45,across:.8}:{along:.65,across:.45};
+ let tramDirection=1,tramDwell=0;
+ tram.position.z=Math.max(-tramLimit,Math.min(tramLimit,tram.position.z));tramCollider.z=tram.position.z;
+ const updateTraffic=(dt,playerPosition=null)=>{
+  if(!Number.isFinite(dt)||dt<=0)return;
+  dt=Math.min(.1,dt);
+  if(tramDwell>0)tramDwell=Math.max(0,tramDwell-dt);
+  else{
+   const target=tramDirection>0?tramStops.find(z=>z>tram.position.z+.001):tramStops.slice().reverse().find(z=>z<tram.position.z-.001);
+   if(target!==undefined){
+    let travel=Math.min(5.2*dt,Math.abs(target-tram.position.z));
+    // Give any rider already on the tracks priority. Stop before contact, do not push or teleport them.
+    const stopBefore=(pz,extra)=>{const ahead=(pz-tram.position.z)*tramDirection;if(ahead>=0)travel=Math.min(travel,Math.max(0,ahead-tramCollider.halfDepth-extra));};
+    if(playerPosition&&Math.abs(playerPosition.x-tramCollider.x)<tramCollider.halfWidth+.75)stopBefore(playerPosition.z,.75);
+    // Cross traffic already in the crossing may clear it before the Bim proceeds.
+    for(const vehicle of traffic){const spec=vehicle.userData,size=crossingSize(vehicle);if(spec.axis==='x'&&Math.abs(vehicle.position.x-tramCollider.x)<tramCollider.halfWidth+size.along+.25-.001)stopBefore(vehicle.position.z,size.across+.25);}
+    tram.position.z+=tramDirection*travel;
+    if(Math.abs(tram.position.z-target)<.001){tram.position.z=target;tramDwell=2.2;if(Math.abs(target)>=tramLimit-.001)tramDirection*=-1;}
+   }
+  }
+  tramCollider.z=tram.position.z;
+  updateTramVisualDirection(tramDirection);
   for(const vehicle of traffic){
    const spec=vehicle.userData,limit=bounds+10;
-   spec.position+=spec.direction*spec.speed*dt;
+   let travel=spec.speed*dt;
+   if(spec.axis==='x'){
+    const size=crossingSize(vehicle),ahead=(tramCollider.x-spec.position)*spec.direction,clearance=tramCollider.halfWidth+size.along+.25;
+    if(ahead>=clearance-.001&&Math.abs(vehicle.position.z-tramCollider.z)<tramCollider.halfDepth+size.across+.25)travel=Math.min(travel,Math.max(0,ahead-clearance));
+   }
+   spec.position+=spec.direction*travel;
    if(spec.position>limit)spec.position=-limit;
    else if(spec.position< -limit)spec.position=limit;
    if(spec.axis==='z')vehicle.position.z=spec.position;else vehicle.position.x=spec.position;
-   for(const wheel of spec.wheels)wheel.rotation.x+=dt*spec.speed/(spec.wheelRadius||.19);
+   for(const wheel of spec.wheels)wheel.rotation.x+=travel/(spec.wheelRadius||.19);
   }
  };
  // Small, low-poly pedestrians add life to sidewalks without expensive character rigs.
@@ -692,5 +837,5 @@ vRoughnessMapUv=surfaceUV;
   const beacon=new THREE.PointLight(color,2.2,15,2);beacon.position.y=2.2;group.add(beacon);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
- return {group:root,advertisingSlots,hotspots,colliders,vehicleColliders,traffic,updateTraffic,pedestrians,updatePedestrians,buildingCount:buildings.length,locations,chargers,easterEggs,stuntZones,repairParts};
+ return {group:root,advertisingSlots,hotspots,colliders,vehicleColliders,traffic,updateTraffic,tram,tramCollider,pedestrians,updatePedestrians,buildingCount:buildings.length,locations,chargers,easterEggs,stuntZones,repairParts};
 }

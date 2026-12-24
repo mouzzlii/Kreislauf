@@ -1251,9 +1251,10 @@ function getSafeOpenWorldResume(resume,spawn,world,bounds){
   if(withinRoom&&clear(requested.x,requested.z,world.colliders))return {...requested,interiorId:room.data.id};
   if(clear(room.interior.x,room.interior.z,world.colliders))return {...room.interior,heading:(getBuildingOutwardHeading(room.doorSide)+Math.PI)%(Math.PI*2),interiorId:room.data.id};
  }
- if(clear(requested.x,requested.z,world.vehicleColliders))return requested;
- if(clear(fallback.x,fallback.z,world.vehicleColliders))return fallback;
- if(clear(0,0,world.vehicleColliders))return {x:0,z:0,heading:0,interiorId:null};
+ const vehicleColliders=world.tramCollider?[...world.vehicleColliders,world.tramCollider]:world.vehicleColliders;
+ if(clear(requested.x,requested.z,vehicleColliders))return requested;
+ if(clear(fallback.x,fallback.z,vehicleColliders))return fallback;
+ if(clear(0,0,vehicleColliders))return {x:0,z:0,heading:0,interiorId:null};
  throw new Error('Keine freie Startposition in der Open World.');
 }
 function getBuildingOutwardHeading(doorSide){
@@ -1385,17 +1386,24 @@ function updateOpenWorld(dt){
  const distance=openWorldSpeed*dt;
  const dx=Math.sin(openWorldHeading)*distance;
  const dz=-Math.cos(openWorldHeading)*distance;
- const motionColliders=activeInteriorId?cityWorld.colliders:cityWorld.vehicleColliders;
- const moved=resolveOpenWorldMotion(player.position.x,player.position.z,dx,dz,motionColliders,WORLD_CONFIG.bounds);
+ const motionColliders=activeInteriorId?cityWorld.colliders:cityWorld.tramCollider?[...cityWorld.vehicleColliders,cityWorld.tramCollider]:cityWorld.vehicleColliders;
+ const oldX=player.position.x,oldZ=player.position.z;
+ const moved=resolveOpenWorldMotion(oldX,oldZ,dx,dz,motionColliders,WORLD_CONFIG.bounds);
+ let tramBlocked=false;
+ if(!activeInteriorId&&(moved.blockedX||moved.blockedZ)){
+  const unobstructed=resolveOpenWorldMotion(oldX,oldZ,dx,dz,cityWorld.vehicleColliders,WORLD_CONFIG.bounds);
+  tramBlocked=Math.hypot(moved.x-unobstructed.x,moved.z-unobstructed.z)>.001;
+ }
  player.position.x=moved.x;player.position.z=moved.z;
  if(activeInteriorId){
   const location=cityWorld.locations.find(item=>item.data.id===activeInteriorId);
   if(!location||hasCrossedBuildingDoor(location,player.position.x,player.position.z))leaveBuilding();
  }
  if(moved.blockedX||moved.blockedZ)openWorldSpeed*=((moved.blockedX&&moved.blockedZ)?0.78:0.96);
- cityWorld.updateTraffic(dt);
+ cityWorld.updateTraffic(dt,activeInteriorId?null:player.position);
  cityWorld.updatePedestrians(dt);
  trafficImpactCooldown=Math.max(0,trafficImpactCooldown-dt);
+ if(tramBlocked){openWorldSpeed=0;if(trafficImpactCooldown<=0){trafficImpactCooldown=1.1;showToast('ACHTUNG · BIM HAT VORRANG');}}
  if(trafficImpactCooldown<=0){
   for(const vehicle of cityWorld.traffic){
    const impactRadius=vehicle.name.startsWith('City_Traffic_Car_')?2.45:2.05;
@@ -1404,7 +1412,7 @@ function updateOpenWorld(dt){
    }
   }
  }
- if(!activeInteriorId)scoreDistance+=Math.abs(distance);
+ if(!activeInteriorId)scoreDistance+=Math.hypot(moved.x-oldX,moved.z-oldZ);
  speed=openWorldSpeed;
  const speedFactor=THREE.MathUtils.clamp(Math.abs(openWorldSpeed)/24,0,1.25);
  const lean=openWorldSteer*travelDirection*(.045+speedFactor*.19);
