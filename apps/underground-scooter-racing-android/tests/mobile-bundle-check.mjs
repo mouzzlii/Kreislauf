@@ -32,4 +32,5 @@ const real=await readFile(resolve(root,'real-linz.html'),'utf8');
 assert.ok(real.includes('EPSG:31255')&&real.includes('id="water"')&&real.includes('id="sponsors"')&&!real.includes('__LINZ_DATA__'),'real map must embed authentic data, water and sponsor manifest');
 assert.ok(html.includes('realLinzBtn')&&html.includes('./real-linz.html'),'local city ride must be reachable from menu');
 assert.ok(real.includes('id="photoBuildings"')&&real.includes('id="groundData"')&&real.includes('id="leftStick"')&&real.includes('id="rightStick"')&&real.includes('id="layoutSelect"'),'local phototextures, real aerial imagery and configurable dual sticks required');
+assert.ok(real.includes('id="treeData"')&&real.includes('id="fixtureData"')&&real.includes('id="publicBoardsData"')&&real.includes('id="streetPhotoData"'),'local city objects and original street photos required');
 console.log('PASS: offline APK has one syntax-checked, CDN-free classic bundle (Chrome 58 target) and valid local game data.');

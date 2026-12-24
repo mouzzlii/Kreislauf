@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "origin": {
+    "crs": "EPSG:31255",
+    "easting": 76309.319,
+    "northing": 347127.651,
+    "elevation": 248,
+    "xPositive": "east",
+    "zPositive": "south"
+  },
+  "bounds": {
+    "south": 48.235,
+    "west": 14.25,
+    "north": 48.34,
+    "east": 14.375
+  },
+  "source": {
+    "url": "https://download.bbbike.org/osm/bbbike/Linz/Linz.osm.pbf",
+    "downloadSha256": "8394df0a8889e4a612c7721a82fb8d89d3b1ddfb585dd3d0b35027d1a35aa1bb",
+    "extractLastModified": "2026-12-19T16:39:50Z",
+    "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "attribution": "© OpenStreetMap contributors; extract by BBBike",
+    "copyright": "https://www.openstreetmap.org/copyright",
+    "coordinateTransformation": "Inverse of MGI to WGS 84 (3) + Austria Gauss-Kruger Central (with axis order normalized for visualization)",
+    "coordinatePipeline": "proj=pipeline step proj=unitconvert xy_in=deg xy_out=rad step proj=push v_3 step proj=cart ellps=WGS84 step inv proj=helmert x=577.326 y=90.129 z=463.919 rx=5.137 ry=1.474 rz=5.297 s=2.4232 convention=position_vector step inv proj=cart ellps=bessel step proj=pop v_3 step proj=tmerc lat_0=0 lon_0=13.3333333333333 k=1 x_0=0 y_0=-5000000 ellps=bessel",
+    "coordinateAccuracyMeters": 1.5,
+    "pyprojVersion": "3.8.0",
+    "projVersion": "9.8.1",
+    "note": "No generated or offset positions. Exact original OSM mapped point coordinates, not survey-level verification of physical assets. Some signs/signals and stops are network-reference points, not physical posts, and unknown size/direction remains unknown. No trees, inferred objects, billboard content, or personal contact details. All retained tag strings are original source values."
+  },
+  "files": [
+    {
+      "file": "linz-fixtures.json",
+      "bytes": 7321522,
+      "sha256": "d195cc413c9ac5e975baa3d791bf1b2ff55b91a09a542d6086bb95dcbce58a27"
+    },
+    {
+      "file": "linz-fixtures.json.gz",
+      "bytes": 578646,
+      "sha256": "81bda54e90588da955d48781429dea5e0d9bf17fae3489abe330d76d41fcc5fd"
+    }
+  ],
+  "stats": {
+    "pointCount": 11379,
+    "byKind": {
+      "advertising-billboard": 23,
+      "advertising-column": 14,
+      "advertising-other": 30,
+      "bench": 1751,
+      "bicycle-parking": 626,
+      "bicycle-repair-station": 21,
+      "bollard": 414,
+      "bus-stop": 748,
+      "clock": 7,
+      "drinking-water": 109,
+      "fountain": 42,
+      "landmark": 314,
+      "named-shop": 1983,
+      "post-box": 90,
+      "shelter": 260,
+      "street-lamp": 1532,
+      "telephone": 53,
+      "tourism-information": 486,
+      "traffic-sign": 141,
+      "traffic-signal": 1482,
+      "tram-stop": 135,
+      "vending-machine": 390,
+      "waste-basket": 728
+    },
+    "byCategory": {
+      "advertising-billboard": 23,
+      "advertising-column": 14,
+      "advertising-other": 30,
+      "bench": 1751,
+      "bicycle-parking": 626,
+      "bicycle-repair-station": 21,
+      "bollard": 414,
+      "bus-stop": 748,
+      "clock": 7,
+      "drinking-water": 109,
+      "fountain": 42,
+      "landmark": 318,
+      "named-shop": 1992,
+      "post-box": 90,
+      "shelter": 260,
+      "street-lamp": 1532,
+      "telephone": 53,
+      "tourism-information": 486,
+      "traffic-sign": 141,
+      "traffic-signal": 1482,
+      "tram-stop": 135,
+      "vending-machine": 390,
+      "waste-basket": 728
+    },
+    "locationRoles": {
+      "mapped-standalone-node": 8731,
+      "rail-network-node": 135,
+      "road-network-node": 2513
+    },
+    "explicitBearingCount": 188,
+    "explicitWidthCount": 0,
+    "explicitHeightCount": 19,
+    "droppedTagKeyCounts": {
+      "addr:city": 709,
+      "addr:country": 246,
+      "addr:floor": 4,
+      "addr:housename": 6,
+      "addr:housenumber": 760,
+      "addr:place": 12,
+      "addr:postcode": 750,
+      "addr:street": 761,
+      "addr:top": 1,
+      "addr:unit": 2,
+      "alt_name": 118,
+      "check_date:opening_hours": 328,
+      "contact:email": 230,
+      "contact:facebook": 45,
+      "contact:fax": 121,
+      "contact:instagram": 30,
+      "contact:mobile": 9,
+      "contact:phone": 435,
+      "contact:postcode": 2,
+      "contact:twitch": 1,
+      "contact:twitter": 1,
+      "contact:website": 339,
+      "contact:whatsapp": 1,
+      "contact:youtube": 1,
+      "description": 114,
+      "description:de": 12,
+      "email": 303,
+      "fax": 18,
+      "fixme": 22,
+      "name:etymology:wikidata": 1,
+      "note": 70,
+      "note:route_ref": 1,
+      "old_name": 64,
+      "old_name:de": 2,
+      "opening_hours": 1533,
+      "phone": 532,
+      "url": 5,
+      "website": 701
+    }
+  },
+  "trafficSigns": {
+    "byTagValue": [
+      {
+        "key": "traffic_sign",
+        "value": "city_limit",
+        "count": 95
+      },
+      {
+        "key": "traffic_sign",
+        "value": "maxspeed",
+        "count": 22
+      },
+      {
+        "key": "traffic_sign:forward",
+        "value": "give_way",
+        "count": 7
+      },
+      {
+        "key": "traffic_sign",
+        "value": "give_way",
+        "count": 6
+      },
+      {
+        "key": "traffic_sign:backward",
+        "value": "give_way",
+        "count": 5
+      },
+      {
+        "key": "traffic_sign:forward",
+        "value": "stop",
+        "count": 2
+      },
+      {
+        "key": "traffic_sign",
+        "value": "AT:52.2",
+        "count": 2
+      },
+      {
+        "key": "traffic_sign",
+        "value": "stop",
+        "count": 1
+      },
+      {
+        "key": "traffic_sign",
+        "value": "yes",
+        "count": 1
+      }
+    ],
+    "standaloneMapped": 31,
+    "networkReference": 110
+  },
+  "advertisingByOriginalSubtype": {
+    "column": 14,
+    "totem": 7,
+    "sign": 10,
+    "billboard": 23,
+    "poster_box": 13
+  },
+  "coverageSamples": {
+    "solarCity": {
+      "radiusM": 250,
+      "points": 45,
+      "signNodes": 0,
+      "adNodes": 0,
+      "byKind": {
+        "bus-stop": 2,
+        "drinking-water": 1,
+        "fountain": 1,
+        "landmark": 3,
+        "named-shop": 12,
+        "post-box": 1,
+        "shelter": 3,
+        "traffic-signal": 4,
+        "tram-stop": 3,
+        "vending-machine": 5,
+        "waste-basket": 10
+      }
+    },
+    "Ebelsberg": {
+      "radiusM": 250,
+      "points": 55,
+      "signNodes": 0,
+      "adNodes": 0,
+      "byKind": {
+        "bicycle-parking": 1,
+        "bus-stop": 4,
+        "drinking-water": 1,
+        "landmark": 3,
+        "named-shop": 18,
+        "tourism-information": 1,
+        "traffic-signal": 17,
+        "tram-stop": 2,
+        "vending-machine": 6,
+        "waste-basket": 2
+      }
+    },
+    "Kleinmünchen": {
+      "radiusM": 250,
+      "points": 49,
+      "signNodes": 0,
+      "adNodes": 0,
+      "byKind": {
+        "bench": 10,
+        "bicycle-parking": 4,
+        "bus-stop": 3,
+        "drinking-water": 1,
+        "landmark": 2,
+        "named-shop": 17,
+        "shelter": 1,
+        "telephone": 2,
+        "traffic-signal": 8,
+        "waste-basket": 1
+      }
+    },
+    "Hauptplatz": {
+      "radiusM": 250,
+      "points": 285,
+      "signNodes": 1,
+      "adNodes": 0,
+      "byKind": {
+        "bench": 2,
+        "bicycle-parking": 14,
+        "bicycle-repair-station": 1,
+        "bollard": 1,
+        "bus-stop": 6,
+        "drinking-water": 3,
+        "fountain": 3,
+        "landmark": 18,
+        "named-shop": 162,
+        "post-box": 2,
+        "shelter": 2,
+        "street-lamp": 3,
+        "tourism-information": 11,
+        "traffic-sign": 1,
+        "traffic-signal": 21,
+        "tram-stop": 3,
+        "vending-machine": 12,
+        "waste-basket": 20
+      }
+    },
+    "Urfahr": {
+      "radiusM": 250,
+      "points": 132,
+      "signNodes": 0,
+      "adNodes": 1,
+      "byKind": {
+        "advertising-column": 1,
+        "bench": 5,
+        "bicycle-parking": 7,
+        "bus-stop": 7,
+        "landmark": 3,
+        "named-shop": 98,
+        "shelter": 1,
+        "telephone": 1,
+        "tram-stop": 4,
+        "vending-machine": 5
+      }
+    }
+  },
+  "licenseFile": "LICENSE-OSM-FIXTURES.md"
+}

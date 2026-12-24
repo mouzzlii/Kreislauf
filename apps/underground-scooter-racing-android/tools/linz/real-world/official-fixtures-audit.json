@@ -1,0 +1,21 @@
+{
+  "linz-trees-official.json": {
+    "sourceRowsVerified": 26681,
+    "maxDifferenceFromIntegerENM": 0.707108,
+    "renderEligible": 26015,
+    "allDimensionsUnchanged": true
+  },
+  "linz-trees-route.json": {
+    "sourceRowsVerified": 3143,
+    "maxDifferenceFromIntegerENM": 0.694523,
+    "renderEligible": 3084,
+    "allDimensionsUnchanged": true
+  },
+  "linz-public-plakatflaechen.json": {
+    "sourcePointsVerified": 30,
+    "allSourceCoordinatesExact": true,
+    "unpublishedPanelGeometryAndContentNull": true,
+    "insideGameBounds": 29,
+    "within180mStrictRoute": 7
+  }
+}

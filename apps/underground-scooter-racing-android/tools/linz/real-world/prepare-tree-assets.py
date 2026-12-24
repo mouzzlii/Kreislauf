@@ -1,0 +1,15 @@
+import urllib.request,pathlib,json,hashlib,concurrent.futures,io
+from PIL import Image
+ROOT=pathlib.Path(__file__).parent
+SPEC=[('tree_small_02','leaves_diff'),('tree_small_02','leaves_alpha'),('bark_platanus','Diffuse'),('pine_tree_01','twig_diff'),('pine_tree_01','twig_alpha')]
+def load(spec):
+ slug,key=spec;meta=json.loads((ROOT/f'{slug}-files.json').read_bytes())[key]['1k']['jpg'];p=ROOT/pathlib.Path(meta['url']).name
+ raw=p.read_bytes() if p.exists() else urllib.request.urlopen(urllib.request.Request(meta['url'],headers={'User-Agent':'UndergroundScooterRacing-Linz-AssetQA/1.0'}),timeout=30).read();assert len(raw)==meta['size'],(p,len(raw),meta['size']);assert hashlib.md5(raw).hexdigest()==meta['md5'];p.write_bytes(raw)
+ im=Image.open(io.BytesIO(raw));im.load();print(p.name,im.size,im.mode,'source sha256',hashlib.sha256(raw).hexdigest(),flush=True)
+ return (slug,key),p,{'url':meta['url'],'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'publisherMD5':meta['md5'],'pixelSize':list(im.size)}
+with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool: rows=list(pool.map(load,SPEC))
+files={k:p for k,p,_ in rows};manifest={'license':'CC0-1.0','licenseURL':'https://polyhaven.com/en/license','sourceMetadata':[{'asset':slug,'map':key,**m} for (slug,key),_,m in rows],'assetPages':['https://polyhaven.com/a/tree_small_02','https://polyhaven.com/a/bark_platanus','https://polyhaven.com/a/pine_tree_01'],'outputs':[],'note':'Generic third-party CC0 foliage/bark surface materials only; not photographic reconstruction of specific Linz trees. Actual Linz geometry/location obtained separately.'}
+for slug,kd,ka,out in [('tree_small_02','leaves_diff','leaves_alpha','broadleaf-alpha.png'),('pine_tree_01','twig_diff','twig_alpha','conifer-alpha.png')]:
+ rgb=Image.open(files[(slug,kd)]).convert('RGB');a=Image.open(files[(slug,ka)]).convert('L');assert rgb.size==a.size,(rgb.size,a.size);rgb.thumbnail((512,512),Image.Resampling.LANCZOS);a=a.resize(rgb.size,Image.Resampling.LANCZOS);rgb.putalpha(a);rgb.save(ROOT/out,optimize=True);p=ROOT/out;hist=a.histogram();print(out,rgb.size,'alpha>127',sum(hist[128:])/sum(hist),p.stat().st_size,flush=True);assert 0.01<sum(hist[128:])/sum(hist)<.95;manifest['outputs'].append({'file':out,'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'source':[slug,kd,ka],'operation':'resize LANCZOS to max 512px, preserve real RGB pixels and combine matching grayscale alpha mask; PNG','pixelSize':list(rgb.size),'alphaOpaqueFraction':sum(hist[128:])/sum(hist)})
+bark=Image.open(files[('bark_platanus','Diffuse')]).convert('RGB');bark.thumbnail((512,512),Image.Resampling.LANCZOS);out='bark-platanus.jpg';p=ROOT/out;bark.save(p,quality=84,optimize=True);manifest['outputs'].append({'file':out,'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'source':['bark_platanus','Diffuse'],'operation':'resize max 512px LANCZOS JPEG quality84','pixelSize':list(bark.size)})
+(ROOT/'linz-tree-assets-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n');print(json.dumps(manifest['outputs'],indent=2),flush=True)

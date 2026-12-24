@@ -1,0 +1,168 @@
+{
+  "license": "CC0-1.0",
+  "licenseURL": "https://polyhaven.com/en/license",
+  "sourceMetadata": [
+    {
+      "asset": "tree_small_02",
+      "map": "leaves_diff",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_diff_1k.jpg",
+      "bytes": 340003,
+      "sha256": "261e7d7a5ac7d2e16ea8823ff8510be8f3f615999724232994039ad2885e5c36",
+      "publisherMD5": "315cbc2cebfb399e649ccd39112c109a",
+      "pixelSize": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "tree_small_02",
+      "map": "leaves_alpha",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_alpha_1k.jpg",
+      "bytes": 245083,
+      "sha256": "66d49e18d043c483d0f4a8638f379ec164e30a61e9c10e60384e72815ca0bb40",
+      "publisherMD5": "d36f9fbfa91af8dc1bca0cbafee70070",
+      "pixelSize": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "bark_platanus",
+      "map": "Diffuse",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_platanus/bark_platanus_diff_1k.jpg",
+      "bytes": 906704,
+      "sha256": "4e302eeb6a66d50880484a08bd2c6e43974eb1636397d94d9c8bc54d508c2c1b",
+      "publisherMD5": "2824272c2b693b7784bc2515d0728a8a",
+      "pixelSize": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "pine_tree_01",
+      "map": "twig_diff",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pine_tree_01/pine_tree_01_twig_diff_1k.jpg",
+      "bytes": 510932,
+      "sha256": "e649f0f9bc74d1af5f1a45eaf2fe7a29adaaddfab251f746b983da301e4b80e1",
+      "publisherMD5": "b6e5f4e8c228c275e5ff75cb165c2e1f",
+      "pixelSize": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "pine_tree_01",
+      "map": "twig_alpha",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pine_tree_01/pine_tree_01_twig_alpha_1k.jpg",
+      "bytes": 195206,
+      "sha256": "bee10734c529a874570da6e4091758de5cc7dee17a359eeacd9c67fde1cb0947",
+      "publisherMD5": "e9a69633f4c1d9b8a460c3f05fc8d75e",
+      "pixelSize": [
+        1024,
+        1024
+      ]
+    }
+  ],
+  "assetPages": [
+    "https://polyhaven.com/a/tree_small_02",
+    "https://polyhaven.com/a/bark_platanus",
+    "https://polyhaven.com/a/pine_tree_01"
+  ],
+  "outputs": [
+    {
+      "file": "broadleaf-alpha.png",
+      "bytes": 298275,
+      "sha256": "dc1d092bd4c788fa5888199a59587b817fd30b228ba401d05e568fdd657bd558",
+      "source": [
+        "tree_small_02",
+        "leaves_diff",
+        "leaves_alpha"
+      ],
+      "operation": "resize LANCZOS to max 512px, preserve real RGB pixels and combine matching grayscale alpha mask; PNG",
+      "pixelSize": [
+        512,
+        512
+      ],
+      "alphaOpaqueFraction": 0.5352020263671875
+    },
+    {
+      "file": "conifer-alpha.png",
+      "bytes": 412245,
+      "sha256": "3acc87e273a1dcf5a458a95cf8c70fb014713c0b945c8d4b445345032909473a",
+      "source": [
+        "pine_tree_01",
+        "twig_diff",
+        "twig_alpha"
+      ],
+      "operation": "resize LANCZOS to max 512px, preserve real RGB pixels and combine matching grayscale alpha mask; PNG",
+      "pixelSize": [
+        512,
+        512
+      ],
+      "alphaOpaqueFraction": 0.6791839599609375
+    },
+    {
+      "file": "bark-platanus.jpg",
+      "bytes": 68865,
+      "sha256": "f9219881fbba70e44578143e83712970e6c2ef2a25bbabdad2ab5516599b3f58",
+      "source": [
+        "bark_platanus",
+        "Diffuse"
+      ],
+      "operation": "resize max 512px LANCZOS JPEG quality84",
+      "pixelSize": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "broadleaf-card.png",
+      "bytes": 42944,
+      "sha256": "5999299a250458aa9d206ee8d7a87dbafebb45c31fa37df7e1da88304cce5f27",
+      "source": [
+        "tree_small_02",
+        "leaves_diff",
+        "leaves_alpha"
+      ],
+      "operation": "Isolate real opaque leaf/twig connected component in original UV alpha map; preserve source RGB and matching alpha + 2px antialias support; crop bbox, resize <=242px, pad transparent to 256x256. No generative modification; unused opaque UV padding removed.",
+      "sourceAlphaComponentBBox": [
+        0,
+        0,
+        392,
+        306
+      ],
+      "sourceAlphaThreshold": 127,
+      "componentId": 1,
+      "pixelSize": [
+        256,
+        256
+      ],
+      "alphaOpaqueFraction": 0.2166595458984375
+    },
+    {
+      "file": "conifer-card.png",
+      "bytes": 60215,
+      "sha256": "8f7a198aa4ec8e8ab595c4e68f0fba6229d8225fcc80b9397c5809f37e63d5d8",
+      "source": [
+        "pine_tree_01",
+        "twig_diff",
+        "twig_alpha"
+      ],
+      "operation": "Isolate real opaque leaf/twig connected component in original UV alpha map; preserve source RGB and matching alpha + 2px antialias support; crop bbox, resize <=242px, pad transparent to 256x256. No generative modification; unused opaque UV padding removed.",
+      "sourceAlphaComponentBBox": [
+        667,
+        350,
+        958,
+        530
+      ],
+      "sourceAlphaThreshold": 127,
+      "componentId": 4,
+      "pixelSize": [
+        256,
+        256
+      ],
+      "alphaOpaqueFraction": 0.173187255859375
+    }
+  ],
+  "note": "Generic third-party CC0 foliage/bark surface materials only; not photographic reconstruction of specific Linz trees. Actual Linz geometry/location obtained separately."
+}

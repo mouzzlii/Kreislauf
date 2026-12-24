@@ -5,7 +5,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 const here=path.dirname(fileURLToPath(import.meta.url));
 const [dataFile,outputFile,...buildingFiles]=process.argv.slice(2);
 if(!dataFile||!outputFile)throw Error('Usage: node build-real-linz.mjs graph.json output.html [citymodel-visual.json ...]');
-const app=process.env.USR_APP_DIR||path.resolve(here,'../../..');
+const app=process.env.USR_APP_DIR||path.resolve(here,'../linz-cityview-checkout/apps/underground-scooter-racing-android');
 const esbuild=await import(pathToFileURL(path.resolve(app,'node_modules/esbuild/lib/main.js')).href);
 const built=await esbuild.build({entryPoints:[path.resolve(here,'real-linz-game.mjs')],nodePaths:[path.resolve(app,'node_modules')],bundle:true,format:'iife',target:'es2020',minify:true,write:false,legalComments:'none'});
 const json=s=>JSON.stringify(s).replace(/</g,'\\u003c');
@@ -35,7 +35,14 @@ if(ground){
 }
 const pbr={};
 for(const file of ['asphalt.jpg','paving-diff.jpg','paving-normal.jpg','paving-rough.jpg','wall-diff.jpg','wall-normal.jpg','wall-rough.jpg','roof-diff.jpg','roof-normal.jpg','roof-rough.jpg']) pbr[file]='data:image/jpeg;base64,'+(await fs.readFile(path.resolve(app,'source/materials',file))).toString('base64');
+const trees=await readJson(process.env.USR_TREE_FILE||path.resolve(here,'data/trees'));
+const fixtureSource=await readJson(process.env.USR_FIXTURE_FILE||path.resolve(here,'data/fixtures-osm'));
+// Exact positional rendering projection; full independent ODbL source is archived separately.
+const fixtures=fixtureSource?{version:fixtureSource.version,origin:fixtureSource.origin,bounds:fixtureSource.bounds,source:fixtureSource.source,stats:fixtureSource.stats,points:fixtureSource.points.map(p=>({osmNodeId:p.osmNodeId,kind:p.kind,x:p.x,z:p.z,locationRole:p.locationRole,bearingDegrees:p.bearingDegrees,bearingMeaning:p.bearingMeaning,widthMeters:p.widthMeters,heightMeters:p.heightMeters,tags:Object.fromEntries(Object.entries(p.tags||{}).filter(([k])=>['name','traffic_sign','traffic_sign:forward','traffic_sign:backward','traffic_sign:direction','traffic_sign:id','maxspeed','maxspeed:forward','maxspeed:backward','direction','highway','advertising','material','lit','colour','amenity','tourism','information','operator','clock','direction','bench','backrest','shelter'].includes(k)))}))}:null;
+const publicBoards=await readJson(process.env.USR_PUBLIC_BOARD_FILE||path.resolve(here,'data/linz-public-plakatflaechen.json'));
+const streetPhotos=await readJson(process.env.USR_STREET_PHOTO_FILE||path.resolve(here,'data/streetphotos'));
+const treeTextures={};const treeAssetDir=process.env.USR_TREE_ASSET_DIR||path.resolve(here,'data/tree-assets');{for(const f of ['bark-platanus.jpg','broadleaf-card.png','conifer-card.png'])treeTextures[f]='data:image/'+(f.endsWith('.png')?'png':'jpeg')+';base64,'+(await readAsset(path.resolve(treeAssetDir,f))).toString('base64')}
 const sponsors=JSON.parse(await fs.readFile(path.resolve(here,'sponsor-manifest.json'),'utf8'));
 let html=await fs.readFile(path.resolve(here,'real-linz.html'),'utf8');
-html=html.replace('__LINZ_DATA__',()=>json(graph)).replace('__LINZ_BUILDINGS__',()=>json(buildings)).replace('__LINZ_OSM_BUILDINGS__',()=>json(osmBuildings)).replace('__LINZ_PHOTO_BUILDINGS__',()=>json(photoBuildings)).replace('__LINZ_GROUND__',()=>json(ground)).replace('__LINZ_PBR__',()=>json(pbr)).replace('__LINZ_WATER__',()=>json(water)).replace('__LINZ_SPONSORS__',()=>json(sponsors)).replace('__LINZ_BUNDLE__',()=>built.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'));
+html=html.replace('__LINZ_DATA__',()=>json(graph)).replace('__LINZ_BUILDINGS__',()=>json(buildings)).replace('__LINZ_OSM_BUILDINGS__',()=>json(osmBuildings)).replace('__LINZ_PHOTO_BUILDINGS__',()=>json(photoBuildings)).replace('__LINZ_GROUND__',()=>json(ground)).replace('__LINZ_PBR__',()=>json(pbr)).replace('__LINZ_TREES__',()=>json(trees)).replace('__LINZ_FIXTURES__',()=>json(fixtures)).replace('__LINZ_PUBLIC_BOARDS__',()=>json(publicBoards)).replace('__LINZ_STREET_PHOTOS__',()=>json(streetPhotos)).replace('__LINZ_TREE_TEXTURES__',()=>json(treeTextures)).replace('__LINZ_WATER__',()=>json(water)).replace('__LINZ_SPONSORS__',()=>json(sponsors)).replace('__LINZ_BUNDLE__',()=>built.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'));
 await fs.writeFile(outputFile,html);console.log(outputFile,Buffer.byteLength(html),buildings.length+' building tiles');

@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "kind": "optional-static-street-photo-collection",
+  "name": "Originalfotos Linz – ausgewählte Straßenzüge",
+  "origin": {
+    "crs": "EPSG:31255",
+    "easting": 76309.319,
+    "northing": 347127.651,
+    "elevation": 248,
+    "zPositive": "south",
+    "xPositive": "east"
+  },
+  "scope": "3 tatsächlich vorhandene Foto-Punkte; keine 360°-Panoramen, keine Live-Aufnahmen, kein lückenloser Street View, keine neue/abgeleitete 3D-Geometrie. Benutzer ruft Foto ausdrücklich auf; Spielgrafik bleibt getrennt.",
+  "license": "CC-BY-SA-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "sourceDocs": "https://docs.panoramax.fr/how-to-contribute/use-panoramax/",
+  "sourcePrivacy": "https://panoramax.fr/mentions-legales",
+  "displayAttributionRequired": true,
+  "photos": [
+    {
+      "id": "71fca22e-aec3-4887-9ae2-b9c3c9a0897e",
+      "key": "innenstadt-ost",
+      "label": "Eisenbahngasse",
+      "description": "Innenstadt östlich des Hauptplatzes, gewöhnlicher Straßenzug, kein Hauptplatz-Panoramabild.",
+      "location": {
+        "lon": 14.290941972,
+        "lat": 48.306966,
+        "x": -5213.451,
+        "z": -5395.127,
+        "nearestWay": "Eisenbahngasse",
+        "nearestWayId": 13973058,
+        "nearestNodeIndices": [
+          64391,
+          64393
+        ],
+        "snapX": -5212.998,
+        "snapZ": -5398.309,
+        "snapDistanceM": 3.214,
+        "horizontalAccuracyM": 5.0
+      },
+      "headingDegrees": 284,
+      "headingBasis": "Panoramax STAC view:azimuth as supplied; no orientation calibration",
+      "capturedAt": "2025-03-20T16:01:28.453160+00:00",
+      "creator": "[NzN]suriv",
+      "attribution": "© Panoramax / [NzN]suriv / CC BY-SA 4.0",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceItemUrl": "https://api.panoramax.xyz/api/collections/0dfa1e0d-178b-4553-b6c4-e7d2dd44e6a4/items/71fca22e-aec3-4887-9ae2-b9c3c9a0897e",
+      "sourcePhotoUrl": "https://panoramax.openstreetmap.fr/derivates/71/fc/a2/2e/aec3-4887-9ae2-b9c3c9a0897e/sd.jpg",
+      "sourceInstanceUrl": "https://panoramax.openstreetmap.fr",
+      "collection": "0dfa1e0d-178b-4553-b6c4-e7d2dd44e6a4",
+      "sourceAssetRole": "sd",
+      "privacyCheck": "Manuelle Sichtprüfung: keine sichtbaren Gesichter, keine vollständig lesbaren Kennzeichen; entfernte oder verdeckte Kennzeichen. Kein garantierter vollständiger Datenschutz-Audit.",
+      "changes": "Nur EXIF/XMP-Metadaten entfernt; Bildpixel unverändert.",
+      "mode": "static-photo",
+      "asset": {
+        "fileName": "photos/innenstadt-ost.jpg",
+        "width": 2048,
+        "height": 1150,
+        "bytes": 400437,
+        "sha256": "0d8394b881fd8a903564eaa6859ad7dae9b5ca174358c8784b7bd9342a76d940",
+        "sourceBytes": 412969,
+        "sourceSha256": "97561a0f7c73bcaf9b11450c1b524607cde3d9f0d8d3b11bf5acf7e426cfb675",
+        "exifSegmentsRemoved": 1
+      }
+    },
+    {
+      "id": "4f5dbd38-c8c9-4805-885c-d6626b2b6e31",
+      "key": "hbf-nord",
+      "label": "Figulystraße / Gärtnerstraße",
+      "description": "Straßenkreuzung nördlich des Hauptbahnhofes; kein Foto des Hauptbahnhofes.",
+      "location": {
+        "lon": 14.289742972,
+        "lat": 48.295261,
+        "x": -5286.218,
+        "z": -4092.483,
+        "nearestWay": "Figulystraße",
+        "nearestWayId": 48127057,
+        "nearestNodeIndices": [
+          28809,
+          28827
+        ],
+        "snapX": -5286.951,
+        "snapZ": -4092.92,
+        "snapDistanceM": 0.854,
+        "horizontalAccuracyM": 5.0
+      },
+      "headingDegrees": 313,
+      "headingBasis": "Panoramax STAC view:azimuth as supplied; no orientation calibration",
+      "capturedAt": "2025-03-20T15:49:05.166169+00:00",
+      "creator": "[NzN]suriv",
+      "attribution": "© Panoramax / [NzN]suriv / CC BY-SA 4.0",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceItemUrl": "https://api.panoramax.xyz/api/collections/682258a4-5ef3-49d6-8b30-fdd4b6ba164d/items/4f5dbd38-c8c9-4805-885c-d6626b2b6e31",
+      "sourcePhotoUrl": "https://panoramax.openstreetmap.fr/derivates/4f/5d/bd/38/c8c9-4805-885c-d6626b2b6e31/sd.jpg",
+      "sourceInstanceUrl": "https://panoramax.openstreetmap.fr",
+      "collection": "682258a4-5ef3-49d6-8b30-fdd4b6ba164d",
+      "sourceAssetRole": "sd",
+      "privacyCheck": "Manuelle Sichtprüfung: erkennbare Unschärfe an Fahrzeugkennzeichen und Personen; keine vollständig lesbaren Kennzeichen oder erkennbaren Gesichter. Kein garantierter vollständiger Datenschutz-Audit.",
+      "changes": "Nur EXIF/XMP-Metadaten entfernt; Bildpixel unverändert.",
+      "mode": "static-photo",
+      "asset": {
+        "fileName": "photos/hbf-nord.jpg",
+        "width": 2048,
+        "height": 1150,
+        "bytes": 507337,
+        "sha256": "43126fe7a7c7b5300d9ea116f2cde6b5652e4de7bee47378281a90fe0f4bb5f8",
+        "sourceBytes": 522651,
+        "sourceSha256": "5c1c93a6664f220cece6a5cd53c962821fc5657135eef83dae990e05ac976066",
+        "exifSegmentsRemoved": 1
+      }
+    },
+    {
+      "id": "950d7ff9-ef57-4e60-b515-76ad49cbb951",
+      "key": "hbf-sued",
+      "label": "Waldeggstraße",
+      "description": "Verkehrsknoten westlich des Hauptbahnhofes; offizielles 500-Pixel-Vorschaubild, weil SD-Kennzeichen nicht abschließend prüfbar war.",
+      "location": {
+        "lon": 14.287502972,
+        "lat": 48.289966972,
+        "x": -5445.123,
+        "z": -3501.751,
+        "nearestWay": "Waldeggstraße",
+        "nearestWayId": 49713911,
+        "nearestNodeIndices": [
+          896,
+          20583
+        ],
+        "snapX": -5448.746,
+        "snapZ": -3501.493,
+        "snapDistanceM": 3.633,
+        "horizontalAccuracyM": 5.0
+      },
+      "headingDegrees": 278,
+      "headingBasis": "Panoramax STAC view:azimuth as supplied; no orientation calibration",
+      "capturedAt": "2025-03-20T16:10:33.749826+00:00",
+      "creator": "[NzN]suriv",
+      "attribution": "© Panoramax / [NzN]suriv / CC BY-SA 4.0",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceItemUrl": "https://api.panoramax.xyz/api/collections/9b9391b2-780a-4933-8ae5-e201a44a1b2e/items/950d7ff9-ef57-4e60-b515-76ad49cbb951",
+      "sourcePhotoUrl": "https://panoramax.openstreetmap.fr/derivates/95/0d/7f/f9/ef57-4e60-b515-76ad49cbb951/thumb.jpg",
+      "sourceInstanceUrl": "https://panoramax.openstreetmap.fr",
+      "collection": "9b9391b2-780a-4933-8ae5-e201a44a1b2e",
+      "sourceAssetRole": "thumb",
+      "privacyCheck": "Nur die vom Anbieter bereitgestellte 500-Pixel-Vorschau wird eingebunden; keine vollständig lesbaren Kennzeichen oder erkennbaren Gesichter bei dieser Auflösung. SD ausdrücklich ausgeschlossen.",
+      "changes": "Unveränderte Anbieter-Vorschau.",
+      "mode": "static-photo",
+      "asset": {
+        "fileName": "photos/hbf-sued.jpg",
+        "width": 500,
+        "height": 281,
+        "bytes": 21140,
+        "sha256": "23ffe0c37cc02ce00c15f58ea53d06bd72d308a49ea12052a22bc46c365a9c99",
+        "sourceBytes": 21140,
+        "sourceSha256": "23ffe0c37cc02ce00c15f58ea53d06bd72d308a49ea12052a22bc46c365a9c99",
+        "exifSegmentsRemoved": 0
+      }
+    }
+  ]
+}

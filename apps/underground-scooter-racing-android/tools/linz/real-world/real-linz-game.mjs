@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import {buildGraph,routeThrough,routeBetween,resolveAnchor,nearestNode,edgeAllowed,projectSegment,createRide,tickRide,reverseRide,positionRide,angleDiff,CHUNK,clamp} from './real-linz-core.mjs';
+import {prepareRealFixtures,createFixtureRenderer} from './real-linz-fixtures.mjs';
 import {buildBuildingIndex} from './real-linz-buildings.mjs';
 import {createSponsorTourViewer} from './sponsor-tour-viewer.mjs';
 import {createLinzTrams,tramClearance} from './real-linz-tram.mjs';
 import {activeSponsorPlacements,createSponsorBillboards,createSponsorInfoPanel,EMPTY_SPONSOR_MANIFEST} from './sponsor-placements.mjs';
 const $=id=>document.getElementById(id);
-const input={left:false,right:false,throttle:false,brake:false};let graph,route,ride,scene,renderer,camera,rider,sponsorManifest=EMPTY_SPONSOR_MANIFEST,sponsorSlots=[],sponsorBoardCount=0,sponsorPanelId=null,ready=false,active=false,mapFull=false,buildingData,osmBuildingData,photoData,groundData,pbrData;
+const input={left:false,right:false,throttle:false,brake:false};let graph,route,ride,scene,renderer,camera,rider,sponsorManifest=EMPTY_SPONSOR_MANIFEST,sponsorSlots=[],sponsorBoardCount=0,sponsorPanelId=null,ready=false,active=false,mapFull=false,buildingData,osmBuildingData,photoData,groundData,pbrData,treeData,fixtureData,publicBoardsData,streetPhotoData,treeTextureData,treeMaterialLoaded=0,streetPhotos=[],nearPhotoEntry=null,photoModalWasActive=false,realFixtureIndex,fixtureRenderer;
 const chunks=new Map(),tramStopIndex=new Map(),routeEdges=new Set(),surfaceMaterials=new Map(),photoMaterials=new Map(),aerialTiles=[];let buildingIndex=new Map(),textureIndex=new Map(),buildingStats={},buildingCount=0,omittedBuildings=0,photoAtlasesLoaded=0,aerialLoaded=0,photoRendered=0;
 const sticks={drive:{x:0,y:0,pointer:null},look:{x:0,y:0,pointer:null}};let reverseHold=0,reverseEngaged=false,stickLayout='drive-left';
 const goalNames=['solarCity','Ebelsberg','Kleinmünchen','Hauptplatz','Urfahr'];const locationNames={route:goalNames,hauptplatz:['Hauptplatz','Urfahr'],urfahr:['Urfahr','Hauptplatz'],aec:['Ars Electronica Center','Hauptplatz']};let mode='route',activeNames=goalNames,anchors=[],routeTotal=0,frame=0,last=0,initialRoute=null,lastRerouteEdge=-1,waterData=null,waterPolygonCount=0,tramSystem=null,tramWarning=false;
@@ -58,9 +59,11 @@ async function loadLocalImages(){
   const surface=new THREE.Mesh(geo,mat);const isOverview=tile.role==='overview'||tile===groundData?.overview;surface.position.set((b.minX+b.maxX)/2,isOverview?-.034:-.026,(b.minZ+b.maxZ)/2);scene.add(surface);aerialTiles.push({bounds:b,image:tex.image});aerialLoaded++;
  }
  if(aerialLoaded){$('attrib').append(' · Orthofotos: Stadt Linz 2023');if(allGround.some(t=>t.role==='overview'||t===groundData?.overview))$('attrib').append(' / basemap.at');}
- const sourceBox=$('sourceDetails');if(sourceBox){sourceBox.replaceChildren();const lines=[['Straßen, Gebäudegrundrisse, Wasser: © OpenStreetMap-Mitwirkende (ODbL), BBBike','https://www.openstreetmap.org/copyright'],['Datenquelle: 3d.linz.at · Gebäudedaten/Fototexturen (CC BY 4.0)','https://3d.linz.at/'],...(aerialLoaded?[['Datenquelle: Stadt Linz, Orthofotos 2023 · CC BY 4.0','https://www.linz.at/stadtentwicklung/stadtplan.php']]:[]),...(allGround.some(t=>t.role==='overview'||t===groundData?.overview)?[['Datenquelle: basemap.at · Orthofotoübersicht · CC BY 4.0','https://basemap.at/']]:[]),['Oberflächenmaterialien: Poly Haven · CC0','https://polyhaven.com/license']];
+ const sourceBox=$('sourceDetails');if(sourceBox){sourceBox.replaceChildren();const lines=[['Straßen, Gebäudegrundrisse, Wasser: © OpenStreetMap-Mitwirkende (ODbL), BBBike','https://www.openstreetmap.org/copyright'],['Datenquelle: 3d.linz.at · Gebäudedaten/Fototexturen (CC BY 4.0)','https://3d.linz.at/'],...(aerialLoaded?[['Datenquelle: Stadt Linz, Orthofotos 2023 · CC BY 4.0','https://www.linz.at/stadtentwicklung/stadtplan.php']]:[]),...(allGround.some(t=>t.role==='overview'||t===groundData?.overview)?[['Datenquelle: basemap.at · Orthofotoübersicht · CC BY 4.0','https://basemap.at/']]:[]),['Datenquelle: Stadt Linz, Baumkataster OGD (01.07.2026) · CC BY 4.0','https://data.linz.gv.at/katalog/umwelt/baumkataster/'],['Kartierte Möbel, Schilder und Werbeflächen: OpenStreetMap-Mitwirkende · ODbL','https://www.openstreetmap.org/copyright'],...(publicBoardsData?[['Datenquelle: webgis.linz.at · Stadt Linz, Öffentliche Plakatflächen (CC BY 4.0)','https://webgis.linz.at/']]:[]),...(streetPhotos.length?[['Original-Straßenfotos: Panoramax · CC BY-SA 4.0, Autoren im Bilddialog','https://panoramax.xyz/']]:[]),['Oberflächenmaterialien: Poly Haven · CC0','https://polyhaven.com/license']];
   for(const [label,url] of lines){const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';const div=document.createElement('div');div.append(a);sourceBox.append(div)}
  }
+ const [barkTexture,broadleafTexture,coniferTexture]=await Promise.all([loadTexture(treeTextureData?.['bark-platanus.jpg'],true,true),loadTexture(treeTextureData?.['broadleaf-card.png']),loadTexture(treeTextureData?.['conifer-card.png'])]);
+ treeMaterialLoaded=+!!barkTexture+ +!!broadleafTexture+ +!!coniferTexture;fixtureRenderer=realFixtureIndex?createFixtureRenderer(THREE,realFixtureIndex,{bark:barkTexture,broadleaf:broadleafTexture,conifer:coniferTexture}):null;
  if(surfaceMaterials.size){const a=document.createElement('a');a.href='https://polyhaven.com/license';a.rel='noopener noreferrer';a.target='_blank';a.textContent='Poly Haven CC0';$('attrib').append(' · Material: ',a);}
 }
 function prepareTramStops(data){
@@ -98,6 +101,12 @@ function buildBuildings(group,k){
  }
  for(const [atlas,v] of photoBuffers){if(!v.pos.length)continue;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v.pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(v.uv,2));geo.setIndex(v.idx);geo.computeVertexNormals();group.add(new THREE.Mesh(geo,photoMaterials.get(atlas)||colorMat(0xb7b9b1)));}
 }
+function disposeChunk(g){g.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.isInstancedMesh)obj.dispose?.()})}
+function prepareFixtures(){
+ realFixtureIndex=prepareRealFixtures(graph,treeData,fixtureData,buildingIndex,publicBoardsData);
+ const box=$('attrib');box.append(' · Bäume: ');const a=document.createElement('a');a.href='https://data.linz.gv.at/katalog/umwelt/baumkataster/';a.rel='noopener noreferrer';a.target='_blank';a.textContent='Baumkataster Linz';box.append(a);
+ if(realFixtureIndex.stats.publicBoardSource){box.append(' · Datenquelle: ');const b=document.createElement('a');b.href='https://webgis.linz.at/';b.textContent='webgis.linz.at';b.target='_blank';b.rel='noopener noreferrer';box.append(b)}
+}
 function createChunk(k){
  const [ix,iz]=k.split(',').map(Number),x0=ix*CHUNK,z0=iz*CHUNK,x1=x0+CHUNK,z1=z0+CHUNK;
  const group=new THREE.Group(),arrays={border:[],road:[],path:[],rails:[],center:[],guide:[],bridge:[]},processed=new Set();
@@ -114,13 +123,13 @@ function createChunk(k){
   }
  }
  for(const [name,color] of Object.entries({border:0x9ca5a1,road:0x404a50,path:0xb6b0a1,rails:0xe9e5d7,center:0xc9c9b0,guide:0x3ce2c4,bridge:0xbbc5c6})){const surface=surfaceMaterials.get(name);const m=mesh(arrays[name],surface?.mat||colorMat(color),surface?.scale||0);if(m){if(name==='guide'){m.userData.guide=true;m.visible=ride?.assist!==false;}group.add(m)}}
- buildBuildings(group,k);drawTramStops(group,k);scene.add(group);return group;
+ buildBuildings(group,k);drawTramStops(group,k);group.userData.fixtureInstances=fixtureRenderer?.renderChunk(group,k)||0;scene.add(group);return group;
 }
 function streamChunks(x,z){
  const cx=Math.floor(x/CHUNK),cz=Math.floor(z/CHUNK),needed=new Set();
- for(let i=cx-2;i<=cx+2;i++)for(let j=cz-2;j<=cz+2;j++){const k=i+','+j;if(graph.chunks.has(k)||buildingIndex.has(k)||textureIndex.has(k)||tramStopIndex.has(k))needed.add(k)}
+ for(let i=cx-2;i<=cx+2;i++)for(let j=cz-2;j<=cz+2;j++){const k=i+','+j;if(graph.chunks.has(k)||buildingIndex.has(k)||textureIndex.has(k)||tramStopIndex.has(k)||realFixtureIndex?.trees.has(k)||realFixtureIndex?.fixtures.has(k))needed.add(k)}
  for(const k of needed)if(!chunks.has(k))chunks.set(k,createChunk(k));
- for(const [k,g] of chunks){if(needed.has(k))continue;scene.remove(g);for(const child of g.children)child.geometry.dispose();chunks.delete(k)}
+ for(const [k,g] of chunks){if(needed.has(k))continue;scene.remove(g);disposeChunk(g);chunks.delete(k)}
 }
 function makeScooter(){
  const g=new THREE.Group();const body=colorMat(0x151f25),teal=colorMat(0x35d5b9),silver=colorMat(0xdce9e7),skin=colorMat(0xc9a88c),black=colorMat(0x202730);
@@ -166,6 +175,16 @@ function mapDraw(){
  let es;if(mapFull&&mapCache&&mapCacheRoute===route){ctx.drawImage(mapCache,0,0);es=[]}else if(mapFull)es=graph.drawable;else{const set=new Set();for(let x=Math.floor((p.x-size/2)/CHUNK);x<=Math.floor((p.x+size/2)/CHUNK);x++)for(let z=Math.floor((p.z-size/2)/CHUNK);z<=Math.floor((p.z+size/2)/CHUNK);z++)for(const e of graph.chunks.get(x+','+z)||[])set.add(e);es=[...set]}
  for(const kind of ['road','tram','route']){ctx.beginPath();for(const e of es){if(kind==='route'&&!routeEdges.has(e.id)||kind==='tram'&&!e.tram||kind==='road'&&e.tram)continue;const a=to(e.a.x,e.a.z),b=to(e.b.x,e.b.z);ctx.moveTo(...a);ctx.lineTo(...b)}ctx.strokeStyle=kind==='road'?'#55757b':kind==='tram'?'#dca895':'#42e4c4';ctx.lineWidth=kind==='route'?2.8:kind==='tram'?1:1.4;ctx.stroke()}
  if(mapFull&&es.length){mapCache=document.createElement('canvas');mapCache.width=W;mapCache.height=H;mapCache.getContext('2d').drawImage(c,0,0);mapCacheRoute=route;}
+ if(!mapFull&&realFixtureIndex){
+  for(let ix=Math.floor((p.x-size/2)/CHUNK);ix<=Math.floor((p.x+size/2)/CHUNK);ix++)for(let iz=Math.floor((p.z-size/2)/CHUNK);iz<=Math.floor((p.z+size/2)/CHUNK);iz++){
+   const k=ix+','+iz;ctx.fillStyle='#78bd78';for(const tree of realFixtureIndex.trees.get(k)||[]){const a=to(tree.x,tree.z);ctx.fillRect(a[0],a[1],1.2,1.2);}
+   for(const item of [...(realFixtureIndex.referencePoints.get(k)||[]),...(realFixtureIndex.fixtures.get(k)||[])]){
+    if(!['traffic-sign','traffic-signal','landmark','named-shop','advertising-board','advertising-billboard','advertising-column','advertising-other','public-noticeboard','board','column','poster-box','totem'].includes(item.kind))continue;
+    const a=to(item.x,item.z);ctx.fillStyle=item.kind.startsWith('traffic')?'#e7d4a0':item.kind==='named-shop'?'#9cc7ed':item.kind==='landmark'?'#f3c775':'#edc0df';
+    ctx.fillRect(a[0]-1,a[1]-1,2.1,2.1);
+   }
+  }
+ }
  const [px,pz]=to(p.x,p.z);ctx.save();ctx.translate(px,pz);ctx.rotate(-ride.heading);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,7);ctx.lineTo(-5,-5);ctx.lineTo(5,-5);ctx.closePath();ctx.fill();ctx.restore();
  ctx.fillStyle='#d5f3ed';ctx.font='bold 11px system-ui';ctx.fillText('N ↑',6,12);
  if(mapFull){ctx.fillStyle='#d5f3ed';ctx.font='bold 9px system-ui';for(let i=0;i<anchors.length;i++){const n=graph.nodes[anchors[i]],p=to(n.x,n.z);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(...p,2.5,0,Math.PI*2);ctx.fill();ctx.fillText(activeNames[i],p[0]+4,p[1])}}
@@ -175,6 +194,50 @@ function updateSponsorPanel(){
  if(id===sponsorPanelId)return;sponsorPanelId=id;const host=$('sponsorInfo');host.replaceChildren();host.hidden=!id;
  if(!id)return;const panel=createSponsorInfoPanel(sponsorManifest,id,{bounds:graph.bounds,openExternal:url=>window.open(url,'_blank','noopener,noreferrer'),showTour:scenes=>{const running=active;release();active=false;const viewer=createSponsorTourViewer(THREE,scenes,{onClose:()=>{active=running;last=0;window.focus()}});if(!viewer)active=running;}});
  if(panel)host.append(panel);else host.hidden=true;
+}
+function readStreetPhotos(data){
+ return (data?.photos||[]).filter(p=>p&&p.asset&&typeof p.asset.dataUrl==='string'&&/^data:image\/(?:jpeg|png|webp);base64,/.test(p.asset.dataUrl)&&p.asset.dataUrl.length<2500000&&Number.isFinite(p.location?.x)&&Number.isFinite(p.location?.z)&&typeof p.creator==='string'&&typeof p.license==='string'&&p.license.includes('BY-SA')).slice(0,8)
+}
+function updateNearbyPhoto(){
+ const btn=$('nearPhoto');if(!btn)return;nearPhotoEntry=null;let d=60;for(const photo of streetPhotos){const dist=Math.hypot(photo.location.x-ride.position.x,photo.location.z-ride.position.z);if(dist<d){d=dist;nearPhotoEntry=photo}}
+ btn.hidden=!nearPhotoEntry;if(nearPhotoEntry)btn.textContent='Originalfoto · '+Math.round(d)+' m';
+}
+function displayStreetPhoto(photo){
+ if(!photo)return;const modal=$('photoModal'),image=$('photoImage'),title=$('photoTitle'),meta=$('photoMeta'),source=$('photoSource'),license=$('photoLicense');
+ title.textContent=photo.label||photo.location.nearestWay||'Originalaufnahme';
+ image.src=photo.asset.dataUrl;image.alt='Originale Straßenaufnahme '+(photo.label||'Linz');
+ const direction=Number.isFinite(photo.headingDegrees)?Math.round(photo.headingDegrees)+'°':'unbekannt';
+ meta.textContent=(photo.attribution||('© Panoramax / '+photo.creator))+' · '+String(photo.capturedAt||'Datum unbekannt').slice(0,10)+' · Blickrichtung '+direction+' · kein 360°-Panorama';
+ source.href=/^https:\/\//.test(photo.sourceItemUrl||'')?photo.sourceItemUrl:'https://panoramax.xyz/';source.textContent='Originalquelle';
+ license.href=/^https:\/\//.test(photo.licenseUrl||'')?photo.licenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/';license.textContent=photo.license;
+ const select=$('photoPick');select.value=photo.id;modal.hidden=false;
+}
+function openStreetPhoto(photo){
+ if(!streetPhotos.length)return;photoModalWasActive=active;release();active=false;
+ displayStreetPhoto(photo||streetPhotos[0]);$('photoClose').focus();
+}
+function closeStreetPhoto(){const modal=$('photoModal');if(modal.hidden)return;modal.hidden=true;$('photoImage').removeAttribute('src');active=photoModalWasActive;last=0;window.focus();}
+function bindStreetPhotos(){
+ const choose=$('photoPick');choose.replaceChildren();for(const photo of streetPhotos){const opt=document.createElement('option');opt.value=photo.id;opt.textContent=photo.label||photo.location.nearestWay;choose.append(opt)}
+ $('photoSamples').hidden=!streetPhotos.length;$('photoSamples').onclick=()=>openStreetPhoto(streetPhotos[0]);
+ $('nearPhoto').onclick=()=>openStreetPhoto(nearPhotoEntry);$('photoClose').onclick=closeStreetPhoto;choose.onchange=()=>displayStreetPhoto(streetPhotos.find(p=>p.id===choose.value));
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('photoModal').hidden){e.preventDefault();closeStreetPhoto()}});
+}
+function updateNearbyFixture(){
+ const out=$('nearbyFixture');if(!out||!realFixtureIndex)return;
+ const p=ride.position,cx=Math.floor(p.x/CHUNK),cz=Math.floor(p.z/CHUNK);let best=null,bestDist=24;
+ for(let i=cx-1;i<=cx+1;i++)for(let j=cz-1;j<=cz+1;j++){
+  const k=i+','+j;for(const f of [...(realFixtureIndex.referencePoints.get(k)||[]),...(realFixtureIndex.fixtures.get(k)||[])]){
+   let name=null,kind=f.kind;
+   if(kind==='public-noticeboard')name=f.name||f.label||f.title||'Öffentliche Plakatfläche';
+   else if(kind==='traffic-sign'){const tag=f.tags?.traffic_sign;name=tag==='city_limit'?'Ortstafel':tag==='maxspeed'?'Geschwindigkeitszeichen'+(/^[0-9]{1,3}$/.test(f.tags?.maxspeed||'')?' '+f.tags.maxspeed+' km/h':''):tag==='give_way'?'Vorrang geben':tag==='stop'?'Halt':tag==='AT:52.2'?'Einfahrt verboten':'Verkehrszeichen (Karteneintrag)';}
+   else if(kind==='traffic-signal')name='Ampel / Querungsreferenz';
+   else if(kind==='landmark'||kind==='named-shop')name=f.tags?.name;
+   else if(['board','column','poster-box','totem','advertising-billboard','advertising-other','advertising-column'].includes(kind))name='Kartierte Werbefläche';
+   if(!name)continue;const d=Math.hypot(p.x-f.x,p.z-f.z);if(d<bestDist){bestDist=d;best=name;}
+  }
+ }
+ out.textContent=best?'Karteneintrag: '+best+' · '+Math.round(bestDist)+' m':'';
 }
 function updateHUD(){
  $('speed').textContent=Math.round(ride.speed*3.6);$('distance').textContent=(ride.distance/1000).toFixed(2);
@@ -188,7 +251,7 @@ function updateHUD(){
  $('assist').textContent='Route: '+(ride.assist?'AN':'AUS');$('assist').setAttribute('aria-pressed',String(ride.assist));
  $('mapLabel').textContent=mapFull?'gesamte Route':'nächste 440 m';
  $('toast').classList.toggle('show',ride.completed);if(ride.completed)$('toast').textContent=activeNames.at(-1).toUpperCase()+' ERREICHT ✓';
- if(frame%5===0){mapDraw();updateSponsorPanel();}
+ if(frame%5===0){mapDraw();updateSponsorPanel();updateNearbyFixture();updateNearbyPhoto();}
 }
 let cameraHeading=0,lookYaw=0,lookPitch=.42,lookPointer=null,lookX=0,lookY=0;function render(dt){
  const p=ride.position;streamChunks(p.x,p.z);
@@ -213,7 +276,7 @@ function loop(t){requestAnimationFrame(loop);const dt=last?Math.min(.1,(t-last)/
 }
 function setRoute(next){
  route=next;routeEdges.clear();for(const e of route.edges)routeEdges.add(e.id);
- for(const [k,g] of chunks){scene.remove(g);for(const child of g.children)child.geometry.dispose()}chunks.clear();
+ for(const [k,g] of chunks){scene.remove(g);disposeChunk(g)}chunks.clear();
 }
 function updateRouteAfterDeviation(){
  if(ride.completed||ride.route.edges[ride.routeIndex]===ride.edge&&ride.route.nodes[ride.routeIndex]===ride.from||lastRerouteEdge===ride.edge.id)return;
@@ -274,14 +337,14 @@ function bind(){
 }
 async function start(){
  try{
- const data=JSON.parse($('data').textContent);graph=buildGraph(data);buildingData=JSON.parse($('buildings').textContent||'null');osmBuildingData=JSON.parse($('osmBuildings').textContent||'null');photoData=JSON.parse($('photoBuildings').textContent||'null');groundData=JSON.parse($('groundData').textContent||'null');pbrData=JSON.parse($('pbrData').textContent||'null');sponsorManifest=JSON.parse($('sponsors').textContent||'null')||EMPTY_SPONSOR_MANIFEST;waterData=JSON.parse($('water').textContent||'null');
+ const data=JSON.parse($('data').textContent);graph=buildGraph(data);buildingData=JSON.parse($('buildings').textContent||'null');osmBuildingData=JSON.parse($('osmBuildings').textContent||'null');photoData=JSON.parse($('photoBuildings').textContent||'null');groundData=JSON.parse($('groundData').textContent||'null');pbrData=JSON.parse($('pbrData').textContent||'null');treeData=JSON.parse($('treeData').textContent||'null');fixtureData=JSON.parse($('fixtureData').textContent||'null');publicBoardsData=JSON.parse($('publicBoardsData').textContent||'null');streetPhotoData=JSON.parse($('streetPhotoData').textContent||'null');treeTextureData=JSON.parse($('treeTextureData').textContent||'null');streetPhotos=readStreetPhotos(streetPhotoData);sponsorManifest=JSON.parse($('sponsors').textContent||'null')||EMPTY_SPONSOR_MANIFEST;waterData=JSON.parse($('water').textContent||'null');
  anchors=goalNames.map(name=>resolveAnchor(data,graph,name));
  if(anchors[0]<0||anchors.at(-1)<0)throw Error('Die verifizierten Start-/Zielknoten fehlen.');
- const valid=anchors.filter(i=>i>=0);buildingIndexPrepare();route=routeThrough(graph,valid);
+ const valid=anchors.filter(i=>i>=0);buildingIndexPrepare();prepareFixtures();route=routeThrough(graph,valid);
  if(!route||route.edges.length<2)throw Error('Keine durchgehende befahrbare Verbindung von solarCity bis Urfahr gefunden.');
  initialRoute=route;routeTotal=route.distance;for(const e of route.edges)routeEdges.add(e.id);prepareTramStops(data);
- initScene();await loadLocalImages();bind();reset();ready=true;window.__LINZ_READY__={nodes:graph.nodes.length,segments:graph.edges.length,routeKm:route.distance/1000,anchors:valid.length,drawables:graph.drawable.length,tramStops:[...tramStopIndex.values()].reduce((s,a)=>s+a.length,0),buildings:buildingCount,omittedBuildings,waterPolygons:waterPolygonCount,tramRuns:tramSystem?.runs.length||0,tramUnits:tramSystem?.trains.length||0,sponsorBoards:sponsorBoardCount,buildingStats,photoAtlasesLoaded,photoRendered,aerialLoaded,mode,spawn:'solarCity',renderer:renderer.info.render};
- $('loadText').textContent='Echte Linzer Wege · '+(route.distance/1000).toFixed(1)+' km Route. '+photoRendered+' Gebäude mit originalen Linzer Foto-Fassaden, '+buildingStats.official+' amtliche Gebäudekörper und '+buildingStats.osm+' OSM-Körper (überwiegend geschätzte Höhen). '+aerialLoaded+' echte Luftbildkacheln. Flaches Gelände; freie Abbiegemöglichkeiten, kein vollständiger Fotorealismus.';
+ initScene();await loadLocalImages();bind();bindStreetPhotos();reset();ready=true;window.__LINZ_READY__={nodes:graph.nodes.length,segments:graph.edges.length,routeKm:route.distance/1000,anchors:valid.length,drawables:graph.drawable.length,tramStops:[...tramStopIndex.values()].reduce((s,a)=>s+a.length,0),buildings:buildingCount,omittedBuildings,waterPolygons:waterPolygonCount,tramRuns:tramSystem?.runs.length||0,tramUnits:tramSystem?.trains.length||0,sponsorBoards:sponsorBoardCount,buildingStats,fixtureStats:realFixtureIndex?.stats,streetPhotoCount:streetPhotos.length,treeMaterialCount:treeMaterialLoaded,loadedFixtureInstances:[...chunks.values()].reduce((s,c)=>s+(c.userData.fixtureInstances||0),0),photoAtlasesLoaded,photoRendered,aerialLoaded,mode,spawn:'solarCity',renderer:renderer.info.render};
+ $('loadText').textContent='Echte Linzer Wege · '+(route.distance/1000).toFixed(1)+' km Route. '+photoRendered+' Gebäude mit originalen Linzer Foto-Fassaden, '+buildingStats.official+' amtliche Gebäudekörper und '+buildingStats.osm+' OSM-Körper (überwiegend geschätzte Höhen). '+aerialLoaded+' echte Luftbildkacheln. '+(realFixtureIndex?.stats.treeRendered||0).toLocaleString('de-AT')+' Bäume an echten Standorten, '+(realFixtureIndex?.stats.fixtureSource||0).toLocaleString('de-AT')+' kartierte Stadtobjekte; Schilderpositionen teils Referenzknoten, Werbeinhalte und unbekannte Abmessungen schematisch. Flaches Gelände; freie Abbiegemöglichkeiten, kein vollständiger Fotorealismus.';
  $('location').hidden=false;$('layoutSelect').hidden=false;$('launch').hidden=false;requestAnimationFrame(loop);
  }catch(e){window.__LINZ_ERROR__=String(e?.stack||e);$('loadText').textContent='Stadtstrecke konnte nicht geladen werden: '+e.message;console.error(e)}
 }

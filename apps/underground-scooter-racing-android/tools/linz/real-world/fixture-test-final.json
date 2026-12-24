@@ -1,0 +1,151 @@
+{
+  "stats": {
+    "treeSource": 26681,
+    "treeRendered": 25933,
+    "treeUnusable": 666,
+    "treeRoadOverlap": 75,
+    "treeBuildingOverlap": 7,
+    "treeHeightMeasured": 25933,
+    "treeCrownMeasured": 25933,
+    "treeTrunkMeasured": 25917,
+    "treeEstimatedParts": 16,
+    "treeConifer": 2774,
+    "treeDeciduous": 23159,
+    "fixtureSource": 11379,
+    "fixtureRendered": 5979,
+    "fixtureReferenceOnly": 5400,
+    "fixtureRoadOverlap": 446,
+    "fixtureBuildingOverlap": 49,
+    "fixtureUnknownType": 2257,
+    "fixtureDimensionsTagged": 17,
+    "fixtureDirectionTagged": 174,
+    "publicBoardSource": 30,
+    "publicBoardRendered": 24,
+    "publicBoardReferenceOnly": 5,
+    "publicBoardDuplicateVisual": 0,
+    "publicBoardOutsideBounds": 1,
+    "countsByKind": {
+      "traffic-signal": {
+        "source": 1482,
+        "rendered": 0,
+        "referenceOnly": 1482
+      },
+      "bus-stop": {
+        "source": 748,
+        "rendered": 142,
+        "referenceOnly": 606
+      },
+      "traffic-sign": {
+        "source": 141,
+        "rendered": 31,
+        "referenceOnly": 110
+      },
+      "landmark": {
+        "source": 314,
+        "rendered": 0,
+        "referenceOnly": 314
+      },
+      "tram-stop": {
+        "source": 135,
+        "rendered": 0,
+        "referenceOnly": 135
+      },
+      "bollard": {
+        "source": 414,
+        "rendered": 110,
+        "referenceOnly": 304
+      },
+      "named-shop": {
+        "source": 1983,
+        "rendered": 0,
+        "referenceOnly": 1983
+      },
+      "telephone": {
+        "source": 53,
+        "rendered": 51,
+        "referenceOnly": 2
+      },
+      "vending-machine": {
+        "source": 390,
+        "rendered": 347,
+        "referenceOnly": 43
+      },
+      "bicycle-repair-station": {
+        "source": 21,
+        "rendered": 21,
+        "referenceOnly": 0
+      },
+      "tourism-information": {
+        "source": 486,
+        "rendered": 343,
+        "referenceOnly": 143
+      },
+      "drinking-water": {
+        "source": 109,
+        "rendered": 107,
+        "referenceOnly": 2
+      },
+      "fountain": {
+        "source": 42,
+        "rendered": 41,
+        "referenceOnly": 1
+      },
+      "post-box": {
+        "source": 90,
+        "rendered": 75,
+        "referenceOnly": 15
+      },
+      "waste-basket": {
+        "source": 728,
+        "rendered": 686,
+        "referenceOnly": 42
+      },
+      "bench": {
+        "source": 1751,
+        "rendered": 1700,
+        "referenceOnly": 51
+      },
+      "street-lamp": {
+        "source": 1532,
+        "rendered": 1428,
+        "referenceOnly": 104
+      },
+      "bicycle-parking": {
+        "source": 626,
+        "rendered": 608,
+        "referenceOnly": 18
+      },
+      "shelter": {
+        "source": 260,
+        "rendered": 217,
+        "referenceOnly": 43
+      },
+      "clock": {
+        "source": 7,
+        "rendered": 7,
+        "referenceOnly": 0
+      },
+      "advertising-column": {
+        "source": 14,
+        "rendered": 14,
+        "referenceOnly": 0
+      },
+      "advertising-other": {
+        "source": 30,
+        "rendered": 29,
+        "referenceOnly": 1
+      },
+      "advertising-billboard": {
+        "source": 23,
+        "rendered": 22,
+        "referenceOnly": 1
+      }
+    }
+  },
+  "visualInstances": 150231,
+  "chunks": 546,
+  "maxChunkInstances": 2710,
+  "drawCalls": 2767,
+  "photoBuildingCount": 13,
+  "routeKm": 14.034432586891937
+}
