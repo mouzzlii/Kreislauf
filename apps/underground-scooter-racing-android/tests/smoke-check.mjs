@@ -200,7 +200,10 @@ assert.match(game,/function migrateSave\(old\)/,'legacy browser saves must be mi
 const migrationSource=game.match(/function migrateSave\(old\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(migrationSource,'actual save migration function must be present');
 const defaults={gameCoins:0,best:0,owned:[],vehicleBattery:100,story:{unlockedChapter:1,wonChapters:[]},settings:{controlMode:'buttons',controlModeChosen:false,motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
-const migrateSave=new Function('DEFAULT_SAVE',migrationSource+'; return migrateSave;')(defaults);
+const normalizeRepairSource=game.match(/function normalizeRepairMission\(raw\)\{[\s\S]*?\n\}/)?.[0];
+const repairIdsSource=game.match(/const REPAIR_PART_IDS=\[[^\n]+?\];/)?.[0];
+assert.ok(normalizeRepairSource&&repairIdsSource);
+const migrateSave=new Function('DEFAULT_SAVE',repairIdsSource+'\n'+normalizeRepairSource+'\n'+migrationSource+'; return migrateSave;')(defaults);
 const legacy=migrateSave({pfandCents:500,best:450,owned:['helmet_neon'],equipped:{helmet:'helmet_neon'}});
 assert.equal(legacy.gameCoins,500,'legacy PFAND balance must survive migration');
 const highBattery=migrateSave({vehicleBattery:140});

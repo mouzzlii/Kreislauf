@@ -370,6 +370,18 @@ export function buildCityWorld(THREE,config){
   const marker=billboard(data.name.toUpperCase(),data.color||0xffdc70);marker.scale.set(5,1.15,1);marker.position.set(0,3.8,0);group.add(marker);
   stuntZones.push({group,data,armed:true,nextTriggerAt:0});
  }
+ const repairParts=[];
+ const repairRingMaterial=new THREE.MeshStandardMaterial({color:0xffcf6a,emissive:0xd08b21,emissiveIntensity:1.15,roughness:.5,metalness:.25});
+ for(const data of config.repairMission?.parts||[]){
+  if(!data||typeof data.id!=='string'||typeof data.name!=='string'||!Number.isFinite(data.x)||!Number.isFinite(data.z))continue;
+  const group=new THREE.Group();group.name='Repair_Part_'+data.id;group.position.set(data.x,0,data.z);root.add(group);
+  const material=new THREE.MeshStandardMaterial({color:data.color||0xffdc75,emissive:data.color||0xffdc75,emissiveIntensity:.65,metalness:.7,roughness:.35});
+  const geometry=data.kind==='bearing'?new THREE.TorusGeometry(.36,.14,10,24):data.kind==='cable'?new THREE.TorusKnotGeometry(.27,.075,36,8,2,3):new THREE.BoxGeometry(.4,.26,.78);
+  const core=add(geometry,material,0,.82,0,group);
+  const ring=add(new THREE.TorusGeometry(.9,.06,8,24),repairRingMaterial,0,.1,0,group);ring.rotation.x=Math.PI/2;
+  const marker=billboard(data.name.toUpperCase(),data.color||0xffdc75);marker.scale.set(3.2,.72,1);marker.position.set(0,2,0);group.add(marker);
+  group.visible=false;repairParts.push({data,group,core});
+ }
  const signs=['NACHTMARKT','PFAND 24/7','TUNING','OPEN ALL NIGHT'];
  const shopNames=['KAFFEEHAUS','KRONENMARKT','VOLT & WRENCH','PFANDDEPOT','POSTBOX 24','KROKO BURGER'];
  shopfronts.filter((shop,i)=>i%2===0).slice(0,shopNames.length).forEach((shop,i)=>{
@@ -588,5 +600,5 @@ export function buildCityWorld(THREE,config){
   const beacon=new THREE.PointLight(color,2.2,15,2);beacon.position.y=2.2;group.add(beacon);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
- return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,buildingCount:buildings.length,locations,chargers,easterEggs,stuntZones};
+ return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,buildingCount:buildings.length,locations,chargers,easterEggs,stuntZones,repairParts};
 }

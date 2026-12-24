@@ -7,7 +7,28 @@ const SAVE_KEY='usr-social-run-save-v3';
 const LEGACY_SAVE_KEY='usr-social-run-save-v2';
 const OLDER_SAVE_KEY='usr-social-run-save-v1';
 // All balances, chapter rewards and shop prices are integer euro cents; each legacy SP unit maps 1:1 to one cent.
-const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],vehicleBattery:100,story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[],discoveredEasterEggs:[]},settings:{controlMode:'buttons',controlModeChosen:false,motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
+const REPAIR_PART_IDS=['repair-fuse','repair-bearing','repair-cable'];
+const REPAIR_REWARD_CENTS=450;
+function normalizeRepairMission(raw){
+ const status=raw?.status;
+ if(status==='complete')return {status:'complete',collected:[...REPAIR_PART_IDS]};
+ if(status!=='active'&&status!=='ready')return {status:'available',collected:[]};
+ const stored=Array.isArray(raw?.collected)?raw.collected:[];
+ const collected=REPAIR_PART_IDS.filter(id=>stored.includes(id));
+ return {status:collected.length===REPAIR_PART_IDS.length?'ready':'active',collected};
+}
+function advanceRepairMission(raw,action,id){
+ const state=normalizeRepairMission(raw);
+ if(action==='start'&&state.status==='available')return {state:{status:'active',collected:[]},changed:true,rewardCents:0};
+ if(action==='collect'&&state.status==='active'&&REPAIR_PART_IDS.includes(id)&&!state.collected.includes(id)){
+  const next=normalizeRepairMission({status:'active',collected:[...state.collected,id]});
+  return {state:next,changed:true,rewardCents:0};
+ }
+ if(action==='finish'&&state.status==='ready')return {state:{status:'complete',collected:[...REPAIR_PART_IDS]},changed:true,rewardCents:REPAIR_REWARD_CENTS};
+ return {state,changed:false,rewardCents:0};
+}
+function getRepairBatteryDrainFactor(raw){return raw?.status==='complete' ? .85 : 1;}
+const DEFAULT_SAVE={gameCoins:0,best:0,owned:[],vehicleBattery:100,story:{unlockedChapter:1,wonChapters:[],path:null,discoveredHotspots:[],discoveredEasterEggs:[],repairMission:{status:'available',collected:[]}},settings:{controlMode:'buttons',controlModeChosen:false,motionEnabled:false,motionSensitivity:1},equipped:{helmet:'basic',jacket:'basic',deck:'basic',scooter:'basic',motor:'basic',battery:'basic',wheels:'basic',pants:'basic'}};
 function migrateSave(old){
  const migrated={...DEFAULT_SAVE,...old};
  migrated.gameCoins=Math.max(0,Math.floor(Number(old.gameCoins??old.pfandCents??((Number(old.points)||0)*5))||0));
@@ -24,13 +45,14 @@ function migrateSave(old){
  migrated.settings.controlModeChosen=!!(old.settings&&(old.settings.controlModeChosen===true||old.settings.motionEnabled===true||storedControlMode==='swipe'||storedControlMode==='joystick'));
  const motionSensitivity=Number(migrated.settings.motionSensitivity);
  migrated.settings.motionSensitivity=Number.isFinite(motionSensitivity)?Math.max(.7,Math.min(1.5,motionSensitivity)):1;
- migrated.owned=Array.isArray(migrated.owned)?migrated.owned:[];
+ migrated.owned=Array.isArray(migrated.owned)?[...migrated.owned]:[];
  migrated.story={...DEFAULT_SAVE.story,...(migrated.story||{})};
  migrated.story.unlockedChapter=Math.max(1,Math.min(5,Math.floor(Number(migrated.story.unlockedChapter)||1)));
  migrated.story.wonChapters=Array.isArray(migrated.story.wonChapters)?[...new Set(migrated.story.wonChapters.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=5))]:[];
  migrated.story.path=typeof migrated.story.path==='string'?migrated.story.path:(migrated.story.unlockedChapter>1?'simple':null);
  migrated.story.discoveredHotspots=Array.isArray(migrated.story.discoveredHotspots)?[...new Set(migrated.story.discoveredHotspots.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,40):[];
  migrated.story.discoveredEasterEggs=Array.isArray(migrated.story.discoveredEasterEggs)?[...new Set(migrated.story.discoveredEasterEggs.filter(id=>typeof id==='string'&&/^[a-z0-9_-]{2,40}$/i.test(id)))].slice(0,40):[];
+ migrated.story.repairMission=normalizeRepairMission(migrated.story.repairMission);
  delete migrated.pfandCents;delete migrated.points;
  return migrated;
 }
@@ -38,7 +60,7 @@ let save;
 try{
  const old=JSON.parse(localStorage.getItem(SAVE_KEY)||localStorage.getItem(LEGACY_SAVE_KEY)||localStorage.getItem(OLDER_SAVE_KEY)||'{}');
  save=migrateSave(old);
-}catch{save={...DEFAULT_SAVE,owned:[],equipped:{...DEFAULT_SAVE.equipped}}}
+}catch{save=migrateSave({})}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch{}}
 
 function validateStoryData(value){
@@ -432,6 +454,8 @@ function addRoad(){
  }
 }addRoad();
 const cityWorld=buildCityWorld(THREE,WORLD_CONFIG);
+const repairMissionEnabled=validateRepairMissionWorld(WORLD_CONFIG.repairMission,cityWorld);
+refreshRepairWorld();
 for(const egg of cityWorld.easterEggs){if(save.story.discoveredEasterEggs.includes(egg.data.id))egg.group.visible=false;}
 scene.add(cityWorld.group);cityWorld.group.visible=false;
 function setRunnerRoadVisible(visible){for(const object of roadObjects)object.visible=visible}
@@ -922,6 +946,68 @@ function setupCityPickups(){
   cityWorld.group.add(pickup);cityWorldPickups.push(pickup);
  });
 }
+function validateRepairMissionWorld(config,world){
+ if(config?.garageId!=='garage-station'||!Array.isArray(world?.repairParts)||world.repairParts.length!==REPAIR_PART_IDS.length)return false;
+ return REPAIR_PART_IDS.every(id=>world.repairParts.filter(part=>part.data?.id===id).length===1)&&
+  world.locations.some(location=>location.data.id===config.garageId&&location.data.type==='garage')&&world.chargers.some(charger=>charger.locationId===config.garageId);
+}
+function refreshRepairWorld(){
+ const state=save.story.repairMission;
+ for(const part of cityWorld.repairParts||[])part.group.visible=repairMissionEnabled&&state.status==='active'&&!state.collected.includes(part.data.id);
+}
+function getRepairGarage(){return cityWorld.locations.find(location=>location.data.id===WORLD_CONFIG.repairMission?.garageId)}
+function getRepairServiceAction(locationId,state,battery){
+ if(!repairMissionEnabled||locationId!==WORLD_CONFIG.repairMission.garageId)return null;
+ if(state?.status==='ready')return 'repair-finish';
+ if(state?.status==='available'&&battery>=99.5)return 'repair-start';
+ return null;
+}
+function handleRepairAction(action){
+ if(!repairMissionEnabled||!running||paused||gameMode!=='openworld'||activeInteriorId!==WORLD_CONFIG.repairMission.garageId)return false;
+ const charger=cityWorld.chargers.find(item=>item.locationId===activeInteriorId);
+ if(!charger||Math.hypot(player.position.x-charger.position.x,player.position.z-charger.position.z)>4.8)return false;
+ const event=action==='repair-start'?'start':action==='repair-finish'?'finish':null;
+ const next=advanceRepairMission(save.story.repairMission,event);
+ if(!next.changed||(event==='start'&&save.vehicleBattery<99.5))return false;
+ save.story.repairMission=next.state;
+ if(next.rewardCents){
+  save.vehicleBattery=100;batteryLowNotified=false;batteryPersistTimer=0;
+  addGameCoins(next.rewardCents);
+  showToast('AKKU REPARIERT · +'+formatGameCoins(next.rewardCents)+' SPIELGELD · 15 % WENIGER VERBRAUCH');
+ }else{
+  persist();showToast('WERKSTATTAUFTRAG · SAMMLE DIE 3 ERSATZTEILE');
+ }
+ refreshRepairWorld();updateBuildingInteraction();updateNavigationGuide();renderWorldMap();return true;
+}
+function updateRepairMission(dt){
+ if(!repairMissionEnabled||!running||paused||gameMode!=='openworld'||activeInteriorId||save.story.repairMission.status!=='active')return;
+ for(const part of cityWorld.repairParts){
+  if(!part.group.visible)continue;
+  part.core.rotation.y+=dt*1.1;
+  part.core.position.y=.82+Math.sin(clock.elapsedTime*3+part.data.x*.05)*.09;
+  if(Math.hypot(player.position.x-part.data.x,player.position.z-part.data.z)>2.35)continue;
+  const next=advanceRepairMission(save.story.repairMission,'collect',part.data.id);
+  if(!next.changed)continue;
+  save.story.repairMission=next.state;persist();refreshRepairWorld();
+  showToast('ERSATZTEIL GEFUNDEN · '+next.state.collected.length+'/3'+(next.state.status==='ready'?' · ZURÜCK ZUR WERKSTATT':''));
+ }
+}
+function getRepairMissionTarget(){
+ if(!repairMissionEnabled||activeInteriorId)return null;
+ const state=save.story.repairMission;
+ if(state.status==='ready'){
+  const garage=getRepairGarage();
+  return garage?{...garage.entrance,title:'ZUR WERKSTATT',count:3}:null;
+ }
+ if(state.status!=='active')return null;
+ let target=null,nearest=Infinity;
+ for(const part of cityWorld.repairParts){
+  if(!part.group.visible)continue;
+  const distance=Math.hypot(player.position.x-part.data.x,player.position.z-part.data.z);
+  if(distance<nearest){nearest=distance;target=part.data}
+ }
+ return target?{x:target.x,z:target.z,title:target.name.toUpperCase(),count:state.collected.length}:null;
+}
 function getStuntZonePosition(data,x,z){
  const angle=Number(data.rotationY)||0,dx=x-data.x,dz=z-data.z;
  return {x:Math.cos(angle)*dx-Math.sin(angle)*dz,z:Math.sin(angle)*dx+Math.cos(angle)*dz};
@@ -976,6 +1062,10 @@ function renderWorldMap(){
  for(const stunt of cityWorld.stuntZones||[]){
   const x=(stunt.data.x+b)/(2*b)*w,y=(stunt.data.z+b)/(2*b)*h;
   ctx.fillStyle='#ffdc70';ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+4,y+3);ctx.lineTo(x-4,y+3);ctx.closePath();ctx.fill();
+ }
+ if(repairMissionEnabled){
+  const state=save.story.repairMission,points=state.status==='active'?cityWorld.repairParts.filter(part=>part.group.visible).map(part=>part.data):(state.status==='ready'||state.status==='available')?[getRepairGarage()?.entrance].filter(Boolean):[];
+  for(const point of points){const x=(point.x+b)/(2*b)*w,y=(point.z+b)/(2*b)*h;ctx.fillStyle=state.status==='available'?'#69ffd0':'#ffdb75';ctx.fillRect(x-4,y-4,8,8);ctx.strokeStyle='#102039';ctx.lineWidth=1;ctx.strokeRect(x-4,y-4,8,8)}
  }
  ctx.restore();
  ctx.save();ctx.translate(w/2,h/2);
@@ -1045,7 +1135,17 @@ function updateNavigationGuide(){
  const panel=$('navigationGuide');
  if(!panel)return;
  const target=cityWorld.hotspots.find(spot=>spot.data.id===navigationTargetId);
- if(!target){panel.style.display='none';return}
+ if(!target){
+  const repair=getRepairMissionTarget();
+  $('cancelNavigation').style.display=repair?'none':'';
+  if(!repair){panel.style.display='none';return}
+  const dx=repair.x-player.position.x,dz=repair.z-player.position.z,relative=getNavigationArrowRotation(dx,dz,openWorldHeading);
+  $('navigationArrow').style.transform='rotate('+relative+'rad)';
+  $('navigationTitle').textContent='WERKSTATT · '+repair.title;
+  $('navigationDistance').textContent=repair.count+'/3 Teile · '+Math.round(Math.hypot(dx,dz))+' m Luftlinie';
+  panel.style.display='flex';return;
+ }
+ $('cancelNavigation').style.display='';
  const points=getNavigationWaypoints(navigationTargetId);
  let next=points[0];
  while(points.length>1&&next&&Math.hypot(next.x-player.position.x,next.z-player.position.z)<5){points.shift();next=points[0]}
@@ -1146,11 +1246,17 @@ function updateBuildingInteraction(){
   if(!location){activeInteriorId=null;prompt.style.display='none';return}
   const charger=cityWorld.chargers.find(item=>item.locationId===activeInteriorId);
   const closeToCharger=charger&&Math.hypot(player.position.x-charger.position.x,player.position.z-charger.position.z)<4.8;
+  const repairAction=closeToCharger&&location.data.type==='garage'?getRepairServiceAction(activeInteriorId,save.story.repairMission,save.vehicleBattery):null;
   const egg=cityWorld.easterEggs.find(item=>item.data.id===activeInteriorId&&item.group.visible);
   if(egg&&Math.hypot(player.position.x-egg.position.x,player.position.z-egg.position.z)<=3.2){
    $('serviceTitle').textContent=egg.data.title;
    $('serviceSubtitle').textContent='Versteckten Schatz einsammeln';
    button.textContent='SCHATZ EINSAMMELN';button.dataset.action='collect';button.disabled=false;
+  }else if(repairAction){
+   $('serviceTitle').textContent='WERKSTATTAUFTRAG';
+   $('serviceSubtitle').textContent=repairAction==='repair-start'?'Sammle 3 Ersatzteile für die Akku-Reparatur.':'3/3 Ersatzteile · Akku reparieren und Prämie abholen.';
+   button.textContent=repairAction==='repair-start'?'AUFTRAG ANNEHMEN':'AKKU REPARIEREN';
+   button.dataset.action=repairAction;button.disabled=false;
   }else if(closeToCharger&&save.vehicleBattery<99.5){
    $('serviceTitle').textContent='AKKU-LADESTATION';
    $('serviceSubtitle').textContent='Ladestand '+Math.round(save.vehicleBattery)+' % · kostenlos auf 100 % laden';
@@ -1183,6 +1289,7 @@ function handleServiceAction(){
   if(location&&Math.hypot(player.position.x-location.entrance.x,player.position.z-location.entrance.z)<=10)enterBuilding(location.data.id);
  }else if(action==='exit'&&activeInteriorId)leaveBuilding();
  else if(action==='charge'&&activeInteriorId)chargeVehicleBattery();
+ else if(action==='repair-start'||action==='repair-finish')handleRepairAction(action);
  else if(action==='collect'&&activeInteriorId){
   const egg=cityWorld.easterEggs.find(item=>item.data.id===activeInteriorId&&item.group.visible);
   if(egg&&Math.hypot(player.position.x-egg.position.x,player.position.z-egg.position.z)<=3.2)collectEasterEgg(egg);
@@ -1210,7 +1317,7 @@ function updateOpenWorld(dt){
  openWorldSpeed=stepOpenWorldSpeed(openWorldSpeed,throttle,reverseInput,dt,maxForwardSpeed,activeInteriorId?9:(boostTime>0?22:12.5));
  if(activeInteriorId)openWorldSpeed=THREE.MathUtils.clamp(openWorldSpeed,-4.5,4.5);
  if(!activeInteriorId&&Math.abs(openWorldSpeed)>.2&&save.vehicleBattery>0){
-  save.vehicleBattery=Math.max(0,save.vehicleBattery-(.018+Math.abs(openWorldSpeed)*.0012)*dt);
+  save.vehicleBattery=Math.max(0,save.vehicleBattery-(.018+Math.abs(openWorldSpeed)*.0012)*dt*getRepairBatteryDrainFactor(save.story.repairMission));
   batteryPersistTimer+=dt;batteryUiTimer+=dt;
   if(batteryUiTimer>=.5){updateBatteryHUD();batteryUiTimer=0}
   if(batteryPersistTimer>=8||save.vehicleBattery===0){persist();batteryPersistTimer=0}
@@ -1292,6 +1399,7 @@ function updateOpenWorld(dt){
    pickup.visible=false;pickup.userData.respawnAt=clock.elapsedTime+18;
   }
  }
+ updateRepairMission(dt);
  nearbyHotspot=null;let nearest=Infinity;
  for(const hotspot of cityWorld.hotspots){
   const distanceToSpot=Math.hypot(player.position.x-hotspot.data.x,player.position.z-hotspot.data.z);

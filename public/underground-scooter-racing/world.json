@@ -277,5 +277,34 @@
       "rotationY": 0,
       "color": 16760913
     }
-  ]
+  ],
+  "repairMission": {
+    "garageId": "garage-station",
+    "parts": [
+      {
+        "id": "repair-fuse",
+        "name": "Sicherung",
+        "kind": "fuse",
+        "x": -120,
+        "z": 72,
+        "color": 16765317
+      },
+      {
+        "id": "repair-bearing",
+        "name": "Lager",
+        "kind": "bearing",
+        "x": -60,
+        "z": 94,
+        "color": 11460608
+      },
+      {
+        "id": "repair-cable",
+        "name": "Kabel",
+        "kind": "cable",
+        "x": -30,
+        "z": 60,
+        "color": 5898245
+      }
+    ]
+  }
 }
