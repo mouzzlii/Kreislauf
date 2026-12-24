@@ -1,0 +1,15 @@
+# Official actual aerial imagery — attribution and provenance
+
+The game uses two independent public, licensed aerial imagery sources. No Google imagery, screenshots of protected map products, or AI-generated assets.
+
+## Detail: Stadt Linz Orthofotos 2023 (CC BY 4.0)
+
+**Datenquelle: Stadt Linz, Orthofotos 2023** — [dataset metadata](https://data.europa.eu/data/datasets/e8be16cf-1dcb-42d5-b0e6-c4172419d761), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 0.20m source pixels, official TIFF and accompanying TFW files (EPSG:31255) from [the exact 2023 download directory](https://data.linz.gv.at/katalog/geodata/orthofotos/2023/). 13 selected official tiles matching the 13 CityGML detail areas, each 625×500m; total non-overlapping source coverage 4,062,500m². Each source TIFF is 3125×2500 and was downsampled using average resampling to 640×512 RGB JPEG quality 86, maintaining exact extent and equal x/y pixel spacing 0.9765625m. Original source checksums and output checksums per tile are in `ortho-manifest.json`. The 2023 imagery differs in time from 2025 building geometry; no implied survey-level registration or façade photos. Top-down imagery is a real image layer, not a physical terrain model. The output ground plane is currently a visual layer only.
+
+## Overview: basemap.at Orthofoto (CC BY 4.0)
+
+**Datenquelle: [basemap.at](https://basemap.at/)**. Include linked attribution exactly per [official terms of use](https://basemap.at/en/), with attribution to basemap.at and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Official Orthofoto service metadata](https://www.data.gv.at/katalog/dataset/254757be-69ef-4a6c-a4c1-1432815d7522) identifies this as the state-provided WMTS product; basemap.at official web site provides offline-download tools and licenses commercial/noncommercial use. A bounded 56-tile level-14 extract from the [official GetCapabilities](https://maps.wien.gv.at/basemap/1.0.0/WMTSCapabilities.xml) layer `bmaporthofoto30cm` was mosaicked and resampled into an EPSG:31255 corridor overview (8m square pixels). The exact tile requests and hashes, output hash, extent, and retrieval date are in `overview-manifest.json`. Product release was updated 14 September 2026 per official release information, but precise flight dates of local images were not established and must not be conflated with Linz 2023 imagery. Ortho timeline differences and lower overview resolution are expected. Source data are actual aerial pixels, not generated tiles; no online service connection is needed by game runtime.
+
+## Reproduction
+
+Use GDAL 3.x, curl and Python standard library. Run `./fetch-city-ortho.sh` for detail and `python fetch-basemap-overview.py` for overview. `python validate-ortho.py` verifies original source and output checksums, exact geometry extents, correct north-up orientation, dimensions, and full-alpha coverage of the overview. Source live URLs can change; compare against the original manifest checksums before declaring exact reproduction. Raw 304MB TIFF files are not distribution assets; retain the compact derived JPEGs, manifests, scripts, and this license notice.

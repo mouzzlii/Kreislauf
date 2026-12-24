@@ -1,0 +1,20 @@
+{
+  "verifiedSourceAreas": 3155,
+  "verifiedSourcePolygons": 3155,
+  "visibleWithAllNominalMasks": 2277,
+  "masked": 878,
+  "masks": {
+    "M_5336574": 354,
+    "M_5336493": 234,
+    "M_5336744": 129,
+    "M_5336572": 17,
+    "M_5335223": 129,
+    "M_5335301": 22
+  },
+  "heightBasis": {
+    "schematicDefault": 2431,
+    "estimatedFromTaggedLevels": 720,
+    "sourceHeight": 4
+  },
+  "independentOsmDataModifiedByMask": false
+}

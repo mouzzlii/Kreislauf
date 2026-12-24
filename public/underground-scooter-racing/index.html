@@ -305,16 +305,27 @@ button{font:inherit;cursor:pointer}
 <script>
 (function(){
  var button=document.getElementById('realLinzBtn'),back=document.getElementById('realLinzBack'),layer=document.getElementById('realLinzOverlay'),host=document.getElementById('realLinzFrameHost'),frame=null;
+ var layoutKey='usr-real-linz-stick-layout-v1',layout='drive-left';
+ function validLayout(v){return v==='drive-left'||v==='drive-right'}
+ try{var saved=localStorage.getItem(layoutKey);if(validLayout(saved))layout=saved}catch(_){}
+ function sendLayout(){if(frame&&frame.contentWindow)frame.contentWindow.postMessage({type:'usr-real-linz-stick-layout-state',layout:layout},'*')}
  button.addEventListener('click',function(){
   if(frame)return;
   layer.hidden=false;window.__USR_REAL_LINZ_ACTIVE__=true;window.dispatchEvent(new Event('usr-real-linz-open'));
   frame=document.createElement('iframe');frame.title='Originalstadt Linz – Erkundung';frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
   if(typeof window.__USR_REAL_LINZ_HTML__==='string')frame.srcdoc=window.__USR_REAL_LINZ_HTML__;else frame.src='./real-linz.html';
-  frame.addEventListener('load',function(){if(frame)frame.focus();});host.appendChild(frame);
+  frame.addEventListener('load',function(){if(frame){frame.focus();sendLayout()}});host.appendChild(frame);
  });
  function close(){if(!frame)return;host.removeChild(frame);frame=null;layer.hidden=true;window.__USR_REAL_LINZ_ACTIVE__=false;window.dispatchEvent(new Event('usr-real-linz-close'));button.focus()}
  back.addEventListener('click',close);
- window.addEventListener('message',function(e){if(frame&&e.source===frame.contentWindow&&e.data&&e.data.type==='usr-real-linz-exit')close()});
+ window.addEventListener('message',function(e){
+  if(!frame||e.source!==frame.contentWindow||!e.data||typeof e.data!=='object')return;
+  if(e.data.type==='usr-real-linz-exit'){close();return}
+  if(e.data.type==='usr-real-linz-stick-layout-request'){sendLayout();return}
+  if(e.data.type==='usr-real-linz-stick-layout'&&validLayout(e.data.layout)){
+   layout=e.data.layout;try{localStorage.setItem(layoutKey,layout)}catch(_){}sendLayout();
+  }
+ });
  window.addEventListener('keydown',function(e){if(frame&&e.key==='Escape')close()});
  window.addEventListener('usr-real-linz-ready',function(){button.disabled=false});
 })();

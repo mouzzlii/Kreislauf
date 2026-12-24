@@ -1,0 +1,517 @@
+{
+  "version": 1,
+  "origin": {
+    "crs": "EPSG:31255",
+    "easting": 76309.319,
+    "northing": 347127.651,
+    "zPositive": "south",
+    "xPositive": "east"
+  },
+  "source": {
+    "provider": "Stadt Linz",
+    "dataset": "Orthofotos 2023 (Linz)",
+    "catalog": "https://data.europa.eu/data/datasets/e8be16cf-1dcb-42d5-b0e6-c4172419d761",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Datenquelle: Stadt Linz, Orthofotos 2023 (CC BY 4.0)",
+    "downloadBase": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/",
+    "sourcePixelSizeMeters": 0.2,
+    "changes": "RGB source imagery resampled by averaging to 640×512 JPEG, quality 86. Original extent preserved. No new or synthesized imagery."
+  },
+  "tiles": [
+    {
+      "id": "5335-12-3",
+      "file": "ortho-5335-12-3.jpg",
+      "bounds": {
+        "minX": -2559.319,
+        "maxX": -1934.319,
+        "minZ": -1372.349,
+        "maxZ": -872.349
+      },
+      "epsgBounds": {
+        "west": 73750.0,
+        "east": 74375.0,
+        "south": 348000.0,
+        "north": 348500.0
+      },
+      "width": 640,
+      "height": 512,
+      "pixelSizeMeters": 0.9765625,
+      "pixelSizeMetersX": 0.9765625,
+      "pixelSizeMetersY": 0.9765625,
+      "source": {
+        "provider": "Stadt Linz",
+        "dataset": "Orthofotos 2023 (Linz)",
+        "catalog": "https://data.europa.eu/data/datasets/e8be16cf-1dcb-42d5-b0e6-c4172419d761",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Datenquelle: Stadt Linz, Orthofotos 2023 (CC BY 4.0)",
+        "downloadBase": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/",
+        "sourcePixelSizeMeters": 0.2,
+        "changes": "RGB source imagery resampled by averaging to 640×512 JPEG, quality 86. Original extent preserved. No new or synthesized imagery.",
+        "tiff": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5335-12-3.tif",
+        "tfw": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5335-12-3.tfw",
+        "tiffSha256": "9a0ff0d472dfbac4c6a88572beb46aac1a9dd2cceb96f5dd24d81dc97cd42135",
+        "tfwSha256": "47791400a79b7bb0744a08ec0ea6dc9aae118161b9744ee5dc8e447e7491b4ca",
+        "tiffBytes": 23438070
+      },
+      "sha256": "8a4e2d99c3f6e0a5df2bb5849d6274f4508ca5e785cdc569518049f1b1a9e370",
+      "bytes": 101371
+    },
+    {
+      "id": "5335-22-3",
+      "file": "ortho-5335-22-3.jpg",
+      "bounds": {
+        "minX": -59.319,
+        "maxX": 565.681,
+        "minZ": -372.349,
+        "maxZ": 127.651
+      },
+      "epsgBounds": {
+        "west": 76250.0,
+        "east": 76875.0,
+        "south": 347000.0,
+        "north": 347500.0
+      },
+      "width": 640,
+      "height": 512,
+      "pixelSizeMeters": 0.9765625,
+      "pixelSizeMetersX": 0.9765625,
+      "pixelSizeMetersY": 0.9765625,
+      "source": {
+        "provider": "Stadt Linz",
+        "dataset": "Orthofotos 2023 (Linz)",
+        "catalog": "https://data.europa.eu/data/datasets/e8be16cf-1dcb-42d5-b0e6-c4172419d761",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Datenquelle: Stadt Linz, Orthofotos 2023 (CC BY 4.0)",
+        "downloadBase": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/",
+        "sourcePixelSizeMeters": 0.2,
+        "changes": "RGB source imagery resampled by averaging to 640×512 JPEG, quality 86. Original extent preserved. No new or synthesized imagery.",
+        "tiff": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5335-22-3.tif",
+        "tfw": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5335-22-3.tfw",
+        "tiffSha256": "8d6c136fe69353d7746629780659a046e63e462a2f8c08ae275242306e0760fc",
+        "tfwSha256": "660f4ca3695eed8636a50490bf6c8972e9f967dd34d4c4d6522eb744e546bd7b",
+        "tiffBytes": 23438070
+      },
+      "sha256": "b6ef6ecef791a5a7c9b2baa8f29786d54f24112d57cee31d926683e21cdb07fd",
+      "bytes": 95004
+    },
+    {
+      "id": "5335-27-1",
+      "file": "ortho-5335-27-1.jpg",
+      "bounds": {
+        "minX": -3809.319,
+        "maxX": -3184.319,
+        "minZ": 127.651,
+        "maxZ": 627.651
+      },
+      "epsgBounds": {
+        "west": 72500.0,
+        "east": 73125.0,
+        "south": 346500.0,
+        "north": 347000.0
+      },
+      "width": 640,
+      "height": 512,
+      "pixelSizeMeters": 0.9765625,
+      "pixelSizeMetersX": 0.9765625,
+      "pixelSizeMetersY": 0.9765625,
+      "source": {
+        "provider": "Stadt Linz",
+        "dataset": "Orthofotos 2023 (Linz)",
+        "catalog": "https://data.europa.eu/data/datasets/e8be16cf-1dcb-42d5-b0e6-c4172419d761",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Datenquelle: Stadt Linz, Orthofotos 2023 (CC BY 4.0)",
+        "downloadBase": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/",
+        "sourcePixelSizeMeters": 0.2,
+        "changes": "RGB source imagery resampled by averaging to 640×512 JPEG, quality 86. Original extent preserved. No new or synthesized imagery.",
+        "tiff": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5335-27-1.tif",
+        "tfw": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5335-27-1.tfw",
+        "tiffSha256": "a772be231872ed0475834f3c2b8fcd12622373353e36408278aaff57919eec62",
+        "tfwSha256": "689680712781d193317a0217533d892d031fe98f2df963c01b53b27940019d3c",
+        "tiffBytes": 23438070
+      },
+      "sha256": "5d14065765386c5fbce968c19f11ff96bd83d809ad8c993128f7ca2cfdebea42",
+      "bytes": 119650
+    },
+    {
+      "id": "5335-30-1",
+      "file": "ortho-5335-30-1.jpg",
+      "bounds": {
+        "minX": -59.319,
+        "maxX": 565.681,
+        "minZ": 127.651,
+        "maxZ": 627.651
+      },
+      "epsgBounds": {
+        "west": 76250.0,
+        "east": 76875.0,
+        "south": 346500.0,
+        "north": 347000.0
+      },
+      "width": 640,
+      "height": 512,
+      "pixelSizeMeters": 0.9765625,
+      "pixelSizeMetersX": 0.9765625,
+      "pixelSizeMetersY": 0.9765625,
+      "source": {
+        "provider": "Stadt Linz",
+        "dataset": "Orthofotos 2023 (Linz)",
+        "catalog": "https://data.europa.eu/data/datasets/e8be16cf-1dcb-42d5-b0e6-c4172419d761",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Datenquelle: Stadt Linz, Orthofotos 2023 (CC BY 4.0)",
+        "downloadBase": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/",
+        "sourcePixelSizeMeters": 0.2,
+        "changes": "RGB source imagery resampled by averaging to 640×512 JPEG, quality 86. Original extent preserved. No new or synthesized imagery.",
+        "tiff": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5335-30-1.tif",
+        "tfw": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5335-30-1.tfw",
+        "tiffSha256": "c737b48f0e4d3d2739d7ce2ffcd6b5e4d75c0b8ff4a2f5a2f813ac168477b3af",
+        "tfwSha256": "89a9891d647a188415b5c5040e6398cfb2eb9f1929b9a7dda773db07947865ee",
+        "tiffBytes": 23438070
+      },
+      "sha256": "d3a38d5335bb8f8dbbb7d24c0621ab23de9531e04ab2a38f40c9c6df40f3214e",
+      "bytes": 108470
+    },
+    {
+      "id": "5335-36-1",
+      "file": "ortho-5335-36-1.jpg",
+      "bounds": {
+        "minX": -2559.319,
+        "maxX": -1934.319,
+        "minZ": 1127.651,
+        "maxZ": 1627.651
+      },
+      "epsgBounds": {
+        "west": 73750.0,
+        "east": 74375.0,
+        "south": 345500.0,
+        "north": 346000.0
+      },
+      "width": 640,
+      "height": 512,
+      "pixelSizeMeters": 0.9765625,
+      "pixelSizeMetersX": 0.9765625,
+      "pixelSizeMetersY": 0.9765625,
+      "source": {
+        "provider": "Stadt Linz",
+        "dataset": "Orthofotos 2023 (Linz)",
+        "catalog": "https://data.europa.eu/data/datasets/e8be16cf-1dcb-42d5-b0e6-c4172419d761",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Datenquelle: Stadt Linz, Orthofotos 2023 (CC BY 4.0)",
+        "downloadBase": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/",
+        "sourcePixelSizeMeters": 0.2,
+        "changes": "RGB source imagery resampled by averaging to 640×512 JPEG, quality 86. Original extent preserved. No new or synthesized imagery.",
+        "tiff": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5335-36-1.tif",
+        "tfw": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5335-36-1.tfw",
+        "tiffSha256": "2a9cce21037588cf187fb749866fdfee1a721a58d0b157038d575d7cbea52a4e",
+        "tfwSha256": "180eec9d544439134885841747f59c401ddf00c4f8bab28b78474fb376cfd258",
+        "tiffBytes": 23438070
+      },
+      "sha256": "58727ee6b992ec7f645921e28bfcd4aed1cf8edc154d7681d5740673edc313af",
+      "bytes": 116145
+    },
+    {
+      "id": "5336-49-3",
+      "file": "ortho-5336-49-3.jpg",
+      "bounds": {
+        "minX": -6309.319,
+        "maxX": -5684.319,
+        "minZ": -6372.349,
+        "maxZ": -5872.349
+      },
+      "epsgBounds": {
+        "west": 70000.0,
+        "east": 70625.0,
+        "south": 353000.0,
+        "north": 353500.0
+      },
+      "width": 640,
+      "height": 512,
+      "pixelSizeMeters": 0.9765625,
+      "pixelSizeMetersX": 0.9765625,
+      "pixelSizeMetersY": 0.9765625,
+      "source": {
+        "provider": "Stadt Linz",
+        "dataset": "Orthofotos 2023 (Linz)",
+        "catalog": "https://data.europa.eu/data/datasets/e8be16cf-1dcb-42d5-b0e6-c4172419d761",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Datenquelle: Stadt Linz, Orthofotos 2023 (CC BY 4.0)",
+        "downloadBase": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/",
+        "sourcePixelSizeMeters": 0.2,
+        "changes": "RGB source imagery resampled by averaging to 640×512 JPEG, quality 86. Original extent preserved. No new or synthesized imagery.",
+        "tiff": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-49-3.tif",
+        "tfw": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-49-3.tfw",
+        "tiffSha256": "e1714350f27fffe08a5e5d1e2577bb75c52a5443916a130f1c50f8bd974ef8fb",
+        "tfwSha256": "c6f15037e75af783f5c19c86309944a3dd06f89b25dcfe94c5dcc798aa01dedf",
+        "tiffBytes": 23438070
+      },
+      "sha256": "b6af9d7867dd1f343f5edbf004b38a680bf0012c4aec6c6137275b3f95689317",
+      "bytes": 132543
+    },
+    {
+      "id": "5336-57-1",
+      "file": "ortho-5336-57-1.jpg",
+      "bounds": {
+        "minX": -6309.319,
+        "maxX": -5684.319,
+        "minZ": -5872.349,
+        "maxZ": -5372.349
+      },
+      "epsgBounds": {
+        "west": 70000.0,
+        "east": 70625.0,
+        "south": 352500.0,
+        "north": 353000.0
+      },
+      "width": 640,
+      "height": 512,
+      "pixelSizeMeters": 0.9765625,
+      "pixelSizeMetersX": 0.9765625,
+      "pixelSizeMetersY": 0.9765625,
+      "source": {
+        "provider": "Stadt Linz",
+        "dataset": "Orthofotos 2023 (Linz)",
+        "catalog": "https://data.europa.eu/data/datasets/e8be16cf-1dcb-42d5-b0e6-c4172419d761",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Datenquelle: Stadt Linz, Orthofotos 2023 (CC BY 4.0)",
+        "downloadBase": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/",
+        "sourcePixelSizeMeters": 0.2,
+        "changes": "RGB source imagery resampled by averaging to 640×512 JPEG, quality 86. Original extent preserved. No new or synthesized imagery.",
+        "tiff": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-57-1.tif",
+        "tfw": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-57-1.tfw",
+        "tiffSha256": "07556d4368508ac9f5e6b7b8708f8957b4b6f1b8f0a5e1ee5fcf755d3254755a",
+        "tfwSha256": "c68170a901ca0294173082a2b9f65fe76940219f68052380f6b2e8a55b1748f3",
+        "tiffBytes": 23438070
+      },
+      "sha256": "5995abd3cd03f573949f966f465495e3bb741895090a1c863257c7d27584e4ac",
+      "bytes": 106332
+    },
+    {
+      "id": "5336-57-2",
+      "file": "ortho-5336-57-2.jpg",
+      "bounds": {
+        "minX": -5684.319,
+        "maxX": -5059.319,
+        "minZ": -5872.349,
+        "maxZ": -5372.349
+      },
+      "epsgBounds": {
+        "west": 70625.0,
+        "east": 71250.0,
+        "south": 352500.0,
+        "north": 353000.0
+      },
+      "width": 640,
+      "height": 512,
+      "pixelSizeMeters": 0.9765625,
+      "pixelSizeMetersX": 0.9765625,
+      "pixelSizeMetersY": 0.9765625,
+      "source": {
+        "provider": "Stadt Linz",
+        "dataset": "Orthofotos 2023 (Linz)",
+        "catalog": "https://data.europa.eu/data/datasets/e8be16cf-1dcb-42d5-b0e6-c4172419d761",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Datenquelle: Stadt Linz, Orthofotos 2023 (CC BY 4.0)",
+        "downloadBase": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/",
+        "sourcePixelSizeMeters": 0.2,
+        "changes": "RGB source imagery resampled by averaging to 640×512 JPEG, quality 86. Original extent preserved. No new or synthesized imagery.",
+        "tiff": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-57-2.tif",
+        "tfw": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-57-2.tfw",
+        "tiffSha256": "cac3265294eefb6bc310dc9cebae9af30123d74c3add780420712f6d4651fa02",
+        "tfwSha256": "09aae22af723f1d4ed60b57e8f640e8409f738ef817274d9321b1bc507589249",
+        "tiffBytes": 23438070
+      },
+      "sha256": "e4eba7f4487cf59ff80240f891f27055f4c3421e79c977af6dad4252656d90b2",
+      "bytes": 87099
+    },
+    {
+      "id": "5336-57-4",
+      "file": "ortho-5336-57-4.jpg",
+      "bounds": {
+        "minX": -5684.319,
+        "maxX": -5059.319,
+        "minZ": -5372.349,
+        "maxZ": -4872.349
+      },
+      "epsgBounds": {
+        "west": 70625.0,
+        "east": 71250.0,
+        "south": 352000.0,
+        "north": 352500.0
+      },
+      "width": 640,
+      "height": 512,
+      "pixelSizeMeters": 0.9765625,
+      "pixelSizeMetersX": 0.9765625,
+      "pixelSizeMetersY": 0.9765625,
+      "source": {
+        "provider": "Stadt Linz",
+        "dataset": "Orthofotos 2023 (Linz)",
+        "catalog": "https://data.europa.eu/data/datasets/e8be16cf-1dcb-42d5-b0e6-c4172419d761",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Datenquelle: Stadt Linz, Orthofotos 2023 (CC BY 4.0)",
+        "downloadBase": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/",
+        "sourcePixelSizeMeters": 0.2,
+        "changes": "RGB source imagery resampled by averaging to 640×512 JPEG, quality 86. Original extent preserved. No new or synthesized imagery.",
+        "tiff": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-57-4.tif",
+        "tfw": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-57-4.tfw",
+        "tiffSha256": "e642457963039ce37ffc225ac862ec88329d668470f9ddf2e0677945ca8fbaf6",
+        "tfwSha256": "5166eda9c8e6acfd4a8c4d683453e35385db6a660875be7be87f8e0929eda100",
+        "tiffBytes": 23438070
+      },
+      "sha256": "cfae9971d464f6063a759040b32c27d35ba5b6707a6294e99d2bb83acb0e2f69",
+      "bytes": 133871
+    },
+    {
+      "id": "5336-59-1",
+      "file": "ortho-5336-59-1.jpg",
+      "bounds": {
+        "minX": -3809.319,
+        "maxX": -3184.319,
+        "minZ": -5872.349,
+        "maxZ": -5372.349
+      },
+      "epsgBounds": {
+        "west": 72500.0,
+        "east": 73125.0,
+        "south": 352500.0,
+        "north": 353000.0
+      },
+      "width": 640,
+      "height": 512,
+      "pixelSizeMeters": 0.9765625,
+      "pixelSizeMetersX": 0.9765625,
+      "pixelSizeMetersY": 0.9765625,
+      "source": {
+        "provider": "Stadt Linz",
+        "dataset": "Orthofotos 2023 (Linz)",
+        "catalog": "https://data.europa.eu/data/datasets/e8be16cf-1dcb-42d5-b0e6-c4172419d761",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Datenquelle: Stadt Linz, Orthofotos 2023 (CC BY 4.0)",
+        "downloadBase": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/",
+        "sourcePixelSizeMeters": 0.2,
+        "changes": "RGB source imagery resampled by averaging to 640×512 JPEG, quality 86. Original extent preserved. No new or synthesized imagery.",
+        "tiff": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-59-1.tif",
+        "tfw": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-59-1.tfw",
+        "tiffSha256": "8f80c76daf33867d7d07549a2bc31c089874da9ac6502e952fb98a84617a34f4",
+        "tfwSha256": "4f8c41cffc51c60d08e2dcbe833bce78513c76d9fc9025a4c745c91cb679f580",
+        "tiffBytes": 23438070
+      },
+      "sha256": "c7c1b70184954a1a66cb0cb19f2258b3142f422736bd900c20c18bc40abb0750",
+      "bytes": 119081
+    },
+    {
+      "id": "5336-65-2",
+      "file": "ortho-5336-65-2.jpg",
+      "bounds": {
+        "minX": -5684.319,
+        "maxX": -5059.319,
+        "minZ": -4872.349,
+        "maxZ": -4372.349
+      },
+      "epsgBounds": {
+        "west": 70625.0,
+        "east": 71250.0,
+        "south": 351500.0,
+        "north": 352000.0
+      },
+      "width": 640,
+      "height": 512,
+      "pixelSizeMeters": 0.9765625,
+      "pixelSizeMetersX": 0.9765625,
+      "pixelSizeMetersY": 0.9765625,
+      "source": {
+        "provider": "Stadt Linz",
+        "dataset": "Orthofotos 2023 (Linz)",
+        "catalog": "https://data.europa.eu/data/datasets/e8be16cf-1dcb-42d5-b0e6-c4172419d761",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Datenquelle: Stadt Linz, Orthofotos 2023 (CC BY 4.0)",
+        "downloadBase": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/",
+        "sourcePixelSizeMeters": 0.2,
+        "changes": "RGB source imagery resampled by averaging to 640×512 JPEG, quality 86. Original extent preserved. No new or synthesized imagery.",
+        "tiff": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-65-2.tif",
+        "tfw": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-65-2.tfw",
+        "tiffSha256": "bb0f309050e636c02dbaec637cdcee49652234a4a85bad50c7651a314953b542",
+        "tfwSha256": "f9c7f43991dbf784e4cf809ec9d5a586bd82b3de36c7516d12e73dc5fe850d9e",
+        "tiffBytes": 23438070
+      },
+      "sha256": "302030550388a52698df4b37c8c250ecc461eb45478343ee2dbb16dd39622274",
+      "bytes": 130136
+    },
+    {
+      "id": "5336-73-2",
+      "file": "ortho-5336-73-2.jpg",
+      "bounds": {
+        "minX": -5684.319,
+        "maxX": -5059.319,
+        "minZ": -3872.349,
+        "maxZ": -3372.349
+      },
+      "epsgBounds": {
+        "west": 70625.0,
+        "east": 71250.0,
+        "south": 350500.0,
+        "north": 351000.0
+      },
+      "width": 640,
+      "height": 512,
+      "pixelSizeMeters": 0.9765625,
+      "pixelSizeMetersX": 0.9765625,
+      "pixelSizeMetersY": 0.9765625,
+      "source": {
+        "provider": "Stadt Linz",
+        "dataset": "Orthofotos 2023 (Linz)",
+        "catalog": "https://data.europa.eu/data/datasets/e8be16cf-1dcb-42d5-b0e6-c4172419d761",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Datenquelle: Stadt Linz, Orthofotos 2023 (CC BY 4.0)",
+        "downloadBase": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/",
+        "sourcePixelSizeMeters": 0.2,
+        "changes": "RGB source imagery resampled by averaging to 640×512 JPEG, quality 86. Original extent preserved. No new or synthesized imagery.",
+        "tiff": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-73-2.tif",
+        "tfw": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-73-2.tfw",
+        "tiffSha256": "e92bd0e2e0e3ffa7d2a57437264e3b56dcc93d233d3f8532dd79dd277483ba8d",
+        "tfwSha256": "2c4a00c0f7360a4e2c40384d166c38610a450b1cbe66d5455eecacbaf66a3677",
+        "tiffBytes": 23438070
+      },
+      "sha256": "6650294e642c52ed9dc1194c4e6623c9847bac295ea91be2aa36aaa6c07bb319",
+      "bytes": 123543
+    },
+    {
+      "id": "5336-74-4",
+      "file": "ortho-5336-74-4.jpg",
+      "bounds": {
+        "minX": -4434.319,
+        "maxX": -3809.319,
+        "minZ": -3372.349,
+        "maxZ": -2872.349
+      },
+      "epsgBounds": {
+        "west": 71875.0,
+        "east": 72500.0,
+        "south": 350000.0,
+        "north": 350500.0
+      },
+      "width": 640,
+      "height": 512,
+      "pixelSizeMeters": 0.9765625,
+      "pixelSizeMetersX": 0.9765625,
+      "pixelSizeMetersY": 0.9765625,
+      "source": {
+        "provider": "Stadt Linz",
+        "dataset": "Orthofotos 2023 (Linz)",
+        "catalog": "https://data.europa.eu/data/datasets/e8be16cf-1dcb-42d5-b0e6-c4172419d761",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Datenquelle: Stadt Linz, Orthofotos 2023 (CC BY 4.0)",
+        "downloadBase": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/",
+        "sourcePixelSizeMeters": 0.2,
+        "changes": "RGB source imagery resampled by averaging to 640×512 JPEG, quality 86. Original extent preserved. No new or synthesized imagery.",
+        "tiff": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-74-4.tif",
+        "tfw": "https://data.linz.gv.at/katalog/geodata/orthofotos/2023/5336-74-4.tfw",
+        "tiffSha256": "6fb41e903fb7067011aa756c0fc8c1d453d8e96ca06f86624475cdbb9b70be52",
+        "tfwSha256": "3aa758a90428c7857674dbacb24dbbed6c45573f51c5f7e0d19c7f15a1771ee6",
+        "tiffBytes": 23438070
+      },
+      "sha256": "bebc752883a9ef71724550cf2ae1aeb77b2ab2312040cb0ff9eb4c2a496ad3b8",
+      "bytes": 119010
+    }
+  ],
+  "note": "North-up source, local image top maps to minZ. Top-down actual photographs, not physical terrain or façade textures; aerial dates differ from building datasets and changes are expected. Source tile extent exactly preserved."
+}

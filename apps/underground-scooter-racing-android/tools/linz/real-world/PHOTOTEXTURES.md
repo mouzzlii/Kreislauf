@@ -1,0 +1,28 @@
+# Authentic Linz city façades: Hauptplatz and Ars Electronica Center
+
+**Actual official phototextured geometry**, not generatively created imagery or copied Google/Street View data. Source: [Stadt Linz official 3D city model](https://www.linz.at/stadtentwicklung/linz3d.php), 2025 CityGML. User-facing attribution must link [Datenquelle: 3d.linz.at](https://3d.linz.at/) as required by the source, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The source model is downloaded from official `data.linz.gv.at` URLs recorded with exact SHA-256 values in the provenance manifests. Original appearance textures referenced by the CityGML and downloaded from its accompanying official image directories; **not** replacement textures, guessed facades, orthophoto projections, or generated assets. Source URLs, source SHA, original and resized pixel sizes, atlas rectangle and per-polygon association are recorded. Original full GML/JPG source files are retained locally under `source/` for verification, but need not be bundled because source URLs and exact hashes are documented.
+
+## Core (frozen)
+
+- `linz-phototextured-city.json`: standalone game-compatible original geometry, four embedded 2048×2048 JPEG atlases, six genuine source buildings: five around Hauptplatz and the named `AEC` near Nibelungenbrücke. 56 actual source JPEGs, 596/596 source polygons triangulated, 1,592 total source triangles, 733 UV-textured source triangles, 64 original photographic wall polys. 3,809,220 bytes JSON / 2,760,438 gzip, atlas bytes 2,785,485.
+- `phototexture-source-manifest.json`: full source and texture provenance/placement and per-polygon mesh-index audit. `linz-atlas-*.jpg` decoded atlas data (SHA pin in JSON).
+- `phototexture-footprints.json`: independently computed valid GEOS union of projected non-degenerate ORIGINAL source mesh triangles by building, conservative visual horizontal silhouette preserving courtyard holes. All six exact outlines pass road graph centerline clearance at 0.85 m margin using game's actual `conflictingEdges` function without route changes. AEC silhouette is 1,388.646 m², not the artificial 2,453.236 m² rectangular bbox. Do NOT additionally fill the convex hull or bounding box when this shape is available. The selected raw building models have no explicit GroundSurface or nested BuildingPart; this silhouette is NOT a measured physical footprint or collision-grade approval. Treat visual clearance separately from physical building/road collision geometry. Preserve other separately authored source buildings unless geometry-derived duplicate display is established; do not assume naming similarity is parent-child provenance.
+
+## Optional distinct supplement
+
+`./supplement/linz-phototextured-city.json`, same schema. Seven more source structures in the contiguous Hauptplatz row: Hauptplatz 12/13 substructures, source sibling structures Hauptplatz_3_1 and Hauptplatz_2_0, and adjacent west row g_9.03_5_150_0. 33 additional source JPEGs, two embedded 2048² atlases; 575/575 source polygons triangulated, 1,571 total triangles, 739 UV-textured triangles, 81 original photographic wall polys. One out-of-range source UV association explicitly rendered untextured with original geometry preserved. 1,894,700 bytes JSON / 1,338,947 gzip. Separate source provenance and GEOS silhouette sidecar, all seven outlines passed road graph clearance independently at .85 m. No duplicate core source IDs. Optional renderer integration: append atlas pages with index remap `+4`, preserve separate source manifests and add original silhouette metadata by exact tile/sourceId. Core artifact is not rewritten.
+
+Projection EPSG:31255 inferred as in official previous city-model data; local x=e−76309.319, z=347127.651−n, y=h−248. Original height values retained (mm rounding), not verified physical ground height. Current flat preview may visually normalize geometry to source local minimum height; disclose that this is a display transform, not an actual terrain solution. Keep official CC BY geometry distinct from ODbL OSM road/building databases. Source triangulation constrained Delaunay on polygon dominant-plane projection, hole preservation, original vertices/winding only; no inserted 3D vertices. Source UVs apply to matching exact original polygon and ring IDs; UVs bottom-origin, within 0.01 numerical drift clamped to original image edge; larger excursions omitted association rather than sampling wrong atlas neighbor. Source JPEG resized with Lanczos up to max edge, 4px replicated atlas padding, RGB JPEG compression (no image generation). Three.js use sRGB texture, default flipY, clamp edges and avoid low-resolution mip bleed. Source-untextured geometry uses neutral flat surface material.
+
+## Reproduction
+
+Python `lxml`, Pillow, GEOS C >= 3.10; system GDAL Python for footprint union. No remote runtime, no paid services.
+
+```sh
+python import-phototextured-city.py --only-core --texture-max-edge 768 --jpeg-quality 86
+/usr/bin/python3 project-phototexture-footprints.py linz-phototextured-city.json phototexture-footprints.json
+python import-phototextured-supplement.py --source source --out supplement --texture-max-edge 640 --jpeg-quality 84
+/usr/bin/python3 project-phototexture-footprints.py supplement/linz-phototextured-city.json supplement/phototexture-footprints.json
+```
+
+Source GML hashes pinned and checked. Source JPEG original hashes and atlas bytes recorded in each manifest; check on re-download. Browser/device QA separate. This proves selected genuine buildings and appearance, NOT whole-Linz photoreal coverage, GTA V realism, real-world roadway elevation/collision, or hardware performance.

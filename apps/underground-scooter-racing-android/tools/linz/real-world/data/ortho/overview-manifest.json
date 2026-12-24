@@ -1,0 +1,724 @@
+{
+  "id": "basemap-level14-full-overview",
+  "kind": "overview",
+  "file": "ortho-overview-basemap.jpg",
+  "origin": {
+    "crs": "EPSG:31255",
+    "easting": 76309.319,
+    "northing": 347127.651,
+    "zPositive": "south",
+    "xPositive": "east"
+  },
+  "bounds": {
+    "minX": -8317.319,
+    "maxX": 1162.681,
+    "minZ": -9168.349,
+    "maxZ": 2807.651
+  },
+  "epsgBounds": {
+    "west": 67992,
+    "east": 77472,
+    "south": 344320,
+    "north": 356296
+  },
+  "width": 1185,
+  "height": 1497,
+  "pixelSizeMeters": 8,
+  "pixelSizeMetersX": 8,
+  "pixelSizeMetersY": 8,
+  "sha256": "a08625df7b0e2f3c84820cf27946792b8d7a96ebb2ccb32f0223c4e83ec3d0cb",
+  "bytes": 605360,
+  "alphaCoverage": [
+    255.0,
+    255.0
+  ],
+  "source": {
+    "provider": "basemap.at (Wiener Stadtverwaltung und österreichische Länder)",
+    "attribution": "Datenquelle: basemap.at",
+    "attributionLink": "https://basemap.at/",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "catalog": "https://www.data.gv.at/katalog/dataset/254757be-69ef-4a6c-a4c1-1432815d7522",
+    "termsOfUse": "https://basemap.at/en/#TermsOfUse",
+    "product": "ORTHOFOTO WMTS level 14 (official layer bmaporthofoto30cm)",
+    "capabilities": "https://maps.wien.gv.at/basemap/1.0.0/WMTSCapabilities.xml",
+    "latestPublishedProductUpdate": "2026-09-14; actual local imagery flight dates not proven; https://basemap.at/release-infos/",
+    "retrieved": "2026-12-24",
+    "sourceCrs": "EPSG:3857",
+    "sourceMercatorMetersPerPixel": 9.554628535647032,
+    "changes": "56 source tiles mosaicked, warped to EPSG:31255 at 8m square pixels, RGB JPEG compression. No guessed or generated imagery."
+  },
+  "sourceTiles": [
+    {
+      "x": 8840,
+      "y": 5672,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5672/8840.jpeg",
+      "sha256": "8ddc9511fd7df45982cc3bef13dbad53c52e6b68eb25a92c40d76f2453a17e54",
+      "bytes": 21178,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-52ba\""
+      ]
+    },
+    {
+      "x": 8841,
+      "y": 5672,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5672/8841.jpeg",
+      "sha256": "aa8e7987f3a8478852fb5e4079efa0300ff87a1d8b7bde8d8acea37baf2bb916",
+      "bytes": 17846,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-45b6\""
+      ]
+    },
+    {
+      "x": 8842,
+      "y": 5672,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5672/8842.jpeg",
+      "sha256": "7c1a69b2bfb8dee765bd1dddb4a26fe00e9bb6fe9cc1fe227e55f542b6c25dcd",
+      "bytes": 20409,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4fb9\""
+      ]
+    },
+    {
+      "x": 8843,
+      "y": 5672,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5672/8843.jpeg",
+      "sha256": "537dd6e17b3665762fe722a2ec6e37d876042d1c898d3f54147e9c59449f41df",
+      "bytes": 21070,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-524e\""
+      ]
+    },
+    {
+      "x": 8844,
+      "y": 5672,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5672/8844.jpeg",
+      "sha256": "af57e11fe4ac93eb47b15bd68f4515784b67797c2f9776d07a7174529c425baf",
+      "bytes": 19828,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4d74\""
+      ]
+    },
+    {
+      "x": 8845,
+      "y": 5672,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5672/8845.jpeg",
+      "sha256": "af07830ec60eac846c76ddaf5f3f3abb2aa8f3ae0d20b7e25998f4bfa5f11469",
+      "bytes": 18280,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4768\""
+      ]
+    },
+    {
+      "x": 8846,
+      "y": 5672,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5672/8846.jpeg",
+      "sha256": "d9367f8af26464a367941c24461be4ae565cee9a6f8234548a699d8c591744f7",
+      "bytes": 19866,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4d9a\""
+      ]
+    },
+    {
+      "x": 8840,
+      "y": 5673,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5673/8840.jpeg",
+      "sha256": "112ad2cca4f8235b037f6820824a742053ea43537a5c214bd38fc1e97a7a55ec",
+      "bytes": 21480,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-53e8\""
+      ]
+    },
+    {
+      "x": 8841,
+      "y": 5673,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5673/8841.jpeg",
+      "sha256": "639545be18ea916d14d211c0aa6adf87598ea2c2f5b2d13058de1132d34d4a2c",
+      "bytes": 19652,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4cc4\""
+      ]
+    },
+    {
+      "x": 8842,
+      "y": 5673,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5673/8842.jpeg",
+      "sha256": "d3808be1576682049ad45ad3c1980acd8f218e9cb25938508b85824406511e74",
+      "bytes": 19406,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4bce\""
+      ]
+    },
+    {
+      "x": 8843,
+      "y": 5673,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5673/8843.jpeg",
+      "sha256": "e3f40817ee0ce106df4a30f87e7545d68da5106fce18604c56e697842ac152d0",
+      "bytes": 16602,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-40da\""
+      ]
+    },
+    {
+      "x": 8844,
+      "y": 5673,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5673/8844.jpeg",
+      "sha256": "e9124ced9dba782b69284514f774adaa64512e99e52d86a3c24db3923a73cec3",
+      "bytes": 19529,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4c49\""
+      ]
+    },
+    {
+      "x": 8845,
+      "y": 5673,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5673/8845.jpeg",
+      "sha256": "1c66b8f56762fc495f746eb4cf240b566b497a30da12f6a26500b01d826e7447",
+      "bytes": 18368,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-47c0\""
+      ]
+    },
+    {
+      "x": 8846,
+      "y": 5673,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5673/8846.jpeg",
+      "sha256": "aaf82db1afd312888891af4edc1a8a244fdff3b70cf70602712306e782aef1c9",
+      "bytes": 18499,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4843\""
+      ]
+    },
+    {
+      "x": 8840,
+      "y": 5674,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5674/8840.jpeg",
+      "sha256": "055e0e993a9c5a1bc8dc310698d98dc4466a7fe92150b621566444d2712bfd91",
+      "bytes": 19592,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4c88\""
+      ]
+    },
+    {
+      "x": 8841,
+      "y": 5674,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5674/8841.jpeg",
+      "sha256": "1e7fc4ce3dd20bad16e2d2c766fda6bfd608e148f2b9c4eaaafe36cf05fd0e20",
+      "bytes": 19438,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4bee\""
+      ]
+    },
+    {
+      "x": 8842,
+      "y": 5674,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5674/8842.jpeg",
+      "sha256": "35c7c03e70b66c9f569f1ea200d417f497d2818943b622906f98cc35618bd316",
+      "bytes": 22475,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-57cb\""
+      ]
+    },
+    {
+      "x": 8843,
+      "y": 5674,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5674/8843.jpeg",
+      "sha256": "71a8361f6b3c929c1a9c73579b4eb3187312549f7d5d54b6800557e892834543",
+      "bytes": 21108,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-5274\""
+      ]
+    },
+    {
+      "x": 8844,
+      "y": 5674,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5674/8844.jpeg",
+      "sha256": "c7b61d88fb555e065b43f46646dd90bf84de713e22964b2b153bb2149bd53286",
+      "bytes": 16380,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-3ffc\""
+      ]
+    },
+    {
+      "x": 8845,
+      "y": 5674,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5674/8845.jpeg",
+      "sha256": "9e10d80d56f90e66192e174df818bc930e5bf747198682845bd2df88e1a4c2da",
+      "bytes": 17699,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4523\""
+      ]
+    },
+    {
+      "x": 8846,
+      "y": 5674,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5674/8846.jpeg",
+      "sha256": "d5d960222a7cf5862642a3a0d664a3e11449c3c5969f60f8536c37d30e3cf1f3",
+      "bytes": 18345,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-47a9\""
+      ]
+    },
+    {
+      "x": 8840,
+      "y": 5675,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5675/8840.jpeg",
+      "sha256": "d92bf4a9e0929827331ef742e1d2fe00f64dc8f2e1df43da0a9ba1d7249c0c7c",
+      "bytes": 23664,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-5c70\""
+      ]
+    },
+    {
+      "x": 8841,
+      "y": 5675,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5675/8841.jpeg",
+      "sha256": "7767bb83129a8bf1cf3f84b5c68f10a5eaa30ca79f0f2c3890c790a241d97686",
+      "bytes": 22529,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-5801\""
+      ]
+    },
+    {
+      "x": 8842,
+      "y": 5675,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5675/8842.jpeg",
+      "sha256": "2714345232ca0418d9a28c924e2f720a03ba76a677d719bb0f754165c0d208a6",
+      "bytes": 22053,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-5625\""
+      ]
+    },
+    {
+      "x": 8843,
+      "y": 5675,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5675/8843.jpeg",
+      "sha256": "b419a7f42d669ac47dcf35421996597fefb25d3c52795ba5a9476305f2b79267",
+      "bytes": 20405,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4fb5\""
+      ]
+    },
+    {
+      "x": 8844,
+      "y": 5675,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5675/8844.jpeg",
+      "sha256": "b6cf92045d5aaf04c6e708d77c8f5286ad5ec8b393d2aeb62a46c087f728413e",
+      "bytes": 17401,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-43f9\""
+      ]
+    },
+    {
+      "x": 8845,
+      "y": 5675,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5675/8845.jpeg",
+      "sha256": "971b6fa033c2acc80e8b33a46f40dacf92767a705bd1551548f089ac21c52221",
+      "bytes": 21143,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-5297\""
+      ]
+    },
+    {
+      "x": 8846,
+      "y": 5675,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5675/8846.jpeg",
+      "sha256": "27f436a08009448817bd3ea5bcf682b7512dc9fd07a61e75f52e2e348d634805",
+      "bytes": 20591,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-506f\""
+      ]
+    },
+    {
+      "x": 8840,
+      "y": 5676,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5676/8840.jpeg",
+      "sha256": "c93316eebab6e8138352ea948c29527cf3d56a8955bbe5ec3567dc698a38fa05",
+      "bytes": 27203,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-6a43\""
+      ]
+    },
+    {
+      "x": 8841,
+      "y": 5676,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5676/8841.jpeg",
+      "sha256": "8aa6aa297322050b35805588180549ddd34b5dc0ec7f44f31dfa3f389584bfd0",
+      "bytes": 25816,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-64d8\""
+      ]
+    },
+    {
+      "x": 8842,
+      "y": 5676,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5676/8842.jpeg",
+      "sha256": "8c40cf9cdab13727d944ce37829fac318822157c33584aefd014fca2b300eb01",
+      "bytes": 22230,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-56d6\""
+      ]
+    },
+    {
+      "x": 8843,
+      "y": 5676,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5676/8843.jpeg",
+      "sha256": "4bf0541378a4bbc6f90d740fbba7147b03ca01e4b774848c55b6f3c99bba51dd",
+      "bytes": 19235,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4b23\""
+      ]
+    },
+    {
+      "x": 8844,
+      "y": 5676,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5676/8844.jpeg",
+      "sha256": "4ea7fa4a8ae5c5f677c219d0f6371ea6a6106eb3805bc00da597d9075523d1ee",
+      "bytes": 16150,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-3f16\""
+      ]
+    },
+    {
+      "x": 8845,
+      "y": 5676,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5676/8845.jpeg",
+      "sha256": "890f32450c5d344bcf031b3aa7ae50eed18660d618b6be452fe52cedbbd2cff7",
+      "bytes": 16218,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-3f5a\""
+      ]
+    },
+    {
+      "x": 8846,
+      "y": 5676,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5676/8846.jpeg",
+      "sha256": "1a92e7b3fb47dafdbaaf943b6e3a0338f8f45d82f837739ae1d03d16ca61c41e",
+      "bytes": 18498,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4842\""
+      ]
+    },
+    {
+      "x": 8840,
+      "y": 5677,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5677/8840.jpeg",
+      "sha256": "f7ebd02c83a445536df61b93f1e2c63951b140d46a6f7c2f968522ddf08d9184",
+      "bytes": 22755,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-58e3\""
+      ]
+    },
+    {
+      "x": 8841,
+      "y": 5677,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5677/8841.jpeg",
+      "sha256": "49ce1518e50d47cdcff8dfc1c68cf23f1114a116b6dba0217e1e2bbeaf77ecc3",
+      "bytes": 23174,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-5a86\""
+      ]
+    },
+    {
+      "x": 8842,
+      "y": 5677,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5677/8842.jpeg",
+      "sha256": "b99b8e942500c5fefba8af397e2112f73a6ab51ce7acaadc2ace770f60d5d62d",
+      "bytes": 20139,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4eab\""
+      ]
+    },
+    {
+      "x": 8843,
+      "y": 5677,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5677/8843.jpeg",
+      "sha256": "15b78a3aa22c066ff0c31a52483a073ba29e24ff1cdaf9bd56bbe00aa857b85b",
+      "bytes": 19590,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4c86\""
+      ]
+    },
+    {
+      "x": 8844,
+      "y": 5677,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5677/8844.jpeg",
+      "sha256": "41140e9c57f2be59945a6559855cd176735a482b2d924783f73dcbafa4cf0f76",
+      "bytes": 17239,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4357\""
+      ]
+    },
+    {
+      "x": 8845,
+      "y": 5677,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5677/8845.jpeg",
+      "sha256": "184e5f3d8256f961fe0a92b0ce331a696cd26eaa7aa6a0ca35596dacf1754428",
+      "bytes": 16029,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-3e9d\""
+      ]
+    },
+    {
+      "x": 8846,
+      "y": 5677,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5677/8846.jpeg",
+      "sha256": "4876d1ec3da5290dc3488227a952bee4e14912a5131efe304e9511fe2505ff3b",
+      "bytes": 14460,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-387c\""
+      ]
+    },
+    {
+      "x": 8840,
+      "y": 5678,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5678/8840.jpeg",
+      "sha256": "b05120036e4db952f2b2b8f559252e546e8fd39c909198af9e314051e4ce6b9a",
+      "bytes": 27052,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-69ac\""
+      ]
+    },
+    {
+      "x": 8841,
+      "y": 5678,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5678/8841.jpeg",
+      "sha256": "f1e45ebdcca73a5e7caff74179aa6d5b0eba25f56bfc92d180f19403e84069f6",
+      "bytes": 25375,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-631f\""
+      ]
+    },
+    {
+      "x": 8842,
+      "y": 5678,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5678/8842.jpeg",
+      "sha256": "18c37a0aa9aece2c200b468dbd3054e4ed83974f1bf08f7a4f5e241365b2cc54",
+      "bytes": 20386,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4fa2\""
+      ]
+    },
+    {
+      "x": 8843,
+      "y": 5678,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5678/8843.jpeg",
+      "sha256": "b699a112dd4be3bf6a1bc652585738b84bb07bf47cd76b42d82a6d11df814d31",
+      "bytes": 19148,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4acc\""
+      ]
+    },
+    {
+      "x": 8844,
+      "y": 5678,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5678/8844.jpeg",
+      "sha256": "1bbea83b4130853793062072cac7ed0cca5f4bbea158502af7c067a796c611fa",
+      "bytes": 19298,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4b62\""
+      ]
+    },
+    {
+      "x": 8845,
+      "y": 5678,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5678/8845.jpeg",
+      "sha256": "708fc68f627c4a526220d219c9fa3c0a1fb19f20f3f445056e01dd75e171b93f",
+      "bytes": 18825,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4989\""
+      ]
+    },
+    {
+      "x": 8846,
+      "y": 5678,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5678/8846.jpeg",
+      "sha256": "2f8f7bd404cac59bd4728e505734b40b83c93e7dda3994de0d25faf71b8e6a06",
+      "bytes": 16979,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4253\""
+      ]
+    },
+    {
+      "x": 8840,
+      "y": 5679,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5679/8840.jpeg",
+      "sha256": "0c207aa91462c4744ac04848923edd3532291e9a40f6f997d2c2c7c2c94a2c8d",
+      "bytes": 27910,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-6d06\""
+      ]
+    },
+    {
+      "x": 8841,
+      "y": 5679,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5679/8841.jpeg",
+      "sha256": "e19930b285e718bda1023e08afec483436a571e934d2e3c4ca4f6ff8664b8b5a",
+      "bytes": 23803,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-5cfb\""
+      ]
+    },
+    {
+      "x": 8842,
+      "y": 5679,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5679/8842.jpeg",
+      "sha256": "af24acb7646821bebf137674f5ef140b57d6dec19a717520c0be65cd43fd61c9",
+      "bytes": 20302,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-4f4e\""
+      ]
+    },
+    {
+      "x": 8843,
+      "y": 5679,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5679/8843.jpeg",
+      "sha256": "d480815211af331f5e5ad50ea93a62c34c3c12c99467939d96b840439a9e3090",
+      "bytes": 15987,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-3e73\""
+      ]
+    },
+    {
+      "x": 8844,
+      "y": 5679,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5679/8844.jpeg",
+      "sha256": "87f2dd0b2895caf8b982a02080460287d576c6de7324c7cf5da3d029d025484c",
+      "bytes": 16321,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-3fc1\""
+      ]
+    },
+    {
+      "x": 8845,
+      "y": 5679,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5679/8845.jpeg",
+      "sha256": "9d691bb0f7e58875e245fc6b8e6d587500d047b65007327d76d14c9c1797cdbd",
+      "bytes": 16328,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-3fc8\""
+      ]
+    },
+    {
+      "x": 8846,
+      "y": 5679,
+      "level": 14,
+      "url": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/14/5679/8846.jpeg",
+      "sha256": "d782a97bfeea0a87f8484f2302ce91d2042e6dcaf9639fd1867f3a0926e7ca9c",
+      "bytes": 17650,
+      "headers": [
+        "last-modified: Tue, 06 Jan 2026 07:17:04 GMT",
+        "etag: \"695cb6f0-44f2\""
+      ]
+    }
+  ]
+}

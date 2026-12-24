@@ -1,12 +1,14 @@
 import * as THREE from 'three';
-import {buildGraph,routeThrough,routeBetween,resolveAnchor,nearestNode,projectSegment,createRide,tickRide,reverseRide,positionRide,angleDiff,CHUNK,clamp} from './real-linz-core.mjs';
+import {buildGraph,routeThrough,routeBetween,resolveAnchor,nearestNode,edgeAllowed,projectSegment,createRide,tickRide,reverseRide,positionRide,angleDiff,CHUNK,clamp} from './real-linz-core.mjs';
+import {buildBuildingIndex} from './real-linz-buildings.mjs';
 import {createSponsorTourViewer} from './sponsor-tour-viewer.mjs';
 import {createLinzTrams,tramClearance} from './real-linz-tram.mjs';
 import {activeSponsorPlacements,createSponsorBillboards,createSponsorInfoPanel,EMPTY_SPONSOR_MANIFEST} from './sponsor-placements.mjs';
 const $=id=>document.getElementById(id);
-const input={left:false,right:false,throttle:false,brake:false};let graph,route,ride,scene,renderer,camera,rider,sponsorManifest=EMPTY_SPONSOR_MANIFEST,sponsorSlots=[],sponsorBoardCount=0,sponsorPanelId=null,ready=false,active=false,mapFull=false,buildingData;
-const chunks=new Map(),buildingIndex=new Map(),tramStopIndex=new Map(),routeEdges=new Set();let buildingCount=0,omittedBuildings=0;
-const goalNames=['solarCity','Ebelsberg','Kleinmünchen','Hauptplatz','Urfahr'];let anchors=[],routeTotal=0,frame=0,last=0,initialRoute=null,lastRerouteEdge=-1,waterData=null,waterPolygonCount=0,tramSystem=null,tramWarning=false;
+const input={left:false,right:false,throttle:false,brake:false};let graph,route,ride,scene,renderer,camera,rider,sponsorManifest=EMPTY_SPONSOR_MANIFEST,sponsorSlots=[],sponsorBoardCount=0,sponsorPanelId=null,ready=false,active=false,mapFull=false,buildingData,osmBuildingData,photoData,groundData,pbrData;
+const chunks=new Map(),tramStopIndex=new Map(),routeEdges=new Set(),surfaceMaterials=new Map(),photoMaterials=new Map(),aerialTiles=[];let buildingIndex=new Map(),textureIndex=new Map(),buildingStats={},buildingCount=0,omittedBuildings=0,photoAtlasesLoaded=0,aerialLoaded=0,photoRendered=0;
+const sticks={drive:{x:0,y:0,pointer:null},look:{x:0,y:0,pointer:null}};let reverseHold=0,reverseEngaged=false,stickLayout='drive-left';
+const goalNames=['solarCity','Ebelsberg','Kleinmünchen','Hauptplatz','Urfahr'];const locationNames={route:goalNames,hauptplatz:['Hauptplatz','Urfahr'],urfahr:['Urfahr','Hauptplatz'],aec:['Ars Electronica Center','Hauptplatz']};let mode='route',activeNames=goalNames,anchors=[],routeTotal=0,frame=0,last=0,initialRoute=null,lastRerouteEdge=-1,waterData=null,waterPolygonCount=0,tramSystem=null,tramWarning=false;
 const material=new Map();
 const key=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
 function colorMat(color){if(!material.has(color))material.set(color,new THREE.MeshStandardMaterial({color,roughness:.89,metalness:.01,side:THREE.DoubleSide}));return material.get(color)}
@@ -21,35 +23,45 @@ function strip(arr,a,b,width,y,offset=0){
  const l=[a.x+px*(offset+h),y,a.z+pz*(offset+h)],r=[a.x+px*(offset-h),y,a.z+pz*(offset-h)],l2=[b.x+px*(offset+h),y,b.z+pz*(offset+h)],r2=[b.x+px*(offset-h),y,b.z+pz*(offset-h)];arr.push(...l,...r,...l2,...r,...r2,...l2)
 }
 function disk(arr,x,z,r,y){for(let i=0;i<8;i++){const a=i*Math.PI/4,b=(i+1)*Math.PI/4;arr.push(x,y,z,x+Math.cos(a)*r,y,z+Math.sin(a)*r,x+Math.cos(b)*r,y,z+Math.sin(b)*r)}}
-function mesh(arr,mat){if(!arr.length)return null;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));geo.computeVertexNormals();return new THREE.Mesh(geo,mat)}
-function pointInRing(x,z,ring){
- let inside=false;
- for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,zi]=ring[i],[xj,zj]=ring[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)inside=!inside}
- return inside;
-}
-function segmentsIntersect(a,b,c,d){
- const cross=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
- const p=cross(a,b,c),q=cross(a,b,d),r=cross(c,d,a),s=cross(c,d,b);
- if(Math.max(a[0],b[0])+.001<Math.min(c[0],d[0])||Math.max(c[0],d[0])+.001<Math.min(a[0],b[0])||Math.max(a[1],b[1])+.001<Math.min(c[1],d[1])||Math.max(c[1],d[1])+.001<Math.min(a[1],b[1]))return false;
- return p*q<=0&&r*s<=0;
+function mesh(arr,mat,uvScale=0){if(!arr.length)return null;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));if(uvScale){const uv=[];for(let i=0;i<arr.length;i+=3)uv.push(arr[i]/uvScale,arr[i+2]/uvScale);geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));}geo.computeVertexNormals();return new THREE.Mesh(geo,mat)}
+function findLocationAnchor(name){
+ if(name!=='Ars Electronica Center')return resolveAnchor(graph.data,graph,name);
+ const b=photoData?.buildings?.find(v=>v.sourceId==='AEC');if(!b||!Array.isArray(b.centerXZ))return -1;
+ return nearestNode(graph,b.centerXZ[0],b.centerXZ[1],(n,i)=>n.edges.some(e=>edgeAllowed(e,i))).index;
 }
 function buildingIndexPrepare(){
- for(const chunk of Array.isArray(buildingData)?buildingData:buildingData?.chunks||[]){
-  if(chunk.kind!=='visual-building-lod1-footprint-extrusion'||!Array.isArray(chunk.buildings))continue;
-  for(const b of chunk.buildings){
-   const height=clamp(Number(b.roofY)-Number(b.groundY),2,90);if(!Number.isFinite(height))continue;
-   for(const polygon of b.footprints||[]){
-    const ring=polygon[0];if(!ring||ring.length<3||!ring.every(p=>Number.isFinite(p[0])&&Number.isFinite(p[1])))continue;
-    const minX=Math.min(...ring.map(p=>p[0])),maxX=Math.max(...ring.map(p=>p[0])),minZ=Math.min(...ring.map(p=>p[1])),maxZ=Math.max(...ring.map(p=>p[1]));
-    const es=new Set();for(let x=Math.floor((minX-1)/CHUNK);x<=Math.floor((maxX+1)/CHUNK);x++)for(let z=Math.floor((minZ-1)/CHUNK);z<=Math.floor((maxZ+1)/CHUNK);z++)for(const e of graph.chunks.get(x+','+z)||[])if(e.playable&&Math.max(e.a.x,e.b.x)>=minX-1&&Math.min(e.a.x,e.b.x)<=maxX+1&&Math.max(e.a.z,e.b.z)>=minZ-1&&Math.min(e.a.z,e.b.z)<=maxZ+1)es.add(e);
-    let collision=false;
-    for(const e of es){if(pointInRing(e.a.x,e.a.z,ring)||pointInRing(e.b.x,e.b.z,ring)){collision=true;break}for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length];if(projectSegment(e,a[0],a[1]).d<.75||segmentsIntersect(a,b,[e.a.x,e.a.z],[e.b.x,e.b.z])){collision=true;break}}if(collision)break}
-    if(collision){omittedBuildings++;continue}
-    const k=key((minX+maxX)/2,(minZ+maxZ)/2);if(!buildingIndex.has(k))buildingIndex.set(k,[]);buildingIndex.get(k).push({polygon,height});buildingCount++;
-   }
-  }
+ const result=buildBuildingIndex(graph,buildingData,osmBuildingData,photoData,Object.values(locationNames).map(names=>names.map(findLocationAnchor)).filter(set=>set.every(i=>i>=0)));
+ buildingIndex=result.index;textureIndex=result.textureIndex;buildingStats=result.stats;
+ buildingCount=buildingStats.official+buildingStats.osm+buildingStats.textured;omittedBuildings=buildingStats.omitted+buildingStats.texturedOmitted;
+ const box=$('attrib');
+ if(buildingStats.official||buildingStats.textured){box.append(' · Datenquelle: ');const a=document.createElement('a');a.href='https://3d.linz.at/';a.target='_blank';a.rel='noopener noreferrer';a.textContent='3d.linz.at';box.append(a,' (');const license=document.createElement('a');license.href='https://creativecommons.org/licenses/by/4.0/';license.target='_blank';license.rel='noopener noreferrer';license.textContent='CC BY 4.0';box.append(license,')');}
+ if(buildingStats.osm)box.append(' · übrige OSM-Körper: Höhen schematisch');
+}
+async function loadTexture(uri,srgb=true,repeat=false){
+ if(typeof uri!=='string'||!/^data:image\/(?:jpeg|png|webp);base64,/.test(uri))return null;
+ return new Promise(resolve=>new THREE.TextureLoader().load(uri,tex=>{if(srgb)tex.colorSpace=THREE.SRGBColorSpace;if(repeat){tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=Math.min(8,renderer?.capabilities?.getMaxAnisotropy?.()||4)}resolve(tex)},undefined,()=>resolve(null)));
+}
+async function loadLocalImages(){
+ await Promise.all((photoData?.atlases||[]).map(async (a,i)=>{const tex=await loadTexture(a.dataUrl);if(tex){tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());photoMaterials.set(i,new THREE.MeshStandardMaterial({map:tex,color:0xffffff,roughness:.92,metalness:0,side:THREE.DoubleSide}));photoAtlasesLoaded++;}return tex}));
+ photoRendered=[...textureIndex.values()].flat().filter(b=>b.meshes.some(m=>photoMaterials.has(m.atlas))).length;
+ for(const [name,files,scale] of [['road',['asphalt.jpg'],3],['path',['paving-diff.jpg','paving-normal.jpg','paving-rough.jpg'],1.8],['border',['paving-diff.jpg','paving-normal.jpg','paving-rough.jpg'],1.8],['wall',['wall-diff.jpg','wall-normal.jpg','wall-rough.jpg'],3],['roof',['roof-diff.jpg','roof-normal.jpg','roof-rough.jpg'],2]]){
+  const [map,normalMap,roughnessMap]=await Promise.all(files.map((file,i)=>loadTexture(pbrData?.[file],i===0,true)));
+  if(map){const mat=new THREE.MeshStandardMaterial({map,color:name==='road'?0xc5c5c5:name==='roof'?0xb3b6b5:0xe9e9e9,normalMap:normalMap||null,roughnessMap:roughnessMap||null,roughness:.93,metalness:0,side:THREE.DoubleSide});surfaceMaterials.set(name,{mat,scale});}
  }
- if(buildingCount){const box=$('attrib');box.append(' · Gebäude: ');const a=document.createElement('a');a.href='https://www.linz.at/stadtentwicklung/linz3d.php';a.target='_blank';a.rel='noopener noreferrer';a.textContent='Stadt Linz, 3d.linz.at';box.append(a,' (');const license=document.createElement('a');license.href='https://creativecommons.org/licenses/by/4.0/';license.target='_blank';license.rel='noopener noreferrer';license.textContent='CC BY 4.0';box.append(license,') · einzelne Kacheln');}
+ // No elevation correction: imagery lies just under vector roads and water.
+ const allGround=[...(groundData?.overview?[groundData.overview]:[]),...(groundData?.tiles||[])].sort((a,b)=>(a.role==='overview'||a===groundData?.overview?0:1)-(b.role==='overview'||b===groundData?.overview?0:1));
+ for(const tile of allGround){
+  const b=tile.bounds;if(!b||![b.minX,b.maxX,b.minZ,b.maxZ].every(Number.isFinite)||b.maxX<=b.minX||b.maxZ<=b.minZ)continue;
+  const tex=await loadTexture(tile.dataUrl);if(!tex)continue;
+  const mat=new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide});
+  const geo=new THREE.PlaneGeometry(b.maxX-b.minX,b.maxZ-b.minZ);geo.rotateX(-Math.PI/2);
+  const surface=new THREE.Mesh(geo,mat);const isOverview=tile.role==='overview'||tile===groundData?.overview;surface.position.set((b.minX+b.maxX)/2,isOverview?-.034:-.026,(b.minZ+b.maxZ)/2);scene.add(surface);aerialTiles.push({bounds:b,image:tex.image});aerialLoaded++;
+ }
+ if(aerialLoaded){$('attrib').append(' · Orthofotos: Stadt Linz 2023');if(allGround.some(t=>t.role==='overview'||t===groundData?.overview))$('attrib').append(' / basemap.at');}
+ const sourceBox=$('sourceDetails');if(sourceBox){sourceBox.replaceChildren();const lines=[['Straßen, Gebäudegrundrisse, Wasser: © OpenStreetMap-Mitwirkende (ODbL), BBBike','https://www.openstreetmap.org/copyright'],['Datenquelle: 3d.linz.at · Gebäudedaten/Fototexturen (CC BY 4.0)','https://3d.linz.at/'],...(aerialLoaded?[['Datenquelle: Stadt Linz, Orthofotos 2023 · CC BY 4.0','https://www.linz.at/stadtentwicklung/stadtplan.php']]:[]),...(allGround.some(t=>t.role==='overview'||t===groundData?.overview)?[['Datenquelle: basemap.at · Orthofotoübersicht · CC BY 4.0','https://basemap.at/']]:[]),['Oberflächenmaterialien: Poly Haven · CC0','https://polyhaven.com/license']];
+  for(const [label,url] of lines){const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';const div=document.createElement('div');div.append(a);sourceBox.append(div)}
+ }
+ if(surfaceMaterials.size){const a=document.createElement('a');a.href='https://polyhaven.com/license';a.rel='noopener noreferrer';a.target='_blank';a.textContent='Poly Haven CC0';$('attrib').append(' · Material: ',a);}
 }
 function prepareTramStops(data){
  for(const stop of data.tramStops||[]){if(!Number.isFinite(stop.x)||!Number.isFinite(stop.z)||Number(stop.layer)<0)continue;const k=key(stop.x,stop.z);if(!tramStopIndex.has(k))tramStopIndex.set(k,[]);tramStopIndex.get(k).push(stop)}
@@ -61,13 +73,30 @@ function drawTramStops(group,k){
  const m=new THREE.Matrix4();for(let i=0;i<stops.length;i++){const {x,z}=stops[i];m.makeTranslation(x,1.05,z);poles.setMatrixAt(i,m);m.makeTranslation(x,2.04,z);signs.setMatrixAt(i,m)}group.add(poles,signs);
 }
 function buildBuildings(group,k){
- const coords=[],normals=[];for(const {polygon,height} of buildingIndex.get(k)||[]){
+ const buffers=new Map();function use(kind){if(!buffers.has(kind))buffers.set(kind,{coords:[],normals:[],uv:[]});return buffers.get(kind)}
+ for(const {polygon,height,kind} of buildingIndex.get(k)||[]){
   try{const first=polygon[0],shape=new THREE.Shape(first.map(p=>new THREE.Vector2(p[0],-p[1])));
    for(const hole of polygon.slice(1))if(hole.length>2)shape.holes.push(new THREE.Path(hole.map(p=>new THREE.Vector2(p[0],-p[1]))));
-   const geo=new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,steps:1});geo.rotateX(-Math.PI/2);const pos=geo.attributes.position,n=geo.attributes.normal;for(let i=0;i<pos.count;i++){coords.push(pos.getX(i),pos.getY(i),pos.getZ(i));normals.push(n.getX(i),n.getY(i),n.getZ(i))}geo.dispose();
+   const geo=new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,steps:1});geo.rotateX(-Math.PI/2);const pos=geo.attributes.position,n=geo.attributes.normal;
+   for(let i=0;i<pos.count;i++){
+    const isRoof=Math.abs(n.getY(i))>.65,name=(kind==='osm'?'osm-':'official-')+(isRoof?'roof':'wall'),b=use(name);
+    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),nx=n.getX(i),ny=n.getY(i),nz=n.getZ(i);
+    b.coords.push(x,y,z);b.normals.push(nx,ny,nz);
+    if(isRoof)b.uv.push(x/2,z/2);else b.uv.push((Math.abs(nx)>.7?z:x)/3,y/3);
+   }geo.dispose();
   }catch{ /* invalid source polygon omitted; no placeholder */ }
  }
- if(coords.length){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(coords,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));group.add(new THREE.Mesh(geo,colorMat(0xb7b9b1)))}
+ for(const [name,b] of buffers){if(!b.coords.length)continue;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(b.coords,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(b.normals,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));const type=name.endsWith('roof')?'roof':'wall',isOsm=name.startsWith('osm');
+  const mat=isOsm?colorMat(type==='roof'?0x99978c:0xc2c0b7):(surfaceMaterials.get(type)?.mat||colorMat(type==='roof'?0x92908a:0xb7b9b1));group.add(new THREE.Mesh(geo,mat));}
+ const photoBuffers=new Map();
+ for(const b of textureIndex.get(k)||[])for(const m of b.meshes){
+   const atlas=Number.isInteger(m.atlas)&&photoMaterials.has(m.atlas)?m.atlas:null;
+   if(!photoBuffers.has(atlas))photoBuffers.set(atlas,{pos:[],uv:[],idx:[]});const v=photoBuffers.get(atlas),offset=v.pos.length/3;
+   for(let i=0;i<m.positions.length;i+=3)v.pos.push(m.positions[i],m.positions[i+1]-b.baseY,m.positions[i+2]);
+   if(Array.isArray(m.uvs)&&m.uvs.length===m.positions.length/3*2){for(const uv of m.uvs)v.uv.push(uv);}else for(let i=0;i<m.positions.length;i+=3)v.uv.push(0,0);
+   for(const i of m.indices)v.idx.push(i+offset);
+ }
+ for(const [atlas,v] of photoBuffers){if(!v.pos.length)continue;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v.pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(v.uv,2));geo.setIndex(v.idx);geo.computeVertexNormals();group.add(new THREE.Mesh(geo,photoMaterials.get(atlas)||colorMat(0xb7b9b1)));}
 }
 function createChunk(k){
  const [ix,iz]=k.split(',').map(Number),x0=ix*CHUNK,z0=iz*CHUNK,x1=x0+CHUNK,z1=z0+CHUNK;
@@ -84,12 +113,12 @@ function createChunk(k){
    if(key(n.x,n.z)!==k||processed.has(idx))continue;processed.add(idx);disk(path?arrays.path:arrays.road,n.x,n.z,w/2,y+.006)
   }
  }
- for(const [name,color] of Object.entries({border:0x9ca5a1,road:0x404a50,path:0xb6b0a1,rails:0xe9e5d7,center:0xc9c9b0,guide:0x3ce2c4,bridge:0xbbc5c6})){const m=mesh(arrays[name],colorMat(color));if(m)group.add(m)}
+ for(const [name,color] of Object.entries({border:0x9ca5a1,road:0x404a50,path:0xb6b0a1,rails:0xe9e5d7,center:0xc9c9b0,guide:0x3ce2c4,bridge:0xbbc5c6})){const surface=surfaceMaterials.get(name);const m=mesh(arrays[name],surface?.mat||colorMat(color),surface?.scale||0);if(m){if(name==='guide'){m.userData.guide=true;m.visible=ride?.assist!==false;}group.add(m)}}
  buildBuildings(group,k);drawTramStops(group,k);scene.add(group);return group;
 }
 function streamChunks(x,z){
  const cx=Math.floor(x/CHUNK),cz=Math.floor(z/CHUNK),needed=new Set();
- for(let i=cx-2;i<=cx+2;i++)for(let j=cz-2;j<=cz+2;j++){const k=i+','+j;if(graph.chunks.has(k)||buildingIndex.has(k)||tramStopIndex.has(k))needed.add(k)}
+ for(let i=cx-2;i<=cx+2;i++)for(let j=cz-2;j<=cz+2;j++){const k=i+','+j;if(graph.chunks.has(k)||buildingIndex.has(k)||textureIndex.has(k)||tramStopIndex.has(k))needed.add(k)}
  for(const k of needed)if(!chunks.has(k))chunks.set(k,createChunk(k));
  for(const [k,g] of chunks){if(needed.has(k))continue;scene.remove(g);for(const child of g.children)child.geometry.dispose();chunks.delete(k)}
 }
@@ -133,12 +162,13 @@ function mapDraw(){
  const size=mapFull?Math.max(b.maxX-b.minX,b.maxZ-b.minZ)*1.12:440;
  const centerX=mapFull?(b.maxX+b.minX)/2:p.x,centerZ=mapFull?(b.maxZ+b.minZ)/2:p.z;
  const to=(x,z)=>[(x-centerX)*W/size+W/2,(z-centerZ)*H/size+H/2];
+ if(!mapFull||!mapCache||mapCacheRoute!==route){for(const {bounds,image} of aerialTiles){const tl=to(bounds.minX,bounds.minZ),br=to(bounds.maxX,bounds.maxZ);if(br[0]<0||br[1]<0||tl[0]>W||tl[1]>H)continue;ctx.globalAlpha=.78;ctx.drawImage(image,tl[0],tl[1],br[0]-tl[0],br[1]-tl[1]);ctx.globalAlpha=1;}}
  let es;if(mapFull&&mapCache&&mapCacheRoute===route){ctx.drawImage(mapCache,0,0);es=[]}else if(mapFull)es=graph.drawable;else{const set=new Set();for(let x=Math.floor((p.x-size/2)/CHUNK);x<=Math.floor((p.x+size/2)/CHUNK);x++)for(let z=Math.floor((p.z-size/2)/CHUNK);z<=Math.floor((p.z+size/2)/CHUNK);z++)for(const e of graph.chunks.get(x+','+z)||[])set.add(e);es=[...set]}
  for(const kind of ['road','tram','route']){ctx.beginPath();for(const e of es){if(kind==='route'&&!routeEdges.has(e.id)||kind==='tram'&&!e.tram||kind==='road'&&e.tram)continue;const a=to(e.a.x,e.a.z),b=to(e.b.x,e.b.z);ctx.moveTo(...a);ctx.lineTo(...b)}ctx.strokeStyle=kind==='road'?'#55757b':kind==='tram'?'#dca895':'#42e4c4';ctx.lineWidth=kind==='route'?2.8:kind==='tram'?1:1.4;ctx.stroke()}
  if(mapFull&&es.length){mapCache=document.createElement('canvas');mapCache.width=W;mapCache.height=H;mapCache.getContext('2d').drawImage(c,0,0);mapCacheRoute=route;}
  const [px,pz]=to(p.x,p.z);ctx.save();ctx.translate(px,pz);ctx.rotate(-ride.heading);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,7);ctx.lineTo(-5,-5);ctx.lineTo(5,-5);ctx.closePath();ctx.fill();ctx.restore();
  ctx.fillStyle='#d5f3ed';ctx.font='bold 11px system-ui';ctx.fillText('N ↑',6,12);
- if(mapFull){ctx.fillStyle='#d5f3ed';ctx.font='bold 9px system-ui';for(let i=0;i<anchors.length;i++){const n=graph.nodes[anchors[i]],p=to(n.x,n.z);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(...p,2.5,0,Math.PI*2);ctx.fill();ctx.fillText(goalNames[i],p[0]+4,p[1])}}
+ if(mapFull){ctx.fillStyle='#d5f3ed';ctx.font='bold 9px system-ui';for(let i=0;i<anchors.length;i++){const n=graph.nodes[anchors[i]],p=to(n.x,n.z);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(...p,2.5,0,Math.PI*2);ctx.fill();ctx.fillText(activeNames[i],p[0]+4,p[1])}}
 }
 function updateSponsorPanel(){
  const p=ride.position,near=sponsorSlots.find(s=>s.kind==='sponsor'&&Math.hypot(s.x-p.x,s.z-p.z)<15),id=near?.id||null;
@@ -157,22 +187,28 @@ function updateHUD(){
  $('stage').textContent=(progress*100).toFixed(0)+' % · '+(route.distance/1000).toFixed(1)+' km Route';
  $('assist').textContent='Route: '+(ride.assist?'AN':'AUS');$('assist').setAttribute('aria-pressed',String(ride.assist));
  $('mapLabel').textContent=mapFull?'gesamte Route':'nächste 440 m';
- $('toast').classList.toggle('show',ride.completed);if(ride.completed)$('toast').textContent='URFAHR ERREICHT ✓';
+ $('toast').classList.toggle('show',ride.completed);if(ride.completed)$('toast').textContent=activeNames.at(-1).toUpperCase()+' ERREICHT ✓';
  if(frame%5===0){mapDraw();updateSponsorPanel();}
 }
-let cameraHeading=0;function render(dt){
+let cameraHeading=0,lookYaw=0,lookPitch=.42,lookPointer=null,lookX=0,lookY=0;function render(dt){
  const p=ride.position;streamChunks(p.x,p.z);
  rider.position.set(p.x,.08,p.z);rider.rotation.y=ride.heading;
- cameraHeading+=angleDiff(ride.heading,cameraHeading)*Math.min(1,dt*4);
- const sin=Math.sin(cameraHeading),cos=Math.cos(cameraHeading),target=new THREE.Vector3(p.x-sin*8,5.1,p.z-cos*8);
- camera.position.lerp(target,Math.min(1,dt*7));camera.lookAt(p.x+sin*8,1.3,p.z+cos*8);
- renderer.render(scene,camera);
+ lookYaw=angleDiff(lookYaw-sticks.look.x*dt*2.35,0);lookPitch=clamp(lookPitch+sticks.look.y*dt*.95,.04,1.05);cameraHeading+=angleDiff(ride.heading+lookYaw,cameraHeading)*Math.min(1,dt*4);
+ const sin=Math.sin(cameraHeading),cos=Math.cos(cameraHeading),distance=8.7*Math.cos(lookPitch),target=new THREE.Vector3(p.x-sin*distance,1.5+8.7*Math.sin(lookPitch),p.z-cos*distance);
+ camera.position.lerp(target,Math.min(1,dt*7));camera.lookAt(p.x+sin*(Math.abs(lookYaw)>.1?1.2:7),1.25,p.z+cos*(Math.abs(lookYaw)>.1?1.2:7));
+ renderer.render(scene,camera);window.__LINZ_CONTROLS__={drive:{x:sticks.drive.x,y:sticks.drive.y,active:sticks.drive.pointer!==null},look:{x:sticks.look.x,y:sticks.look.y,active:sticks.look.pointer!==null},lookYaw,lookPitch,cameraHeading,stickLayout,speed:ride.speed,x:ride.position.x,z:ride.position.z,reverseEngaged};
 }
 function loop(t){requestAnimationFrame(loop);const dt=last?Math.min(.1,(t-last)/1000):.016;last=t;if(!active)return;
  const poses=tramSystem?.update(dt,ride.position)||[];
  const probe={x:ride.position.x+Math.sin(ride.heading)*Math.max(1,ride.speed*dt+1),z:ride.position.z+Math.cos(ride.heading)*Math.max(1,ride.speed*dt+1)};
  tramWarning=!tramClearance(probe,poses,.8)&&tramClearance(ride.position,poses,.35);
- if(tramWarning){ride.speed=0}else tickRide(graph,ride,{steer:(input.right?1:0)-(input.left?1:0),throttle:+input.throttle,brake:+input.brake},dt);
+ const driveX=clamp(sticks.drive.x+(input.right?1:0)-(input.left?1:0),-1,1);
+ let throttle=Math.max(+input.throttle,-sticks.drive.y,0),brake=Math.max(+input.brake,sticks.drive.y,0);
+ if(sticks.drive.y>.22||input.brake){
+  if(ride.speed<.18&&!reverseEngaged){reverseHold+=dt;if(reverseHold>.4){reverseEngaged=reverseRide(graph,ride);reverseHold=reverseEngaged?0:-2;}}
+  if(reverseEngaged){throttle=Math.max(+input.brake,sticks.drive.y);brake=0}
+ }else{reverseHold=0;reverseEngaged=false}
+ if(tramWarning){ride.speed=0}else tickRide(graph,ride,{steer:driveX,throttle,brake},dt);
  updateRouteAfterDeviation();render(dt);if(frame++%3===0)updateHUD();
 }
 function setRoute(next){
@@ -186,30 +222,67 @@ function updateRouteAfterDeviation(){
  const newRoute={nodes:[ride.from,...onward.nodes],edges:[ride.edge,...onward.edges],distance:ride.edge.length+onward.distance};
  setRoute(newRoute);ride.route=newRoute;ride.routeIndex=0;
 }
-function reset(){if(initialRoute&&route!==initialRoute)setRoute(initialRoute);lastRerouteEdge=-1;ride=createRide(graph,anchors[0],route);cameraHeading=ride.heading;camera.position.set(ride.position.x-Math.sin(cameraHeading)*8,5.1,ride.position.z-Math.cos(cameraHeading)*8);$('toast').classList.remove('show');updateHUD();render(.016);}
-function release(){for(const k of Object.keys(input))input[k]=false;for(const btn of document.querySelectorAll('.drive.active'))btn.classList.remove('active')}
+function reset(){if(initialRoute&&route!==initialRoute)setRoute(initialRoute);lastRerouteEdge=-1;ride=createRide(graph,anchors[0],route);lookYaw=0;lookPitch=.42;reverseHold=0;reverseEngaged=false;
+ if(mode==='hauptplatz'||mode==='aec'){
+  const targets=(photoData?.buildings||[]).filter(b=>mode==='aec'?b.sourceId==='AEC':b.sourceId!=='AEC');
+  const target=targets.sort((a,b)=>Math.hypot(a.centerXZ[0]-ride.position.x,a.centerXZ[1]-ride.position.z)-Math.hypot(b.centerXZ[0]-ride.position.x,b.centerXZ[1]-ride.position.z))[0];
+  if(target)lookYaw=angleDiff(Math.atan2(target.centerXZ[0]-ride.position.x,target.centerXZ[1]-ride.position.z),ride.heading);
+ }
+ cameraHeading=ride.heading+lookYaw;const d=8.7*Math.cos(lookPitch);camera.position.set(ride.position.x-Math.sin(cameraHeading)*d,1.5+8.7*Math.sin(lookPitch),ride.position.z-Math.cos(cameraHeading)*d);$('toast').classList.remove('show');updateHUD();render(.016);}
+function switchLocation(nextMode){
+ if(!locationNames[nextMode]||nextMode===mode)return true;
+ const chosen=locationNames[nextMode],nextAnchors=chosen.map(findLocationAnchor),next=routeThrough(graph,nextAnchors);
+ if(!next||next.edges.length<2)return false;
+ mode=nextMode;activeNames=chosen;anchors=nextAnchors;initialRoute=next;setRoute(next);reset();
+ window.__LINZ_READY__.mode=mode;window.__LINZ_READY__.spawn=mode==='route'?'solarCity':chosen[0];return true;
+}
+function resetStick(name){const v=sticks[name],old=v.pointer;v.x=v.y=0;v.pointer=null;const stick=document.querySelector('[data-stick="'+name+'"]');if(stick){if(old!==null&&stick.hasPointerCapture?.(old)){try{stick.releasePointerCapture(old)}catch{}}stick.style.setProperty('--dx','0px');stick.style.setProperty('--dy','0px');stick.classList.remove('active')}}
+function release(){for(const k of Object.keys(input))input[k]=false;for(const name of Object.keys(sticks))resetStick(name);const oldLook=lookPointer;lookPointer=null;const view=renderer?.domElement;if(oldLook!==null&&view?.hasPointerCapture?.(oldLook)){try{view.releasePointerCapture(oldLook)}catch{}}reverseHold=0;reverseEngaged=false}
+function applyStickLayout(layout,persist=true){
+ if(!['drive-left','drive-right'].includes(layout))return;
+ release();stickLayout=layout;
+ const left=$('leftStick'),right=$('rightStick');
+ for(const [el,role] of [[left,layout==='drive-left'?'drive':'look'],[right,layout==='drive-left'?'look':'drive']]){
+  el.dataset.stick=role;el.querySelector('b').textContent=role==='drive'?'FAHREN':'UMSEHEN';
+  el.setAttribute('aria-label',role==='drive'?'Fahr-Joystick: vorwärts, bremsen, rückwärts, links, rechts':'Kamera-Joystick: frei umsehen und neigen');
+ }
+ $('layoutSelect').value=layout;$('swapSticks').textContent=layout==='drive-left'?'Sticks L/R':'Sticks R/L';$('swapSticks').setAttribute('aria-label','Joystick-Seiten tauschen');
+ if(persist){try{localStorage.setItem('usr-real-linz-stick-layout-v1',layout)}catch{}if(parent!==window)parent.postMessage({type:'usr-real-linz-stick-layout',layout},'*')}
+}
+function bindStick(stick){
+ function move(e){const name=stick.dataset.stick,v=sticks[name],r=stick.getBoundingClientRect(),rx=(e.clientX-r.left-r.width/2)/(r.width*.37),ry=(e.clientY-r.top-r.height/2)/(r.height*.37),length=Math.hypot(rx,ry),d=length<.14?0:Math.min(1,(length-.14)/.86);
+  v.x=length?rx/length*d:0;v.y=length?ry/length*d:0;stick.style.setProperty('--dx',(v.x*r.width*.37)+'px');stick.style.setProperty('--dy',(v.y*r.height*.37)+'px');}
+ stick.addEventListener('pointerdown',e=>{const v=sticks[stick.dataset.stick];if(v.pointer!==null)return;e.preventDefault();v.pointer=e.pointerId;stick.setPointerCapture(e.pointerId);stick.classList.add('active');$('tip').textContent='';move(e)});
+ stick.addEventListener('pointermove',e=>{if(e.pointerId===sticks[stick.dataset.stick].pointer){e.preventDefault();move(e)}});
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(type,e=>{if(e.pointerId===sticks[stick.dataset.stick].pointer)resetStick(stick.dataset.stick)});
+}
 function bind(){
+ try{applyStickLayout(localStorage.getItem('usr-real-linz-stick-layout-v1')||'drive-left',false)}catch{};if(parent!==window)parent.postMessage({type:'usr-real-linz-stick-layout-request'},'*');$('swapSticks').onclick=()=>applyStickLayout(stickLayout==='drive-left'?'drive-right':'drive-left');$('layoutSelect').onchange=()=>applyStickLayout($('layoutSelect').value);
  const keymap={arrowup:'throttle',w:'throttle',arrowdown:'brake',s:'brake',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
  window.addEventListener('keydown',e=>{const k=keymap[e.key.toLowerCase()];if(k&&active){input[k]=true;$('tip').textContent='';e.preventDefault()}});window.addEventListener('keyup',e=>{const k=keymap[e.key.toLowerCase()];if(k)input[k]=false});
- window.addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});window.addEventListener('pagehide',release);
- for(const btn of document.querySelectorAll('.drive')){const k=btn.dataset.key;btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);input[k]=true;$('tip').textContent='';btn.classList.add('active')});
- for(const type of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(type,()=>{input[k]=false;btn.classList.remove('active')})}
- $('restart').onclick=()=>{release();reset()};$('assist').onclick=()=>{ride.assist=!ride.assist;updateHUD()};$('reverse').onclick=()=>{if(!reverseRide(graph,ride)){$('tip').textContent='Zum Wenden anhalten – nur auf Wegen ohne Einbahnregelung.';setTimeout(()=>$('tip').textContent='',3500)}};
+ window.addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});window.addEventListener('pagehide',release);window.addEventListener('resize',release);window.addEventListener('orientationchange',release);
+ for(const stick of document.querySelectorAll('[data-stick]'))bindStick(stick);
+ const view=renderer.domElement;
+ view.addEventListener('pointerdown',e=>{if(lookPointer!==null)return;lookPointer=e.pointerId;lookX=e.clientX;lookY=e.clientY;view.setPointerCapture(e.pointerId)});
+ view.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lookX,dy=e.clientY-lookY;lookX=e.clientX;lookY=e.clientY;lookYaw=angleDiff(lookYaw-dx*.008,0);lookPitch=clamp(lookPitch+dy*.004,.04,1.05);});
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(type,e=>{if(e.pointerId===lookPointer)lookPointer=null});
+ $('centerLook').onclick=()=>{lookYaw=0;lookPitch=.42};
+ $('restart').onclick=()=>{release();reset()};$('assist').onclick=()=>{ride.assist=!ride.assist;for(const group of chunks.values())for(const child of group.children)if(child.userData.guide)child.visible=ride.assist;updateHUD()};$('reverse').onclick=()=>{if(!reverseRide(graph,ride)){$('tip').textContent='Zum Wenden anhalten – nur auf Wegen ohne Einbahnregelung.';setTimeout(()=>$('tip').textContent='',3500)}};
  $('mapToggle').onclick=()=>{mapFull=!mapFull;mapDraw();updateHUD()};$('exit').onclick=()=>{release();if(parent!==window){parent.postMessage({type:'usr-real-linz-exit'},'*');active=false}else{active=false;$('loading').style.display='grid';$('loadText').textContent='Fahrt pausiert.'}};
- $('launch').onclick=()=>{if(!ready)return;active=true;$('loading').style.display='none';window.focus();if(renderer.domElement)renderer.domElement.focus();};
- window.addEventListener('message',e=>{if(e.source!==parent)return;if(e.data?.type==='usr-linz-pause'){release();active=false}if(e.data?.type==='usr-linz-resume'&&ready){active=true;window.focus()}});
+ $('launch').onclick=()=>{if(!ready)return;if(!switchLocation($('location').value)){$('loadText').textContent='Dieser Start ist noch nicht auf befahrbaren Wegen erreichbar.';return}active=true;$('loading').style.display='none';window.focus();if(renderer.domElement)renderer.domElement.focus();};
+ window.addEventListener('message',e=>{if(e.source!==parent)return;if(e.data?.type==='usr-real-linz-stick-layout-state'){if(e.data.layout!==stickLayout)applyStickLayout(e.data.layout,false);return}if(e.data?.type==='usr-linz-pause'){release();active=false}if(e.data?.type==='usr-linz-resume'&&ready){active=true;window.focus()}});
 }
-function start(){
+async function start(){
  try{
- const data=JSON.parse($('data').textContent);graph=buildGraph(data);buildingData=JSON.parse($('buildings').textContent||'null');sponsorManifest=JSON.parse($('sponsors').textContent||'null')||EMPTY_SPONSOR_MANIFEST;waterData=JSON.parse($('water').textContent||'null');
+ const data=JSON.parse($('data').textContent);graph=buildGraph(data);buildingData=JSON.parse($('buildings').textContent||'null');osmBuildingData=JSON.parse($('osmBuildings').textContent||'null');photoData=JSON.parse($('photoBuildings').textContent||'null');groundData=JSON.parse($('groundData').textContent||'null');pbrData=JSON.parse($('pbrData').textContent||'null');sponsorManifest=JSON.parse($('sponsors').textContent||'null')||EMPTY_SPONSOR_MANIFEST;waterData=JSON.parse($('water').textContent||'null');
  anchors=goalNames.map(name=>resolveAnchor(data,graph,name));
  if(anchors[0]<0||anchors.at(-1)<0)throw Error('Die verifizierten Start-/Zielknoten fehlen.');
- const valid=anchors.filter(i=>i>=0);route=routeThrough(graph,valid);
+ const valid=anchors.filter(i=>i>=0);buildingIndexPrepare();route=routeThrough(graph,valid);
  if(!route||route.edges.length<2)throw Error('Keine durchgehende befahrbare Verbindung von solarCity bis Urfahr gefunden.');
- initialRoute=route;routeTotal=route.distance;for(const e of route.edges)routeEdges.add(e.id);buildingIndexPrepare();prepareTramStops(data);
- initScene();bind();reset();ready=true;window.__LINZ_READY__={nodes:graph.nodes.length,segments:graph.edges.length,routeKm:route.distance/1000,anchors:valid.length,drawables:graph.drawable.length,tramStops:[...tramStopIndex.values()].reduce((s,a)=>s+a.length,0),buildings:buildingCount,omittedBuildings,waterPolygons:waterPolygonCount,tramRuns:tramSystem?.runs.length||0,tramUnits:tramSystem?.trains.length||0,sponsorBoards:sponsorBoardCount,renderer:renderer.info.render};
- $('loadText').textContent='Echte Linzer Wege und Bim-Gleise · '+(route.distance/1000).toFixed(1)+' km zusammenhängende Route. Streckendemo mit geführter Straßenfahrt und freien Abbiegemöglichkeiten an Kreuzungen; Gelände noch flach, echte Gebäudedaten nur in einzelnen Kacheln, kein Fotorealismus.';
- $('launch').hidden=false;requestAnimationFrame(loop);
+ initialRoute=route;routeTotal=route.distance;for(const e of route.edges)routeEdges.add(e.id);prepareTramStops(data);
+ initScene();await loadLocalImages();bind();reset();ready=true;window.__LINZ_READY__={nodes:graph.nodes.length,segments:graph.edges.length,routeKm:route.distance/1000,anchors:valid.length,drawables:graph.drawable.length,tramStops:[...tramStopIndex.values()].reduce((s,a)=>s+a.length,0),buildings:buildingCount,omittedBuildings,waterPolygons:waterPolygonCount,tramRuns:tramSystem?.runs.length||0,tramUnits:tramSystem?.trains.length||0,sponsorBoards:sponsorBoardCount,buildingStats,photoAtlasesLoaded,photoRendered,aerialLoaded,mode,spawn:'solarCity',renderer:renderer.info.render};
+ $('loadText').textContent='Echte Linzer Wege · '+(route.distance/1000).toFixed(1)+' km Route. '+photoRendered+' Gebäude mit originalen Linzer Foto-Fassaden, '+buildingStats.official+' amtliche Gebäudekörper und '+buildingStats.osm+' OSM-Körper (überwiegend geschätzte Höhen). '+aerialLoaded+' echte Luftbildkacheln. Flaches Gelände; freie Abbiegemöglichkeiten, kein vollständiger Fotorealismus.';
+ $('location').hidden=false;$('layoutSelect').hidden=false;$('launch').hidden=false;requestAnimationFrame(loop);
  }catch(e){window.__LINZ_ERROR__=String(e?.stack||e);$('loadText').textContent='Stadtstrecke konnte nicht geladen werden: '+e.message;console.error(e)}
 }
 start();
