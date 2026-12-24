@@ -236,5 +236,46 @@
       "color": 16730295,
       "rewardCents": 750
     }
+  ],
+  "stuntAreas": [
+    {
+      "id": "station-kicker",
+      "type": "street-ramp",
+      "name": "Bahnhofs-Kicker",
+      "x": 0,
+      "z": 78,
+      "width": 3.2,
+      "length": 6,
+      "minSpeed": 8,
+      "cooldown": 3.5,
+      "rotationY": 0,
+      "color": 4388095
+    },
+    {
+      "id": "industrial-kicker",
+      "type": "street-ramp",
+      "name": "Industrie-Kicker",
+      "x": 60,
+      "z": -30,
+      "width": 3.2,
+      "length": 6,
+      "minSpeed": 9,
+      "cooldown": 3.5,
+      "rotationY": 0,
+      "color": 8375295
+    },
+    {
+      "id": "oldtown-kicker",
+      "type": "street-ramp",
+      "name": "Altstadt-Kicker",
+      "x": -60,
+      "z": 30,
+      "width": 3.2,
+      "length": 6,
+      "minSpeed": 8,
+      "cooldown": 3.5,
+      "rotationY": 0,
+      "color": 16760913
+    }
   ]
 }

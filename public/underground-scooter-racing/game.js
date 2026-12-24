@@ -922,6 +922,28 @@ function setupCityPickups(){
   cityWorld.group.add(pickup);cityWorldPickups.push(pickup);
  });
 }
+function getStuntZonePosition(data,x,z){
+ const angle=Number(data.rotationY)||0,dx=x-data.x,dz=z-data.z;
+ return {x:Math.cos(angle)*dx-Math.sin(angle)*dz,z:Math.sin(angle)*dx+Math.cos(angle)*dz};
+}
+function getReadyStuntZone(zones,x,z,heading,speed,now,jump,duck,active,paused,inside){
+ if(!active||paused||inside)return null;
+ for(const zone of zones){
+  const data=zone.data,p=getStuntZonePosition(data,x,z),halfWidth=data.width/2,halfLength=data.length/2;
+  if(Math.abs(p.x)>halfWidth+.8||Math.abs(p.z)>halfLength+.8){zone.armed=true;continue}
+  if(!zone.armed||now<zone.nextTriggerAt||jump>0||duck>0||speed<data.minSpeed)continue;
+  if(Math.abs(p.x)<=halfWidth&&Math.abs(p.z)<=halfLength&&Math.abs(Math.cos(heading+(Number(data.rotationY)||0)))>=.7){
+   zone.armed=false;zone.nextTriggerAt=now+data.cooldown;return zone;
+  }
+ }
+ return null;
+}
+function updateOpenWorldStunts(){
+ const zone=getReadyStuntZone(cityWorld.stuntZones||[],player.position.x,player.position.z,openWorldHeading,openWorldSpeed,clock.elapsedTime,worldJumpTime,worldSlideTime,running&&gameMode==='openworld',paused,!!activeInteriorId);
+ if(!zone)return;
+ worldJumpDuration=.88;worldJumpTime=worldJumpDuration;worldLastAction=null;worldActionStartedAt=0;
+ showToast('🛴 '+zone.data.name.toUpperCase()+' · SPRUNG!');
+}
 function renderWorldMap(){
  const canvas=$('worldMap');if(!canvas||!canvas.getContext)return;
  const ctx=canvas.getContext('2d');if(!ctx)return;
@@ -950,6 +972,10 @@ function renderWorldMap(){
   const unlocked=spot.data.chapter<=save.story.unlockedChapter;
   ctx.fillStyle=found?(unlocked?'#ff4bb8':'#d18bff'):'#657488';
   ctx.beginPath();ctx.arc(x,y,found?4.5:3.2,0,Math.PI*2);ctx.fill();
+ }
+ for(const stunt of cityWorld.stuntZones||[]){
+  const x=(stunt.data.x+b)/(2*b)*w,y=(stunt.data.z+b)/(2*b)*h;
+  ctx.fillStyle='#ffdc70';ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+4,y+3);ctx.lineTo(x-4,y+3);ctx.closePath();ctx.fill();
  }
  ctx.restore();
  ctx.save();ctx.translate(w/2,h/2);
@@ -1225,6 +1251,7 @@ function updateOpenWorld(dt){
  player.rotation.x=THREE.MathUtils.lerp(player.rotation.x,openWorldBrake>0?-.045:throttle>.5?.018:0,1-Math.exp(-dt*5));
  rider.rotation.z=THREE.MathUtils.lerp(rider.rotation.z,-openWorldSteer*travelDirection*(.025+speedFactor*.15),1-Math.exp(-dt*17));
  rider.rotation.x=THREE.MathUtils.lerp(rider.rotation.x,openWorldBrake*.045,1-Math.exp(-dt*6));
+ updateOpenWorldStunts();
  worldJumpTime=Math.max(0,worldJumpTime-dt);worldSlideTime=Math.max(0,worldSlideTime-dt);
  if(worldJumpTime===0&&worldSlideTime===0){worldLastAction=null;worldActionStartedAt=0;}
  const worldJumpProgress=worldJumpTime>0?1-worldJumpTime/worldJumpDuration:0;

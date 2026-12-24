@@ -354,6 +354,22 @@ export function buildCityWorld(THREE,config){
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   return new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
  };
+ const stuntZones=[];
+ const stuntRampMat=new THREE.MeshStandardMaterial({color:0x344354,roughness:.72,metalness:.25});
+ const stuntStripeMat=new THREE.MeshStandardMaterial({color:0xefd06c,emissive:0x704a13,emissiveIntensity:.3,roughness:.8,metalness:.15});
+ for(const data of config.stuntAreas||[]){
+  if(data.type!=='street-ramp'||![data.x,data.z,data.width,data.length,data.minSpeed,data.cooldown].every(Number.isFinite)||data.width<=0||data.length<=0||data.minSpeed<=0||data.cooldown<=0)continue;
+  const group=new THREE.Group();group.name='Open_World_Stunt_'+data.id;group.position.set(data.x,0,data.z);group.rotation.y=Number(data.rotationY)||0;root.add(group);
+  const half=data.length/2,angle=.13,bankLength=half/Math.cos(angle);
+  // Two low banks are symmetrical, so either direction along the street is valid.
+  for(const side of [-1,1]){
+   const bank=add(new THREE.BoxGeometry(data.width,.16,bankLength),stuntRampMat,0,.24,side*half/2,group);bank.rotation.x=side*angle;
+   const stripe=add(new THREE.BoxGeometry(data.width*.82,.035,.16),stuntStripeMat,0,.24-Math.tan(angle)*half*.3+.095,side*half*.8,group);stripe.rotation.x=side*angle;
+  }
+  add(new THREE.BoxGeometry(data.width,.15,.22),stuntStripeMat,0,.44,0,group);
+  const marker=billboard(data.name.toUpperCase(),data.color||0xffdc70);marker.scale.set(5,1.15,1);marker.position.set(0,3.8,0);group.add(marker);
+  stuntZones.push({group,data,armed:true,nextTriggerAt:0});
+ }
  const signs=['NACHTMARKT','PFAND 24/7','TUNING','OPEN ALL NIGHT'];
  const shopNames=['KAFFEEHAUS','KRONENMARKT','VOLT & WRENCH','PFANDDEPOT','POSTBOX 24','KROKO BURGER'];
  shopfronts.filter((shop,i)=>i%2===0).slice(0,shopNames.length).forEach((shop,i)=>{
@@ -572,5 +588,5 @@ export function buildCityWorld(THREE,config){
   const beacon=new THREE.PointLight(color,2.2,15,2);beacon.position.y=2.2;group.add(beacon);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
- return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,buildingCount:buildings.length,locations,chargers,easterEggs};
+ return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,buildingCount:buildings.length,locations,chargers,easterEggs,stuntZones};
 }
