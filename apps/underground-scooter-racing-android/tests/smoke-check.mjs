@@ -148,6 +148,17 @@ assert.ok(wallSlide.x>2.3&&wallSlide.z>1.0,'scooter must slide along a building 
 const speedSource=game.match(/function stepOpenWorldSpeed\([\s\S]*?\n\}/)?.[0];
 assert.ok(speedSource,'reverse speed controller must be extractable for tests');
 const stepOpenWorldSpeed=new Function(speedSource+'; return stepOpenWorldSpeed;')();
+const turnRateSource=game.match(/function getOpenWorldTurnRate\(speed,handlingBonus\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(turnRateSource,'speed-sensitive steering helper must be extractable');
+const getOpenWorldTurnRate=new Function(turnRateSource+'; return getOpenWorldTurnRate;')();
+assert.equal(getOpenWorldTurnRate(0,0),0,'a stationary scooter must not rotate in place');
+assert.equal(getOpenWorldTurnRate(.79,0),0,'steering must have a low-speed dead zone to prevent parking spin');
+assert.ok(getOpenWorldTurnRate(.8,0)>0,'steering must engage once the scooter is moving');
+assert.ok(getOpenWorldTurnRate(24,0)>getOpenWorldTurnRate(8,0),'steering authority must scale with road speed');
+assert.ok(getOpenWorldTurnRate(24,.045)>getOpenWorldTurnRate(24,0),'equipped racing wheels must improve steering response');
+assert.equal(getOpenWorldTurnRate(24,99),getOpenWorldTurnRate(24,.12),'malformed handling upgrades must be capped');
+assert.match(game,/getOpenWorldTurnRate\(openWorldSpeed,getHandlingBonus\(\)\)/,'open-world steering must use speed and equipped wheel handling');
+
 assert.equal(stepOpenWorldSpeed(4,0,true,.2,24,12.5),0,'reverse input must first brake a moving scooter');
 assert.ok(stepOpenWorldSpeed(0,0,true,.5,24,12.5)<0,'reverse input must move the scooter backward from rest');
 assert.equal(stepOpenWorldSpeed(-3,1,false,.5,24,12.5),0,'forward input must first cancel reverse speed');
