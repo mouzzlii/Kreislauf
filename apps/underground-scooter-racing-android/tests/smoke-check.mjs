@@ -136,7 +136,7 @@ assert.ok(world.pickups.length>=10,'open world must include collectible deposit 
 assert.match(game,/function startOpenWorld\(\)/,'open world must be playable from the main menu');
 assert.match(game,/function updateOpenWorld\(dt\)/,'open world movement update is missing');
 assert.match(game,/function stepOpenWorldSpeed\(/,'signed forward/reverse speed controller is missing');
-assert.match(game,/openWorldTouch\.reverse=dy>20\?1:0/,'touch gesture must request reverse after braking');
+assert.match(game,/Object\.assign\(openWorldTouch,getWorldJoystickInput\(dx\/62,dy\/72\)\)/,'touch gesture must request reverse after braking');
 assert.match(game,/const travelDirection=openWorldSpeed<-.15/,'steering must reverse direction when backing up');
 assert.match(game,/function resolveOpenWorldMotion\(/,'collision sliding helper is missing');
 const movementSource=game.match(/function resolveOpenWorldMotion\([\s\S]*?\n\}/)?.[0];
@@ -159,7 +159,7 @@ assert.match(game,/fromOpenWorld=gameMode==='openworld'\|\|fromOpenWorld/,'repla
 assert.match(game,/returnWorldPosition=\{x:player\.position\.x,z:player\.position\.z,heading:openWorldHeading,interiorId:activeInteriorId\}/,'hotspot races must remember the city position and active building interior');
 assert.match(game,/discoveredHotspots\.includes\(spot\.data\.id\)/,'discovery status must be stored for each race hotspot');
 assert.match(game,/camera\.position\.set\(0,4\.35,innerWidth<innerHeight\?10\.7:9\.6\)/,'starting a race must reset the runner camera');
-assert.match(game,/resume\?\.x\?\?spawn\.x/,'returning from a hotspot must resume the same city coordinates');
+assert.match(game,/getSafeOpenWorldResume\(resume,spawn,cityWorld,WORLD_CONFIG\.bounds\)/,'returning from a hotspot must validate and retain safe city coordinates');
 assert.ok(game.indexOf('const resume=fromOpenWorld?returnWorldPosition:null;')<game.indexOf("gameMode='openworld'"),'city return coordinates must be captured before the game mode is reset');
 assert.match(game,/function renderWorldMap\(\)/,'open world minimap is missing');
 assert.match(game,/hotspotStartBtn/,'race hotspot action is missing');
@@ -258,8 +258,8 @@ assert.deepEqual(getOpenWorldMotionInput(0,14),{steer:0,throttle:1},'calibrated 
 assert.deepEqual(getOpenWorldMotionInput(7,14),{steer:.5,throttle:1},'city motion steering must scale smoothly to the right');
 assert.deepEqual(getOpenWorldMotionInput(-28,14),{steer:-1,throttle:1},'city motion steering must clamp at full left');
 assert.match(game,/const motionActive=motionControl\.active&&motionControl\.calibrated&&save\.settings\.controlMode==='motion'/,'Open World must consume calibrated motion input');
-assert.match(game,/motionActive\?motionInput\.steer/,'Open World motion mode must use continuous tilt steering');
-assert.match(game,/motionActive\?motionInput\.throttle/,'Open World motion mode must move forward without a second input');
+assert.match(game,/getOpenWorldControlInput\(openWorldTouch,\{left:keyLeft,right:keyRight,forward:keyForward,back:keyBack\},motionInput\)/,'Open World motion mode must use continuous tilt steering');
+assert.match(game,/input\.source==='motion'\?18/,'Open World motion mode must move forward without a second input');
 const verticalMotionSource=game.match(/function getMotionVerticalAction\(tilt,threshold,neutral\)\{[^\n]*\}/)?.[0];
 const getMotionVerticalAction=new Function(verticalMotionSource+'; return getMotionVerticalAction;')();
 assert.equal(getMotionVerticalAction(16,14,6),'jump','pulling the phone back must trigger jump');
@@ -456,7 +456,7 @@ assert.match(html,/option value="motion"/,'motion must be a selectable control m
 assert.match(game,/if\(!save\.settings\.controlModeChosen\)openControlSettings\(true\)/,'first-time players must choose controls before entering the main menu');
 assert.match(game,/mode==='swipe'\|\|mode==='buttons'\|\|mode==='joystick'/,'swipe and button modes must be independently selectable');
 assert.match(game,/mode==='buttons'\|\|mode==='joystick'\|\|\(mode==='motion'&&!motionControl\.calibrated\)/,'swipe mode must hide the button pad while motion mode waits for calibration');
-assert.match(game,/worldControlsVisible=!!\(active&&gameMode==='openworld'&&!motionReady\)/,'city joystick and action buttons must remain visible until motion calibration succeeds');
+assert.match(game,/worldControlsVisible=!!\(active&&gameMode==='openworld'\)/,'city joystick and action buttons must remain visible until motion calibration succeeds');
 assert.match(html,/id="motionSensitivity"/,'motion sensitivity must be adjustable');
 assert.match(game,/function getMotionAxes\(betaDelta,gammaDelta,angle\)/,'orientation axes must account for screen rotation');
 assert.match(game,/function getMotionThreshold\(base,sensitivity\)/,'motion thresholds must scale with sensitivity');
@@ -469,7 +469,7 @@ assert.match(game,/if\(gameMode==='openworld'\)triggerWorldAction\('duck'\);else
 assert.match(game,/deviceorientation/,'device orientation sensor listener is missing');
 assert.match(game,/requestPermission/,'sensor permission must be requested when the platform requires it');
 assert.match(game,/motionControl\.calibrated/,'touch controls must remain visible until sensor calibration succeeds');
-assert.match(game,/window\.addEventListener\('blur',stopMotionSession\)/,'sensor input must stop when the app loses focus');
+assert.match(game,/window\.addEventListener\('blur',\(\)=>\{stopMotionSession\(\);resetWorldJoystick\(\);resetRaceJoystick\(\);openWorldKeys\.clear\(\)/,'sensor input must stop when the app loses focus');
 assert.match(game,/window\.addEventListener\('focus',startMotionSession\)/,'sensor input must re-calibrate after focus returns');
 
 
@@ -489,7 +489,7 @@ assert.deepEqual(getJoystickLaneAction(.1,1),{action:0,latch:0},'returning to ce
 assert.deepEqual(getJoystickLaneAction(-.5,0),{action:-1,latch:-1},'left joystick movement must change one lane');
 assert.deepEqual(getJoystickLaneAction(-.8,-1),{action:0,latch:-1},'holding left must not repeatedly change lanes');
 assert.doesNotMatch(html,/ENERGIE|boostbar|boostbox/,'the distracting unused energy meter must be removed');
-assert.match(game,/current-28\*dt/,'reverse input must strongly brake before reversing');
+assert.match(game,/speed-\(12\+16\*r\)\*time/,'reverse input must strongly brake before reversing');
 assert.match(game,/function performBackflip\(\)/,'backflip helper remains available independently of double tap');
 assert.match(game,/playerParts\.neonFrameKit=neonFrameKit/,'neon scooter kit must be constructed before cosmetic initialization');
 assert.match(game,/playerParts\.chromeFrameKit=chromeFrameKit/,'chrome scooter kit must be constructed before cosmetic initialization');
@@ -534,10 +534,10 @@ assert.match(game,/rider\.rotation\.z=THREE\.MathUtils\.lerp/,'rider must lean i
 assert.match(game,/new THREE\.CapsuleGeometry/,'rider and scooter must use smoother 3D forms');
 assert.match(game,/const playerWheels=\[\]/,'scooter wheel assemblies must be present');
 
-assert.match(game,/Math\.exp\(-dt\*\(Math\.abs\(steerTarget\)>\.02\?24:16\)\)/,'open-world steering must react smoothly and quickly');
+assert.match(game,/Math\.exp\(-dt\*\(Math\.abs\(steerTarget\)>\.02\?18:22\)\)/,'open-world steering must react smoothly and quickly');
 assert.match(game,/laneCooldown=Math\.max\(\.045,\.085-getHandlingBonus\(\)\*\.35\)/,'race lane changes must have a short lockout');
 assert.match(game,/Math\.exp\(-dt\*25\)/,'race rider must move rapidly into a new lane');
-assert.match(game,/openWorldTouch\.steer=THREE\.MathUtils\.clamp\(dx\/62,-1,1\)/,'legacy drag steering must remain available');
+assert.match(game,/Object\.assign\(openWorldTouch,getWorldJoystickInput\(dx\/62,dy\/72\)\)/,'legacy drag steering must remain available');
 assert.match(html,/id="worldLogoMenuBtn" class="worldLogoMenuButton"/,'Open World must use the existing UNDERGROUND logo as the menu button');
 assert.match(html,/id="worldLogoMenuBtn"[^>]*><img src="\.\/app-icon\.jpg"/,'the Open World menu button must reuse the existing application logo asset');
 assert.doesNotMatch(html,/id="returnMenuBtn"|ZURÜCK ZUM MENÜ/,'the old text-based return-to-menu button must be removed');
@@ -622,10 +622,10 @@ const worldJoystickSource=game.match(/function getWorldJoystickInput\(horizontal
 assert.ok(worldJoystickSource,'Open World joystick input mapping must be extractable for behavior tests');
 const getWorldJoystickInput=new Function(worldJoystickSource+'; return getWorldJoystickInput;')();
 assert.deepEqual(getWorldJoystickInput(0,0),{steer:0,throttle:0,brake:0,reverse:0},'centered Open World joystick must stop input');
-assert.deepEqual(getWorldJoystickInput(0,-.8),{steer:0,throttle:1,brake:0,reverse:0},'upward joystick movement must accelerate');
-assert.deepEqual(getWorldJoystickInput(0,.8),{steer:0,throttle:0,brake:1,reverse:1},'downward joystick movement must brake and reverse');
-assert.equal(getWorldJoystickInput(-.8,0).steer,-.8,'left joystick movement must steer left');
-assert.equal(getWorldJoystickInput(.8,0).steer,.8,'right joystick movement must steer right');
+assert.ok(getWorldJoystickInput(0,-.8).throttle>getWorldJoystickInput(0,-.4).throttle,'analog upward joystick magnitude controls speed');
+assert.ok(getWorldJoystickInput(0,.8).reverse>getWorldJoystickInput(0,.4).reverse,'analog downward input brakes and reverses');
+assert.ok(getWorldJoystickInput(-.8,0).steer<0);assert.ok(getWorldJoystickInput(.8,0).steer>0);
+assert.equal(getWorldJoystickInput(0,-1).throttle,1);assert.equal(getWorldJoystickInput(0,1).reverse,1);assert.equal(getWorldJoystickInput(-1,0).steer,-1);assert.equal(getWorldJoystickInput(1,0).steer,1);
 assert.equal(getWorldJoystickInput(.1,0).steer,0,'small joystick drift must be filtered by the deadzone');
 assert.match(game,/const threshold=Math\.max\(16,Math\.min\(28,innerHeight\*\.022\)\)/,'swipe controls must activate with a shorter gesture');
 assert.match(game,/swipeOrigin=null;\s*registerRaceSwipe\(dx,dy\)/,'swipe actions must trigger before the finger is released');

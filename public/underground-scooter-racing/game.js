@@ -359,7 +359,7 @@ try{
 $('game').appendChild(renderer.domElement);
 renderer.setPixelRatio(getRenderPixelRatio());
 renderer.setSize(innerWidth,innerHeight);
-scene.add(new THREE.HemisphereLight(0xc9e4ff,0x101827,1.62));
+const ambientSky=new THREE.HemisphereLight(0xc9e4ff,0x101827,1.62);scene.add(ambientSky);
 const moon=new THREE.DirectionalLight(0xc1dcff,2.35);moon.position.set(-18,28,12);scene.add(moon);
 const warmFill=new THREE.DirectionalLight(0xffc58a,.42);warmFill.position.set(16,12,-18);scene.add(warmFill);
 const cityGlow=new THREE.PointLight(0x176fff,15,105,2);cityGlow.position.set(-8,10,-32);scene.add(cityGlow);
@@ -458,7 +458,18 @@ const repairMissionEnabled=validateRepairMissionWorld(WORLD_CONFIG.repairMission
 refreshRepairWorld();
 for(const egg of cityWorld.easterEggs){if(save.story.discoveredEasterEggs.includes(egg.data.id))egg.group.visible=false;}
 scene.add(cityWorld.group);cityWorld.group.visible=false;
-function setRunnerRoadVisible(visible){for(const object of roadObjects)object.visible=visible}
+function setRunnerRoadVisible(visible){
+ for(const object of roadObjects)object.visible=visible;
+ const day=!visible;
+ scene.background.setHex(day?0xb7d2e7:0x0a1220);
+ scene.fog.color.setHex(day?0xb7d2e7:0x101a2a);scene.fog.density=day?.0032:.0088;
+ ambientSky.color.setHex(day?0xc1dbf2:0xc9e4ff);ambientSky.groundColor.setHex(day?0x8a8778:0x101827);ambientSky.intensity=day?1.12:1.62;
+ moon.color.setHex(day?0xffead1:0xc1dcff);moon.intensity=day?2.45:2.35;moon.position.set(day?-80:-18,day?120:28,day?60:12);
+ warmFill.color.setHex(day?0xc5ddff:0xffc58a);warmFill.intensity=day?.15:.42;
+ cityGlow.intensity=day?0:15;pinkGlow.intensity=day?0:8;
+ floor.material.color.setHex(day?0x747767:0x070c17);
+ if(window.__USR_RENDER_MODE__==='3D')renderer.toneMappingExposure=day?1.0:1.05;
+}
 function scrollWorld(amount){
  if(amount<=0)return;
  for(const o of roadObjects){o.position.z+=amount;if(o.position.z>19)o.position.z-=240;}
@@ -1170,11 +1181,36 @@ function cancelNavigation(){
  navigationTargetId=null;updateNavigationGuide();renderWorldMap();showToast('NAVIGATION BEENDET');
 }
 function stepOpenWorldSpeed(current,throttle,reverseInput,dt,maxForward,forwardAcceleration){
- if(reverseInput)return current>0?Math.max(0,current-28*dt):Math.max(-8.5,current-8.5*dt);
- if(throttle>0)return current<0?Math.min(0,current+24*dt):Math.min(maxForward,current+forwardAcceleration*dt);
- if(current>0)return Math.max(0,current-1.55*dt);
- if(current<0)return Math.min(0,current+1.55*dt);
- return 0;
+ const finite=(v,f=0)=>Number.isFinite(Number(v))?Number(v):f;
+ const speed=finite(current),t=Math.max(0,Math.min(1,finite(throttle))),r=Math.max(0,Math.min(1,finite(reverseInput)));
+ const time=Math.max(0,Math.min(.5,finite(dt))),cap=Math.max(0,finite(maxForward)),accel=Math.max(0,finite(forwardAcceleration));
+ if(r>0){
+  if(speed>0)return Math.max(0,speed-(12+16*r)*time);
+  const target=-Math.min(8.5,cap)*r;
+  return speed>target?Math.max(target,speed-8.5*(.45+.55*r)*time):Math.min(target,speed+6*time);
+ }
+ if(t>0){
+  if(speed<0)return Math.min(0,speed+(10+14*t)*time);
+  const target=cap*t;
+  return speed<target?Math.min(target,speed+accel*(.45+.55*t)*time):Math.max(target,speed-(4.6+speed*.16)*time);
+ }
+ const coast=4.6+Math.abs(speed)*.16;
+ return speed>0?Math.max(0,speed-coast*time):Math.min(0,speed+coast*time);
+}
+function getOpenWorldTurnRate(speed,handlingBonus,inside=false){
+ if(inside)return 1.8;
+ const velocity=Number.isFinite(Number(speed))?Math.abs(Number(speed)):0;
+ if(velocity<.35)return 0;
+ const handling=Number.isFinite(Number(handlingBonus))?Math.max(0,Math.min(.12,Number(handlingBonus))):0;
+ return velocity/(3.5+.025*velocity*velocity)*(1+handling*2.5);
+}
+function getOpenWorldControlInput(touch,keys,motionInput){
+ const axis=(v,lo,hi)=>Number.isFinite(Number(v))?Math.max(lo,Math.min(hi,Number(v))):0;
+ if(touch)return {steer:axis(touch.steer,-1,1),throttle:axis(touch.throttle,0,1),reverse:axis(touch.reverse,0,1),source:'touch'};
+ if(keys.left||keys.right||keys.forward||keys.back){
+  return {steer:Number(!!keys.right)-Number(!!keys.left),throttle:Number(!!keys.forward&&!keys.back),reverse:Number(!!keys.back&&!keys.forward),source:'keyboard'};
+ }
+ return motionInput?{steer:axis(motionInput.steer,-1,1),throttle:axis(motionInput.throttle,0,1),reverse:0,source:'motion'}:{steer:0,throttle:0,reverse:0,source:'idle'};
 }
 function resolveOpenWorldMotion(x,z,dx,dz,colliders,bounds){
  const stepCount=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/.35));
@@ -1199,6 +1235,26 @@ function resolveOpenWorldMotion(x,z,dx,dz,colliders,bounds){
   if(!movedZ)blockedZ=true;
  }
  return {x,z,blockedX,blockedZ};
+}
+function getSafeOpenWorldResume(resume,spawn,world,bounds){
+ const clear=(x,z,list)=>{
+  if(!Number.isFinite(x)||!Number.isFinite(z))return false;
+  const state=resolveOpenWorldMotion(x,z,0,0,list,bounds);
+  return !state.blockedX&&!state.blockedZ;
+ };
+ const normalHeading=value=>Number.isFinite(value)?value:0;
+ const fallback={x:Number.isFinite(spawn?.x)?spawn.x:0,z:Number.isFinite(spawn?.z)?spawn.z:100,heading:normalHeading(spawn?.heading),interiorId:null};
+ const requested=Number.isFinite(resume?.x)&&Number.isFinite(resume?.z)?{x:resume.x,z:resume.z,heading:normalHeading(resume.heading),interiorId:null}:fallback;
+ const room=world.locations.find(location=>location.data.id===resume?.interiorId);
+ if(room){
+  const withinRoom=Math.abs(requested.x-room.x)<room.width/2&&Math.abs(requested.z-room.z)<room.depth/2;
+  if(withinRoom&&clear(requested.x,requested.z,world.colliders))return {...requested,interiorId:room.data.id};
+  if(clear(room.interior.x,room.interior.z,world.colliders))return {...room.interior,heading:(getBuildingOutwardHeading(room.doorSide)+Math.PI)%(Math.PI*2),interiorId:room.data.id};
+ }
+ if(clear(requested.x,requested.z,world.vehicleColliders))return requested;
+ if(clear(fallback.x,fallback.z,world.vehicleColliders))return fallback;
+ if(clear(0,0,world.vehicleColliders))return {x:0,z:0,heading:0,interiorId:null};
+ throw new Error('Keine freie Startposition in der Open World.');
 }
 function getBuildingOutwardHeading(doorSide){
  // The driving vector is (sin(heading), -cos(heading)); +Z is south.
@@ -1308,12 +1364,11 @@ function updateOpenWorld(dt){
  const keyBack=openWorldKeys.has('ArrowDown')||openWorldKeys.has('KeyS');
  const motionActive=motionControl.active&&motionControl.calibrated&&save.settings.controlMode==='motion';
  const motionInput=motionActive?getOpenWorldMotionInput(motionControl.filteredSteer,getMotionThreshold(14,save.settings.motionSensitivity)):null;
- const steerTarget=motionActive?motionInput.steer:(openWorldTouch?openWorldTouch.steer:(keyLeft?-1:keyRight?1:0));
- const reverseInput=openWorldTouch?openWorldTouch.reverse>0:keyBack;
- const throttle=openWorldTouch?openWorldTouch.throttle:(motionActive?motionInput.throttle:(keyForward?1:0));
- openWorldBrake=reverseInput&&openWorldSpeed>0?1:0;
+ const input=getOpenWorldControlInput(openWorldTouch,{left:keyLeft,right:keyRight,forward:keyForward,back:keyBack},motionInput);
+ const steerTarget=input.steer,reverseInput=input.reverse,throttle=input.throttle;
+ openWorldBrake=openWorldSpeed>0?reverseInput:0;
  const batteryEmpty=save.vehicleBattery<=0&&!activeInteriorId;
- const maxForwardSpeed=activeInteriorId?4.5:(batteryEmpty?9:(motionActive?18:(boostTime>0?42:24)+getSpeedUpgrade()));
+ const maxForwardSpeed=activeInteriorId?4.5:(batteryEmpty?9:(input.source==='motion'?18:(boostTime>0?42:24)+getSpeedUpgrade()));
  openWorldSpeed=stepOpenWorldSpeed(openWorldSpeed,throttle,reverseInput,dt,maxForwardSpeed,activeInteriorId?9:(boostTime>0?22:12.5));
  if(activeInteriorId)openWorldSpeed=THREE.MathUtils.clamp(openWorldSpeed,-4.5,4.5);
  if(!activeInteriorId&&Math.abs(openWorldSpeed)>.2&&save.vehicleBattery>0){
@@ -1323,14 +1378,15 @@ function updateOpenWorld(dt){
   if(batteryPersistTimer>=8||save.vehicleBattery===0){persist();batteryPersistTimer=0}
   if(save.vehicleBattery<10&&!batteryLowNotified){showToast('AKKU FAST LEER · FAHRE ZUR GARAGE');batteryLowNotified=true}
  }
- openWorldSteer=THREE.MathUtils.lerp(openWorldSteer,steerTarget,1-Math.exp(-dt*(Math.abs(steerTarget)>.02?24:16)));
- const turnRate=.24+Math.min(Math.abs(openWorldSpeed),32)*.075;
+ openWorldSteer=THREE.MathUtils.lerp(openWorldSteer,steerTarget,1-Math.exp(-dt*(Math.abs(steerTarget)>.02?18:22)));
+ const turnRate=getOpenWorldTurnRate(openWorldSpeed,getHandlingBonus(),!!activeInteriorId);
  const travelDirection=openWorldSpeed<-.15||(Math.abs(openWorldSpeed)<=.15&&reverseInput)?-1:1;
  openWorldHeading+=openWorldSteer*dt*turnRate*travelDirection;
  const distance=openWorldSpeed*dt;
  const dx=Math.sin(openWorldHeading)*distance;
  const dz=-Math.cos(openWorldHeading)*distance;
- const moved=resolveOpenWorldMotion(player.position.x,player.position.z,dx,dz,cityWorld.colliders,WORLD_CONFIG.bounds);
+ const motionColliders=activeInteriorId?cityWorld.colliders:cityWorld.vehicleColliders;
+ const moved=resolveOpenWorldMotion(player.position.x,player.position.z,dx,dz,motionColliders,WORLD_CONFIG.bounds);
  player.position.x=moved.x;player.position.z=moved.z;
  if(activeInteriorId){
   const location=cityWorld.locations.find(item=>item.data.id===activeInteriorId);
@@ -1376,9 +1432,10 @@ function updateOpenWorld(dt){
  for(const wheel of playerWheels)wheel.rotation.x-=distance/.32;
  playerParts.brakeLampMat.emissiveIntensity=openWorldBrake>0?.2+openWorldBrake*2.2:.42;
  playerParts.brakeLight.intensity=openWorldBrake>0?3.4:.35;
- const cameraEase=1-Math.exp(-dt*8.5);
- camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x-Math.sin(openWorldHeading)*8.2+openWorldSteer*Math.abs(openWorldSpeed)*.10,cameraEase);
- camera.position.z=THREE.MathUtils.lerp(camera.position.z,player.position.z+Math.cos(openWorldHeading)*8.2,cameraEase);
+ const cameraEase=1-Math.exp(-dt*10);
+ const cameraLean=openWorldSteer*Math.min(.55,Math.abs(openWorldSpeed)*.025);
+ camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x-Math.sin(openWorldHeading)*8.2+Math.cos(openWorldHeading)*cameraLean,cameraEase);
+ camera.position.z=THREE.MathUtils.lerp(camera.position.z,player.position.z+Math.cos(openWorldHeading)*8.2+Math.sin(openWorldHeading)*cameraLean,cameraEase);
  camera.position.y=THREE.MathUtils.lerp(camera.position.y,4.9,cameraEase);
  camera.lookAt(player.position.x+Math.sin(openWorldHeading)*4.8,1.35,player.position.z-Math.cos(openWorldHeading)*4.8);
  for(const spot of cityWorld.hotspots){
@@ -1434,14 +1491,16 @@ function startOpenWorld(){
   $('worldLogoMenuBtn').classList.add('visible');
  activeInteriorId=null;nearbyLocation=null;$('servicePrompt').style.display='none';
  const resume=fromOpenWorld?returnWorldPosition:null;
- activeInteriorId=resume?.interiorId||null;nearbyLocation=null;$('servicePrompt').style.display='none';
+ const spawn=WORLD_CONFIG.spawn||{x:0,z:100,heading:0};
+ const restore=getSafeOpenWorldResume(resume,spawn,cityWorld,WORLD_CONFIG.bounds);
+ activeInteriorId=restore.interiorId;nearbyLocation=null;$('servicePrompt').style.display='none';
  navigationTargetId=null;
  if(!save.story.path)save.story.path=storyData.paths[0]?.id||'simple';
  persist();gameMode='openworld';activeChapter=null;fromOpenWorld=false;clearRaceBots();
  $('raceHud').style.display='none';resetRun();
  setRunnerRoadVisible(false);cityWorld.group.visible=true;setupCityPickups();
- const spawn=WORLD_CONFIG.spawn||{x:0,z:100,heading:0};
- player.position.set(resume?.x??spawn.x??0,0,resume?.z??spawn.z??100);openWorldHeading=Number(resume?.heading??spawn.heading)||0;openWorldSpeed=0;openWorldSteer=0;openWorldBrake=0;openWorldTouch=null;openWorldKeys.clear();
+ player.position.set(restore.x,0,restore.z);openWorldHeading=restore.heading;openWorldSpeed=0;openWorldSteer=0;openWorldBrake=0;openWorldTouch=null;openWorldKeys.clear();
+ if(activeInteriorId){const location=cityWorld.locations.find(item=>item.data.id===activeInteriorId);parkedScooter.position.set(location.entrance.x,0,location.entrance.z);parkedScooter.rotation.set(0,-getBuildingOutwardHeading(location.doorSide),0);}
  returnWorldPosition=null;
  player.rotation.y=-openWorldHeading;player.rotation.z=0;
  $('worldMap').style.display='block';$('hotspotPrompt').style.display='none';
@@ -1710,7 +1769,7 @@ function obstacleIsAvoided(type,jumpRemaining,slideRemaining){return type==='jum
 function openMarket(){
   resetWorldJoystick();
  marketReturn=running?'game':($('gameover').classList.contains('show')?'gameover':$('story').classList.contains('show')?'story':'menu');
- paused=true;stopMotionSession();resetRaceJoystick();
+ paused=true;stopMotionSession();resetRaceJoystick();resetWorldJoystick();openWorldKeys.clear();swipeOrigin=null;
  $('menu').classList.remove('show');
  $('gameover').classList.remove('show');
  $('market').classList.add('show');
@@ -1865,7 +1924,7 @@ function updateRaceControlsVisibility(){
  const mode=save.settings.controlMode||'buttons';
  const active=!!(running&&!paused),motionReady=mode==='motion'&&motionControl.calibrated;
  if(controls){controls.classList.toggle('joystick-mode',mode==='joystick');controls.classList.toggle('visible',!!(active&&gameMode!=='openworld'&&(mode==='buttons'||mode==='joystick'||(mode==='motion'&&!motionControl.calibrated))));}
- const worldControlsVisible=!!(active&&gameMode==='openworld'&&!motionReady);
+ const worldControlsVisible=!!(active&&gameMode==='openworld');
  $('worldJoystick')?.classList.toggle('visible',worldControlsVisible);
  $('worldActionControls')?.classList.toggle('visible',worldControlsVisible);
 }
@@ -1995,8 +2054,12 @@ function resetWorldJoystick(){
  if(worldJoystickKnob){worldJoystickKnob.style.left='50%';worldJoystickKnob.style.top='50%'}
 }
 function getWorldJoystickInput(horizontal,vertical){
- const deadzone=.14;
- return {steer:Math.abs(horizontal)<deadzone?0:horizontal,throttle:vertical<-.22?1:0,brake:vertical>.22?1:0,reverse:vertical>.22?1:0};
+ const axis=(value,deadzone)=>{
+  const v=Number.isFinite(Number(value))?Math.max(-1,Math.min(1,Number(value))):0;
+  return Math.sign(v)*Math.max(0,(Math.abs(v)-deadzone)/(1-deadzone))||0;
+ };
+ const steer=axis(horizontal,.12),drive=axis(vertical,.16);
+ return {steer,throttle:Math.max(0,-drive),brake:Math.max(0,drive),reverse:Math.max(0,drive)};
 }
 function updateWorldJoystick(event){
  if(worldJoystickState.pointerId!==event.pointerId||!running||paused||gameMode!=='openworld')return;
@@ -2004,11 +2067,11 @@ function updateWorldJoystick(event){
  const rect=worldJoystick.getBoundingClientRect(),radius=Math.max(24,rect.width*.36);
  const length=Math.hypot(dx,dy),scale=length>radius?radius/length:1,x=dx*scale,y=dy*scale;
  worldJoystickKnob.style.left='calc(50% + '+x+'px)';worldJoystickKnob.style.top='calc(50% + '+y+'px)';
- openWorldTouch={pointerId:event.pointerId,...getWorldJoystickInput(x/radius,y/radius)};
+ openWorldTouch={source:'joystick',pointerId:event.pointerId,...getWorldJoystickInput(x/radius,y/radius)};
 }
 worldJoystick.addEventListener('pointerdown',event=>{
  event.preventDefault();event.stopPropagation();
- if(!running||paused||gameMode!=='openworld')return;
+ if(!running||paused||gameMode!=='openworld'||worldJoystickState.pointerId!==null||openWorldTouch)return;
  const rect=worldJoystick.getBoundingClientRect();worldJoystickState.pointerId=event.pointerId;
  worldJoystickState.centerX=rect.left+rect.width/2;worldJoystickState.centerY=rect.top+rect.height/2;
  try{worldJoystick.setPointerCapture(event.pointerId)}catch{}
@@ -2037,7 +2100,11 @@ raceJoystick.addEventListener('pointermove',event=>{if(raceJoystickState.pointer
 for(const eventName of ['pointerup','pointercancel','lostpointercapture'])raceJoystick.addEventListener(eventName,event=>{if(raceJoystickState.pointerId===event.pointerId)resetRaceJoystick()});
 const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'};
 addEventListener('keydown',e=>{
- if(gameMode==='openworld'&&openWorldCodes.has(e.code)){openWorldKeys.add(e.code);e.preventDefault();return}
+ if(gameMode==='openworld'){
+  if(openWorldCodes.has(e.code)){if(running&&!paused)openWorldKeys.add(e.code);e.preventDefault();return}
+  if(e.code==='Space'||e.code==='KeyC'){e.preventDefault();if(!e.repeat&&running&&!paused&&!activeInteriorId)triggerWorldAction(e.code==='Space'?'jump':'duck');return}
+  return;
+ }
  const action=keyMap[e.code];if(!action||e.repeat)return;e.preventDefault();
  if(action==='left')changeLane(-1);else if(action==='right')changeLane(1);else if(action==='jump')registerVerticalGesture('up');else if(action==='slide')registerVerticalGesture('down');
 });
@@ -2051,7 +2118,8 @@ renderer.domElement.style.touchAction='none';
 renderer.domElement.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'||!running||paused)return;
  if(gameMode==='openworld'){
-  openWorldTouch={pointerId:e.pointerId,x:e.clientX,y:e.clientY,steer:0,throttle:0,brake:0,reverse:0};
+  if(openWorldTouch||worldJoystickState.pointerId!==null)return;
+  openWorldTouch={source:'drag',pointerId:e.pointerId,x:e.clientX,y:e.clientY,steer:0,throttle:0,brake:0,reverse:0};
   try{renderer.domElement.setPointerCapture(e.pointerId)}catch{}
   return;
  }
@@ -2059,12 +2127,9 @@ renderer.domElement.addEventListener('pointerdown',e=>{
  try{renderer.domElement.setPointerCapture(e.pointerId)}catch{}
 });
 renderer.domElement.addEventListener('pointermove',e=>{
- if(openWorldTouch&&openWorldTouch.pointerId===e.pointerId&&gameMode==='openworld'){
+ if(openWorldTouch?.source==='drag'&&openWorldTouch.pointerId===e.pointerId&&gameMode==='openworld'&&running&&!paused){
   const dx=e.clientX-openWorldTouch.x,dy=e.clientY-openWorldTouch.y;
-  openWorldTouch.steer=THREE.MathUtils.clamp(dx/62,-1,1);
-  openWorldTouch.throttle=dy<-20?1:0;
-  openWorldTouch.brake=dy>20?1:0;
-  openWorldTouch.reverse=dy>20?1:0;
+  Object.assign(openWorldTouch,getWorldJoystickInput(dx/62,dy/72));
   return;
  }
  if(!swipeOrigin||swipeOrigin.pointerId!==e.pointerId||gameMode==='openworld'||!running||paused)return;
@@ -2075,7 +2140,7 @@ renderer.domElement.addEventListener('pointermove',e=>{
  registerRaceSwipe(dx,dy);
 });
 renderer.domElement.addEventListener('pointerup',e=>{
- if(openWorldTouch&&openWorldTouch.pointerId===e.pointerId){openWorldTouch=null;return}
+ if(openWorldTouch?.source==='drag'&&openWorldTouch.pointerId===e.pointerId){openWorldTouch=null;return}
  if(!swipeOrigin||swipeOrigin.pointerId!==e.pointerId)return;
  const dx=e.clientX-swipeOrigin.x,dy=e.clientY-swipeOrigin.y;
  swipeOrigin=null;if(!running||paused)return;
@@ -2083,8 +2148,8 @@ renderer.domElement.addEventListener('pointerup',e=>{
  if(Math.max(Math.abs(dx),Math.abs(dy))<threshold)return;
  registerRaceSwipe(dx,dy);
 });
-renderer.domElement.addEventListener('pointercancel',e=>{
- if(openWorldTouch&&openWorldTouch.pointerId===e.pointerId)openWorldTouch=null;
+for(const eventName of ['pointercancel','lostpointercapture'])renderer.domElement.addEventListener(eventName,e=>{
+ if(openWorldTouch?.source==='drag'&&openWorldTouch.pointerId===e.pointerId)openWorldTouch=null;
  if(swipeOrigin&&swipeOrigin.pointerId===e.pointerId)swipeOrigin=null;
 });
 
@@ -2212,7 +2277,7 @@ function resumeAnimation(){
 document.addEventListener('visibilitychange',()=>document.hidden?suspendAnimation():resumeAnimation());
 window.addEventListener('pagehide',suspendAnimation);
 window.addEventListener('pageshow',resumeAnimation);
-window.addEventListener('blur',stopMotionSession);
+window.addEventListener('blur',()=>{stopMotionSession();resetWorldJoystick();resetRaceJoystick();openWorldKeys.clear();swipeOrigin=null;});
 window.addEventListener('focus',startMotionSession);
 function animate(timestamp){
  animationFrameId=0;

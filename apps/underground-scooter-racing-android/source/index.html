@@ -163,6 +163,29 @@ button{font:inherit;cursor:pointer}
 #motionStatus{min-height:34px;padding:9px 10px;border-radius:10px;background:#0b1c2f;color:#b9d9e8;font-size:10px;line-height:1.5}
 .settingSelect{width:100%;margin-top:8px;padding:12px;border:1px solid #456780;border-radius:10px;background:#061426;color:#effaff;font:inherit;font-size:13px}
 
+/* Compact, reachable HUD and action panels. */
+#marketHud,#serviceActionBtn,#hotspotStartBtn{min-height:44px}
+#servicePrompt>div,#hotspotPrompt>div{flex:1 1 88px;min-width:0;overflow-wrap:anywhere}
+#serviceActionBtn,#hotspotStartBtn{flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media (max-width:480px) and (orientation:portrait){
+ .topbar{justify-content:flex-end;gap:0;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left))}
+ .topbar .brandbox{display:none}
+ .statbox{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 5px;width:100%;min-width:0;padding:6px;align-items:center}
+ .statbox>div{min-width:0;text-align:center;overflow-wrap:anywhere}
+ .statbox b{font-size:clamp(11px,3vw,14px);overflow-wrap:anywhere}
+ .statbox .batteryMeter{width:100%;max-width:40px;margin-inline:auto}
+ #marketHud{grid-column:1/-1;justify-self:end;padding:6px 12px;font-size:10px}
+ #hud.open-world-active .topbar{padding-left:calc(64px + env(safe-area-inset-left))}
+ #hud.open-world-active .statbox{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #hud.open-world-active .statbox>div:nth-child(3){display:none} /* lives not used in OW */
+ #hud.open-world-active #worldMap,#hud.open-world-active #navigationGuide{top:calc(136px + env(safe-area-inset-top))}
+ .raceHud{top:calc(136px + env(safe-area-inset-top))}
+ #hud.open-world-active #servicePrompt,#hud.open-world-active #hotspotPrompt{flex-wrap:wrap}
+}
+@media (orientation:landscape) and (max-height:430px){
+ #hud.open-world-active #servicePrompt,#hud.open-world-active #hotspotPrompt{right:calc(164px + env(safe-area-inset-right));width:min(250px,calc(100vw - 340px - env(safe-area-inset-left) - env(safe-area-inset-right)));flex-wrap:wrap}
+}
+@media (orientation:landscape) and (max-height:430px) and (max-width:740px){ .topbar{padding-inline:calc(10px + env(safe-area-inset-left)) calc(10px + env(safe-area-inset-right));gap:8px} .statbox{gap:8px;padding-inline:10px} }
 </style>
 </head>
 <body>
@@ -181,7 +204,7 @@ button{font:inherit;cursor:pointer}
  </div>
  <div id="toast"></div>
  <div id="gestureHint">← / → SPURWECHSEL · ↑ SPRINGEN · ↓ DUCKEN</div>
- <canvas id="worldMap" width="160" height="160" aria-label="Minikarte der Neonstadt"></canvas>
+ <canvas id="worldMap" width="160" height="160" aria-label="Minikarte von Linz"></canvas>
  <button id="worldLogoMenuBtn" class="worldLogoMenuButton" type="button" aria-label="Zurück zum Hauptmenü"><img src="./app-icon.jpg" alt="UNDERGROUND SCOOTER RACING Logo"></button>
  <div id="navigationGuide"><span id="navigationArrow">↑</span><div class="navigationMeta"><strong id="navigationTitle">Renn-Hotspot</strong><small id="navigationDistance">0 m</small></div><button id="cancelNavigation" type="button" aria-label="Navigation beenden">×</button></div>
  <div id="hotspotPrompt"><div><strong id="hotspotTitle"></strong><small id="hotspotSubtitle"></small></div><button id="hotspotStartBtn" class="primary">RENNEN STARTEN</button></div>
@@ -196,17 +219,17 @@ button{font:inherit;cursor:pointer}
  <div class="card">
   <img class="appLogo" src="./app-icon.jpg" alt="UNDERGROUND SCOOTER RACING Logo"><div class="eyebrow">EIN UNDERGROUND-STORY-ABENTEUER</div>
   <h1>UNDERGROUND<br>SCOOTER RACING</h1>
-  <p class="lead">Fahre frei durch eine nächtliche Neonstadt. Sammle Pfandflaschen, entdecke Renn-Hotspots, gewinne Straßenrennen und verändere mit der Zeit deinen Scooter und deinen Rider.</p>
+  <p class="lead">Fahre frei durch Linz. Sammle Pfandflaschen, entdecke Renn-Hotspots, gewinne Straßenrennen und verändere mit der Zeit deinen Scooter und deinen Rider.</p>
   <div class="pointpill">♻ <span id="menuPoints">0,00 €</span> Euro-Spielgeld · lokal gespeichert</div>
   <div class="rowbuttons menuActions">
    <button id="storyBtn" class="primary">STORYMODUS · KAPITEL STARTEN</button>
-   <button id="startBtn" class="secondary">NEONSTADT · OPEN WORLD ERKUNDEN</button>
+   <button id="startBtn" class="secondary">LINZ · OPEN WORLD ERKUNDEN</button>
    <button id="menuMarket" class="secondary">♻ SOZIALMARKT ÖFFNEN</button>
    <button id="settingsBtn" class="secondary">⚙ EINSTELLUNGEN · STEUERUNG</button>
   </div>
   <section class="menuRaceDirectory" aria-label="Entdeckte Rennen">
    <div class="menuRaceHeading"><strong>DEINE ENTDECKTEN RENNEN</strong><span id="menuRaceCount">0 / 5 entdeckt</span></div>
-   <div id="menuRaceList" class="menuRaceList"><p class="raceDirectoryEmpty">Fahre durch Neonstadt und entdecke die leuchtenden Renn-Hotspots.</p></div>
+   <div id="menuRaceList" class="menuRaceList"><p class="raceDirectoryEmpty">Fahre durch Linz und entdecke die leuchtenden Renn-Hotspots.</p></div>
   </section>
   <div class="howto">
    <b>Open World:</b> am PC mit WASD/Pfeiltasten fahren; ↓ / S bremst bis zum Stillstand und fährt bei weiterem Halten rückwärts. Am Handy halten und ziehen bleibt als alternative Steuerung möglich. Für die Open World gibt es zusätzlich den Joystick links unten: nach oben = vorwärts, nach unten = bremsen/rückwärts, seitlich = lenken. Sammle auch die seltenen leuchtenden Energy-Dosen für einen kurzen Boost. In Hotspot-Nähe kannst du ein Rennen starten.<br>

@@ -306,5 +306,79 @@
         "color": 5898245
       }
     ]
-  }
+  },
+  "advertisingSlots": [
+    {
+      "id": "linz-ad-01",
+      "buildingIndex": 31,
+      "side": "east",
+      "format": "wide"
+    },
+    {
+      "id": "linz-ad-02",
+      "buildingIndex": 27,
+      "side": "south",
+      "format": "poster"
+    },
+    {
+      "id": "linz-ad-03",
+      "buildingIndex": 41,
+      "side": "west",
+      "format": "compact"
+    },
+    {
+      "id": "linz-ad-04",
+      "buildingIndex": 5,
+      "side": "south",
+      "format": "wide"
+    },
+    {
+      "id": "linz-ad-05",
+      "buildingIndex": 11,
+      "side": "south",
+      "format": "poster"
+    },
+    {
+      "id": "linz-ad-06",
+      "buildingIndex": 2,
+      "side": "north",
+      "format": "compact"
+    },
+    {
+      "id": "linz-ad-07",
+      "buildingIndex": 19,
+      "side": "east",
+      "format": "wide"
+    },
+    {
+      "id": "linz-ad-08",
+      "buildingIndex": 33,
+      "side": "west",
+      "format": "poster"
+    },
+    {
+      "id": "linz-ad-09",
+      "buildingIndex": 37,
+      "side": "south",
+      "format": "compact"
+    },
+    {
+      "id": "linz-ad-10",
+      "buildingIndex": 49,
+      "side": "west",
+      "format": "wide"
+    },
+    {
+      "id": "linz-ad-11",
+      "buildingIndex": 59,
+      "side": "south",
+      "format": "poster"
+    },
+    {
+      "id": "linz-ad-12",
+      "buildingIndex": 63,
+      "side": "south",
+      "format": "compact"
+    }
+  ]
 }

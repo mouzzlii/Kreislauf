@@ -2,7 +2,7 @@
 export function buildCityWorld(THREE,config){
  const root=new THREE.Group();root.name='Linz_Open_World';
  const bounds=config.bounds||132,spacing=config.roadSpacing||60,width=config.roadWidth||14,length=bounds*2+30;
- const colliders=[],hotspots=[],locations=[],chargers=[],easterEggs=[],dummy=new THREE.Object3D();
+ const colliders=[],vehicleColliders=[],hotspots=[],locations=[],chargers=[],easterEggs=[],dummy=new THREE.Object3D();
  const locationByIndex=new Map((config.locations||[]).filter(item=>Number.isInteger(item.buildingIndex)&&typeof item.id==='string').map(item=>[item.buildingIndex,item]));
  const interiorWallMat=new THREE.MeshStandardMaterial({color:0x263746,metalness:.28,roughness:.72});
  const interiorFloorMat=new THREE.MeshStandardMaterial({color:0x303d48,metalness:.22,roughness:.78});
@@ -18,7 +18,53 @@ export function buildCityWorld(THREE,config){
   const mesh=new THREE.InstancedMesh(geometry,material,count);mesh.name=name;mesh.count=0;parent.add(mesh);return mesh;
  };
  const finish=(mesh,count)=>{mesh.count=count;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere?.();return mesh;};
- const groundMat=new THREE.MeshStandardMaterial({color:0x111a26,roughness:.98,metalness:.02});
+ const bindSurface=(materials,prefix,meters,projection='box',normalStrength=.6,tint=null)=>{
+  if(typeof document==='undefined'||!THREE.TextureLoader)return;
+  const scale=meters.toFixed(3);
+  const uv=projection==='horizontal'
+    ?'vec2 surfaceUV=vec2(surfaceWorld.x,-surfaceWorld.z)/'+scale+';'
+    :'vec2 surfaceUV; if(abs(normal.y)>0.5){surfaceUV=vec2(surfaceWorld.x,-surfaceWorld.z*sign(normal.y));}else if(abs(normal.x)>0.5){surfaceUV=vec2(-surfaceWorld.z*sign(normal.x),surfaceWorld.y);}else{surfaceUV=vec2(surfaceWorld.x*sign(normal.z),surfaceWorld.y);} surfaceUV/='+scale+';';
+  for(const material of materials){
+   material.onBeforeCompile=shader=>{
+    shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`
+#include <uv_vertex>
+vec4 surfacePos=vec4(position,1.0);
+#ifdef USE_INSTANCING
+surfacePos=instanceMatrix*surfacePos;
+#endif
+vec3 surfaceWorld=(modelMatrix*surfacePos).xyz;
+${uv}
+#ifdef USE_MAP
+vMapUv=surfaceUV;
+#endif
+#ifdef USE_NORMALMAP
+vNormalMapUv=surfaceUV;
+#endif
+#ifdef USE_ROUGHNESSMAP
+vRoughnessMapUv=surfaceUV;
+#endif
+`);
+   };
+   material.customProgramCacheKey=()=> 'usr-surface-uv-v1-'+projection+'-'+scale;
+   material.normalScale.set(normalStrength,normalStrength);
+  }
+  const loader=new THREE.TextureLoader();
+  for(const [suffix,slot] of [['diff','map'],['normal','normalMap'],['rough','roughnessMap']]){
+   const name=prefix+'-'+suffix+'.jpg';const url=(typeof window!=='undefined'&&window.__USR_EMBEDDED_MATERIALS__?.[name])||'./materials/'+name;
+   loader.load(url,texture=>{
+    texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+    texture.colorSpace=slot==='map'?THREE.SRGBColorSpace:THREE.NoColorSpace;
+    texture.anisotropy=4;
+    for(const material of materials){
+     material[slot]=texture;
+     if(slot==='map'&&tint!==null)material.color.setHex(tint);
+     if(slot==='roughnessMap')material.roughness=1;
+     material.needsUpdate=true;
+    }
+   },undefined,()=>{/* Offline/partial assets retain the plain material. */});
+  }
+ };
+ const groundMat=new THREE.MeshStandardMaterial({color:0x747767,roughness:.98,metalness:.02});
  const roadMat=new THREE.MeshStandardMaterial({color:0x454545,roughness:.91,metalness:.02});
  const walkMat=new THREE.MeshStandardMaterial({color:0x8c8981,roughness:.94,metalness:.01});
  const curbMat=new THREE.MeshStandardMaterial({color:0xa5a39a,roughness:.9,metalness:.01});
@@ -111,7 +157,7 @@ export function buildCityWorld(THREE,config){
  }
  finish(cross,crossCount);
  const palettes=[0xffffff,0xffffff,0xffffff,0xffffff,0xffffff];
- const facadeMats=palettes.map(color=>new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.12}));
+ const facadeMats=palettes.map(color=>new THREE.MeshStandardMaterial({color,roughness:.89,metalness:0}));
  const districtVisuals={
   station:{minHeight:16,maxHeight:38,colors:[0x506879,0x40596b,0x687b86,0x3d5365],signColor:0x45dfff,sign:'LINZ HBF'},
   oldtown:{minHeight:8,maxHeight:19,colors:[0xd6c4a4,0xe4d6bd,0xb7c5b5,0xd4b2a1],signColor:0xffbd78,sign:'HAUPTPLATZ'},
@@ -241,6 +287,9 @@ export function buildCityWorld(THREE,config){
    const h=style.minHeight+((index*11+Math.abs(bx*3+bz*5))%(style.maxHeight-style.minHeight+1));
    const p=index%facadeMats.length,location=locationByIndex.get(index)||null;
    buildings.push({x,z,width:w,depth:d,height:h,index,location,districtId:district.id});
+   // A rideable scooter always sees the full footprint, including buildings with walkable doors.
+   const vehicleMargin=location ? .52 : 1.4;
+   vehicleColliders.push({x,z,halfWidth:w/2+vehicleMargin,halfDepth:d/2+vehicleMargin});
    if(location)makeAccessibleInterior(location,index,x,z,w,d,h);
    else{
     const body=dummy;body.position.set(x,h/2,z);body.rotation.set(0,0,0);body.scale.set(w,h,d);body.updateMatrix();
@@ -312,13 +361,17 @@ export function buildCityWorld(THREE,config){
  floorBands.computeBoundingSphere?.();balconyDecks.computeBoundingSphere?.();balconyRails.computeBoundingSphere?.();balconyPosts.computeBoundingSphere?.();
  cool.count=coolCount;cool.instanceMatrix.needsUpdate=true;root.add(cool);
  warm.count=warmCount;warm.instanceMatrix.needsUpdate=true;root.add(warm);
- const roofMat=new THREE.MeshStandardMaterial({color:0x26374a,metalness:.56,roughness:.42});
+ const roofMat=new THREE.MeshStandardMaterial({color:0x7d7e81,metalness:0,roughness:.89});
  const roofUnit=new THREE.BoxGeometry(1,1,1);
  const roofBatch=makeBatch('Building_Roofs',roofUnit,roofMat,buildings.length);
  const cyanRoof=makeBatch('Cyan_Rooftop_Neon',roofUnit,new THREE.MeshStandardMaterial({color:0x43e8ff,emissive:0x43e8ff,emissiveIntensity:1.8}),buildings.length);
  const pinkRoof=makeBatch('Pink_Rooftop_Neon',roofUnit,new THREE.MeshStandardMaterial({color:0xff47bb,emissive:0xff47bb,emissiveIntensity:1.8}),buildings.length);
  const historicRoofGeo=new THREE.CylinderGeometry(0,1,1,4);historicRoofGeo.rotateY(Math.PI/4);
- const historicRoofs=makeBatch('Linz_Historic_Roofs',historicRoofGeo,new THREE.MeshStandardMaterial({color:0x75463b,roughness:.92}),buildings.length);
+ const historicRoofMat=new THREE.MeshStandardMaterial({color:0x75463b,metalness:0,roughness:.92});
+ const historicRoofs=makeBatch('Linz_Historic_Roofs',historicRoofGeo,historicRoofMat,buildings.length);
+ bindSurface([...facadeMats,roofMat],'wall',3,'box',.55);
+ bindSurface([walkMat],'paving',1.8,'horizontal',.7,0xf2f0ec);
+ bindSurface([historicRoofMat],'roof',2,'horizontal',.7,0xffffff);
  const historicCornices=makeBatch('Linz_Historic_Cornices',roofUnit,new THREE.MeshStandardMaterial({color:0xe4d8c0,roughness:.88}),buildings.length*2);
  let historicRoofCount=0,historicCorniceCount=0;
  let roofCount=0,cyanRoofCount=0,pinkRoofCount=0;
@@ -412,6 +465,45 @@ export function buildCityWorld(THREE,config){
    const markerCore=add(new THREE.IcosahedronGeometry(.24,0),chargerGlowMat,0,1.05,0,marker);markerCore.scale.set(.7,1.4,.7);
   }
   root.add(marker);location.marker={group:marker,ring,beacon};
+ }
+ // Local in-world ad inventory. These are passive, unbooked placeholders, not real advertisements.
+ // Mount only on solid street-facing facades above the pedestrian/vehicle corridor.
+ const advertisingSlots=[];
+ const adFormats={wide:{w:7.4,h:3.7,px:512,py:256,accent:'#54dbcc',tag:'GROSSPLAKAT'},poster:{w:2.35,h:4.7,px:256,py:512,accent:'#efc17a',tag:'HOCHFORMAT'},compact:{w:4.8,h:2.4,px:512,py:256,accent:'#9fb5db',tag:'FASSADENPANEL'}};
+ const adSides={north:[0,-1,Math.PI],south:[0,1,0],east:[1,0,Math.PI/2],west:[-1,0,-Math.PI/2]};
+ const adIds=new Set(),adBuildings=new Set();
+ for(const slot of (Array.isArray(config.advertisingSlots)?config.advertisingSlots:[]).slice(0,24)){
+  if(!slot||typeof slot.id!=='string'||!/^linz-ad-[a-z0-9-]{1,28}$/i.test(slot.id)||adIds.has(slot.id)||!Number.isInteger(slot.buildingIndex)||adBuildings.has(slot.buildingIndex))continue;
+  if(!Object.prototype.hasOwnProperty.call(adFormats,slot.format)||!Object.prototype.hasOwnProperty.call(adSides,slot.side))continue;
+  const b=buildings.find(item=>item.index===slot.buildingIndex),fmt=adFormats[slot.format];
+  if(!b||b.location)continue;
+  const [nx,nz,rotation]=adSides[slot.side],half=nx?b.width/2:b.depth/2,facadeWidth=nx?b.depth:b.width;
+  const street=nx?Math.round(b.x/spacing)*spacing:Math.round(b.z/spacing)*spacing;
+  if((street-(nx?b.x:b.z))*(nx||nz)<=0||fmt.w>facadeWidth-1||6.1+fmt.h>b.height-.6)continue;
+  const standOff=.38;
+  // The board is entirely above the traffic corridor and within the existing facade clearance.
+  const x=b.x+nx*(half+standOff),y=6.1+fmt.h/2,z=b.z+nz*(half+standOff);
+  adIds.add(slot.id);adBuildings.add(slot.buildingIndex);
+  advertisingSlots.push({id:slot.id,buildingIndex:b.index,districtId:b.districtId,side:slot.side,format:slot.format,x,y,z,width:fmt.w,height:fmt.h,rotation,standOff,status:'available'});
+ }
+ // Three shared, locally drawn typography textures and three instanced batches, no per-slot image or light.
+ for(const [format,fmt] of Object.entries(adFormats)){
+  const entries=advertisingSlots.filter(slot=>slot.format===format);
+  if(!entries.length)continue;
+  const canvas=document.createElement('canvas');canvas.width=fmt.px;canvas.height=fmt.py;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#19282e';ctx.fillRect(0,0,fmt.px,fmt.py);
+  ctx.fillStyle='#243a40';ctx.fillRect(10,10,fmt.px-20,fmt.py-20);
+  ctx.strokeStyle=fmt.accent;ctx.lineWidth=5;ctx.strokeRect(13,13,fmt.px-26,fmt.py-26);
+  ctx.fillStyle=fmt.accent;ctx.fillRect(24,28,fmt.px-48,6);ctx.fillRect(24,fmt.py-34,fmt.px-48,6);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='700 '+(format==='poster'?22:30)+'px Arial';ctx.fillStyle=fmt.accent;ctx.fillText('DOUBLEYOU',fmt.px/2,fmt.py*.27,fmt.px-42);
+  ctx.font='900 '+(format==='poster'?34:56)+'px Arial';ctx.fillStyle='#eef4f3';ctx.fillText('WERBEFLÄCHE',fmt.px/2,fmt.py*.51,fmt.px-36);
+  ctx.font='700 '+(format==='poster'?17:24)+'px Arial';ctx.fillStyle='#c6dedb';ctx.fillText('FREI · '+fmt.tag,fmt.px/2,fmt.py*.73,fmt.px-42);
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+  const batch=makeBatch('Linz_Ad_Facade_'+format,new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:texture,toneMapped:false,side:THREE.FrontSide}),entries.length);
+  entries.forEach((slot,i)=>place(batch,i,slot.x,slot.y,slot.z,0,slot.rotation,0,slot.width,slot.height,1));
+  batch.userData.adSlotIds=entries.map(slot=>slot.id);finish(batch,entries.length);
  }
  const traffic=[];
  const trafficBodyMat=[0x20bcd5,0xff4eaa,0xffb84a,0x6fe28d,0x9b83ff,0xe2e8f0].map(color=>new THREE.MeshStandardMaterial({color,metalness:.28,roughness:.5}));
@@ -600,5 +692,5 @@ export function buildCityWorld(THREE,config){
   const beacon=new THREE.PointLight(color,2.2,15,2);beacon.position.y=2.2;group.add(beacon);
   root.add(group);hotspots.push({group,ring,beam,beacon,data:spot});
  }
- return {group:root,hotspots,colliders,traffic,updateTraffic,pedestrians,updatePedestrians,buildingCount:buildings.length,locations,chargers,easterEggs,stuntZones,repairParts};
+ return {group:root,advertisingSlots,hotspots,colliders,vehicleColliders,traffic,updateTraffic,pedestrians,updatePedestrians,buildingCount:buildings.length,locations,chargers,easterEggs,stuntZones,repairParts};
 }
