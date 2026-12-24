@@ -1,0 +1,187 @@
+Synthetic: continuous left/right, braking and reverse, thin swept wall, hole, measured trunk, fixture, boundaries and bridge-only water clearance PASS
+actual index: 11.245s
+{
+  "buildingStats": {
+    "official": 8107,
+    "osm": 51645,
+    "textured": 39,
+    "osmMasked": 2347,
+    "omitted": 0,
+    "texturedOmitted": 0,
+    "officialReplaced": 4,
+    "textureOverlapSuppressed": 4,
+    "texturedOmittedIds": [],
+    "texturedRenderedIds": [
+      "Hauptplatz_9",
+      "g_9.03_5_1_2",
+      "Hauptplatz_3_0",
+      "Hauptplatz_4",
+      "Hauptplatz_2_1",
+      "AEC",
+      "Hauptplatz_13_0",
+      "Hauptplatz_13_1",
+      "Hauptplatz_12_0",
+      "Hauptplatz_12_1",
+      "g_9.03_5_150_0",
+      "Hauptplatz_3_1",
+      "Hauptplatz_2_0",
+      "g_7.16_rest_1_1",
+      "Hauptplatz_31_32_0",
+      "Hauptplatz_31_32_1",
+      "Hauptplatz_31_32_2",
+      "Hauptplatz_18_0",
+      "Hauptplatz_18_1",
+      "Hauptplatz_17",
+      "Hauptplatz_15_16_0",
+      "Hauptplatz_14_1",
+      "g_9.03_5_148_3",
+      "Hauptplatz_23",
+      "g_9.03_5_20",
+      "g_9.03_5_31_0",
+      "g_9.03_5_32_0",
+      "g_linz_testgebiet_270707_5_1",
+      "Hauptplatz_19_1",
+      "g_9.03_5_44",
+      "Schmidtorstrasse_3_2",
+      "Hauptplatz_34",
+      "g_7.16_rest_3_10",
+      "g_7.16_rest_3_11",
+      "_43381_Geb_LoD3_170",
+      "g_8.30_330_0",
+      "g_8.30_330_1",
+      "g_8.30_330_2",
+      "g_8.30_330_3"
+    ],
+    "closedForPhoto": 0,
+    "closedPhotoEdgeIds": [],
+    "osmHeightTagged": 115,
+    "osmHeightEstimated": 51530,
+    "freeDrive": true,
+    "osmSourceRecords": 53956
+  },
+  "collisionStats": {
+    "buildings": 59752,
+    "photoSilhouettes": 47,
+    "treeTrunks": 25897,
+    "fixtures": 5755,
+    "waterPolygons": 213
+  },
+  "fixtureRendered": 5731,
+  "treeRendered": 25897,
+  "realStarts": [
+    {
+      "start": 51592,
+      "goal": 85806,
+      "routeDistance": 14034.432586891937,
+      "gpsPhysicalConflicts": 11,
+      "gpsRerouted": false,
+      "spawnOffsetM": 0,
+      "moveM": 13.886445525004842,
+      "yawDelta": -1.1452271889684744,
+      "collision": null
+    },
+    {
+      "start": 95914,
+      "goal": 85806,
+      "routeDistance": 1162.7978579811634,
+      "gpsPhysicalConflicts": 1,
+      "gpsRerouted": false,
+      "spawnOffsetM": 0,
+      "moveM": 13.886445525001411,
+      "yawDelta": -1.145227188968484,
+      "collision": null
+    },
+    {
+      "start": 85806,
+      "goal": 95914,
+      "routeDistance": 1290.878134624905,
+      "gpsPhysicalConflicts": 1,
+      "gpsRerouted": false,
+      "spawnOffsetM": 2.0000000000003144,
+      "moveM": 13.886445525002955,
+      "yawDelta": -1.145227188968482,
+      "collision": null
+    },
+    {
+      "start": 64966,
+      "goal": 95914,
+      "routeDistance": 1329.9391811395578,
+      "gpsPhysicalConflicts": 0,
+      "gpsRerouted": true,
+      "spawnOffsetM": 0,
+      "moveM": 9.70544117764612,
+      "yawDelta": -0.909396611582636,
+      "collision": "building"
+    },
+    {
+      "start": 64221,
+      "goal": 95914,
+      "routeDistance": 866.6230529266966,
+      "gpsPhysicalConflicts": 0,
+      "gpsRerouted": false,
+      "spawnOffsetM": 0,
+      "moveM": 12.65694768486613,
+      "yawDelta": -1.084670459106815,
+      "collision": "building"
+    }
+  ],
+  "gpsSourceEdges": 843,
+  "gpsEdgesWithPhysicalConflict": 11,
+  "gpsConflicts": [
+    {
+      "id": 67,
+      "type": "building",
+      "way": "Lunaplatz"
+    },
+    {
+      "id": 68,
+      "type": "building",
+      "way": "Lunaplatz"
+    },
+    {
+      "id": 39987,
+      "type": "building",
+      "way": "Lunaplatz"
+    },
+    {
+      "id": 94503,
+      "type": "building",
+      "way": "Lunaplatz"
+    },
+    {
+      "id": 94504,
+      "type": "building",
+      "way": "Lunaplatz"
+    },
+    {
+      "id": 39988,
+      "type": "building",
+      "way": "Lunaplatz"
+    },
+    {
+      "id": 39989,
+      "type": "building",
+      "way": "Lunaplatz"
+    },
+    {
+      "id": 39990,
+      "type": "building",
+      "way": "Lunaplatz"
+    },
+    {
+      "id": 34412,
+      "type": "building",
+      "way": "Traundorfer Straße"
+    },
+    {
+      "id": 94848,
+      "type": "building",
+      "way": "Ebelsberger Schloßweg"
+    },
+    {
+      "id": 88157,
+      "type": "building",
+      "way": ""
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "bridgePolygons": 62,
+  "actualBridgeRouteSegmentsChecked": 29,
+  "sourceBytes": 4568604,
+  "sourceSha256": "b966165c643152e02c4bee50bfc50816ebd293cc93cdd361d6e70873e3cbcd3d",
+  "grid": [
+    951,
+    1201
+  ],
+  "maxExactErrorMeters": 0,
+  "maxBilinearErrorMeters": 1.0231815394945443e-12,
+  "checkedSamples": 4000,
+  "matchedLODSeams": 32,
+  "checkedTriangleWindings": 38304,
+  "bridgePolicy": "no deck inference",
+  "streamInitial": {
+    "chunks": 49,
+    "triangles": 35896,
+    "vertices": 21063,
+    "texturePixels": 0,
+    "physical": false
+  },
+  "orthoCrop": "exact N-up"
+}

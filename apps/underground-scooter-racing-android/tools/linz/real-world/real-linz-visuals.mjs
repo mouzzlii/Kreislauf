@@ -1,0 +1,73 @@
+// Visual-only improvements. Actual orthophotos and building/route/fixture coordinates stay unchanged.
+// Generic CC0 sky/grass/plaster surfaces are NOT original Linz sky or individual facade photography.
+export const VISUAL_LIMITS=Object.freeze({shadowHalfExtent:55,shadowMapSize:1024,shadowUpdateMetres:6,highDetailNearChunks:0,groundY:-.22,overviewY:-.12,tileY:-.055});
+export const skySource='Poly Haven Kloppenheim 03 (Pure Sky) · CC0, generic photographed sky';
+
+// Real georeferenced orthophoto remains the primary ground color. Generic, real scanned surface
+// texture adds only small-scale shading detail at low altitude, not invented land-cover geometry.
+export function createAerialMaterial(THREE,map,detail){
+ const mat=new THREE.MeshLambertMaterial({map,color:0xffffff,side:THREE.FrontSide});
+ if(detail){
+  mat.onBeforeCompile=shader=>{
+   shader.uniforms.groundDetailMap={value:detail};
+   shader.vertexShader='varying vec2 vGroundWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGroundWorld=(modelMatrix * vec4(transformed,1.0)).xz;');
+   shader.fragmentShader='uniform sampler2D groundDetailMap;\nvarying vec2 vGroundWorld;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    vec3 detailSample=texture2D(groundDetailMap,vGroundWorld/1.30).rgb;
+    float grain=dot(detailSample,vec3(.2126,.7152,.0722));
+    float nearDetail=1.0-smoothstep(30.0,95.0,length(vGroundWorld-cameraPosition.xz));
+    float greenness=smoothstep(-.018,.06,diffuseColor.g-max(diffuseColor.r,diffuseColor.b));
+    float amount=nearDetail*mix(.17,.48,greenness);
+    diffuseColor.rgb*=mix(1.0,clamp(.65+grain*1.35,.76,1.25),amount);`);
+  };mat.customProgramCacheKey=()=> 'linz-aerial-authentic-grain-v1';
+ }
+ return mat;
+}
+
+// Intentionally schematic windows only for non-phototextured building shells. No claim these are
+// measured openings, real businesses or exact individual facades. Geometry/footprints untouched.
+// Actual photo-textured buildings do not use this shader.
+export function createSchematicFacadeMaterial(THREE,map,normalMap,{windows=true}={}){
+ const mat=new THREE.MeshStandardMaterial({map:map||null,normalMap:normalMap||null,color:0xffffff,vertexColors:true,roughness:.88,metalness:0,side:THREE.DoubleSide});
+ if(normalMap)mat.normalScale.set(.27,.27);
+ if(windows&&map){
+  mat.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    vec2 cell=fract(vMapUv);
+    vec2 p=abs(cell-vec2(.5,.46));
+    float frameMask=(1.0-smoothstep(.262,.275,p.x))*(1.0-smoothstep(.286,.297,p.y));
+    float paneMask=(1.0-smoothstep(.218,.23,p.x))*(1.0-smoothstep(.244,.255,p.y));
+    vec2 cellId=floor(vMapUv);
+    float variation=fract(sin(dot(cellId,vec2(12.9898,78.233)))*43758.5453);
+    float enabled=smoothstep(.09,.13,variation);
+    frameMask*=enabled;paneMask*=enabled;
+    float mullion=(1.0-smoothstep(.013,.025,p.x))+(1.0-smoothstep(.011,.022,abs(cell.y-.49)));
+    vec3 glass=mix(vec3(.045,.065,.082),vec3(.18,.24,.28),smoothstep(.17,.69,cell.y));
+    glass*=mix(.72,1.18,variation);
+    glass=mix(glass,vec3(.32,.33,.31),min(mullion,1.0)*.82);
+    vec3 frameColor=mix(diffuseColor.rgb,vec3(.28,.29,.28),.60);
+    diffuseColor.rgb=mix(diffuseColor.rgb,frameColor,frameMask);
+    diffuseColor.rgb=mix(diffuseColor.rgb,glass,paneMask);
+    float sill=(1.0-smoothstep(.010,.022,abs(cell.y-.155)))*(1.0-smoothstep(.28,.30,p.x))*enabled;
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.62,sill*.65);
+   `);
+  };mat.customProgramCacheKey=()=> 'linz-generic-architectural-shell-v1';
+ }
+ return mat;
+}
+
+// Soft near-player shadows; the single map is refreshed only when the scooter moves far enough.
+// Makes geometry sit on the ground without a full city-wide every-frame shadow pass.
+export function setupDaylight(THREE,scene,renderer){
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+ scene.add(new THREE.HemisphereLight(0xdce9f4,0x93917d,1.35));
+ const sun=new THREE.DirectionalLight(0xfff1d8,2.25);scene.add(sun,sun.target);sun.position.set(-80,120,-100);sun.castShadow=true;
+ const h=VISUAL_LIMITS.shadowHalfExtent,cam=sun.shadow.camera;cam.left=-h;cam.right=h;cam.top=h;cam.bottom=-h;cam.near=.5;cam.far=240;cam.updateProjectionMatrix();
+ sun.shadow.mapSize.set(VISUAL_LIMITS.shadowMapSize,VISUAL_LIMITS.shadowMapSize);sun.shadow.bias=-.0002;sun.shadow.normalBias=.035;sun.shadow.radius=1.1;
+ let lastX=Infinity,lastZ=Infinity;
+ function update(x,z,force=false){
+  if(!force&&Math.hypot(x-lastX,z-lastZ)<VISUAL_LIMITS.shadowUpdateMetres)return false;
+  lastX=x;lastZ=z;sun.position.set(x-80,120,z-100);sun.target.position.set(x,0,z);renderer.shadowMap.needsUpdate=true;return true;
+ }
+ return {sun,update};
+}

@@ -8,7 +8,8 @@
     "build:mobile": "node prepare-mobile.mjs",
     "build:web": "node prepare-web.mjs",
     "test:cityview": "node tools/linz/real-world/check-cityview.mjs",
-    "test:fixtures": "node tools/linz/real-world/check-fixtures.mjs"
+    "test:fixtures": "node tools/linz/real-world/check-fixtures.mjs",
+    "test:freeplay": "node tools/linz/real-world/check-free-drive.mjs"
   },
   "dependencies": {
     "@capacitor/android": "7.4.3",

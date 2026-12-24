@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "licenseURL": "https://polyhaven.com/en/license",
+  "note": "Generic authenticated reuse of licensed existing source textures; not a photograph of Linz sky, exact windows, ground material or individual buildings. Clean plaster+schematic facade window shader only for unphototextured geometry. Actual city photos untouched. No generative imagery; existing source pixels reduced only.",
+  "assets": [
+    {
+      "asset": "kloppenheim_03_puresky",
+      "name": "Kloppenheim 03 (Pure Sky)",
+      "contributors": {
+        "Greg Zaal": "Original",
+        "Jarod Guest": "Sky Edits"
+      },
+      "page": "https://polyhaven.com/a/kloppenheim_03_puresky",
+      "publisherInfo": "https://api.polyhaven.com/info/kloppenheim_03_puresky",
+      "publisherFileMetadata": "https://api.polyhaven.com/files/kloppenheim_03_puresky",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/kloppenheim_03_puresky.jpg",
+      "sourceBytes": 16119759,
+      "sourceSHA256": "a4aec1c5a8fd956cf35797c35aed3dfd53f8b4936a0cd7d137f23202e737ce8d",
+      "publisherMD5": "05c8325777aa95286a57370ca0dd9b65",
+      "sourceImageSize": [
+        8192,
+        4096
+      ],
+      "output": "sky-photo.jpg",
+      "outputBytes": 35371,
+      "outputSHA256": "700ff945e844a5669d3e8b92ed51962527243c44035ef471057b0ceedf82bf31",
+      "outputImageSize": [
+        1024,
+        512
+      ],
+      "operation": "Lanczos downsample of original artist asset (tonemapped original JPG for sky); convert RGB JPEG quality 84, optimize. No generated content.",
+      "colorSpace": "sRGB"
+    },
+    {
+      "asset": "leafy_grass",
+      "name": "Leafy Grass",
+      "contributors": {
+        "Charlotte Baglioni": "All"
+      },
+      "page": "https://polyhaven.com/a/leafy_grass",
+      "publisherInfo": "https://api.polyhaven.com/info/leafy_grass",
+      "publisherFileMetadata": "https://api.polyhaven.com/files/leafy_grass",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg",
+      "sourceBytes": 1195394,
+      "sourceSHA256": "cfa40bc9d9417d1852db8753a8d5917f110c40101179f63543c382e39bc05e4a",
+      "publisherMD5": "0dbc071e91d6905edfcfbe8eb785a1ab",
+      "sourceImageSize": [
+        1024,
+        1024
+      ],
+      "output": "grass-detail.jpg",
+      "outputBytes": 86183,
+      "outputSHA256": "a77f8c81acc3fac7922115137ed3f1e0ea020aab262545c423ec2607818d06ba",
+      "outputImageSize": [
+        512,
+        512
+      ],
+      "operation": "Lanczos downsample of original artist asset (tonemapped original JPG for sky); convert RGB JPEG quality 84, optimize. No generated content.",
+      "colorSpace": "sRGB"
+    },
+    {
+      "asset": "white_plaster_02",
+      "name": "White Plaster 02",
+      "contributors": {
+        "Rob Tuytel": "All"
+      },
+      "page": "https://polyhaven.com/a/white_plaster_02",
+      "publisherInfo": "https://api.polyhaven.com/info/white_plaster_02",
+      "publisherFileMetadata": "https://api.polyhaven.com/files/white_plaster_02",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_diff_1k.jpg",
+      "sourceBytes": 527219,
+      "sourceSHA256": "a1ebbe091bd1ae93d2abd5de8d69f9003a8d0ee6532bcf9a87c2492c97051f23",
+      "publisherMD5": "7b10c2686bcfd76d1f309a20fd06b57e",
+      "sourceImageSize": [
+        1024,
+        1024
+      ],
+      "output": "clean-plaster.jpg",
+      "outputBytes": 46837,
+      "outputSHA256": "be8d463db92f43b28b6a256dce03ca291463ec573f5556719253b0c63a258a0b",
+      "outputImageSize": [
+        512,
+        512
+      ],
+      "operation": "Lanczos downsample of original artist asset (tonemapped original JPG for sky); convert RGB JPEG quality 84, optimize. No generated content.",
+      "colorSpace": "sRGB"
+    },
+    {
+      "asset": "white_plaster_02",
+      "name": "White Plaster 02",
+      "contributors": {
+        "Rob Tuytel": "All"
+      },
+      "page": "https://polyhaven.com/a/white_plaster_02",
+      "publisherInfo": "https://api.polyhaven.com/info/white_plaster_02",
+      "publisherFileMetadata": "https://api.polyhaven.com/files/white_plaster_02",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_nor_gl_1k.jpg",
+      "sourceBytes": 652310,
+      "sourceSHA256": "eb572ca3630d5bfde72e2601b1f02412da23ca005cd19384dced8690be4cb783",
+      "publisherMD5": "55fc03203ebf1dc703a380fde93ff502",
+      "sourceImageSize": [
+        1024,
+        1024
+      ],
+      "output": "clean-plaster-normal.jpg",
+      "outputBytes": 2746,
+      "outputSHA256": "1d4b3be4bee7b79a02f77bcb12cea6208aec773461d6ce9585a7216635e66dda",
+      "outputImageSize": [
+        256,
+        256
+      ],
+      "operation": "Lanczos downsample of original artist asset (tonemapped original JPG for sky); convert RGB JPEG quality 84, optimize. No generated content.",
+      "colorSpace": "linear data normal map"
+    },
+    {
+      "asset": "grass_path_2",
+      "name": "Grass Path 2",
+      "contributors": {
+        "Rob Tuytel": "All"
+      },
+      "page": "https://polyhaven.com/a/grass_path_2",
+      "publisherInfo": "https://api.polyhaven.com/info/grass_path_2",
+      "publisherFileMetadata": "https://api.polyhaven.com/files/grass_path_2",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_2/grass_path_2_diff_1k.jpg",
+      "sourceBytes": 716010,
+      "sourceSHA256": "7f30b163739435c11f500f3818c7bb4922bab5f2734cc9ba6dd36817f0c9a8ab",
+      "publisherMD5": "48cebe95af233211c9469a9bfe2f42f2",
+      "sourceImageSize": [
+        1024,
+        1024
+      ],
+      "output": "gravel-detail.jpg",
+      "outputBytes": 93010,
+      "outputSHA256": "cde8c0aa5b620de0984632120fe99fd6a55d6167a91f5d8b39ac63cb05ee1545",
+      "outputImageSize": [
+        512,
+        512
+      ],
+      "operation": "Lanczos downsample of original artist asset (tonemapped original JPG for sky); convert RGB JPEG quality 84, optimize. No generated content.",
+      "colorSpace": "sRGB"
+    }
+  ]
+}

@@ -1,0 +1,5008 @@
+{
+  "version": 1,
+  "warning": "Diagnostic only. Differences are not datum corrections, and the 10m bare-earth field does not measure road surface/deck/curb/water level. Water checks sample original polygon geometry every ≤2m, not exact collision proof. No source flag does not certify road-level clearance. No assigned bridge heights, no physical terrain adoption.",
+  "terrainSource": "https://www.data.gv.at/katalog/dataset/c37b02d1-501f-4001-8f67-891094a4cb7b",
+  "terrainHeightComparison": {
+    "allCityGmlTinResidualsMeters": {
+      "count": 35904,
+      "min": -9.676,
+      "p05": -0.528,
+      "median": 0.012,
+      "p95": 0.469,
+      "max": 8.272,
+      "mean": 0.002,
+      "absP95": 0.841,
+      "absMax": 9.676,
+      "absOver1": 1402,
+      "absOver2": 556,
+      "absOver5": 105
+    },
+    "tiles": [
+      {
+        "tile": "H_5335123",
+        "source": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/H_5335123/H_5335123.gml",
+        "verticalDatumStatus": "unconfirmed; visual-only",
+        "differenceCityGMLMinusDgmMeters": {
+          "count": 3264,
+          "min": -9.676,
+          "p05": -1.93,
+          "median": 0.052,
+          "p95": 0.422,
+          "max": 1.348,
+          "mean": -0.14,
+          "absP95": 1.93,
+          "absMax": 9.676,
+          "absOver1": 289,
+          "absOver2": 159,
+          "absOver5": 8
+        }
+      },
+      {
+        "tile": "H_5335223",
+        "source": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/H_5335223/H_5335223.gml",
+        "verticalDatumStatus": "unconfirmed; visual-only",
+        "differenceCityGMLMinusDgmMeters": {
+          "count": 3264,
+          "min": -2.145,
+          "p05": -0.366,
+          "median": 0.013,
+          "p95": 0.352,
+          "max": 4.765,
+          "mean": 0.006,
+          "absP95": 0.517,
+          "absMax": 4.765,
+          "absOver1": 30,
+          "absOver2": 6,
+          "absOver5": 0
+        }
+      },
+      {
+        "tile": "H_5336493",
+        "source": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/H_5336493/H_5336493.gml",
+        "verticalDatumStatus": "unconfirmed; visual-only",
+        "differenceCityGMLMinusDgmMeters": {
+          "count": 3264,
+          "min": -6.365,
+          "p05": -0.699,
+          "median": -0.011,
+          "p95": 0.369,
+          "max": 1.949,
+          "mean": -0.084,
+          "absP95": 0.839,
+          "absMax": 6.365,
+          "absOver1": 132,
+          "absOver2": 60,
+          "absOver5": 4
+        }
+      },
+      {
+        "tile": "H_5336572",
+        "source": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/H_5336572/H_5336572.gml",
+        "verticalDatumStatus": "unconfirmed; visual-only",
+        "differenceCityGMLMinusDgmMeters": {
+          "count": 3264,
+          "min": -3.49,
+          "p05": -0.499,
+          "median": 0.009,
+          "p95": 0.257,
+          "max": 3.214,
+          "mean": -0.03,
+          "absP95": 0.626,
+          "absMax": 3.49,
+          "absOver1": 76,
+          "absOver2": 25,
+          "absOver5": 0
+        }
+      },
+      {
+        "tile": "H_5336574",
+        "source": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/H_5336574/H_5336574.gml",
+        "verticalDatumStatus": "unconfirmed; visual-only",
+        "differenceCityGMLMinusDgmMeters": {
+          "count": 3264,
+          "min": -3.478,
+          "p05": -0.515,
+          "median": 0.031,
+          "p95": 0.5,
+          "max": 3.199,
+          "mean": 0.029,
+          "absP95": 0.807,
+          "absMax": 3.478,
+          "absOver1": 110,
+          "absOver2": 25,
+          "absOver5": 0
+        }
+      },
+      {
+        "tile": "H_5336744",
+        "source": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/H_5336744/H_5336744.gml",
+        "verticalDatumStatus": "unconfirmed; visual-only",
+        "differenceCityGMLMinusDgmMeters": {
+          "count": 3264,
+          "min": -2.934,
+          "p05": -0.387,
+          "median": 0.022,
+          "p95": 0.741,
+          "max": 6.59,
+          "mean": 0.092,
+          "absP95": 0.911,
+          "absMax": 6.59,
+          "absOver1": 146,
+          "absOver2": 49,
+          "absOver5": 5
+        }
+      },
+      {
+        "tile": "H_5335271",
+        "source": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/H_5335271/H_5335271.gml",
+        "verticalDatumStatus": "unconfirmed; visual-only",
+        "differenceCityGMLMinusDgmMeters": {
+          "count": 3264,
+          "min": -3.504,
+          "p05": -0.23,
+          "median": -0.02,
+          "p95": 0.199,
+          "max": 1.384,
+          "mean": -0.024,
+          "absP95": 0.306,
+          "absMax": 3.504,
+          "absOver1": 17,
+          "absOver2": 4,
+          "absOver5": 0
+        }
+      },
+      {
+        "tile": "H_5335361",
+        "source": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/H_5335361/H_5335361.gml",
+        "verticalDatumStatus": "unconfirmed; visual-only",
+        "differenceCityGMLMinusDgmMeters": {
+          "count": 3264,
+          "min": -2.737,
+          "p05": -0.352,
+          "median": 0.059,
+          "p95": 0.76,
+          "max": 5.094,
+          "mean": 0.115,
+          "absP95": 0.848,
+          "absMax": 5.094,
+          "absOver1": 119,
+          "absOver2": 27,
+          "absOver5": 1
+        }
+      },
+      {
+        "tile": "H_5336571",
+        "source": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/H_5336571/H_5336571.gml",
+        "verticalDatumStatus": "unconfirmed; visual-only",
+        "differenceCityGMLMinusDgmMeters": {
+          "count": 3264,
+          "min": -7.995,
+          "p05": -0.558,
+          "median": 0.002,
+          "p95": 0.331,
+          "max": 2.778,
+          "mean": -0.05,
+          "absP95": 0.738,
+          "absMax": 7.995,
+          "absOver1": 104,
+          "absOver2": 27,
+          "absOver5": 5
+        }
+      },
+      {
+        "tile": "H_5336652",
+        "source": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/H_5336652/H_5336652.gml",
+        "verticalDatumStatus": "unconfirmed; visual-only",
+        "differenceCityGMLMinusDgmMeters": {
+          "count": 3264,
+          "min": -3.253,
+          "p05": -0.466,
+          "median": -0.0,
+          "p95": 0.54,
+          "max": 5.158,
+          "mean": 0.028,
+          "absP95": 0.808,
+          "absMax": 5.158,
+          "absOver1": 104,
+          "absOver2": 20,
+          "absOver5": 1
+        }
+      },
+      {
+        "tile": "H_5336732",
+        "source": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/H_5336732/H_5336732.gml",
+        "verticalDatumStatus": "unconfirmed; visual-only",
+        "differenceCityGMLMinusDgmMeters": {
+          "count": 3264,
+          "min": -6.802,
+          "p05": -0.738,
+          "median": -0.036,
+          "p95": 1.035,
+          "max": 8.272,
+          "mean": 0.086,
+          "absP95": 1.823,
+          "absMax": 8.272,
+          "absOver1": 275,
+          "absOver2": 154,
+          "absOver5": 81
+        }
+      }
+    ]
+  },
+  "buildingGroundComparison": {
+    "allMinVertexResidualsMeters": {
+      "count": 5107,
+      "min": -6.78,
+      "p05": -0.983,
+      "median": -0.052,
+      "p95": 1.212,
+      "max": 112.97,
+      "mean": 0.337,
+      "absP95": 2.661,
+      "absMax": 112.97,
+      "absOver1": 517,
+      "absOver2": 322,
+      "absOver5": 120
+    },
+    "allMeanVertexPositionResidualsMeters": {
+      "count": 5107,
+      "min": -7.857,
+      "p05": -1.755,
+      "median": -0.205,
+      "p95": 0.681,
+      "max": 112.934,
+      "mean": 0.075,
+      "absP95": 2.899,
+      "absMax": 112.934,
+      "absOver1": 837,
+      "absOver2": 414,
+      "absOver5": 123
+    },
+    "tiles": [
+      {
+        "tile": "M_5335123",
+        "count": 44,
+        "differenceSourceGroundYMinusDgmMinAtVertices": {
+          "count": 44,
+          "min": -3.005,
+          "p05": -1.687,
+          "median": 0.02,
+          "p95": 0.361,
+          "max": 0.427,
+          "mean": -0.196,
+          "absP95": 1.687,
+          "absMax": 3.005,
+          "absOver1": 4,
+          "absOver2": 2,
+          "absOver5": 0
+        },
+        "differenceGroundYMinusDgmAtMeanVertexPosition": {
+          "count": 44,
+          "min": -3.016,
+          "p05": -1.828,
+          "median": -0.112,
+          "p95": 0.06,
+          "max": 0.446,
+          "mean": -0.412,
+          "absP95": 1.828,
+          "absMax": 3.016,
+          "absOver1": 7,
+          "absOver2": 2,
+          "absOver5": 0
+        }
+      },
+      {
+        "tile": "M_5335223",
+        "count": 330,
+        "differenceSourceGroundYMinusDgmMinAtVertices": {
+          "count": 330,
+          "min": -2.027,
+          "p05": -0.972,
+          "median": -0.135,
+          "p95": 8.644,
+          "max": 10.986,
+          "mean": 0.454,
+          "absP95": 8.644,
+          "absMax": 10.986,
+          "absOver1": 56,
+          "absOver2": 39,
+          "absOver5": 22
+        },
+        "differenceGroundYMinusDgmAtMeanVertexPosition": {
+          "count": 330,
+          "min": -2.846,
+          "p05": -1.673,
+          "median": -0.203,
+          "p95": 8.59,
+          "max": 10.649,
+          "mean": 0.289,
+          "absP95": 8.59,
+          "absMax": 10.649,
+          "absOver1": 74,
+          "absOver2": 46,
+          "absOver5": 22
+        }
+      },
+      {
+        "tile": "M_5335301",
+        "count": 422,
+        "differenceSourceGroundYMinusDgmMinAtVertices": {
+          "count": 422,
+          "min": -3.858,
+          "p05": -1.999,
+          "median": -0.061,
+          "p95": 0.097,
+          "max": 5.408,
+          "mean": -0.249,
+          "absP95": 2.251,
+          "absMax": 5.408,
+          "absOver1": 35,
+          "absOver2": 24,
+          "absOver5": 1
+        },
+        "differenceGroundYMinusDgmAtMeanVertexPosition": {
+          "count": 422,
+          "min": -3.872,
+          "p05": -2.28,
+          "median": -0.143,
+          "p95": 0.043,
+          "max": 3.806,
+          "mean": -0.354,
+          "absP95": 2.344,
+          "absMax": 3.872,
+          "absOver1": 42,
+          "absOver2": 27,
+          "absOver5": 0
+        }
+      },
+      {
+        "tile": "M_5336493",
+        "count": 681,
+        "differenceSourceGroundYMinusDgmMinAtVertices": {
+          "count": 681,
+          "min": -4.864,
+          "p05": -0.505,
+          "median": -0.043,
+          "p95": 0.444,
+          "max": 25.45,
+          "mean": 0.056,
+          "absP95": 1.159,
+          "absMax": 25.45,
+          "absOver1": 39,
+          "absOver2": 26,
+          "absOver5": 5
+        },
+        "differenceGroundYMinusDgmAtMeanVertexPosition": {
+          "count": 681,
+          "min": -5.781,
+          "p05": -1.427,
+          "median": -0.244,
+          "p95": 0.152,
+          "max": 25.44,
+          "mean": -0.248,
+          "absP95": 1.861,
+          "absMax": 25.44,
+          "absOver1": 80,
+          "absOver2": 33,
+          "absOver5": 8
+        }
+      },
+      {
+        "tile": "M_5336572",
+        "count": 199,
+        "differenceSourceGroundYMinusDgmMinAtVertices": {
+          "count": 199,
+          "min": -3.47,
+          "p05": -1.771,
+          "median": -0.114,
+          "p95": 5.556,
+          "max": 25.481,
+          "mean": 0.473,
+          "absP95": 5.556,
+          "absMax": 25.481,
+          "absOver1": 57,
+          "absOver2": 29,
+          "absOver5": 12
+        },
+        "differenceGroundYMinusDgmAtMeanVertexPosition": {
+          "count": 199,
+          "min": -4.461,
+          "p05": -2.448,
+          "median": -0.284,
+          "p95": 5.517,
+          "max": 25.446,
+          "mean": 0.202,
+          "absP95": 5.517,
+          "absMax": 25.446,
+          "absOver1": 72,
+          "absOver2": 40,
+          "absOver5": 12
+        }
+      },
+      {
+        "tile": "M_5336574",
+        "count": 820,
+        "differenceSourceGroundYMinusDgmMinAtVertices": {
+          "count": 820,
+          "min": -6.573,
+          "p05": -1.074,
+          "median": -0.02,
+          "p95": 1.175,
+          "max": 48.203,
+          "mean": 0.242,
+          "absP95": 2.921,
+          "absMax": 48.203,
+          "absOver1": 88,
+          "absOver2": 57,
+          "absOver5": 17
+        },
+        "differenceGroundYMinusDgmAtMeanVertexPosition": {
+          "count": 820,
+          "min": -6.909,
+          "p05": -1.739,
+          "median": -0.175,
+          "p95": 0.702,
+          "max": 48.143,
+          "mean": 0.015,
+          "absP95": 3.081,
+          "absMax": 48.143,
+          "absOver1": 128,
+          "absOver2": 71,
+          "absOver5": 16
+        }
+      },
+      {
+        "tile": "M_5336591",
+        "count": 159,
+        "differenceSourceGroundYMinusDgmMinAtVertices": {
+          "count": 159,
+          "min": -3.065,
+          "p05": -0.587,
+          "median": 0.004,
+          "p95": 1.182,
+          "max": 4.935,
+          "mean": 0.053,
+          "absP95": 1.339,
+          "absMax": 4.935,
+          "absOver1": 12,
+          "absOver2": 3,
+          "absOver5": 0
+        },
+        "differenceGroundYMinusDgmAtMeanVertexPosition": {
+          "count": 159,
+          "min": -3.207,
+          "p05": -1.104,
+          "median": -0.103,
+          "p95": 0.264,
+          "max": 4.701,
+          "mean": -0.178,
+          "absP95": 1.163,
+          "absMax": 4.701,
+          "absOver1": 13,
+          "absOver2": 3,
+          "absOver5": 0
+        }
+      },
+      {
+        "tile": "M_5336744",
+        "count": 292,
+        "differenceSourceGroundYMinusDgmMinAtVertices": {
+          "count": 292,
+          "min": -2.944,
+          "p05": -1.017,
+          "median": -0.062,
+          "p95": 0.384,
+          "max": 73.772,
+          "mean": 0.107,
+          "absP95": 1.633,
+          "absMax": 73.772,
+          "absOver1": 22,
+          "absOver2": 13,
+          "absOver5": 2
+        },
+        "differenceGroundYMinusDgmAtMeanVertexPosition": {
+          "count": 292,
+          "min": -2.967,
+          "p05": -1.378,
+          "median": -0.189,
+          "p95": 0.188,
+          "max": 73.734,
+          "mean": -0.047,
+          "absP95": 1.934,
+          "absMax": 73.734,
+          "absOver1": 30,
+          "absOver2": 14,
+          "absOver5": 2
+        }
+      },
+      {
+        "tile": "M_5335271",
+        "count": 270,
+        "differenceSourceGroundYMinusDgmMinAtVertices": {
+          "count": 270,
+          "min": -1.718,
+          "p05": -0.461,
+          "median": -0.045,
+          "p95": 0.152,
+          "max": 0.575,
+          "mean": -0.074,
+          "absP95": 0.469,
+          "absMax": 1.718,
+          "absOver1": 2,
+          "absOver2": 0,
+          "absOver5": 0
+        },
+        "differenceGroundYMinusDgmAtMeanVertexPosition": {
+          "count": 270,
+          "min": -2.406,
+          "p05": -0.669,
+          "median": -0.148,
+          "p95": 0.056,
+          "max": 0.165,
+          "mean": -0.209,
+          "absP95": 0.669,
+          "absMax": 2.406,
+          "absOver1": 3,
+          "absOver2": 1,
+          "absOver5": 0
+        }
+      },
+      {
+        "tile": "M_5335361",
+        "count": 200,
+        "differenceSourceGroundYMinusDgmMinAtVertices": {
+          "count": 200,
+          "min": -0.984,
+          "p05": -0.465,
+          "median": 0.042,
+          "p95": 0.763,
+          "max": 5.609,
+          "mean": 0.103,
+          "absP95": 0.797,
+          "absMax": 5.609,
+          "absOver1": 6,
+          "absOver2": 2,
+          "absOver5": 1
+        },
+        "differenceGroundYMinusDgmAtMeanVertexPosition": {
+          "count": 200,
+          "min": -4.062,
+          "p05": -1.984,
+          "median": -0.348,
+          "p95": 0.175,
+          "max": 5.511,
+          "mean": -0.609,
+          "absP95": 1.997,
+          "absMax": 5.511,
+          "absOver1": 58,
+          "absOver2": 10,
+          "absOver5": 1
+        }
+      },
+      {
+        "tile": "M_5336571",
+        "count": 563,
+        "differenceSourceGroundYMinusDgmMinAtVertices": {
+          "count": 563,
+          "min": -5.484,
+          "p05": -0.647,
+          "median": -0.063,
+          "p95": 1.298,
+          "max": 14.871,
+          "mean": 0.173,
+          "absP95": 3.278,
+          "absMax": 14.871,
+          "absOver1": 50,
+          "absOver2": 38,
+          "absOver5": 14
+        },
+        "differenceGroundYMinusDgmAtMeanVertexPosition": {
+          "count": 563,
+          "min": -7.857,
+          "p05": -1.73,
+          "median": -0.287,
+          "p95": 1.0,
+          "max": 14.505,
+          "mean": -0.195,
+          "absP95": 3.368,
+          "absMax": 14.505,
+          "absOver1": 102,
+          "absOver2": 50,
+          "absOver5": 15
+        }
+      },
+      {
+        "tile": "M_5336652",
+        "count": 866,
+        "differenceSourceGroundYMinusDgmMinAtVertices": {
+          "count": 866,
+          "min": -6.267,
+          "p05": -0.863,
+          "median": -0.066,
+          "p95": 4.366,
+          "max": 112.97,
+          "mean": 1.414,
+          "absP95": 4.458,
+          "absMax": 112.97,
+          "absOver1": 112,
+          "absOver2": 80,
+          "absOver5": 40
+        },
+        "differenceGroundYMinusDgmAtMeanVertexPosition": {
+          "count": 866,
+          "min": -7.402,
+          "p05": -1.33,
+          "median": -0.172,
+          "p95": 4.043,
+          "max": 112.934,
+          "mean": 1.206,
+          "absP95": 4.257,
+          "absMax": 112.934,
+          "absOver1": 139,
+          "absOver2": 91,
+          "absOver5": 40
+        }
+      },
+      {
+        "tile": "M_5336732",
+        "count": 261,
+        "differenceSourceGroundYMinusDgmMinAtVertices": {
+          "count": 261,
+          "min": -6.78,
+          "p05": -1.513,
+          "median": -0.208,
+          "p95": 0.504,
+          "max": 16.085,
+          "mean": -0.037,
+          "absP95": 1.784,
+          "absMax": 16.085,
+          "absOver1": 34,
+          "absOver2": 9,
+          "absOver5": 6
+        },
+        "differenceGroundYMinusDgmAtMeanVertexPosition": {
+          "count": 261,
+          "min": -6.909,
+          "p05": -2.3,
+          "median": -0.571,
+          "p95": 0.128,
+          "max": 15.862,
+          "mean": -0.542,
+          "absP95": 2.614,
+          "absMax": 15.862,
+          "absOver1": 89,
+          "absOver2": 26,
+          "absOver5": 7
+        }
+      }
+    ],
+    "largestAbsoluteOutlierSamples": [
+      {
+        "tile": "M_5336652",
+        "sourceId": "NeuerDom_2_3",
+        "x": -5580.598,
+        "z": -4695.494,
+        "sourceGroundY": 130.268,
+        "minInterpolatedDgmAtVerticesY": 17.298,
+        "differenceM": 112.97
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "NeuerDom_2_7",
+        "x": -5580.301,
+        "z": -4693.731,
+        "sourceGroundY": 97.85,
+        "minInterpolatedDgmAtVerticesY": 17.248,
+        "differenceM": 80.602
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "NeuerDom_2_6",
+        "x": -5580.851,
+        "z": -4697.32,
+        "sourceGroundY": 97.85,
+        "minInterpolatedDgmAtVerticesY": 17.313,
+        "differenceM": 80.537
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "NeuerDom_2",
+        "x": -5580.758,
+        "z": -4695.339,
+        "sourceGroundY": 92.9,
+        "minInterpolatedDgmAtVerticesY": 17.218,
+        "differenceM": 75.682
+      },
+      {
+        "tile": "M_5336744",
+        "sourceId": "_43381_Geb_LoD3_11",
+        "x": -4413.389,
+        "z": -3251.332,
+        "sourceGroundY": 87.11,
+        "minInterpolatedDgmAtVerticesY": 13.338,
+        "differenceM": 73.772
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "NeuerDom_1_3",
+        "x": -5584.545,
+        "z": -4689.41,
+        "sourceGroundY": 80.84,
+        "minInterpolatedDgmAtVerticesY": 17.201,
+        "differenceM": 63.639
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "NeuerDom_1_4",
+        "x": -5574.653,
+        "z": -4691.735,
+        "sourceGroundY": 80.84,
+        "minInterpolatedDgmAtVerticesY": 17.236,
+        "differenceM": 63.604
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "NeuerDom_1_2",
+        "x": -5586.859,
+        "z": -4699.118,
+        "sourceGroundY": 80.84,
+        "minInterpolatedDgmAtVerticesY": 17.304,
+        "differenceM": 63.536
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "NeuerDom_1_1_0",
+        "x": -5576.639,
+        "z": -4701.283,
+        "sourceGroundY": 80.84,
+        "minInterpolatedDgmAtVerticesY": 17.356,
+        "differenceM": 63.484
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "NeuerDom_Turm_klein",
+        "x": -5567.838,
+        "z": -4638.995,
+        "sourceGroundY": 69.9,
+        "minInterpolatedDgmAtVerticesY": 15.751,
+        "differenceM": 54.149
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "NeuerDom_3",
+        "x": -5561.073,
+        "z": -4609.287,
+        "sourceGroundY": 62.677,
+        "minInterpolatedDgmAtVerticesY": 13.357,
+        "differenceM": 49.32
+      },
+      {
+        "tile": "M_5336574",
+        "sourceId": "Landstrasse_31_0",
+        "x": -5302.563,
+        "z": -4900.537,
+        "sourceGroundY": 61.94,
+        "minInterpolatedDgmAtVerticesY": 13.737,
+        "differenceM": 48.203
+      },
+      {
+        "tile": "M_5336574",
+        "sourceId": "Landstrasse_31_2",
+        "x": -5293.39,
+        "z": -4884.06,
+        "sourceGroundY": 61.94,
+        "minInterpolatedDgmAtVerticesY": 13.923,
+        "differenceM": 48.017
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "NeuerDom_1_8",
+        "x": -5580.852,
+        "z": -4695.648,
+        "sourceGroundY": 64.457,
+        "minInterpolatedDgmAtVerticesY": 17.161,
+        "differenceM": 47.296
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "NeuerDom_3_1_1",
+        "x": -5594.735,
+        "z": -4632.956,
+        "sourceGroundY": 62.677,
+        "minInterpolatedDgmAtVerticesY": 16.073,
+        "differenceM": 46.604
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "NeuerDom_3_3_1",
+        "x": -5540.498,
+        "z": -4645.149,
+        "sourceGroundY": 62.677,
+        "minInterpolatedDgmAtVerticesY": 16.152,
+        "differenceM": 46.525
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "NeuerDom_3_4",
+        "x": -5567.611,
+        "z": -4638.668,
+        "sourceGroundY": 48.372,
+        "minInterpolatedDgmAtVerticesY": 14.719,
+        "differenceM": 33.653
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "KH_Barmherzige_Schwestern_1",
+        "x": -5372.498,
+        "z": -4550.512,
+        "sourceGroundY": 44.43,
+        "minInterpolatedDgmAtVerticesY": 12.637,
+        "differenceM": 31.793
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "g_8.30_330_3",
+        "x": -5134.631,
+        "z": -4671.22,
+        "sourceGroundY": 39.711,
+        "minInterpolatedDgmAtVerticesY": 13.427,
+        "differenceM": 26.284
+      },
+      {
+        "tile": "M_5336652",
+        "sourceId": "g_8.30_330_2",
+        "x": -5134.411,
+        "z": -4671.403,
+        "sourceGroundY": 39.699,
+        "minInterpolatedDgmAtVerticesY": 13.436,
+        "differenceM": 26.263
+      }
+    ]
+  },
+  "anchorBareEarthHeights": {
+    "solarCity": {
+      "node": 51592,
+      "osmNodeId": 1367826170,
+      "x": 208.085,
+      "z": 86.203,
+      "interpolatedBareTerrainHeightM": 250.827,
+      "localDgmY": 2.827
+    },
+    "Ebelsberg": {
+      "node": 25518,
+      "osmNodeId": 1071166662,
+      "x": -2226.524,
+      "z": 1511.282,
+      "interpolatedBareTerrainHeightM": 266.411,
+      "localDgmY": 18.411
+    },
+    "Kleinmünchen": {
+      "node": 58997,
+      "osmNodeId": 1469134334,
+      "x": -3612.427,
+      "z": 377.361,
+      "interpolatedBareTerrainHeightM": 258.906,
+      "localDgmY": 10.906
+    },
+    "Hauptplatz": {
+      "node": 95914,
+      "osmNodeId": 14274480632,
+      "x": -5573.126,
+      "z": -5347.3,
+      "interpolatedBareTerrainHeightM": 260.204,
+      "localDgmY": 12.204
+    },
+    "Urfahr": {
+      "node": 85806,
+      "osmNodeId": 7861241339,
+      "x": -6007.528,
+      "z": -6116.764,
+      "interpolatedBareTerrainHeightM": 266.625,
+      "localDgmY": 18.625
+    },
+    "Lunaplatz": {
+      "node": 51748,
+      "osmNodeId": 1368474795,
+      "x": -7.494,
+      "z": 13.357,
+      "interpolatedBareTerrainHeightM": 251.419,
+      "localDgmY": 3.419
+    },
+    "solarCity-Zentrum": {
+      "node": 51748,
+      "osmNodeId": 1368474795,
+      "x": -7.494,
+      "z": 13.357,
+      "interpolatedBareTerrainHeightM": 251.419,
+      "localDgmY": 3.419
+    },
+    "Ebelsberg Bahnhof": {
+      "node": 25824,
+      "osmNodeId": 1071775156,
+      "x": -912.463,
+      "z": 651.996,
+      "interpolatedBareTerrainHeightM": 256.958,
+      "localDgmY": 8.958
+    },
+    "Ebelsberg Ort": {
+      "node": 86024,
+      "osmNodeId": 8152082381,
+      "x": -2457.766,
+      "z": 1299.018,
+      "interpolatedBareTerrainHeightM": 264.349,
+      "localDgmY": 16.349
+    },
+    "Remise Kleinmünchen": {
+      "node": 60745,
+      "osmNodeId": 1481439468,
+      "x": -2906.073,
+      "z": -31.776,
+      "interpolatedBareTerrainHeightM": 257.805,
+      "localDgmY": 9.805
+    },
+    "Hauptbahnhof": {
+      "node": 23693,
+      "osmNodeId": 1018944828,
+      "x": -5186.221,
+      "z": -3649.546,
+      "interpolatedBareTerrainHeightM": 263.686,
+      "localDgmY": 15.686
+    },
+    "Taubenmarkt": {
+      "node": 64429,
+      "osmNodeId": 1564229768,
+      "x": -5411.88,
+      "z": -5060.047,
+      "interpolatedBareTerrainHeightM": 262.275,
+      "localDgmY": 14.275
+    },
+    "Rudolfstraße": {
+      "node": 64952,
+      "osmNodeId": 1573490396,
+      "x": -5828.61,
+      "z": -5834.421,
+      "interpolatedBareTerrainHeightM": 261.273,
+      "localDgmY": 13.273
+    },
+    "Wildbergstraße": {
+      "node": 65897,
+      "osmNodeId": 1581304738,
+      "x": -5492.291,
+      "z": -6077.776,
+      "interpolatedBareTerrainHeightM": 259.502,
+      "localDgmY": 11.502
+    },
+    "Dauphinestraße": {
+      "node": 60347,
+      "osmNodeId": 1479817860,
+      "x": -3389.264,
+      "z": 582.644,
+      "interpolatedBareTerrainHeightM": 257.782,
+      "localDgmY": 9.782
+    },
+    "Nibelungenbrücke": {
+      "node": 47575,
+      "osmNodeId": 1321705110,
+      "x": -5736.641,
+      "z": -5638.645,
+      "interpolatedBareTerrainHeightM": 259.202,
+      "localDgmY": 11.202
+    },
+    "Wiener Straße": {
+      "node": 807,
+      "osmNodeId": 32219960,
+      "x": -4575.522,
+      "z": -3342.836,
+      "interpolatedBareTerrainHeightM": 261.888,
+      "localDgmY": 13.888
+    },
+    "Landstraße": {
+      "node": 28765,
+      "osmNodeId": 1109446492,
+      "x": -5203.975,
+      "z": -4656.528,
+      "interpolatedBareTerrainHeightM": 261.82,
+      "localDgmY": 13.82
+    }
+  },
+  "roadWidthTagCounts": {
+    "road|inferred": 11758,
+    "tram|inferred": 201,
+    "path|inferred": 2754,
+    "road|explicit": 371,
+    "path|explicit": 128
+  },
+  "bridgeWidthTagCounts": {
+    "road|inferred": 108,
+    "tram|inferred": 13,
+    "path|inferred": 62,
+    "path|explicit": 12,
+    "road|explicit": 3
+  },
+  "routes": {
+    "solarCity->Ebelsberg": {
+      "sourceRouteLengthMeters": 3492.367,
+      "edgeCount": 209,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 418,
+        "min": 249.363,
+        "p05": 250.136,
+        "median": 260.148,
+        "p95": 278.366,
+        "max": 279.57,
+        "mean": 262.854,
+        "absP95": 278.366,
+        "absMax": 279.57,
+        "absOver1": 418,
+        "absOver2": 418,
+        "absOver5": 418
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 416,
+        "min": 249.363,
+        "p05": 250.136,
+        "median": 260.373,
+        "p95": 278.366,
+        "max": 279.57,
+        "mean": 262.9,
+        "absP95": 278.366,
+        "absMax": 279.57,
+        "absOver1": 416,
+        "absOver2": 416,
+        "absOver5": 416
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 165,
+        "min": -13.184,
+        "p05": -3.577,
+        "median": 0.352,
+        "p95": 5.499,
+        "max": 21.772,
+        "mean": 0.593,
+        "absP95": 7.271,
+        "absMax": 21.772,
+        "absOver1": 88,
+        "absOver2": 55,
+        "absOver5": 17
+      },
+      "segmentsWithExplicitWidthTag": 0,
+      "flaggedRiskEdgeCount": 1,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 208,
+        "nonzero_source_layer": 1,
+        "source_bridge": 1
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 3483.9,
+        "nonzero_source_layer": 8.4,
+        "source_bridge": 8.4
+      },
+      "riskEdges": [
+        {
+          "osmFromNodeId": 1366127710,
+          "osmToNodeId": 1366127675,
+          "osmWayIds": [
+            122190421
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 8.422,
+          "endpointsXZ": [
+            [
+              -876.781,
+              501.677
+            ],
+            [
+              -879.252,
+              509.728
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.31,
+            253.382
+          ]
+        }
+      ]
+    },
+    "Ebelsberg->Kleinmünchen": {
+      "sourceRouteLengthMeters": 2185.15,
+      "edgeCount": 173,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 346,
+        "min": 252.009,
+        "p05": 256.253,
+        "median": 257.742,
+        "p95": 264.569,
+        "max": 266.411,
+        "mean": 259.081,
+        "absP95": 264.569,
+        "absMax": 266.411,
+        "absOver1": 346,
+        "absOver2": 346,
+        "absOver5": 346
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 332,
+        "min": 256.078,
+        "p05": 256.463,
+        "median": 257.756,
+        "p95": 264.581,
+        "max": 266.411,
+        "mean": 259.243,
+        "absP95": 264.581,
+        "absMax": 266.411,
+        "absOver1": 332,
+        "absOver2": 332,
+        "absOver5": 332
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 132,
+        "min": -24.057,
+        "p05": -3.568,
+        "median": -0.168,
+        "p95": 2.066,
+        "max": 7.961,
+        "mean": -0.556,
+        "absP95": 3.966,
+        "absMax": 24.057,
+        "absOver1": 59,
+        "absOver2": 26,
+        "absOver5": 5
+      },
+      "segmentsWithExplicitWidthTag": 0,
+      "flaggedRiskEdgeCount": 7,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 166,
+        "nonzero_source_layer": 7,
+        "source_bridge": 7,
+        "source_water_overlap_sample": 5
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 1968.2,
+        "nonzero_source_layer": 217.0,
+        "source_bridge": 217.0,
+        "source_water_overlap_sample": 154.2
+      },
+      "riskEdges": [
+        {
+          "osmFromNodeId": 262525231,
+          "osmToNodeId": 1103428430,
+          "osmWayIds": [
+            24247127
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "2"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Traun"
+          ],
+          "lengthM": 110.853,
+          "endpointsXZ": [
+            [
+              -2528.056,
+              1236.333
+            ],
+            [
+              -2613.708,
+              1165.961
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            258.33,
+            254.859
+          ]
+        },
+        {
+          "osmFromNodeId": 1103428430,
+          "osmToNodeId": 1330233823,
+          "osmWayIds": [
+            24247127
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "2"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 33.783,
+          "endpointsXZ": [
+            [
+              -2613.708,
+              1165.961
+            ],
+            [
+              -2639.364,
+              1143.982
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.859,
+            256.121
+          ]
+        },
+        {
+          "osmFromNodeId": 1330233823,
+          "osmToNodeId": 262525232,
+          "osmWayIds": [
+            24247127
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "2"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 29.029,
+          "endpointsXZ": [
+            [
+              -2639.364,
+              1143.982
+            ],
+            [
+              -2660.39,
+              1123.967
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            256.121,
+            261.342
+          ]
+        },
+        {
+          "osmFromNodeId": 25168544,
+          "osmToNodeId": 1116221636,
+          "osmWayIds": [
+            24247103
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Jaukerbach"
+          ],
+          "lengthM": 8.794,
+          "endpointsXZ": [
+            [
+              -2759.61,
+              961.027
+            ],
+            [
+              -2762.148,
+              952.607
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            256.078,
+            253.287
+          ]
+        },
+        {
+          "osmFromNodeId": 1116221636,
+          "osmToNodeId": 1103428871,
+          "osmWayIds": [
+            24247103
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Jaukerbach"
+          ],
+          "lengthM": 11.78,
+          "endpointsXZ": [
+            [
+              -2762.148,
+              952.607
+            ],
+            [
+              -2765.183,
+              941.225
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.287,
+            252.009
+          ]
+        },
+        {
+          "osmFromNodeId": 1103428871,
+          "osmToNodeId": 1116221700,
+          "osmWayIds": [
+            24247103
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Jaukerbach"
+          ],
+          "lengthM": 10.879,
+          "endpointsXZ": [
+            [
+              -2765.183,
+              941.225
+            ],
+            [
+              -2767.526,
+              930.601
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            252.009,
+            253.835
+          ]
+        },
+        {
+          "osmFromNodeId": 1116221700,
+          "osmToNodeId": 262525133,
+          "osmWayIds": [
+            24247103
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Jaukerbach"
+          ],
+          "lengthM": 11.85,
+          "endpointsXZ": [
+            [
+              -2767.526,
+              930.601
+            ],
+            [
+              -2769.629,
+              918.939
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.835,
+            257.344
+          ]
+        }
+      ]
+    },
+    "Kleinmünchen->Hauptplatz": {
+      "sourceRouteLengthMeters": 7129.888,
+      "edgeCount": 402,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 804,
+        "min": 258.386,
+        "p05": 259.923,
+        "median": 261.078,
+        "p95": 263.063,
+        "max": 269.776,
+        "mean": 261.355,
+        "absP95": 263.063,
+        "absMax": 269.776,
+        "absOver1": 804,
+        "absOver2": 804,
+        "absOver5": 804
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 798,
+        "min": 258.386,
+        "p05": 259.917,
+        "median": 261.079,
+        "p95": 262.951,
+        "max": 269.776,
+        "mean": 261.342,
+        "absP95": 262.951,
+        "absMax": 269.776,
+        "absOver1": 798,
+        "absOver2": 798,
+        "absOver5": 798
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 300,
+        "min": -33.411,
+        "p05": -1.598,
+        "median": -0.023,
+        "p95": 2.349,
+        "max": 28.024,
+        "mean": 0.021,
+        "absP95": 3.019,
+        "absMax": 33.411,
+        "absOver1": 67,
+        "absOver2": 34,
+        "absOver5": 6
+      },
+      "segmentsWithExplicitWidthTag": 19,
+      "flaggedRiskEdgeCount": 3,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 399,
+        "nonzero_source_layer": 1,
+        "source_bridge": 1,
+        "source_covered": 2
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 7043.9,
+        "nonzero_source_layer": 70.9,
+        "source_bridge": 70.9,
+        "source_covered": 15.1
+      },
+      "riskEdges": [
+        {
+          "osmFromNodeId": 286404006,
+          "osmToNodeId": 286404005,
+          "osmWayIds": [
+            26292769
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 70.913,
+          "endpointsXZ": [
+            [
+              -3886.168,
+              -2174.222
+            ],
+            [
+              -3939.979,
+              -2220.406
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            268.378,
+            266.656
+          ]
+        },
+        {
+          "osmFromNodeId": 1470672963,
+          "osmToNodeId": 1461231056,
+          "osmWayIds": [
+            132819373
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "source_covered"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 6.035,
+          "endpointsXZ": [
+            [
+              -4115.28,
+              -2402.435
+            ],
+            [
+              -4119.213,
+              -2407.012
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            260.873,
+            260.848
+          ]
+        },
+        {
+          "osmFromNodeId": 1461231056,
+          "osmToNodeId": 1470672967,
+          "osmWayIds": [
+            133611490
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "source_covered"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 9.069,
+          "endpointsXZ": [
+            [
+              -4119.213,
+              -2407.012
+            ],
+            [
+              -4125.127,
+              -2413.888
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            260.848,
+            260.838
+          ]
+        }
+      ]
+    },
+    "Hauptplatz->Urfahr": {
+      "sourceRouteLengthMeters": 1162.798,
+      "edgeCount": 85,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 170,
+        "min": 254.615,
+        "p05": 258.957,
+        "median": 261.283,
+        "p95": 266.166,
+        "max": 267.308,
+        "mean": 261.676,
+        "absP95": 266.166,
+        "absMax": 267.308,
+        "absOver1": 170,
+        "absOver2": 170,
+        "absOver5": 170
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 168,
+        "min": 254.615,
+        "p05": 259.167,
+        "median": 261.283,
+        "p95": 266.174,
+        "max": 267.308,
+        "mean": 261.734,
+        "absP95": 266.174,
+        "absMax": 267.308,
+        "absOver1": 168,
+        "absOver2": 168,
+        "absOver5": 168
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 48,
+        "min": -25.273,
+        "p05": -9.25,
+        "median": 0.964,
+        "p95": 5.515,
+        "max": 27.856,
+        "mean": 0.353,
+        "absP95": 12.323,
+        "absMax": 27.856,
+        "absOver1": 31,
+        "absOver2": 14,
+        "absOver5": 6
+      },
+      "segmentsWithExplicitWidthTag": 2,
+      "flaggedRiskEdgeCount": 1,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 84,
+        "nonzero_source_layer": 1,
+        "source_bridge": 1,
+        "source_water_overlap_sample": 1
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 909.9,
+        "nonzero_source_layer": 252.9,
+        "source_bridge": 252.9,
+        "source_water_overlap_sample": 252.9
+      },
+      "riskEdges": [
+        {
+          "osmFromNodeId": 1321762407,
+          "osmToNodeId": 1321705111,
+          "osmWayIds": [
+            117357064
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Donau"
+          ],
+          "lengthM": 252.944,
+          "endpointsXZ": [
+            [
+              -5599.522,
+              -5424.433
+            ],
+            [
+              -5713.548,
+              -5650.218
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.615,
+            258.957
+          ]
+        }
+      ]
+    },
+    "solarCity->Urfahr": {
+      "sourceRouteLengthMeters": 11605.27,
+      "edgeCount": 766,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 1532,
+        "min": 249.363,
+        "p05": 251.504,
+        "median": 256.656,
+        "p95": 261.545,
+        "max": 267.308,
+        "mean": 256.805,
+        "absP95": 261.545,
+        "absMax": 267.308,
+        "absOver1": 1532,
+        "absOver2": 1532,
+        "absOver5": 1532
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 1476,
+        "min": 249.363,
+        "p05": 251.419,
+        "median": 256.751,
+        "p95": 261.557,
+        "max": 267.308,
+        "mean": 256.862,
+        "absP95": 261.557,
+        "absMax": 267.308,
+        "absOver1": 1476,
+        "absOver2": 1476,
+        "absOver5": 1476
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 550,
+        "min": -25.273,
+        "p05": -3.139,
+        "median": 0.14,
+        "p95": 2.989,
+        "max": 27.856,
+        "mean": 0.103,
+        "absP95": 4.558,
+        "absMax": 27.856,
+        "absOver1": 193,
+        "absOver2": 100,
+        "absOver5": 23
+      },
+      "segmentsWithExplicitWidthTag": 39,
+      "flaggedRiskEdgeCount": 28,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 738,
+        "nonzero_source_layer": 7,
+        "source_bridge": 7,
+        "source_embankment": 21,
+        "source_water_overlap_sample": 3
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 10653.7,
+        "nonzero_source_layer": 600.6,
+        "source_bridge": 600.6,
+        "source_embankment": 350.9,
+        "source_water_overlap_sample": 495.4
+      },
+      "riskEdges": [
+        {
+          "osmFromNodeId": 9110780827,
+          "osmToNodeId": 325876888,
+          "osmWayIds": [
+            29571594
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 5.954,
+          "endpointsXZ": [
+            [
+              -1118.404,
+              482.693
+            ],
+            [
+              -1119.553,
+              488.535
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.171,
+            252.831
+          ]
+        },
+        {
+          "osmFromNodeId": 312853453,
+          "osmToNodeId": 1376259934,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 3.232,
+          "endpointsXZ": [
+            [
+              -1557.732,
+              504.663
+            ],
+            [
+              -1560.876,
+              503.915
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            255.857,
+            255.848
+          ]
+        },
+        {
+          "osmFromNodeId": 1376259934,
+          "osmToNodeId": 312853459,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 4.09,
+          "endpointsXZ": [
+            [
+              -1560.876,
+              503.915
+            ],
+            [
+              -1564.51,
+              502.038
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            255.848,
+            255.866
+          ]
+        },
+        {
+          "osmFromNodeId": 312853459,
+          "osmToNodeId": 1365486567,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 25.63,
+          "endpointsXZ": [
+            [
+              -1564.51,
+              502.038
+            ],
+            [
+              -1586.088,
+              488.207
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            255.866,
+            255.948
+          ]
+        },
+        {
+          "osmFromNodeId": 1365486567,
+          "osmToNodeId": 312853463,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 28.107,
+          "endpointsXZ": [
+            [
+              -1586.088,
+              488.207
+            ],
+            [
+              -1609.53,
+              472.699
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            255.948,
+            255.844
+          ]
+        },
+        {
+          "osmFromNodeId": 312853463,
+          "osmToNodeId": 1376259982,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 19.958,
+          "endpointsXZ": [
+            [
+              -1609.53,
+              472.699
+            ],
+            [
+              -1626.038,
+              461.482
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            255.844,
+            255.671
+          ]
+        },
+        {
+          "osmFromNodeId": 1376259982,
+          "osmToNodeId": 1365486868,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 10.26,
+          "endpointsXZ": [
+            [
+              -1626.038,
+              461.482
+            ],
+            [
+              -1634.346,
+              455.462
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            255.671,
+            255.432
+          ]
+        },
+        {
+          "osmFromNodeId": 1365486868,
+          "osmToNodeId": 312853467,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 18.755,
+          "endpointsXZ": [
+            [
+              -1634.346,
+              455.462
+            ],
+            [
+              -1649.252,
+              444.079
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            255.432,
+            254.974
+          ]
+        },
+        {
+          "osmFromNodeId": 312853467,
+          "osmToNodeId": 312853471,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 22.745,
+          "endpointsXZ": [
+            [
+              -1649.252,
+              444.079
+            ],
+            [
+              -1666.476,
+              429.224
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.974,
+            254.347
+          ]
+        },
+        {
+          "osmFromNodeId": 312853471,
+          "osmToNodeId": 312853476,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 12.882,
+          "endpointsXZ": [
+            [
+              -1666.476,
+              429.224
+            ],
+            [
+              -1676.511,
+              421.147
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.347,
+            254.032
+          ]
+        },
+        {
+          "osmFromNodeId": 312853476,
+          "osmToNodeId": 1376260100,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 5.139,
+          "endpointsXZ": [
+            [
+              -1676.511,
+              421.147
+            ],
+            [
+              -1680.767,
+              418.267
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.032,
+            253.881
+          ]
+        },
+        {
+          "osmFromNodeId": 1376260100,
+          "osmToNodeId": 1072057180,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 4.191,
+          "endpointsXZ": [
+            [
+              -1680.767,
+              418.267
+            ],
+            [
+              -1684.614,
+              416.604
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.881,
+            253.914
+          ]
+        },
+        {
+          "osmFromNodeId": 1072057180,
+          "osmToNodeId": 1376260104,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 3.698,
+          "endpointsXZ": [
+            [
+              -1684.614,
+              416.604
+            ],
+            [
+              -1688.141,
+              415.493
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.914,
+            253.957
+          ]
+        },
+        {
+          "osmFromNodeId": 1376260104,
+          "osmToNodeId": 1072056321,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 4.374,
+          "endpointsXZ": [
+            [
+              -1688.141,
+              415.493
+            ],
+            [
+              -1692.437,
+              414.671
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.957,
+            253.942
+          ]
+        },
+        {
+          "osmFromNodeId": 1072056321,
+          "osmToNodeId": 1376260105,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 4.325,
+          "endpointsXZ": [
+            [
+              -1692.437,
+              414.671
+            ],
+            [
+              -1696.736,
+              414.193
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.942,
+            253.919
+          ]
+        },
+        {
+          "osmFromNodeId": 1376260105,
+          "osmToNodeId": 1376260106,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 3.535,
+          "endpointsXZ": [
+            [
+              -1696.736,
+              414.193
+            ],
+            [
+              -1700.171,
+              413.359
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.919,
+            253.967
+          ]
+        },
+        {
+          "osmFromNodeId": 1376260106,
+          "osmToNodeId": 1072057090,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 3.005,
+          "endpointsXZ": [
+            [
+              -1700.171,
+              413.359
+            ],
+            [
+              -1703.013,
+              412.384
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.967,
+            254.181
+          ]
+        },
+        {
+          "osmFromNodeId": 1072057090,
+          "osmToNodeId": 1376260115,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 3.717,
+          "endpointsXZ": [
+            [
+              -1703.013,
+              412.384
+            ],
+            [
+              -1706.398,
+              410.849
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.181,
+            254.355
+          ]
+        },
+        {
+          "osmFromNodeId": 1376260115,
+          "osmToNodeId": 312853480,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 3.508,
+          "endpointsXZ": [
+            [
+              -1706.398,
+              410.849
+            ],
+            [
+              -1709.494,
+              409.199
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.355,
+            254.435
+          ]
+        },
+        {
+          "osmFromNodeId": 312853480,
+          "osmToNodeId": 1376260119,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 5.076,
+          "endpointsXZ": [
+            [
+              -1709.494,
+              409.199
+            ],
+            [
+              -1713.77,
+              406.463
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.435,
+            254.671
+          ]
+        },
+        {
+          "osmFromNodeId": 1376260119,
+          "osmToNodeId": 312853493,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 90.875,
+          "endpointsXZ": [
+            [
+              -1713.77,
+              406.463
+            ],
+            [
+              -1788.454,
+              354.688
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.671,
+            257.144
+          ]
+        },
+        {
+          "osmFromNodeId": 312853493,
+          "osmToNodeId": 312853518,
+          "osmWayIds": [
+            28478448
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 73.844,
+          "endpointsXZ": [
+            [
+              -1788.454,
+              354.688
+            ],
+            [
+              -1852.332,
+              317.641
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            257.144,
+            257.289
+          ]
+        },
+        {
+          "osmFromNodeId": 312853518,
+          "osmToNodeId": 1071774710,
+          "osmWayIds": [
+            28478453
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Traun"
+          ],
+          "lengthM": 201.815,
+          "endpointsXZ": [
+            [
+              -1852.332,
+              317.641
+            ],
+            [
+              -2020.112,
+              205.484
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            257.289,
+            259.371
+          ]
+        },
+        {
+          "osmFromNodeId": 1071774710,
+          "osmToNodeId": 312853533,
+          "osmWayIds": [
+            28478453
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 20.792,
+          "endpointsXZ": [
+            [
+              -2020.112,
+              205.484
+            ],
+            [
+              -2036.863,
+              193.167
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            259.371,
+            258.495
+          ]
+        },
+        {
+          "osmFromNodeId": 312853571,
+          "osmToNodeId": 312853583,
+          "osmWayIds": [
+            59709878
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Jaukerbach"
+          ],
+          "lengthM": 40.67,
+          "endpointsXZ": [
+            [
+              -2122.107,
+              107.138
+            ],
+            [
+              -2152.066,
+              79.634
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.795,
+            253.493
+          ]
+        },
+        {
+          "osmFromNodeId": 132501327,
+          "osmToNodeId": 1189871038,
+          "osmWayIds": [
+            13984587
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 44.547,
+          "endpointsXZ": [
+            [
+              -3075.69,
+              -3523.48
+            ],
+            [
+              -3110.585,
+              -3551.17
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            259.989,
+            255.7
+          ]
+        },
+        {
+          "osmFromNodeId": 1189871038,
+          "osmToNodeId": 132501333,
+          "osmWayIds": [
+            761846520
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 33.926,
+          "endpointsXZ": [
+            [
+              -3110.585,
+              -3551.17
+            ],
+            [
+              -3137.158,
+              -3572.261
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            255.7,
+            257.863
+          ]
+        },
+        {
+          "osmFromNodeId": 1321762407,
+          "osmToNodeId": 1321705111,
+          "osmWayIds": [
+            117357064
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Donau"
+          ],
+          "lengthM": 252.944,
+          "endpointsXZ": [
+            [
+              -5599.522,
+              -5424.433
+            ],
+            [
+              -5713.548,
+              -5650.218
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.615,
+            258.957
+          ]
+        }
+      ]
+    },
+    "Urfahr->solarCity": {
+      "sourceRouteLengthMeters": 11814.009,
+      "edgeCount": 735,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 1470,
+        "min": 249.363,
+        "p05": 251.419,
+        "median": 256.641,
+        "p95": 262.758,
+        "max": 267.308,
+        "mean": 256.992,
+        "absP95": 262.758,
+        "absMax": 267.308,
+        "absOver1": 1470,
+        "absOver2": 1470,
+        "absOver5": 1470
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 1414,
+        "min": 249.363,
+        "p05": 251.244,
+        "median": 256.767,
+        "p95": 262.786,
+        "max": 267.308,
+        "mean": 257.059,
+        "absP95": 262.786,
+        "absMax": 267.308,
+        "absOver1": 1414,
+        "absOver2": 1414,
+        "absOver5": 1414
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 529,
+        "min": -24.093,
+        "p05": -3.0,
+        "median": -0.141,
+        "p95": 2.698,
+        "max": 25.07,
+        "mean": -0.117,
+        "absP95": 4.904,
+        "absMax": 25.07,
+        "absOver1": 169,
+        "absOver2": 85,
+        "absOver5": 27
+      },
+      "segmentsWithExplicitWidthTag": 35,
+      "flaggedRiskEdgeCount": 28,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 707,
+        "nonzero_source_layer": 7,
+        "source_bridge": 7,
+        "source_embankment": 21,
+        "source_water_overlap_sample": 3
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 10862.4,
+        "nonzero_source_layer": 600.7,
+        "source_bridge": 600.7,
+        "source_embankment": 350.9,
+        "source_water_overlap_sample": 495.5
+      },
+      "riskEdges": [
+        {
+          "osmFromNodeId": 1321705110,
+          "osmToNodeId": 1321762410,
+          "osmWayIds": [
+            117353948
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Donau"
+          ],
+          "lengthM": 252.981,
+          "endpointsXZ": [
+            [
+              -5736.641,
+              -5638.645
+            ],
+            [
+              -5622.556,
+              -5412.849
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            259.202,
+            254.71
+          ]
+        },
+        {
+          "osmFromNodeId": 132501333,
+          "osmToNodeId": 1189871038,
+          "osmWayIds": [
+            761846520
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 33.926,
+          "endpointsXZ": [
+            [
+              -3137.158,
+              -3572.261
+            ],
+            [
+              -3110.585,
+              -3551.17
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            257.863,
+            255.7
+          ]
+        },
+        {
+          "osmFromNodeId": 1189871038,
+          "osmToNodeId": 132501327,
+          "osmWayIds": [
+            13984587
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 44.547,
+          "endpointsXZ": [
+            [
+              -3110.585,
+              -3551.17
+            ],
+            [
+              -3075.69,
+              -3523.48
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            255.7,
+            259.989
+          ]
+        },
+        {
+          "osmFromNodeId": 312853583,
+          "osmToNodeId": 312853571,
+          "osmWayIds": [
+            59709878
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Jaukerbach"
+          ],
+          "lengthM": 40.67,
+          "endpointsXZ": [
+            [
+              -2152.066,
+              79.634
+            ],
+            [
+              -2122.107,
+              107.138
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.493,
+            254.795
+          ]
+        },
+        {
+          "osmFromNodeId": 312853533,
+          "osmToNodeId": 1071774710,
+          "osmWayIds": [
+            28478453
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 20.792,
+          "endpointsXZ": [
+            [
+              -2036.863,
+              193.167
+            ],
+            [
+              -2020.112,
+              205.484
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            258.495,
+            259.371
+          ]
+        },
+        {
+          "osmFromNodeId": 1071774710,
+          "osmToNodeId": 312853518,
+          "osmWayIds": [
+            28478453
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Traun"
+          ],
+          "lengthM": 201.815,
+          "endpointsXZ": [
+            [
+              -2020.112,
+              205.484
+            ],
+            [
+              -1852.332,
+              317.641
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            259.371,
+            257.289
+          ]
+        },
+        {
+          "osmFromNodeId": 312853518,
+          "osmToNodeId": 312853493,
+          "osmWayIds": [
+            28478448
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 73.844,
+          "endpointsXZ": [
+            [
+              -1852.332,
+              317.641
+            ],
+            [
+              -1788.454,
+              354.688
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            257.289,
+            257.144
+          ]
+        },
+        {
+          "osmFromNodeId": 312853493,
+          "osmToNodeId": 1376260119,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 90.875,
+          "endpointsXZ": [
+            [
+              -1788.454,
+              354.688
+            ],
+            [
+              -1713.77,
+              406.463
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            257.144,
+            254.671
+          ]
+        },
+        {
+          "osmFromNodeId": 1376260119,
+          "osmToNodeId": 312853480,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 5.076,
+          "endpointsXZ": [
+            [
+              -1713.77,
+              406.463
+            ],
+            [
+              -1709.494,
+              409.199
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.671,
+            254.435
+          ]
+        },
+        {
+          "osmFromNodeId": 312853480,
+          "osmToNodeId": 1376260115,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 3.508,
+          "endpointsXZ": [
+            [
+              -1709.494,
+              409.199
+            ],
+            [
+              -1706.398,
+              410.849
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.435,
+            254.355
+          ]
+        },
+        {
+          "osmFromNodeId": 1376260115,
+          "osmToNodeId": 1072057090,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 3.717,
+          "endpointsXZ": [
+            [
+              -1706.398,
+              410.849
+            ],
+            [
+              -1703.013,
+              412.384
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.355,
+            254.181
+          ]
+        },
+        {
+          "osmFromNodeId": 1072057090,
+          "osmToNodeId": 1376260106,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 3.005,
+          "endpointsXZ": [
+            [
+              -1703.013,
+              412.384
+            ],
+            [
+              -1700.171,
+              413.359
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.181,
+            253.967
+          ]
+        },
+        {
+          "osmFromNodeId": 1376260106,
+          "osmToNodeId": 1376260105,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 3.535,
+          "endpointsXZ": [
+            [
+              -1700.171,
+              413.359
+            ],
+            [
+              -1696.736,
+              414.193
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.967,
+            253.919
+          ]
+        },
+        {
+          "osmFromNodeId": 1376260105,
+          "osmToNodeId": 1072056321,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 4.325,
+          "endpointsXZ": [
+            [
+              -1696.736,
+              414.193
+            ],
+            [
+              -1692.437,
+              414.671
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.919,
+            253.942
+          ]
+        },
+        {
+          "osmFromNodeId": 1072056321,
+          "osmToNodeId": 1376260104,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 4.374,
+          "endpointsXZ": [
+            [
+              -1692.437,
+              414.671
+            ],
+            [
+              -1688.141,
+              415.493
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.942,
+            253.957
+          ]
+        },
+        {
+          "osmFromNodeId": 1376260104,
+          "osmToNodeId": 1072057180,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 3.698,
+          "endpointsXZ": [
+            [
+              -1688.141,
+              415.493
+            ],
+            [
+              -1684.614,
+              416.604
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.957,
+            253.914
+          ]
+        },
+        {
+          "osmFromNodeId": 1072057180,
+          "osmToNodeId": 1376260100,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 4.191,
+          "endpointsXZ": [
+            [
+              -1684.614,
+              416.604
+            ],
+            [
+              -1680.767,
+              418.267
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.914,
+            253.881
+          ]
+        },
+        {
+          "osmFromNodeId": 1376260100,
+          "osmToNodeId": 312853476,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 5.139,
+          "endpointsXZ": [
+            [
+              -1680.767,
+              418.267
+            ],
+            [
+              -1676.511,
+              421.147
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.881,
+            254.032
+          ]
+        },
+        {
+          "osmFromNodeId": 312853476,
+          "osmToNodeId": 312853471,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 12.882,
+          "endpointsXZ": [
+            [
+              -1676.511,
+              421.147
+            ],
+            [
+              -1666.476,
+              429.224
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.032,
+            254.347
+          ]
+        },
+        {
+          "osmFromNodeId": 312853471,
+          "osmToNodeId": 312853467,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 22.745,
+          "endpointsXZ": [
+            [
+              -1666.476,
+              429.224
+            ],
+            [
+              -1649.252,
+              444.079
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.347,
+            254.974
+          ]
+        },
+        {
+          "osmFromNodeId": 312853467,
+          "osmToNodeId": 1365486868,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 18.755,
+          "endpointsXZ": [
+            [
+              -1649.252,
+              444.079
+            ],
+            [
+              -1634.346,
+              455.462
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.974,
+            255.432
+          ]
+        },
+        {
+          "osmFromNodeId": 1365486868,
+          "osmToNodeId": 1376259982,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 10.26,
+          "endpointsXZ": [
+            [
+              -1634.346,
+              455.462
+            ],
+            [
+              -1626.038,
+              461.482
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            255.432,
+            255.671
+          ]
+        },
+        {
+          "osmFromNodeId": 1376259982,
+          "osmToNodeId": 312853463,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 19.958,
+          "endpointsXZ": [
+            [
+              -1626.038,
+              461.482
+            ],
+            [
+              -1609.53,
+              472.699
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            255.671,
+            255.844
+          ]
+        },
+        {
+          "osmFromNodeId": 312853463,
+          "osmToNodeId": 1365486567,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 28.107,
+          "endpointsXZ": [
+            [
+              -1609.53,
+              472.699
+            ],
+            [
+              -1586.088,
+              488.207
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            255.844,
+            255.948
+          ]
+        },
+        {
+          "osmFromNodeId": 1365486567,
+          "osmToNodeId": 312853459,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 25.63,
+          "endpointsXZ": [
+            [
+              -1586.088,
+              488.207
+            ],
+            [
+              -1564.51,
+              502.038
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            255.948,
+            255.866
+          ]
+        },
+        {
+          "osmFromNodeId": 312853459,
+          "osmToNodeId": 1376259934,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 4.09,
+          "endpointsXZ": [
+            [
+              -1564.51,
+              502.038
+            ],
+            [
+              -1560.876,
+              503.915
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            255.866,
+            255.848
+          ]
+        },
+        {
+          "osmFromNodeId": 1376259934,
+          "osmToNodeId": 312853453,
+          "osmWayIds": [
+            1160009428
+          ],
+          "bridgeTags": [
+            null
+          ],
+          "layerTags": [
+            null
+          ],
+          "widthsFromSource": [
+            2.5
+          ],
+          "flags": [
+            "source_embankment"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 3.232,
+          "endpointsXZ": [
+            [
+              -1560.876,
+              503.915
+            ],
+            [
+              -1557.732,
+              504.663
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            255.848,
+            255.857
+          ]
+        },
+        {
+          "osmFromNodeId": 325876888,
+          "osmToNodeId": 9110780827,
+          "osmWayIds": [
+            29571594
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 5.954,
+          "endpointsXZ": [
+            [
+              -1119.553,
+              488.535
+            ],
+            [
+              -1118.404,
+              482.693
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            252.831,
+            253.171
+          ]
+        }
+      ]
+    },
+    "Hauptplatz->Nibelungenbrücke": {
+      "sourceRouteLengthMeters": 1024.474,
+      "edgeCount": 74,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 148,
+        "min": 254.615,
+        "p05": 258.524,
+        "median": 260.885,
+        "p95": 261.902,
+        "max": 262.21,
+        "mean": 260.405,
+        "absP95": 261.902,
+        "absMax": 262.21,
+        "absOver1": 148,
+        "absOver2": 148,
+        "absOver5": 148
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 146,
+        "min": 254.615,
+        "p05": 259.01,
+        "median": 260.887,
+        "p95": 261.93,
+        "max": 262.21,
+        "mean": 260.454,
+        "absP95": 261.93,
+        "absMax": 262.21,
+        "absOver1": 146,
+        "absOver2": 146,
+        "absOver5": 146
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 37,
+        "min": -25.273,
+        "p05": -14.941,
+        "median": 0.017,
+        "p95": 3.841,
+        "max": 27.856,
+        "mean": -1.009,
+        "absP95": 24.329,
+        "absMax": 27.856,
+        "absOver1": 23,
+        "absOver2": 15,
+        "absOver5": 5
+      },
+      "segmentsWithExplicitWidthTag": 2,
+      "flaggedRiskEdgeCount": 1,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 73,
+        "nonzero_source_layer": 1,
+        "source_bridge": 1,
+        "source_water_overlap_sample": 1
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 771.5,
+        "nonzero_source_layer": 252.9,
+        "source_bridge": 252.9,
+        "source_water_overlap_sample": 252.9
+      },
+      "riskEdges": [
+        {
+          "osmFromNodeId": 1321762407,
+          "osmToNodeId": 1321705111,
+          "osmWayIds": [
+            117357064
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Donau"
+          ],
+          "lengthM": 252.944,
+          "endpointsXZ": [
+            [
+              -5599.522,
+              -5424.433
+            ],
+            [
+              -5713.548,
+              -5650.218
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.615,
+            258.957
+          ]
+        }
+      ]
+    },
+    "Nibelungenbrücke->Urfahr": {
+      "sourceRouteLengthMeters": 1488.142,
+      "edgeCount": 89,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 178,
+        "min": 254.615,
+        "p05": 258.291,
+        "median": 261.214,
+        "p95": 266.135,
+        "max": 267.308,
+        "mean": 261.581,
+        "absP95": 266.135,
+        "absMax": 267.308,
+        "absOver1": 178,
+        "absOver2": 178,
+        "absOver5": 178
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 174,
+        "min": 254.615,
+        "p05": 259.093,
+        "median": 261.251,
+        "p95": 266.15,
+        "max": 267.308,
+        "mean": 261.689,
+        "absP95": 266.15,
+        "absMax": 267.308,
+        "absOver1": 174,
+        "absOver2": 174,
+        "absOver5": 174
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 53,
+        "min": -25.273,
+        "p05": -7.687,
+        "median": 0.949,
+        "p95": 8.08,
+        "max": 27.856,
+        "mean": 0.676,
+        "absP95": 14.995,
+        "absMax": 27.856,
+        "absOver1": 35,
+        "absOver2": 18,
+        "absOver5": 9
+      },
+      "segmentsWithExplicitWidthTag": 2,
+      "flaggedRiskEdgeCount": 2,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 87,
+        "nonzero_source_layer": 2,
+        "source_bridge": 2,
+        "source_water_overlap_sample": 2
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 982.2,
+        "nonzero_source_layer": 505.9,
+        "source_bridge": 505.9,
+        "source_water_overlap_sample": 505.9
+      },
+      "riskEdges": [
+        {
+          "osmFromNodeId": 1321705110,
+          "osmToNodeId": 1321762410,
+          "osmWayIds": [
+            117353948
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Donau"
+          ],
+          "lengthM": 252.981,
+          "endpointsXZ": [
+            [
+              -5736.641,
+              -5638.645
+            ],
+            [
+              -5622.556,
+              -5412.849
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            259.202,
+            254.71
+          ]
+        },
+        {
+          "osmFromNodeId": 1321762407,
+          "osmToNodeId": 1321705111,
+          "osmWayIds": [
+            117357064
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Donau"
+          ],
+          "lengthM": 252.944,
+          "endpointsXZ": [
+            [
+              -5599.522,
+              -5424.433
+            ],
+            [
+              -5713.548,
+              -5650.218
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.615,
+            258.957
+          ]
+        }
+      ]
+    },
+    "solarCity-Zentrum->Lunaplatz": {
+      "sourceRouteLengthMeters": 0.0,
+      "edgeCount": 0,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 0
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 0
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 0
+      },
+      "segmentsWithExplicitWidthTag": 0,
+      "flaggedRiskEdgeCount": 0,
+      "riskClassCounts": {},
+      "riskClassDistanceMeters": {},
+      "riskEdges": []
+    },
+    "solarCity->Ebelsberg Bahnhof": {
+      "sourceRouteLengthMeters": 1709.965,
+      "edgeCount": 92,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 184,
+        "min": 249.363,
+        "p05": 249.56,
+        "median": 251.319,
+        "p95": 253.477,
+        "max": 256.958,
+        "mean": 251.523,
+        "absP95": 253.477,
+        "absMax": 256.958,
+        "absOver1": 184,
+        "absOver2": 184,
+        "absOver5": 184
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 182,
+        "min": 249.363,
+        "p05": 249.55,
+        "median": 251.315,
+        "p95": 253.477,
+        "max": 256.958,
+        "mean": 251.503,
+        "absP95": 253.477,
+        "absMax": 256.958,
+        "absOver1": 182,
+        "absOver2": 182,
+        "absOver5": 182
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 75,
+        "min": -2.957,
+        "p05": -2.553,
+        "median": 0.202,
+        "p95": 1.628,
+        "max": 21.772,
+        "mean": 0.362,
+        "absP95": 2.861,
+        "absMax": 21.772,
+        "absOver1": 18,
+        "absOver2": 8,
+        "absOver5": 2
+      },
+      "segmentsWithExplicitWidthTag": 0,
+      "flaggedRiskEdgeCount": 1,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 91,
+        "nonzero_source_layer": 1,
+        "source_bridge": 1
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 1701.5,
+        "nonzero_source_layer": 8.4,
+        "source_bridge": 8.4
+      },
+      "riskEdges": [
+        {
+          "osmFromNodeId": 1366127710,
+          "osmToNodeId": 1366127675,
+          "osmWayIds": [
+            122190421
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 8.422,
+          "endpointsXZ": [
+            [
+              -876.781,
+              501.677
+            ],
+            [
+              -879.252,
+              509.728
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.31,
+            253.382
+          ]
+        }
+      ]
+    },
+    "Ebelsberg Bahnhof->Ebelsberg Ort": {
+      "sourceRouteLengthMeters": 1981.017,
+      "edgeCount": 139,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 278,
+        "min": 252.944,
+        "p05": 253.958,
+        "median": 256.986,
+        "p95": 263.582,
+        "max": 264.349,
+        "mean": 257.585,
+        "absP95": 263.582,
+        "absMax": 264.349,
+        "absOver1": 278,
+        "absOver2": 278,
+        "absOver5": 278
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 278,
+        "min": 252.944,
+        "p05": 253.958,
+        "median": 256.986,
+        "p95": 263.582,
+        "max": 264.349,
+        "mean": 257.585,
+        "absP95": 263.582,
+        "absMax": 264.349,
+        "absOver1": 278,
+        "absOver2": 278,
+        "absOver5": 278
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 114,
+        "min": -10.3,
+        "p05": -6.037,
+        "median": 0.89,
+        "p95": 6.616,
+        "max": 13.055,
+        "mean": 0.909,
+        "absP95": 7.916,
+        "absMax": 13.055,
+        "absOver1": 75,
+        "absOver2": 47,
+        "absOver5": 20
+      },
+      "segmentsWithExplicitWidthTag": 0,
+      "flaggedRiskEdgeCount": 0,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 139
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 1981.0
+      },
+      "riskEdges": []
+    },
+    "Ebelsberg Ort->Remise Kleinmünchen": {
+      "sourceRouteLengthMeters": 1479.795,
+      "edgeCount": 73,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 146,
+        "min": 252.009,
+        "p05": 255.164,
+        "median": 257.216,
+        "p95": 263.539,
+        "max": 264.349,
+        "mean": 258.022,
+        "absP95": 263.539,
+        "absMax": 264.349,
+        "absOver1": 146,
+        "absOver2": 146,
+        "absOver5": 146
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 132,
+        "min": 256.078,
+        "p05": 256.664,
+        "median": 257.265,
+        "p95": 263.576,
+        "max": 264.349,
+        "mean": 258.318,
+        "absP95": 263.576,
+        "absMax": 264.349,
+        "absOver1": 132,
+        "absOver2": 132,
+        "absOver5": 132
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 60,
+        "min": -24.057,
+        "p05": -2.8,
+        "median": -0.377,
+        "p95": 0.832,
+        "max": 7.961,
+        "mean": -0.917,
+        "absP95": 3.061,
+        "absMax": 24.057,
+        "absOver1": 17,
+        "absOver2": 9,
+        "absOver5": 3
+      },
+      "segmentsWithExplicitWidthTag": 0,
+      "flaggedRiskEdgeCount": 7,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 66,
+        "nonzero_source_layer": 7,
+        "source_bridge": 7,
+        "source_water_overlap_sample": 5
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 1262.8,
+        "nonzero_source_layer": 217.0,
+        "source_bridge": 217.0,
+        "source_water_overlap_sample": 154.2
+      },
+      "riskEdges": [
+        {
+          "osmFromNodeId": 262525231,
+          "osmToNodeId": 1103428430,
+          "osmWayIds": [
+            24247127
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "2"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Traun"
+          ],
+          "lengthM": 110.853,
+          "endpointsXZ": [
+            [
+              -2528.056,
+              1236.333
+            ],
+            [
+              -2613.708,
+              1165.961
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            258.33,
+            254.859
+          ]
+        },
+        {
+          "osmFromNodeId": 1103428430,
+          "osmToNodeId": 1330233823,
+          "osmWayIds": [
+            24247127
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "2"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 33.783,
+          "endpointsXZ": [
+            [
+              -2613.708,
+              1165.961
+            ],
+            [
+              -2639.364,
+              1143.982
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.859,
+            256.121
+          ]
+        },
+        {
+          "osmFromNodeId": 1330233823,
+          "osmToNodeId": 262525232,
+          "osmWayIds": [
+            24247127
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "2"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge"
+          ],
+          "namedWaterSampled": [],
+          "lengthM": 29.029,
+          "endpointsXZ": [
+            [
+              -2639.364,
+              1143.982
+            ],
+            [
+              -2660.39,
+              1123.967
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            256.121,
+            261.342
+          ]
+        },
+        {
+          "osmFromNodeId": 25168544,
+          "osmToNodeId": 1116221636,
+          "osmWayIds": [
+            24247103
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Jaukerbach"
+          ],
+          "lengthM": 8.794,
+          "endpointsXZ": [
+            [
+              -2759.61,
+              961.027
+            ],
+            [
+              -2762.148,
+              952.607
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            256.078,
+            253.287
+          ]
+        },
+        {
+          "osmFromNodeId": 1116221636,
+          "osmToNodeId": 1103428871,
+          "osmWayIds": [
+            24247103
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Jaukerbach"
+          ],
+          "lengthM": 11.78,
+          "endpointsXZ": [
+            [
+              -2762.148,
+              952.607
+            ],
+            [
+              -2765.183,
+              941.225
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.287,
+            252.009
+          ]
+        },
+        {
+          "osmFromNodeId": 1103428871,
+          "osmToNodeId": 1116221700,
+          "osmWayIds": [
+            24247103
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Jaukerbach"
+          ],
+          "lengthM": 10.879,
+          "endpointsXZ": [
+            [
+              -2765.183,
+              941.225
+            ],
+            [
+              -2767.526,
+              930.601
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            252.009,
+            253.835
+          ]
+        },
+        {
+          "osmFromNodeId": 1116221700,
+          "osmToNodeId": 262525133,
+          "osmWayIds": [
+            24247103
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Jaukerbach"
+          ],
+          "lengthM": 11.85,
+          "endpointsXZ": [
+            [
+              -2767.526,
+              930.601
+            ],
+            [
+              -2769.629,
+              918.939
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            253.835,
+            257.344
+          ]
+        }
+      ]
+    },
+    "Remise Kleinmünchen->Wiener Straße": {
+      "sourceRouteLengthMeters": 3825.54,
+      "edgeCount": 146,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 292,
+        "min": 257.805,
+        "p05": 259.018,
+        "median": 260.42,
+        "p95": 261.444,
+        "max": 261.936,
+        "mean": 260.411,
+        "absP95": 261.444,
+        "absMax": 261.936,
+        "absOver1": 292,
+        "absOver2": 292,
+        "absOver5": 292
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 292,
+        "min": 257.805,
+        "p05": 259.018,
+        "median": 260.42,
+        "p95": 261.444,
+        "max": 261.936,
+        "mean": 260.411,
+        "absP95": 261.444,
+        "absMax": 261.936,
+        "absOver1": 292,
+        "absOver2": 292,
+        "absOver5": 292
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 123,
+        "min": -1.804,
+        "p05": -0.88,
+        "median": 0.024,
+        "p95": 0.94,
+        "max": 4.098,
+        "mean": 0.042,
+        "absP95": 1.334,
+        "absMax": 4.098,
+        "absOver1": 10,
+        "absOver2": 2,
+        "absOver5": 0
+      },
+      "segmentsWithExplicitWidthTag": 0,
+      "flaggedRiskEdgeCount": 0,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 146
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 3825.5
+      },
+      "riskEdges": []
+    },
+    "Wiener Straße->Hauptbahnhof": {
+      "sourceRouteLengthMeters": 1872.693,
+      "edgeCount": 121,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 242,
+        "min": 258.609,
+        "p05": 258.967,
+        "median": 261.075,
+        "p95": 263.613,
+        "max": 264.734,
+        "mean": 261.17,
+        "absP95": 263.613,
+        "absMax": 264.734,
+        "absOver1": 242,
+        "absOver2": 242,
+        "absOver5": 242
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 242,
+        "min": 258.609,
+        "p05": 258.967,
+        "median": 261.075,
+        "p95": 263.613,
+        "max": 264.734,
+        "mean": 261.17,
+        "absP95": 263.613,
+        "absMax": 264.734,
+        "absOver1": 242,
+        "absOver2": 242,
+        "absOver5": 242
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 96,
+        "min": -33.411,
+        "p05": -1.998,
+        "median": -0.179,
+        "p95": 3.362,
+        "max": 28.024,
+        "mean": 0.034,
+        "absP95": 3.675,
+        "absMax": 33.411,
+        "absOver1": 33,
+        "absOver2": 16,
+        "absOver5": 3
+      },
+      "segmentsWithExplicitWidthTag": 0,
+      "flaggedRiskEdgeCount": 0,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 121
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 1872.7
+      },
+      "riskEdges": []
+    },
+    "Hauptbahnhof->Landstraße": {
+      "sourceRouteLengthMeters": 1124.376,
+      "edgeCount": 72,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 144,
+        "min": 261.449,
+        "p05": 261.506,
+        "median": 262.233,
+        "p95": 263.646,
+        "max": 263.722,
+        "mean": 262.273,
+        "absP95": 263.646,
+        "absMax": 263.722,
+        "absOver1": 144,
+        "absOver2": 144,
+        "absOver5": 144
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 144,
+        "min": 261.449,
+        "p05": 261.506,
+        "median": 262.233,
+        "p95": 263.646,
+        "max": 263.722,
+        "mean": 262.273,
+        "absP95": 263.646,
+        "absMax": 263.722,
+        "absOver1": 144,
+        "absOver2": 144,
+        "absOver5": 144
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 55,
+        "min": -3.208,
+        "p05": -2.508,
+        "median": -0.205,
+        "p95": 0.549,
+        "max": 1.208,
+        "mean": -0.395,
+        "absP95": 2.508,
+        "absMax": 3.208,
+        "absOver1": 11,
+        "absOver2": 4,
+        "absOver5": 0
+      },
+      "segmentsWithExplicitWidthTag": 0,
+      "flaggedRiskEdgeCount": 0,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 72
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 1124.4
+      },
+      "riskEdges": []
+    },
+    "Landstraße->Taubenmarkt": {
+      "sourceRouteLengthMeters": 455.029,
+      "edgeCount": 21,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 42,
+        "min": 261.76,
+        "p05": 261.821,
+        "median": 262.04,
+        "p95": 262.274,
+        "max": 262.282,
+        "mean": 262.026,
+        "absP95": 262.274,
+        "absMax": 262.282,
+        "absOver1": 42,
+        "absOver2": 42,
+        "absOver5": 42
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 42,
+        "min": 261.76,
+        "p05": 261.821,
+        "median": 262.04,
+        "p95": 262.274,
+        "max": 262.282,
+        "mean": 262.026,
+        "absP95": 262.274,
+        "absMax": 262.282,
+        "absOver1": 42,
+        "absOver2": 42,
+        "absOver5": 42
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 19,
+        "min": -0.628,
+        "p05": -0.545,
+        "median": 0.351,
+        "p95": 0.637,
+        "max": 0.67,
+        "mean": 0.169,
+        "absP95": 0.637,
+        "absMax": 0.67,
+        "absOver1": 0,
+        "absOver2": 0,
+        "absOver5": 0
+      },
+      "segmentsWithExplicitWidthTag": 0,
+      "flaggedRiskEdgeCount": 0,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 21
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 455.0
+      },
+      "riskEdges": []
+    },
+    "Taubenmarkt->Hauptplatz": {
+      "sourceRouteLengthMeters": 339.089,
+      "edgeCount": 28,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 56,
+        "min": 259.167,
+        "p05": 259.186,
+        "median": 261.811,
+        "p95": 262.432,
+        "max": 262.622,
+        "mean": 261.168,
+        "absP95": 262.432,
+        "absMax": 262.622,
+        "absOver1": 56,
+        "absOver2": 56,
+        "absOver5": 56
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 56,
+        "min": 259.167,
+        "p05": 259.186,
+        "median": 261.811,
+        "p95": 262.432,
+        "max": 262.622,
+        "mean": 261.168,
+        "absP95": 262.432,
+        "absMax": 262.622,
+        "absOver1": 56,
+        "absOver2": 56,
+        "absOver5": 56
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 15,
+        "min": -2.323,
+        "p05": -2.252,
+        "median": -0.212,
+        "p95": 1.677,
+        "max": 3.21,
+        "mean": -0.325,
+        "absP95": 2.589,
+        "absMax": 3.21,
+        "absOver1": 8,
+        "absOver2": 4,
+        "absOver5": 0
+      },
+      "segmentsWithExplicitWidthTag": 0,
+      "flaggedRiskEdgeCount": 0,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 28
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 339.1
+      },
+      "riskEdges": []
+    },
+    "Hauptplatz->Rudolfstraße": {
+      "sourceRouteLengthMeters": 804.509,
+      "edgeCount": 62,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 124,
+        "min": 254.615,
+        "p05": 258.291,
+        "median": 260.635,
+        "p95": 261.723,
+        "max": 262.21,
+        "mean": 260.288,
+        "absP95": 261.723,
+        "absMax": 262.21,
+        "absOver1": 124,
+        "absOver2": 124,
+        "absOver5": 124
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 122,
+        "min": 254.615,
+        "p05": 258.324,
+        "median": 260.699,
+        "p95": 261.723,
+        "max": 262.21,
+        "mean": 260.346,
+        "absP95": 261.723,
+        "absMax": 262.21,
+        "absOver1": 122,
+        "absOver2": 122,
+        "absOver5": 122
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 27,
+        "min": -25.273,
+        "p05": -12.37,
+        "median": 0.803,
+        "p95": 3.572,
+        "max": 27.856,
+        "mean": -0.39,
+        "absP95": 21.487,
+        "absMax": 27.856,
+        "absOver1": 18,
+        "absOver2": 12,
+        "absOver5": 4
+      },
+      "segmentsWithExplicitWidthTag": 2,
+      "flaggedRiskEdgeCount": 1,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 61,
+        "nonzero_source_layer": 1,
+        "source_bridge": 1,
+        "source_water_overlap_sample": 1
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 551.6,
+        "nonzero_source_layer": 252.9,
+        "source_bridge": 252.9,
+        "source_water_overlap_sample": 252.9
+      },
+      "riskEdges": [
+        {
+          "osmFromNodeId": 1321762407,
+          "osmToNodeId": 1321705111,
+          "osmWayIds": [
+            117357064
+          ],
+          "bridgeTags": [
+            "yes"
+          ],
+          "layerTags": [
+            "1"
+          ],
+          "widthsFromSource": [
+            null
+          ],
+          "flags": [
+            "nonzero_source_layer",
+            "source_bridge",
+            "source_water_overlap_sample"
+          ],
+          "namedWaterSampled": [
+            "Donau"
+          ],
+          "lengthM": 252.944,
+          "endpointsXZ": [
+            [
+              -5599.522,
+              -5424.433
+            ],
+            [
+              -5713.548,
+              -5650.218
+            ]
+          ],
+          "endpointInterpolatedBareTerrainHeightM": [
+            254.615,
+            258.957
+          ]
+        }
+      ]
+    },
+    "Rudolfstraße->Wildbergstraße": {
+      "sourceRouteLengthMeters": 1069.136,
+      "edgeCount": 76,
+      "allEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 152,
+        "min": 254.07,
+        "p05": 254.317,
+        "median": 256.129,
+        "p95": 261.469,
+        "max": 261.933,
+        "mean": 257.005,
+        "absP95": 261.469,
+        "absMax": 261.933,
+        "absOver1": 152,
+        "absOver2": 152,
+        "absOver5": 152
+      },
+      "unflaggedEndpointInterpolatedBareTerrainHeightsM": {
+        "count": 152,
+        "min": 254.07,
+        "p05": 254.317,
+        "median": 256.129,
+        "p95": 261.469,
+        "max": 261.933,
+        "mean": 257.005,
+        "absP95": 261.469,
+        "absMax": 261.933,
+        "absOver1": 152,
+        "absOver2": 152,
+        "absOver5": 152
+      },
+      "unflaggedEndpointTerrainGradePercentSegmentLengthAtLeast5m": {
+        "count": 57,
+        "min": -18.272,
+        "p05": -10.654,
+        "median": 0.203,
+        "p95": 6.496,
+        "max": 27.213,
+        "mean": 0.009,
+        "absP95": 16.29,
+        "absMax": 27.213,
+        "absOver1": 40,
+        "absOver2": 33,
+        "absOver5": 14
+      },
+      "segmentsWithExplicitWidthTag": 0,
+      "flaggedRiskEdgeCount": 0,
+      "riskClassCounts": {
+        "no_source_layer_water_or_structure_flag": 76
+      },
+      "riskClassDistanceMeters": {
+        "no_source_layer_water_or_structure_flag": 1069.1
+      },
+      "riskEdges": []
+    }
+  }
+}

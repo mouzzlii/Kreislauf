@@ -1,0 +1,11 @@
+{
+  "buildings": 22,
+  "sourceImageHashesVerified": 156,
+  "atlasHashesVerified": 6,
+  "sourcePolygonIndexSpansVerified": 4937,
+  "triangles": 12818,
+  "texturedTriangles": 2860,
+  "originalDiffuseColorPolygonAssociationsVerified": 1811,
+  "exactSilhouettes": 22,
+  "gzipMatchesRaw": true
+}

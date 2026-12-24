@@ -55,8 +55,25 @@ function projectedOverlapRatio(ring,triangles){
  const center=[x/ring.length,z/ring.length];if(pointInRing(...center,ring))pts.push(center);
  return pts.filter(([x,z])=>local.some(t=>pointInRing(x,z,t.ring)||t.ring.some((a,i)=>pointSegment([x,z],a,t.ring[(i+1)%3])<.1))).length/pts.length;
 }
-export function buildBuildingIndex(graph,official,osm,photo,routeAnchorSets=[]){
- const index=new Map(),textureIndex=new Map(),masks=[],officialRecords=new Map(),replacement=new Set(),stats={official:0,osm:0,textured:0,osmMasked:0,omitted:0,texturedOmitted:0,officialReplaced:0,textureOverlapSuppressed:0,texturedOmittedIds:[],texturedRenderedIds:[],closedForPhoto:0,closedPhotoEdgeIds:[],osmHeightTagged:0,osmHeightEstimated:0};
+function actualOrSchematicHeight(b){
+ if(Number.isFinite(b.heightM)&&b.heightM>0&&b.heightM<160)return {height:clamp(b.heightM,1.5,160),basis:'sourceHeight'};
+ if(Number.isFinite(b.levelsTagged)&&b.levelsTagged>0&&b.levelsTagged<50)return {height:clamp(b.levelsTagged*3.1,2.4,140),basis:'sourceLevelsEstimated'};
+ if(Number.isFinite(b.renderHeightM))return {height:clamp(b.renderHeightM,2,90),basis:b.renderHeightBasis||'schematicDefault'};
+ return {height:['garage','garages','shed','kiosk','hut','service','roof','carport'].includes(b.building)?3.2:['industrial','warehouse','retail','commercial'].includes(b.building)?7.5:7,basis:'schematicDefault'};
+}
+function polygonOverlapsVisible(index,textureIndex,polygon,box){
+ const ring=polygon[0],pts=[],center=[0,0];for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length];center[0]+=a[0];center[1]+=a[1];pts.push(a,[(a[0]+b[0])/2,(a[1]+b[1])/2])}
+ center[0]/=ring.length;center[1]/=ring.length;if(pointInRing(center[0],center[1],ring))pts.push(center);
+ const candidates=[];
+ for(let ix=Math.floor((box.minX-5)/CHUNK)-1;ix<=Math.floor((box.maxX+5)/CHUNK)+1;ix++)for(let iz=Math.floor((box.minZ-5)/CHUNK)-1;iz<=Math.floor((box.maxZ+5)/CHUNK)+1;iz++){
+  const k=ix+','+iz;for(const b of index.get(k)||[])if(b.kind==='official'){const bounds=bboxRing(b.polygon[0]);if(bounds&&overlaps(bounds,box))candidates.push(b.polygon);}
+  for(const b of textureIndex.get(k)||[])for(const p of b.footprints||[]){const bounds=bboxRing(p[0]);if(bounds&&overlaps(bounds,box))candidates.push(p)}
+ }
+ if(!candidates.length)return false;
+ return pts.filter(([x,z])=>candidates.some(p=>pointInRing(x,z,p[0])&&!p.slice(1).some(h=>pointInRing(x,z,h))||p[0].some((a,i)=>pointSegment([x,z],a,p[0][(i+1)%p[0].length])<.3))).length/pts.length>.70;
+}
+export function buildBuildingIndex(graph,official,osm,photo,routeAnchorSets=[],options={}){
+ const index=new Map(),textureIndex=new Map(),masks=[],officialRecords=new Map(),replacement=new Set(),stats={official:0,osm:0,textured:0,osmMasked:0,omitted:0,texturedOmitted:0,officialReplaced:0,textureOverlapSuppressed:0,texturedOmittedIds:[],texturedRenderedIds:[],closedForPhoto:0,closedPhotoEdgeIds:[],osmHeightTagged:0,osmHeightEstimated:0,freeDrive:!!options.freeDrive,osmSourceRecords:osm?.buildings?.length||0};
  function put(map,k,value){if(!map.has(k))map.set(k,[]);map.get(k).push(value)}
  for(const tile of official||[]){
   if(tile.kind!=='visual-building-lod1-footprint-extrusion'||!Array.isArray(tile.buildings))continue;
@@ -85,7 +102,7 @@ export function buildBuildingIndex(graph,official,osm,photo,routeAnchorSets=[]){
   if(!good.length||!good.some(m=>Number.isInteger(m.atlas)))continue;
   const conflicts=new Set();let invalid=false;for(const ring of rings){const hits=conflictingEdges(graph,ring);if(!hits){invalid=true;break}for(const hit of hits)conflicts.add(hit)}
   if(invalid){stats.texturedOmitted++;stats.texturedOmittedIds.push(b.sourceId);continue}
-  if(conflicts.size){
+  if(conflicts.size&&!options.freeDrive){
    if(!routeAnchorSets.length){stats.texturedOmitted++;stats.texturedOmittedIds.push(b.sourceId);continue}
    for(const e of conflicts){e.playable=false;e.a.edges=e.a.edges.filter(x=>x!==e);e.b.edges=e.b.edges.filter(x=>x!==e)}
    const remains=routeAnchorSets.every(set=>{const r=routeThrough(graph,set);return !!r&&r.edges.length>1});
@@ -94,25 +111,25 @@ export function buildBuildingIndex(graph,official,osm,photo,routeAnchorSets=[]){
   }
   for(const [k] of matches)replacement.add(k);for(const k of visualOverlaps){if(!replacement.has(k))stats.textureOverlapSuppressed++;replacement.add(k)}stats.texturedRenderedIds.push(b.sourceId);
   const x=(bounds.minX+bounds.maxX)/2,z=(bounds.minZ+bounds.maxZ)/2;
-  put(textureIndex,chunkKey(x,z),{...b,meshes:good,baseY:Number.isFinite(b.groundY)?b.groundY:Number.isFinite(found?.groundY)?found.groundY:matches.length?Math.min(...matches.map(([,v])=>v.groundY)):b.boundsXYZ[1]});stats.textured++;
+  put(textureIndex,chunkKey(x,z),{...b,footprints:b.footprints?.length?b.footprints:rings.map(r=>[r]),meshes:good,baseY:Number.isFinite(b.groundY)?b.groundY:Number.isFinite(found?.groundY)?found.groundY:matches.length?Math.min(...matches.map(([,v])=>v.groundY)):b.boundsXYZ[1]});stats.textured++;
  }
  for(const tile of official||[]){
   if(tile.kind!=='visual-building-lod1-footprint-extrusion')continue;
   for(const b of tile.buildings||[]){
    if(replacement.has(buildingKey(tile.tile,b.sourceId))){stats.officialReplaced++;continue}
    const height=clamp(Number(b.roofY)-Number(b.groundY),2,90);if(!Number.isFinite(height))continue;
-   for(const polygon of b.footprints||[]){const box=bboxRing(polygon[0]);if(!box||!clearFootprint(graph,polygon[0])){stats.omitted++;continue}
+   for(const polygon of b.footprints||[]){const box=bboxRing(polygon[0]);if(!box||!options.freeDrive&&!clearFootprint(graph,polygon[0])){stats.omitted++;continue}
     const k=chunkKey((box.minX+box.maxX)/2,(box.minZ+box.maxZ)/2);put(index,k,{polygon,height,kind:'official',sourceId:b.sourceId});stats.official++;
    }
   }
  }
  for(const b of osm?.buildings||[]){
-  const height=clamp(Number(b.renderHeightM),2,90);if(!Number.isFinite(height))continue;
+  const h=actualOrSchematicHeight(b),height=h.height;if(!Number.isFinite(height))continue;
   for(const polygon of b.polygons||[]){const box=bboxRing(polygon[0]);if(!box)continue;
-   if(masks.some(mask=>overlaps(mask,box))){stats.osmMasked++;continue}
-   if(!clearFootprint(graph,polygon[0])){stats.omitted++;continue}
-   const k=chunkKey((box.minX+box.maxX)/2,(box.minZ+box.maxZ)/2);put(index,k,{polygon,height,kind:'osm',sourceId:b.id,heightBasis:b.renderHeightBasis});stats.osm++;
-   if(Number.isFinite(b.heightM))stats.osmHeightTagged++;else stats.osmHeightEstimated++;
+   if(options.freeDrive?polygonOverlapsVisible(index,textureIndex,polygon,box):masks.some(mask=>overlaps(mask,box))){stats.osmMasked++;continue}
+   if(!options.freeDrive&&!clearFootprint(graph,polygon[0])){stats.omitted++;continue}
+   const k=chunkKey((box.minX+box.maxX)/2,(box.minZ+box.maxZ)/2);put(index,k,{polygon,height,kind:'osm',sourceId:b.id,heightBasis:h.basis});stats.osm++;
+   if(h.basis==='sourceHeight')stats.osmHeightTagged++;else stats.osmHeightEstimated++;
   }
  }
  graph.edges=graph.edges.filter(e=>e.playable);return {index,textureIndex,masks,stats};

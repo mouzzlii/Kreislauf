@@ -107,9 +107,9 @@ function makePrototype(THREE,kind){
  if(kind==='trunk')return new THREE.CylinderGeometry(.72,1,1,8);
  if(kind==='cylinder')return new THREE.CylinderGeometry(1,1,1,10);
  if(kind==='conifer')return new THREE.ConeGeometry(1,2,10,2);
- if(kind==='round')return new THREE.IcosahedronGeometry(1,1);
+ if(kind==='round')return new THREE.SphereGeometry(1,9,7);
  if(kind==='crown'){
-  const geo=new THREE.IcosahedronGeometry(1,1),p=geo.attributes.position;let maxR=0,maxY=0;
+  const geo=new THREE.SphereGeometry(1,10,7),p=geo.attributes.position;let maxR=0,maxY=0;
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=1+.09*Math.sin(x*11+y*8+z*13)+.05*Math.cos(x*21-z*12);const fy=y*(.95+.04*Math.sin(z*12))*r;p.setXYZ(i,x*r,fy,z*r);maxR=Math.max(maxR,Math.hypot(x*r,z*r));maxY=Math.max(maxY,Math.abs(fy))}
   for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)/maxR,p.getY(i)/maxY,p.getZ(i)/maxR);geo.computeVertexNormals();return geo;
  }
@@ -121,28 +121,60 @@ function makePrototype(THREE,kind){
 }
 export function createFixtureRenderer(THREE,index,textures={}){
  const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.89,metalness:0.01});
- const prototypes=new Map(),materials=new Map();
+ const prototypes=new Map(),materials=new Map(),crownMaps=[];
+ function crownMaterial(texture){const map=texture.clone();map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(3.2,2.4);map.needsUpdate=true;crownMaps.push(map);const m=new THREE.MeshStandardMaterial({map,color:0xffffff,roughness:1,metalness:0});m.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`vec4 leafSample=texture2D(map,vMapUv); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*leafSample.rgb*1.5,leafSample.a*.70);`)};m.customProgramCacheKey=()=> 'linz-real-foliage-core-v1';return m;}
+ if(textures.broadleaf){const m=crownMaterial(textures.broadleaf);materials.set('crown',m);materials.set('round',m)}if(textures.conifer)materials.set('conifer',crownMaterial(textures.conifer));
  if(textures.bark)materials.set('trunk',new THREE.MeshStandardMaterial({map:textures.bark,color:0xffffff,roughness:.95,metalness:0}));
  if(textures.broadleaf)materials.set('leaf-card',new THREE.MeshStandardMaterial({map:textures.broadleaf,color:0xffffff,roughness:1,alphaTest:.49,transparent:false,side:THREE.DoubleSide}));
  if(textures.conifer)materials.set('needle-card',new THREE.MeshStandardMaterial({map:textures.conifer,color:0xffffff,roughness:1,alphaTest:.49,transparent:false,side:THREE.DoubleSide}));
  function prototype(kind){if(!prototypes.has(kind))prototypes.set(kind,makePrototype(THREE,kind));return prototypes.get(kind)}
- function renderChunk(group,k){
+ function renderChunk(group,k,detail='far',viewer=null){
   const byKind=new Map(),tmp=new THREE.Object3D();
-  function part(geometry,color,x,y,z,sx,sy,sz,yaw=0,rx=0){
+  const stored=index.trees.get(k)||[],nearTreeLimit=160;
+  const [ix,iz]=k.split(',').map(Number),cx=viewer?.x??(ix+.5)*CHUNK,cz=viewer?.z??(iz+.5)*CHUNK;
+  const detailed=detail==='near'?new Set(stored.length<=nearTreeLimit?stored:stored.slice().sort((a,b)=>Math.hypot(a.x-cx,a.z-cz)-Math.hypot(b.x-cx,b.z-cz)).slice(0,nearTreeLimit)):new Set();
+  function part(geometry,color,x,y,z,sx,sy,sz,yaw=0,rx=0,rz=0){
    if(!byKind.has(geometry))byKind.set(geometry,[]);
-   byKind.get(geometry).push({color,x,y,z,sx,sy,sz,yaw,rx});
+   byKind.get(geometry).push({color,x,y,z,sx,sy,sz,yaw,rx,rz});
   }
-  for(const t of index.trees.get(k)||[]){
+  // Photo-derived, alpha-tested branch cards now occupy the actual measured crown shell,
+  // not its hidden interior. Near LOD only; shape dimensions remain sourced and placement unchanged.
+  for(const t of stored){
    const h=hash(t.id),rotation=(h%360)*Math.PI/180,isConifer=t.type==='conifer',height=t.height,crown=t.crown,r=t.radius;
+   const fullDetail=detailed.has(t)&&(isConifer?!!textures.conifer:!!textures.broadleaf);
    const trunkH=height*(isConifer?.8:.63);part('trunk',textures.bark?0xc2b7a4:bark[h%bark.length],t.x,trunkH/2,t.z,r,trunkH,r,rotation);
    if(isConifer){
-    const cHeight=height*.75;part('conifer',needles[h%needles.length],t.x,height-cHeight/2,t.z,crown/2,cHeight/2,crown/2,rotation);
-    if(textures.conifer){for(let j=0;j<2;j++){const a=rotation+j*Math.PI/2,offset=crown*.19;part('needle-card',0xffffff,t.x+Math.sin(a)*offset,height-cHeight*.5,t.z+Math.cos(a)*offset,crown*.43,cHeight*.67,1,a)}}
+    const cHeight=height*.75;
+    if(fullDetail){
+     for(let level=0;level<3;level++){
+      const levelY=height-cHeight*(.64-level*.23),levelR=crown*(.35-level*.085),tierH=cHeight*(.45-level*.07);
+      part('conifer',needles[(h+level)%needles.length],t.x,levelY,t.z,levelR,tierH/2,levelR,rotation+level*.38);
+      for(let j=0;j<7;j++){
+       const a=rotation+j*Math.PI*2/7+level*.58,off=crown*(.40-level*.105),w=Math.min(crown*(.26-level*.04),1.85),ch=Math.min(cHeight*.24,1.60);
+       part('needle-card',0xffffff,t.x+Math.sin(a)*off,levelY+cHeight*.01*Math.sin(j),t.z+Math.cos(a)*off,w,ch,1,a,.18*Math.cos(j+level),.20*Math.sin(j));
+      }
+     }
+     part('conifer',needles[h%needles.length],t.x,height-cHeight*.23,t.z,crown*.12,cHeight*.23,crown*.12,rotation);
+    }else part('conifer',needles[h%needles.length],t.x,height-cHeight/2,t.z,crown/2,cHeight/2,crown/2,rotation);
    }else{
-    const cHeight=height*.60;part('crown',leaf[h%leaf.length],t.x,height-cHeight/2,t.z,crown*.5,cHeight*.5,crown*.5,rotation);
-    // Keep an irregular second crown lobe inside the measured diameter envelope.
-    const a=rotation+.8,offset=crown*.12;part('round',leaf[(h+2)%leaf.length],t.x+Math.sin(a)*offset,height-cHeight*.42,t.z+Math.cos(a)*offset,crown*.31,cHeight*.39,crown*.31,rotation+.8);
-    if(textures.broadleaf){for(let j=0;j<2;j++){const angle=rotation+j*Math.PI/2,off=crown*.22;part('leaf-card',0xffffff,t.x+Math.sin(angle)*off,height-cHeight*.42,t.z+Math.cos(angle)*off,crown*.42,cHeight*.70,1,angle)}}
+    const cHeight=height*.60,centerY=height-cHeight*.5;
+    if(fullDetail){
+     part('crown',leaf[h%leaf.length],t.x,centerY,t.z,crown*.32,cHeight*.44,crown*.32,rotation);
+     part('round',leaf[(h+2)%leaf.length],t.x,height-cHeight*.15,t.z,crown*.18,cHeight*.15,crown*.18,rotation+.8);
+     for(let j=0;j<3;j++){
+      const a=rotation+j*Math.PI*2/3,dx=Math.sin(a)*crown*.17,dz=Math.cos(a)*crown*.17;
+      part('round',leaf[(h+j+1)%leaf.length],t.x+dx,centerY+cHeight*.04*Math.sin(j+rotation),t.z+dz,crown*.22,cHeight*.30,crown*.22,a);
+      const branchDY=Math.max(.15,centerY-height*.44),branchL=Math.hypot(Math.hypot(dx,dz),branchDY),pitch=Math.atan2(Math.hypot(dx,dz),branchDY);
+      part('trunk',textures.bark?0xc2b7a4:bark[h%bark.length],t.x+dx*.5,height*.44+branchDY*.5,t.z+dz*.5,Math.max(.018,r*.36),branchL,Math.max(.018,r*.36),a,pitch);
+     }
+     for(let j=0;j<28;j++){
+      const a=rotation+j*2.399963229728653,dy=-.70+1.40*(j+.5)/28,off=crown*.465*Math.sqrt(1-dy*dy),w=Math.min(crown*.255,1.70),ch=Math.min(cHeight*.26,1.60);
+      part('leaf-card',0xffffff,t.x+Math.sin(a)*off,centerY+dy*cHeight*.43,t.z+Math.cos(a)*off,w,ch,1,a,.45*Math.sin(j*3.1),.26*Math.cos(j*2.2));
+     }
+    }else{
+     part('crown',leaf[h%leaf.length],t.x,centerY,t.z,crown*.50,cHeight*.50,crown*.50,rotation);
+     const a=rotation+.8,offset=crown*.115;part('round',leaf[(h+2)%leaf.length],t.x+Math.sin(a)*offset,height-cHeight*.42,t.z+Math.cos(a)*offset,crown*.30,cHeight*.34,crown*.30,a);
+    }
    }
   }
   for(const f of index.fixtures.get(k)||[]){
@@ -193,10 +225,10 @@ export function createFixtureRenderer(THREE,index,textures={}){
   let instances=0;for(const [kind,parts] of byKind){
    if(!parts.length)continue;
    const mesh=new THREE.InstancedMesh(prototype(kind).clone(),materials.get(kind)||mat,parts.length);
-   for(let i=0;i<parts.length;i++){const p=parts[i];tmp.position.set(p.x,p.y,p.z);tmp.rotation.set(p.rx,p.yaw,0,'YXZ');tmp.scale.set(p.sx,p.sy,p.sz);tmp.updateMatrix();mesh.setMatrixAt(i,tmp.matrix);mesh.setColorAt(i,new THREE.Color(p.color))}
-   mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();mesh.userData.actualFixture=true;group.add(mesh);instances+=parts.length;
+   for(let i=0;i<parts.length;i++){const p=parts[i];tmp.position.set(p.x,p.y,p.z);tmp.rotation.set(p.rx,p.yaw,p.rz,'YXZ');tmp.scale.set(p.sx,p.sy,p.sz);tmp.updateMatrix();mesh.setMatrixAt(i,tmp.matrix);mesh.setColorAt(i,new THREE.Color(p.color))}
+   mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();mesh.userData.actualFixture=true;mesh.userData.fixtureKind=kind;mesh.receiveShadow=detail==='near';mesh.castShadow=detail==='near'&&['trunk','crown','round','conifer'].includes(kind);group.add(mesh);instances+=parts.length;
   }
   return instances;
  }
- return {renderChunk,dispose(){for(const g of prototypes.values())g.dispose();mat.dispose();for(const m of materials.values())m.dispose()}};
+ return {renderChunk,dispose(){for(const g of prototypes.values())g.dispose();mat.dispose();for(const m of new Set(materials.values()))m.dispose();for(const t of crownMaps)t.dispose()}};
 }
