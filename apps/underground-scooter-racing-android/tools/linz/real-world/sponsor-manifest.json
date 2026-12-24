@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "frame": {
+    "crs": "EPSG:31255",
+    "originE": 76309.319,
+    "originN": 347127.651,
+    "axis": "x-east,z-south"
+  },
+  "placements": []
+}

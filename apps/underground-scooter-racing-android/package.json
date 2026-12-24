@@ -4,7 +4,7 @@
   "private": true,
   "description": "Local-first Android wrapper for UNDERGROUND SCOOTER RACING",
   "scripts": {
-    "test": "node tests/smoke-check.mjs && node tests/gameplay-regression.cjs && node tests/road-geometry-check.mjs && node tests/stunt-check.cjs && node tests/repair-mission-check.cjs && node tests/building-collision-check.mjs && node tests/drive-controls-check.cjs && node tests/advertising-check.mjs source node_modules/three/build/three.module.js && node tests/pbr-assets-check.mjs && node tests/tram-check.mjs",
+    "test": "node tests/smoke-check.mjs && node tests/gameplay-regression.cjs && node tests/road-geometry-check.mjs && node tests/stunt-check.cjs && node tests/repair-mission-check.cjs && node tests/building-collision-check.mjs && node tests/drive-controls-check.cjs && node tests/advertising-check.mjs source node_modules/three/build/three.module.js && node tests/pbr-assets-check.mjs && node tests/tram-check.mjs && node tools/linz/real-world/check-real.mjs && node --test tools/linz/real-world/sponsor-placements.test.mjs && node tools/linz/real-world/check-tram.mjs && node --test tools/linz/real-world/sponsor-tour-viewer.test.mjs",
     "build:mobile": "node prepare-mobile.mjs",
     "build:web": "node prepare-web.mjs"
   },

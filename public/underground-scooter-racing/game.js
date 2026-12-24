@@ -2279,12 +2279,14 @@ function suspendAnimation(){
  openWorldTouch=null;openWorldKeys.clear();swipeOrigin=null;
 }
 function resumeAnimation(){
- if(document.visibilityState==='hidden')return;
+ if(document.visibilityState==='hidden'||window.__USR_REAL_LINZ_ACTIVE__)return;
  lifecycleSuspended=false;lastFrameAt=0;scheduleAnimationFrame();startMotionSession();
 }
 document.addEventListener('visibilitychange',()=>document.hidden?suspendAnimation():resumeAnimation());
 window.addEventListener('pagehide',suspendAnimation);
 window.addEventListener('pageshow',resumeAnimation);
+window.addEventListener('usr-real-linz-open',suspendAnimation);
+window.addEventListener('usr-real-linz-close',resumeAnimation);
 window.addEventListener('blur',()=>{stopMotionSession();resetWorldJoystick();resetRaceJoystick();openWorldKeys.clear();swipeOrigin=null;});
 window.addEventListener('focus',startMotionSession);
 function animate(timestamp){
@@ -2337,7 +2339,7 @@ function animate(timestamp){
  }
  if(toastTimer>0){toastTimer=Math.max(0,toastTimer-dt);if(toastTimer===0)$('toast').style.display='none'}
  renderer.render(scene,camera);
- if(!window.__USR_GAME_BOOTED__){window.__USR_GAME_BOOTED__=true;window.__USR_BOOT_STAGE__='ready';}
+ if(!window.__USR_GAME_BOOTED__){window.__USR_GAME_BOOTED__=true;window.__USR_BOOT_STAGE__='ready';window.dispatchEvent(new Event('usr-real-linz-ready'));}
  scheduleAnimationFrame();
 }
 addEventListener('resize',()=>{

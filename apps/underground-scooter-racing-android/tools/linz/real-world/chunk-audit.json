@@ -1,0 +1,117 @@
+{
+  "indexTiles": 345,
+  "indexedTerrainSources": 345,
+  "indexedBuildingSources": 277,
+  "terrainChunks": 6,
+  "sourceTriangles": 566041,
+  "samples": 19584,
+  "uniqueVisualBuildings": 2947,
+  "visualChunks": [
+    {
+      "name": "M_5335123",
+      "sourceBuildings": 44,
+      "visualBuildings": 44,
+      "ringVertices": 495,
+      "diagnosticGroundMinMinusCoarseTerrainCentroid": {
+        "n": 44,
+        "medianM": -0.131,
+        "minM": -3.07,
+        "maxM": 0.19,
+        "within1m": 39
+      }
+    },
+    {
+      "name": "M_5335223",
+      "sourceBuildings": 486,
+      "visualBuildings": 330,
+      "ringVertices": 4163,
+      "diagnosticGroundMinMinusCoarseTerrainCentroid": {
+        "n": 328,
+        "medianM": -0.196,
+        "minM": -3.121,
+        "maxM": 10.74,
+        "within1m": 248
+      }
+    },
+    {
+      "name": "M_5335301",
+      "sourceBuildings": 424,
+      "visualBuildings": 422,
+      "ringVertices": 4181
+    },
+    {
+      "name": "M_5336493",
+      "sourceBuildings": 708,
+      "visualBuildings": 681,
+      "ringVertices": 8497,
+      "diagnosticGroundMinMinusCoarseTerrainCentroid": {
+        "n": 681,
+        "medianM": -0.267,
+        "minM": -6.063,
+        "maxM": 25.448,
+        "within1m": 617
+      }
+    },
+    {
+      "name": "M_5336572",
+      "sourceBuildings": 470,
+      "visualBuildings": 199,
+      "ringVertices": 2907,
+      "diagnosticGroundMinMinusCoarseTerrainCentroid": {
+        "n": 199,
+        "medianM": -0.244,
+        "minM": -4.571,
+        "maxM": 25.717,
+        "within1m": 151
+      }
+    },
+    {
+      "name": "M_5336574",
+      "sourceBuildings": 1111,
+      "visualBuildings": 820,
+      "ringVertices": 9796,
+      "diagnosticGroundMinMinusCoarseTerrainCentroid": {
+        "n": 819,
+        "medianM": -0.243,
+        "minM": -6.07,
+        "maxM": 47.855,
+        "within1m": 718
+      }
+    },
+    {
+      "name": "M_5336591",
+      "sourceBuildings": 160,
+      "visualBuildings": 159,
+      "ringVertices": 1853
+    },
+    {
+      "name": "M_5336744",
+      "sourceBuildings": 308,
+      "visualBuildings": 292,
+      "ringVertices": 2765,
+      "diagnosticGroundMinMinusCoarseTerrainCentroid": {
+        "n": 292,
+        "medianM": -0.229,
+        "minM": -2.896,
+        "maxM": 73.909,
+        "within1m": 264
+      }
+    }
+  ],
+  "seams": [
+    {
+      "tiles": [
+        "5336572",
+        "5336574"
+      ],
+      "maxMm": 866,
+      "n": 64,
+      "nAbove20cm": 1,
+      "medianMm": 0.0,
+      "indicesAbove20cm": [
+        33
+      ]
+    }
+  ],
+  "physicsApproved": false
+}

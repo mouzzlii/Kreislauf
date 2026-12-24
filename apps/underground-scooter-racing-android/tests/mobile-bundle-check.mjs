@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 
 const execFileAsync = promisify(execFile);
 const root = resolve(import.meta.dirname,'..','www');
-const required = ['index.html','boot.js','game.bundle.js','story.json','world.json','app-icon.jpg'];
+const required = ['index.html','boot.js','game.bundle.js','story.json','world.json','app-icon.jpg','real-linz.html'];
 for (const name of required) await access(resolve(root,name));
 
 const html = await readFile(resolve(root,'index.html'),'utf8');
@@ -28,4 +28,7 @@ assert.ok(world.schemaVersion === 1 && Array.isArray(world.hotspots),'bundled ci
 
 await execFileAsync(process.execPath,['--check',bundlePath],{maxBuffer:4*1024*1024});
 assert.ok(html.includes('clip-path:circle(50%)'),'game logo must be clipped to a circle');
+const real=await readFile(resolve(root,'real-linz.html'),'utf8');
+assert.ok(real.includes('EPSG:31255')&&real.includes('id="water"')&&real.includes('id="sponsors"')&&!real.includes('__LINZ_DATA__'),'real map must embed authentic data, water and sponsor manifest');
+assert.ok(html.includes('realLinzBtn')&&html.includes('./real-linz.html'),'local city ride must be reachable from menu');
 console.log('PASS: offline APK has one syntax-checked, CDN-free classic bundle (Chrome 58 target) and valid local game data.');

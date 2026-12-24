@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {gunzipSync} from 'node:zlib';
+import {fileURLToPath} from 'node:url';
+import {buildGraph,routeThrough,resolveAnchor,createRide,tickRide} from './real-linz-core.mjs';
+const dir=path.join(path.dirname(fileURLToPath(import.meta.url)),'data/roads');
+const buf=process.argv[2]?fs.readFileSync(process.argv[2]):gunzipSync(Buffer.concat(fs.readdirSync(dir).filter(n=>/^part-\d{3}$/.test(n)).sort().map(n=>fs.readFileSync(path.join(dir,n)))));
+const d=JSON.parse(buf.toString('utf8')),g=buildGraph(d);
+const names=['solarCity','Ebelsberg','Kleinmünchen','Hauptplatz','Urfahr'],anchors=names.map(n=>resolveAnchor(d,g,n));
+const r=routeThrough(g,anchors);if(!r)throw Error('No route');
+const ride=createRide(g,anchors[0],r);
+for(let i=0;i<20000&&!ride.completed;i++)tickRide(g,ride,{throttle:1,brake:0,steer:0},.1);
+console.log({nodes:g.nodes.length,edges:g.edges.length,drawable:g.drawable.length,chunks:g.chunks.size,anchors,routeKm:r.distance/1000,segments:r.edges.length,rideKm:ride.distance/1000,finish:ride.completed,at:ride.to,expected:anchors.at(-1),routeIndex:ride.routeIndex});
+if(!ride.completed||ride.to!==anchors.at(-1)||Math.abs(ride.distance-r.distance)>.2)throw Error('Route riding mismatch');

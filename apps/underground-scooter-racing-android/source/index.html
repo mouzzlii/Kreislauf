@@ -223,7 +223,8 @@ button{font:inherit;cursor:pointer}
   <div class="pointpill">♻ <span id="menuPoints">0,00 €</span> Euro-Spielgeld · lokal gespeichert</div>
   <div class="rowbuttons menuActions">
    <button id="storyBtn" class="primary">STORYMODUS · KAPITEL STARTEN</button>
-   <button id="startBtn" class="secondary">LINZ · OPEN WORLD ERKUNDEN</button>
+   <button id="realLinzBtn" class="primary" disabled>REALES LINZ · SOLARCITY BIS URFAHR</button>
+   <button id="startBtn" class="secondary">OPEN WORLD · BISHERIGE STADTVERSION</button>
    <button id="menuMarket" class="secondary">♻ SOZIALMARKT ÖFFNEN</button>
    <button id="settingsBtn" class="secondary">⚙ EINSTELLUNGEN · STEUERUNG</button>
   </div>
@@ -296,6 +297,28 @@ button{font:inherit;cursor:pointer}
  </div>
 </section>
 
+<section id="realLinzOverlay" hidden aria-label="Originalstadt Erkundung" style="position:fixed;inset:0;z-index:10000;background:#081724;display:grid;grid-template-rows:auto minmax(0,1fr)">
+ <header style="display:flex;align-items:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:#102634;color:#fff;min-height:44px"><button type="button" id="realLinzBack" class="secondary" style="min-height:44px;padding:8px 14px">‹ MENÜ</button><strong style="font-size:12px">LINZ · REALE KARTE <small style="font-weight:400;color:#afdbe3">Entwicklungsstand</small></strong></header>
+ <div id="realLinzFrameHost" style="min-width:0;min-height:0;position:relative"></div>
+</section>
+<style>#realLinzOverlay[hidden]{display:none!important}#realLinzFrameHost iframe{border:0;width:100%;height:100%;display:block;background:#0b1c29}</style>
+<script>
+(function(){
+ var button=document.getElementById('realLinzBtn'),back=document.getElementById('realLinzBack'),layer=document.getElementById('realLinzOverlay'),host=document.getElementById('realLinzFrameHost'),frame=null;
+ button.addEventListener('click',function(){
+  if(frame)return;
+  layer.hidden=false;window.__USR_REAL_LINZ_ACTIVE__=true;window.dispatchEvent(new Event('usr-real-linz-open'));
+  frame=document.createElement('iframe');frame.title='Originalstadt Linz – Erkundung';frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
+  if(typeof window.__USR_REAL_LINZ_HTML__==='string')frame.srcdoc=window.__USR_REAL_LINZ_HTML__;else frame.src='./real-linz.html';
+  frame.addEventListener('load',function(){if(frame)frame.focus();});host.appendChild(frame);
+ });
+ function close(){if(!frame)return;host.removeChild(frame);frame=null;layer.hidden=true;window.__USR_REAL_LINZ_ACTIVE__=false;window.dispatchEvent(new Event('usr-real-linz-close'));button.focus()}
+ back.addEventListener('click',close);
+ window.addEventListener('message',function(e){if(frame&&e.source===frame.contentWindow&&e.data&&e.data.type==='usr-real-linz-exit')close()});
+ window.addEventListener('keydown',function(e){if(frame&&e.key==='Escape')close()});
+ window.addEventListener('usr-real-linz-ready',function(){button.disabled=false});
+})();
+</script>
 <script src="./boot.js?v=20261206k"></script>
 </body>
 </html>

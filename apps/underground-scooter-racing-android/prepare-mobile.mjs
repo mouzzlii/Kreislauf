@@ -1,3 +1,4 @@
+import {prepareRealLinz} from './prepare-real-linz.mjs';
 import { build } from 'esbuild';
 import { copyFile, mkdir, readFile, rm, cp, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -58,3 +59,5 @@ if (/^\s*(?:import|export)\s/m.test(bundle) || bundle.includes('cdn.jsdelivr.net
   throw new Error('Android output is not self-contained; refusing to package external module imports.');
 }
 console.log('Android compatibility bundle prepared: one local IIFE, Chrome 58 syntax target, no runtime CDN or ES-module loading.');
+
+await prepareRealLinz(web);

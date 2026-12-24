@@ -8,7 +8,10 @@ for file,mime in [('story.json','application/json'),('world.json','application/j
 old='./app-icon.jpg';assert html.count(old)==4;html=html.replace(old,uri(src/'app-icon.jpg','image/jpeg'))
 materials={p.name:uri(p,'image/jpeg') for p in (src/'materials').glob('*.jpg') if p.name!='asphalt.jpg'};assert len(materials)==9
 start=boot.index('  var script = document.createElement');boot=boot[:start]+"  phase='inline bundle';\n  setTimeout(function(){if(!window.__USR_GAME_BOOTED__) showStartError(new Error('Das Spiel hat noch keinen erfolgreichen Bildaufbau abgeschlossen.'),'startup-timeout');},30000);\n})();\n"
-block='<script>window.__USR_EMBEDDED_MATERIALS__='+json.dumps(materials,separators=(',',':'))+';'+boot.replace('</script','<\\/script')+'</script><script>'+bundle.replace('</script','<\\/script')+'</script>'
+real=(src/'real-linz.html').read_text()
+# Escape inline-script end tags and HTML parser special characters, then lazily load via srcdoc.
+real_json=json.dumps(real,ensure_ascii=True).replace('<','\\u003c')
+block='<script>window.__USR_REAL_LINZ_HTML__='+real_json+';window.__USR_EMBEDDED_MATERIALS__='+json.dumps(materials,separators=(',',':'))+';'+boot.replace('</script','<\\/script')+'</script><script>'+bundle.replace('</script','<\\/script')+'</script>'
 html,n=re.subn(r'<script\s+src=[\"\'](?:\./)?boot\.js(?:\?[^\"\']*)?[\"\'][^>]*>\s*</script>',lambda _:block,html);assert n==1,n
 dest.write_text(html)
 print(dest,dest.stat().st_size)

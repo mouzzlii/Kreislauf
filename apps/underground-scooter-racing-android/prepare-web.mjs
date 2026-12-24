@@ -1,3 +1,4 @@
+import {prepareRealLinz} from './prepare-real-linz.mjs';
 import { build } from 'esbuild';
 import { mkdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -47,3 +48,5 @@ if (!bundle.includes('window.__USR_GAME_BOOTED__')) {
   throw new Error('Browser bundle is missing the game-ready signal.');
 }
 console.log('Browser bundle prepared: bundled Three.js, local IIFE, no runtime CDN or ES-module loading.');
+
+await prepareRealLinz(output);
