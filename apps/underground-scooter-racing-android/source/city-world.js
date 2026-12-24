@@ -46,34 +46,70 @@ export function buildCityWorld(THREE,config){
    roadMat.map=texture;roadMat.color.set(0xffffff);roadMat.needsUpdate=true;
   },undefined,()=>{ /* Offline fallback retains the original road material. */ });
  }
- const roadBatch=makeBatch('Road_Surface_Batch',roadUnit,roadMat,10,roads);
- const sidewalkBatch=makeBatch('Sidewalk_Batch',roadUnit,walkMat,20,roads);
- const curbBatch=makeBatch('Curb_Batch',roadUnit,curbMat,20,roads);
+ // A single continuous vertical surface owns each junction. The perpendicular
+ // strips fill only the gaps: no coplanar asphalt or raised walkway in the lanes.
+ const roadCenters=[-2,-1,0,1,2].map(n=>n*spacing);
+ const clearRoadSpans=halfGap=>{
+  const spans=[];let start=-length/2;
+  for(const p of roadCenters){
+   const lo=Math.max(-length/2,p-halfGap),hi=Math.min(length/2,p+halfGap);
+   if(hi<=lo)continue;
+   if(lo>start)spans.push([start,lo]);
+   start=Math.max(start,hi);
+  }
+  if(start<length/2)spans.push([start,length/2]);
+  return spans;
+ };
+ const halfRoad=width/2,walkWidth=2.6,curbWidth=.16;
+ const roadSpans=clearRoadSpans(halfRoad);
+ const longWalkSpans=clearRoadSpans(halfRoad+walkWidth);
+ const longCurbSpans=clearRoadSpans(halfRoad+curbWidth);
+ const roadBatch=makeBatch('Road_Surface_Batch',roadUnit,roadMat,roadCenters.length*(1+roadSpans.length),roads);
+ const sidewalkBatch=makeBatch('Sidewalk_Batch',roadUnit,walkMat,roadCenters.length*2*(roadSpans.length+longWalkSpans.length),roads);
+ const curbBatch=makeBatch('Curb_Batch',roadUnit,curbMat,roadCenters.length*2*(roadSpans.length+longCurbSpans.length),roads);
  let roadCount=0,sidewalkCount=0,curbCount=0;
- for(let n=-2;n<=2;n++){
-  const p=n*spacing;
+ for(const p of roadCenters){
   place(roadBatch,roadCount++,p,-.04,0,0,0,0,width,.08,length);
-  place(roadBatch,roadCount++,0,-.04,p,0,0,0,length,.08,width);
-  for(const s of [-1,1]){
-   place(sidewalkBatch,sidewalkCount++,p+s*(width/2+1.3),-.01,0,0,0,0,2.6,.18,length);
-   place(curbBatch,curbCount++,p+s*(width/2+2.55),.02,0,0,0,0,.16,.22,length);
-   place(sidewalkBatch,sidewalkCount++,0,-.01,p+s*(width/2+1.3),0,0,0,length,.18,2.6);
-   place(curbBatch,curbCount++,0,.02,p+s*(width/2+2.55),0,0,0,length,.22,.16);
+  for(const [lo,hi] of roadSpans)place(roadBatch,roadCount++,(lo+hi)/2,-.04,p,0,0,0,hi-lo,.08,width);
+  for(const sign of [-1,1]){
+   const walkOffset=p+sign*(halfRoad+walkWidth/2),curbOffset=p+sign*(halfRoad+curbWidth/2);
+   for(const [lo,hi] of longWalkSpans)place(sidewalkBatch,sidewalkCount++,walkOffset,-.01,(lo+hi)/2,0,0,0,walkWidth,.18,hi-lo);
+   for(const [lo,hi] of roadSpans)place(sidewalkBatch,sidewalkCount++,(lo+hi)/2,-.01,walkOffset,0,0,0,hi-lo,.18,walkWidth);
+   for(const [lo,hi] of longCurbSpans)place(curbBatch,curbCount++,curbOffset,.02,(lo+hi)/2,0,0,0,curbWidth,.22,hi-lo);
+   for(const [lo,hi] of roadSpans)place(curbBatch,curbCount++,(lo+hi)/2,.02,curbOffset,0,0,0,hi-lo,.22,curbWidth);
   }
  }
  finish(roadBatch,roadCount);finish(sidewalkBatch,sidewalkCount);finish(curbBatch,curbCount);
- const dashGeo=new THREE.BoxGeometry(.22,.035,6),dashes=new THREE.InstancedMesh(dashGeo,lineMat,180);let dashCount=0;dummy.scale.set(1,1,1);
- for(let n=-2;n<=2;n++){const p=n*spacing;for(let v=-bounds;v<=bounds;v+=18){
-  dummy.position.set(p,-.005,v);dummy.rotation.set(0,0,0);dummy.updateMatrix();dashes.setMatrixAt(dashCount++,dummy.matrix);
-  dummy.position.set(v,-.004,p);dummy.rotation.set(0,Math.PI/2,0);dummy.updateMatrix();dashes.setMatrixAt(dashCount++,dummy.matrix);
- }}
- dashes.count=dashCount;dashes.instanceMatrix.needsUpdate=true;roads.add(dashes);
- const crossGeo=new THREE.BoxGeometry(1.15,.035,5.8),crossMat=new THREE.MeshStandardMaterial({color:0xa9bbc7,emissive:0x283c4c,emissiveIntensity:.35});
- const cross=new THREE.InstancedMesh(crossGeo,crossMat,400);let crossCount=0;dummy.scale.set(1,1,1);
- for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){const cx=x*spacing,cz=z*spacing;for(let s=-3;s<=3;s++){
-  dummy.position.set(cx+s*1.65,-.005,cz-10.3);dummy.rotation.set(0,0,0);dummy.updateMatrix();cross.setMatrixAt(crossCount++,dummy.matrix);
- }}
- cross.count=crossCount;cross.instanceMatrix.needsUpdate=true;roads.add(cross);
+ // Crossings sit just outside the intersection; leave the central lanes
+ // and zebras clear of dashed longitudinal lane paint.
+ const crossLength=Math.max(0,Math.min(5.8,(spacing-width-0.8)/2));
+ const crossOffset=halfRoad+.4+crossLength/2;
+ const dashLength=6,dashPositions=[];
+ for(const [lo,hi] of clearRoadSpans(halfRoad+.4+crossLength)){
+  const span=hi-lo;
+  if(span<dashLength)continue;
+  const count=1+Math.floor((span-dashLength)/18);
+  for(let i=0;i<count;i++)dashPositions.push((lo+hi)/2+(i-(count-1)/2)*18);
+ }
+ const dashGeo=new THREE.PlaneGeometry(.22,dashLength);
+ const dashes=makeBatch('Road_Center_Dashes',dashGeo,lineMat,Math.max(1,roadCenters.length*dashPositions.length*2),roads);
+ let dashCount=0;
+ for(const p of roadCenters)for(const v of dashPositions){
+  place(dashes,dashCount++,p,.015,v,-Math.PI/2);
+  place(dashes,dashCount++,v,.015,p,-Math.PI/2,0,Math.PI/2);
+ }
+ finish(dashes,dashCount);
+ const crossGeo=new THREE.PlaneGeometry(1.15,5.8);
+ const crossMat=new THREE.MeshStandardMaterial({color:0xd9d7c8,roughness:.88,metalness:.01});
+ const cross=makeBatch('Junction_Crosswalks',crossGeo,crossMat,roadCenters.length**2*4*7,roads);
+ let crossCount=0;
+ const stripeScale=Math.min(1,width/14);
+ if(crossLength>0)for(const cx of roadCenters)for(const cz of roadCenters)for(const sign of [-1,1])for(let s=-3;s<=3;s++){
+  const stripe=s*1.65*stripeScale,z=cz+sign*crossOffset,x=cx+sign*crossOffset;
+  if(Math.abs(z)+crossLength/2<=length/2)place(cross,crossCount++,cx+stripe,.015,z,-Math.PI/2,0,0,stripeScale,crossLength/5.8,1);
+  if(Math.abs(x)+crossLength/2<=length/2)place(cross,crossCount++,x,.015,cz+stripe,-Math.PI/2,0,Math.PI/2,stripeScale,crossLength/5.8,1);
+ }
+ finish(cross,crossCount);
  const palettes=[0xffffff,0xffffff,0xffffff,0xffffff,0xffffff];
  const facadeMats=palettes.map(color=>new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.12}));
  const districtVisuals={

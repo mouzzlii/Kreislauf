@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const src=readFileSync(process.argv[2]||'source/city-world.js','utf8');
+const start=src.indexOf(' // A single continuous vertical surface');
+const end=src.indexOf(' const palettes=',start);
+assert.ok(start>=0&&end>start,'junction code missing');
+const code=src.slice(start,end);
+const overlap=(a,b)=>Math.max(0,Math.min(a.xh,b.xh)-Math.max(a.xl,b.xl))*Math.max(0,Math.min(a.zh,b.zh)-Math.max(a.zl,b.zl));
+const ar=(l,r)=>l.reduce((sum,p)=>sum+r.reduce((s,q)=>s+overlap(p,q),0),0),pa=l=>l.reduce((s,p,i)=>s+ar([p],l.slice(i+1)),0);
+const check=({width,spacing,bounds})=>{
+ const length=bounds*2+30,batches=[];
+ class Mesh{constructor(geometry,max){this.geometry=geometry;this.max=max;this.rows=[];this.instanceMatrix={}}setMatrixAt(i,row){assert.ok(i<this.max);this.rows[i]=row}}
+ const THREE={BoxGeometry:class{constructor(...size){this.size=size}},PlaneGeometry:class{constructor(w,h){this.size=[w,h,0];this.plane=true}},MeshStandardMaterial:class{}};
+ const roads={add(m){batches.push(m)}};
+ const makeBatch=(name,geometry,mat,max,parent)=>{const mesh=new Mesh(geometry,max);mesh.name=name;mesh.count=0;parent.add(mesh);return mesh};
+ const place=(mesh,i,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>mesh.setMatrixAt(i,[[x,y,z],[rx,ry,rz],[sx,sy,sz]]);
+ const finish=(mesh,count)=>{mesh.count=count;mesh.instanceMatrix.needsUpdate=true};
+ new Function('THREE','makeBatch','place','finish','roads','roadUnit','roadMat','walkMat','curbMat','lineMat','length','width','spacing','bounds',code)(THREE,makeBatch,place,finish,roads,new THREE.BoxGeometry(1,1,1),{},{},{},{},length,width,spacing,bounds);
+ assert.equal(batches.length,5,'preserve 5 GPU batches');
+ const r=batches.map(m=>{assert.equal(m.rows.length,m.count);return m.rows.map(([pos,rot,scale])=>{let [w,y,d]=m.geometry.size.map((v,i)=>v*scale[i]);if(m.geometry.plane){assert.equal(rot[0],-Math.PI/2);d=y;if(Math.abs(rot[2])>1)[w,d]=[d,w]}else if(Math.abs(rot[1])>1)[w,d]=[d,w];return {xl:pos[0]-w/2,xh:pos[0]+w/2,zl:pos[2]-d/2,zh:pos[2]+d/2}})});
+ const [a,w,k,d,x]=r;
+ const max=Math.max(pa(a),ar(a,w),ar(a,k),pa(w),pa(k),ar(d,x),pa(x),pa(d));assert.ok(max<1e-5,`overlap ${max}`);
+ const area=a.reduce((s,p)=>s+(p.xh-p.xl)*(p.zh-p.zl),0);
+ assert.ok(Math.abs(area-(10*width*length-25*width*width))<1e-5,'asphalt area preserved');
+ assert.equal(x.length,700,'four crosswalks per 25 junctions, seven stripes per crossing');
+ const triangles=batches.reduce((s,m)=>s+m.count*(m.geometry.plane?2:12),0);
+ if(width===14&&spacing===60&&bounds===132)assert.equal(triangles,4900);
+ console.log(JSON.stringify({width,spacing,bounds,batches:5,triangles,overlap:max,crosswalks:x.length/7}));
+};
+for(const c of [{width:8,spacing:30,bounds:60},{width:10,spacing:45,bounds:100},{width:12,spacing:50,bounds:115},{width:14,spacing:60,bounds:132},{width:16,spacing:60,bounds:132},{width:18,spacing:75,bounds:170},{width:20,spacing:80,bounds:180}])check(c);
