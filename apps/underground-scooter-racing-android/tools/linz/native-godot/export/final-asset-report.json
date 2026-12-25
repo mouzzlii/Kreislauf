@@ -1,0 +1,22 @@
+{
+  "city.glb": {
+    "size": 20765812,
+    "sha256": "8d895e43c639535fd41b2c96a03c7073d8293f8108f5a9700b713929c49b6be3",
+    "packed": "city.glb.bin"
+  },
+  "visual/scooter-cockpit.glb": {
+    "size": 1056220,
+    "sha256": "50cba8b55d5ec52e173d83fb9ed4aef9c868aa060fe96bb1a2abf69ac71d3ec4",
+    "packed": "visual/scooter-cockpit.glb.bin"
+  },
+  "visual/scooter-rider.glb": {
+    "size": 1448404,
+    "sha256": "d75713a84b82872930f727a2c518f5c88b7fee47383900e76237b398572062e3",
+    "packed": "visual/scooter-rider.glb.bin"
+  },
+  "visual/sky-photo.jpg": {
+    "size": 35371,
+    "sha256": "700ff945e844a5669d3e8b92ed51962527243c44035ef471057b0ceedf82bf31",
+    "packed": "visual/sky-photo.jpg.bin"
+  }
+}
