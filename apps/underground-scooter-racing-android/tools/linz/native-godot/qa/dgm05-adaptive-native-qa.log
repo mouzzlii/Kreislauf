@@ -1,0 +1,25 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WARNING: glTF: File uses different UV maps for metallic/roughness and base color textures. Godot does not support this. Using base color texture's UV map only and ignoring metallic/roughness texture's UV map.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:3129)
+     GDScript backtrace (most recent call first):
+         [0] _ready (res://main.gd:56)
+         [1] run (res://../qa/independent_native_qa.gd:50)
+WARNING: glTF: File uses different UV maps for normal and base color textures. Godot does not support this. Using base color texture's UV map only and ignoring normal texture's UV map.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:3146)
+     GDScript backtrace (most recent call first):
+         [0] _ready (res://main.gd:56)
+         [1] run (res://../qa/independent_native_qa.gd:50)
+WARNING: glTF: File uses different UV maps for metallic/roughness and base color textures. Godot does not support this. Using base color texture's UV map only and ignoring metallic/roughness texture's UV map.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:3129)
+     GDScript backtrace (most recent call first):
+         [0] _ready (res://main.gd:56)
+         [1] run (res://../qa/independent_native_qa.gd:50)
+WARNING: glTF: File uses different UV maps for normal and base color textures. Godot does not support this. Using base color texture's UV map only and ignoring normal texture's UV map.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:3146)
+     GDScript backtrace (most recent call first):
+         [0] _ready (res://main.gd:56)
+         [1] run (res://../qa/independent_native_qa.gd:50)
+NATIVE_LIGHTING {"material_instances":55,"material_slots":55,"msaa":1,"normal_slots":4,"occlusion_map_slots":1,"paved_slots":2,"photo_sky":true,"photo_slots":14,"preset":"balanced","renderer":"gl_compatibility","roughness_map_slots":3,"shadow_distance_m":115.0,"shell_slots":1,"ssao":false,"street_uv2_failed":0,"street_uv2_slots":2}
+NATIVE_READY meshes=50 surfaces=55 spawn=(-0.183, 12.06904, -5.928)
+NATIVE_INDEPENDENT_QA {"continuous_turn":{"basis_delta_rad":0.0,"camera_final":-1.30070349566438,"camera_first":-0.913833125878461,"camera_start":0.233544431334922,"distance_m":8.90138339996338,"expected":-1.33725189545997,"heading_final":-1.3372518956493,"heading_first":-1.3372518956493,"heading_start":0.233544431334922},"failures":[],"monument_collision":{"hit":"(1.048352, 12.21708, 8.022495)","proxy":"monument_collision"},"monument_driven_collision":{"approach_m":12.9905662536621,"blocked_drift_m":0.0,"camera_clearance_before_m":5.67144727706909,"camera_retracted_m":0.758752763271332,"camera_sphere_clear":true},"moving_manual_recovery":{"drive_basis_drift":0.0,"manual_yaw_drift_during_delay":0.0,"moving_during_delay":true,"yaw_return_after_delay":-0.96004903418462},"multitouch":{"axes_cleared":true,"independent_manual_yaw_rad":0.888912628442049,"manual_hold":1.15,"travel_m":1.94000244140625},"physics":{"ground_hit":"(-3.0, 11.42531, -3.0)","wall_collision":true},"stationary_manual":{"movement_m":0.0,"yaw_change":-0.7969561496377,"yaw_drift_after_hold":0.0},"viewport":[{"logical":"(412.0, 915.0)","target_pixels":173.04,"window":"(412, 915)"},{"logical":"(915.0, 412.0)","target_pixels":115.36,"window":"(915, 412)"}]}

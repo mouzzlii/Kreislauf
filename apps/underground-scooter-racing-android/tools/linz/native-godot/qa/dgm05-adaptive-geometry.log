@@ -1,0 +1,26 @@
+DGM_SOURCE_674041 residual_m [0.00328826904296875, 0.0359344482421875, 0.07656097412109375, 0.17995452880859375]
+DGM_EDGE_TOPOLOGY_PASS edges=220277 interior=219295 perimeter=982 area_m2=168100
+{
+  "terrain_vertex_count": 73754,
+  "terrain_triangle_count": 146524,
+  "terrain_max_centroid_error_m": 0.00027594901621341705,
+  "dense_source_abs_error_p95_m": 0.0359344482421875,
+  "dense_source_max_error_m": 0.17995452880859375,
+  "watertight_planar_topology": true,
+  "refined_or_transition_cells": 3989,
+  "surface_sett": {
+    "triangles": 80509,
+    "lift_range_m": [
+      0.029967544600367546,
+      0.030032066628336906
+    ]
+  },
+  "surface_road": {
+    "triangles": 23733,
+    "lift_range_m": [
+      0.02995443344116211,
+      0.030033299699425697
+    ]
+  }
+}
+INDEPENDENT_DGM05_PASS

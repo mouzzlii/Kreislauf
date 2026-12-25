@@ -196,7 +196,7 @@ func add_ui() -> void:
 	source.offset_left=10
 	source.offset_right=-10
 	source.clip_text=true
-	source.text="Daten: 3d.linz.at · Stadt Linz · DORIS DGM10m · © OSM · CC BY 4.0 / ODbL"
+	source.text="Daten: 3d.linz.at · Stadt Linz · DORIS DGM0,5m (adaptives Raster) · © OSM · CC BY 4.0 / ODbL"
 	source.add_theme_font_size_override("font_size",12)
 	source.add_theme_color_override("font_shadow_color",Color.BLACK)
 	source.add_theme_constant_override("shadow_offset_y",1)

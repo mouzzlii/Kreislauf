@@ -12,7 +12,7 @@
   },
   "spawn": [
     -0.18299999999999272,
-    11.403838580322274,
+    11.34903955078126,
     -5.927999999999884
   ],
   "textured": 35,
@@ -117,7 +117,7 @@
     ]
   },
   "meshes": 55,
-  "triangles": 181416,
+  "triangles": 422057,
   "orthoCropSources": [
     "basemap-level14-full-overview",
     "5336-57-1",
@@ -127,8 +127,8 @@
     "native-taubenmarkt"
   ],
   "textureAtlases": 14,
-  "glbSha256": "8d895e43c639535fd41b2c96a03c7073d8293f8108f5a9700b713929c49b6be3",
-  "glbBytes": 20765812,
+  "glbSha256": "77939165f8b0406967c7f2854434f795b06877b54beec72365d1858ecd3660b9",
+  "glbBytes": 28445704,
   "collisionNodePolicy": {
     "visualOnlyPrefixes": [
       "surface_",
@@ -139,5 +139,43 @@
     ],
     "otherMeshes": "legacy mesh triangles"
   },
-  "groundAppearance": "registered genuine orthophoto base with generic CC0 normal/roughness/AO relief; do not claim exact street-level texture"
+  "groundAppearance": "registered genuine orthophoto base with generic CC0 normal/roughness/AO relief; do not claim exact street-level texture",
+  "terrainUpgrade": {
+    "source": "Land Ober\u00f6sterreich, DORIS \u2014 Digitales Gel\u00e4ndemodell 0,5m (CC BY 4.0)",
+    "catalog": "https://www.data.gv.at/datasets/68cfe491-7cdf-4781-a1f1-603cd0738abd",
+    "rawSha256": "f98f1267f2c351ee6c998de0b71e31669924b6a83b7c45c8a08562b9614eca9d",
+    "sourceSpacingM": 0.5,
+    "renderCollisionSpacingM": [
+      0.5,
+      2.0
+    ],
+    "refinedCells": 1621,
+    "transitionCells": 2368,
+    "renderVertices": 73754,
+    "renderTriangles": 146524,
+    "sourceNodesPreserved": true,
+    "surfaceClipping": {
+      "surface_sett": {
+        "original_triangles": 5464,
+        "new_triangles": 80509,
+        "original_area_m2": 19121.896510611154,
+        "new_area_m2": 19121.89648755412,
+        "vertical_lift_m": 0.03
+      },
+      "surface_road": {
+        "original_triangles": 1299,
+        "new_triangles": 23733,
+        "original_area_m2": 2054.8600707840133,
+        "new_area_m2": 2054.860068968087,
+        "vertical_lift_m": 0.03
+      }
+    },
+    "spawnHeightOldM": 11.403838580322274,
+    "spawnHeightNewM": 11.34903955078126,
+    "heightRangeRelativeM": [
+      3.43988037109375,
+      23.601593017578125
+    ],
+    "limitations": "Bare-earth terrain; no measured curbs/road-decks; source mesh geometry remains untouched."
+  }
 }
