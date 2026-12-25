@@ -11,8 +11,10 @@ export function createAerialMaterial(THREE,map,detail,mineralDetail=detail){
   mat.onBeforeCompile=shader=>{
    shader.uniforms.groundDetailMap={value:detail};
    shader.uniforms.groundMineralMap={value:mineralDetail||detail};
+   // Means measured in linear sRGB luminance from the actual embedded JPEG source bytes.
+   shader.uniforms.groundMineralMean={value:(!mineralDetail||mineralDetail===detail) ? .242 : .083};
    shader.vertexShader='varying vec2 vGroundWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGroundWorld=(modelMatrix * vec4(transformed,1.0)).xz;');
-   shader.fragmentShader='uniform sampler2D groundDetailMap;\nuniform sampler2D groundMineralMap;\nvarying vec2 vGroundWorld;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   shader.fragmentShader='uniform sampler2D groundDetailMap;\nuniform sampler2D groundMineralMap;\nuniform float groundMineralMean;\nvarying vec2 vGroundWorld;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
     vec3 grassSample=texture2D(groundDetailMap,vGroundWorld/1.30).rgb;
     vec3 mineralSample=texture2D(groundMineralMap,vGroundWorld/2.08).rgb;
     float grassGrain=dot(grassSample,vec3(.2126,.7152,.0722));
@@ -20,10 +22,10 @@ export function createAerialMaterial(THREE,map,detail,mineralDetail=detail){
     float nearDetail=1.0-smoothstep(24.0,75.0,length(vGroundWorld-cameraPosition.xz));
     float greenness=smoothstep(-.008,.045,diffuseColor.g-max(diffuseColor.r,diffuseColor.b));
     // High-frequency detail only; low-frequency color/geometry stays the official aerial photo.
-    float grassMod=clamp(.65+grassGrain*1.35,.77,1.25);
-    float mineralMod=clamp(.72+mineralGrain*1.15,.82,1.21);
-    diffuseColor.rgb*=mix(1.0,mix(mineralMod,grassMod,greenness),nearDetail*mix(.47,.68,greenness));`);
-  };mat.customProgramCacheKey=()=> 'linz-aerial-surface-detail-v3';
+    float grassMod=clamp(grassGrain/.242,.66,1.40);
+    float mineralMod=clamp(mineralGrain/groundMineralMean,.62,1.42);
+    diffuseColor.rgb*=mix(1.0,mix(mineralMod,grassMod,greenness),nearDetail*mix(.78,.82,greenness));`);
+  };mat.customProgramCacheKey=()=> 'linz-aerial-surface-detail-v4-normalized';
  }
  return mat;
 }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {makeDetailedScooter} from './real-linz-scooter.mjs';
+import {cameraBuildingHit,cameraClearDistance,cameraResetHeading,cameraPositionSafe} from './real-linz-camera.mjs';
 import {buildGraph,routeThrough,routeBetween,resolveAnchor,nearestNode,edgeAllowed,projectSegment,createRide,tickRide,reverseRide,positionRide,angleDiff,CHUNK,clamp} from './real-linz-core.mjs';
 import {buildFreeCollisionWorld,createFreeRide,advanceFreeRide,nearestRoad,freeTurnAround,PLAYER_RADIUS,planClearGuide} from './real-linz-free-drive.mjs';
 import {VISUAL_LIMITS,createAerialMaterial,createSchematicFacadeMaterial,setupDaylight} from './real-linz-visuals.mjs';
@@ -287,7 +288,7 @@ function updateHUD(){
  $('toast').classList.toggle('show',ride.completed);if(ride.completed)$('toast').textContent=activeNames.at(-1).toUpperCase()+' ERREICHT ✓';
  if(frame%5===0){mapDraw();updateSponsorPanel();updateNearbyFixture();updateNearbyPhoto();}
 }
-let cameraHeading=0,lookYaw=0,lookPitch=.19,lookPointer=null,lookX=0,lookY=0;function render(dt){
+let cameraHeading=0,lookYaw=0,lookPitch=.19,lookPointer=null,lookX=0,lookY=0;function render(dt,snapCamera=false){
  const p=ride.position;streamChunks(p.x,p.z);terrainStream.update(p.x,p.z);
  const surf=elevation.surface(p.x,p.z),gy=surf.y??0;
  rider.position.set(p.x,gy+.02,p.z);rider.rotation.set(0,ride.heading,0,'YXZ');
@@ -295,11 +296,21 @@ let cameraHeading=0,lookYaw=0,lookPitch=.19,lookPointer=null,lookX=0,lookY=0;fun
  const hs=Math.sin(ride.heading),hc=Math.cos(ride.heading),front=elevation.at(p.x+hs*.5,p.z+hc*.5),rear=elevation.at(p.x-hs*.5,p.z-hc*.5);
  if(Number.isFinite(front)&&Number.isFinite(rear)&&Math.abs(front-rear)<.75)rider.rotation.x=-Math.atan2(front-rear,1);
  lookYaw=angleDiff(lookYaw-sticks.look.x*dt*2.35,0);lookPitch=clamp(lookPitch+sticks.look.y*dt*.95,.04,1.05);cameraHeading+=angleDiff(ride.heading+lookYaw,cameraHeading)*Math.min(1,dt*4);
- const sin=Math.sin(cameraHeading),cos=Math.cos(cameraHeading);let distance=8.7*Math.cos(lookPitch);
- for(let d=.8;d<distance;d+=.45){const hit=freeWorld?.collision(p.x-sin*d,p.z-cos*d,.23);if(hit?.type==='building'||hit?.type==='building-photo'){distance=Math.max(.65,d-.55);break}}
- const tx=p.x-sin*distance,tz=p.z-cos*distance;const target=new THREE.Vector3(tx,Math.max(gy+1.5+8.7*Math.sin(lookPitch),(elevation.at(tx,tz)??gy)+1.5),tz);
- camera.position.lerp(target,Math.min(1,dt*7));camera.lookAt(p.x+sin*(Math.abs(lookYaw)>.1?1.2:7),gy+1.25,p.z+cos*(Math.abs(lookYaw)>.1?1.2:7));
- daylight?.update(p.x,p.z,shadowDirty,gy);shadowDirty=false;renderer.render(scene,camera);window.__LINZ_CONTROLS__={drive:{x:sticks.drive.x,y:sticks.drive.y,active:sticks.drive.pointer!==null},look:{x:sticks.look.x,y:sticks.look.y,active:sticks.look.pointer!==null},lookYaw,lookPitch,cameraHeading,stickLayout,speed:ride.speed,heading:ride.heading,x:ride.position.x,z:ride.position.z,reverseEngaged:ride.speed<-.08,freeDrive:true,guide:ride.assist,collisionType:ride.collision?.type||null,simulationSteps:ride.totalSteps,groundY:gy,riderY:rider.position.y,cameraY:camera.position.y,elevationAbsolute:gy+elevation.hf.origin.elevation,surfaceKind:surf.kind};
+ const sin=Math.sin(cameraHeading),cos=Math.cos(cameraHeading),preferredDistance=8.7*Math.cos(lookPitch);
+ const distance=cameraClearDistance(freeWorld,p,-sin,-cos,preferredDistance);
+ const tx=p.x-sin*distance,tz=p.z-cos*distance;
+ // Retract both length and height when navigating close to a building; no
+ // hard .65m lower bound that could place the optical near plane inside solid.
+ const targetY=Math.max(gy+1.5+8.7*Math.sin(lookPitch)*Math.max(.15,distance/preferredDistance),(elevation.at(tx,tz)??gy)+1.5);
+ const target=new THREE.Vector3(tx,targetY,tz);
+ if(snapCamera||!cameraPositionSafe(freeWorld,p,camera.position.x,camera.position.z))camera.position.copy(target);
+ else {
+  const smooth=camera.position.clone().lerp(target,Math.min(1,dt*7));
+  // Both endpoints may be safe while interpolation crosses a corner.
+  if(cameraPositionSafe(freeWorld,p,smooth.x,smooth.z))camera.position.copy(smooth);else camera.position.copy(target);
+ }
+ camera.lookAt(p.x+sin*(Math.abs(lookYaw)>.1?1.2:7),gy+1.25,p.z+cos*(Math.abs(lookYaw)>.1?1.2:7));
+ daylight?.update(p.x,p.z,shadowDirty,gy);shadowDirty=false;renderer.render(scene,camera);window.__LINZ_CONTROLS__={drive:{x:sticks.drive.x,y:sticks.drive.y,active:sticks.drive.pointer!==null},look:{x:sticks.look.x,y:sticks.look.y,active:sticks.look.pointer!==null},lookYaw,lookPitch,cameraHeading,stickLayout,speed:ride.speed,heading:ride.heading,x:ride.position.x,z:ride.position.z,reverseEngaged:ride.speed<-.08,freeDrive:true,guide:ride.assist,collisionType:ride.collision?.type||null,simulationSteps:ride.totalSteps,groundY:gy,riderY:rider.position.y,cameraY:camera.position.y,cameraX:camera.position.x,cameraZ:camera.position.z,cameraWallClear:!cameraBuildingHit(freeWorld,camera.position.x,camera.position.z),cameraDistance:Math.hypot(camera.position.x-p.x,camera.position.z-p.z),elevationAbsolute:gy+elevation.hf.origin.elevation,surfaceKind:surf.kind};
 }
 function loop(t){requestAnimationFrame(loop);const dt=last?Math.min(.1,(t-last)/1000):.016;last=t;if(!active)return;
  const poses=tramSystem?.update(dt,ride.position)||[];
@@ -318,7 +329,7 @@ function reset(){if(initialRoute&&route!==initialRoute)setRoute(initialRoute);la
   const target=targets.sort((a,b)=>Math.hypot(a.centerXZ[0]-ride.position.x,a.centerXZ[1]-ride.position.z)-Math.hypot(b.centerXZ[0]-ride.position.x,b.centerXZ[1]-ride.position.z))[0];
   if(target)lookYaw=angleDiff(Math.atan2(target.centerXZ[0]-ride.position.x,target.centerXZ[1]-ride.position.z),ride.heading);
  }
- cameraHeading=ride.heading+lookYaw;const d=8.7*Math.cos(lookPitch);camera.position.set(ride.position.x-Math.sin(cameraHeading)*d,(elevation.at(ride.position.x,ride.position.z)??0)+1.5+8.7*Math.sin(lookPitch),ride.position.z-Math.cos(cameraHeading)*d);$('toast').classList.remove('show');updateHUD();render(.016);}
+ cameraHeading=cameraResetHeading(freeWorld,ride.position,ride.heading+lookYaw,8.7*Math.cos(lookPitch));lookYaw=angleDiff(cameraHeading,ride.heading);$('toast').classList.remove('show');updateHUD();render(.016,true);}
 function switchLocation(nextMode){
  if(!locationNames[nextMode]||nextMode===mode)return true;
  const chosen=locationNames[nextMode],nextAnchors=chosen.map(findLocationAnchor),next=planClearGuide(graph,freeWorld,nextAnchors);
