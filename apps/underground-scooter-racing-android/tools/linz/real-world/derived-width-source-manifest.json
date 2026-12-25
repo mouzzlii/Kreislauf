@@ -1,0 +1,3431 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "url": "https://download.bbbike.org/osm/bbbike/Linz/Linz.osm.pbf",
+    "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "attribution": "© OpenStreetMap contributors; extract by BBBike",
+    "copyright": "https://www.openstreetmap.org/copyright",
+    "downloadSha256": "8394df0a8889e4a612c7721a82fb8d89d3b1ddfb585dd3d0b35027d1a35aa1bb",
+    "extractLastModified": "2026-12-19T16:39:50Z",
+    "coordinateTransformation": "Inverse of MGI to WGS 84 (3) + Austria Gauss-Kruger Central (with axis order normalized for visualization)",
+    "coordinatePipeline": "proj=pipeline step proj=unitconvert xy_in=deg xy_out=rad step proj=push v_3 step proj=cart ellps=WGS84 step inv proj=helmert x=577.326 y=90.129 z=463.919 rx=5.137 ry=1.474 rz=5.297 s=2.4232 convention=position_vector step inv proj=cart ellps=bessel step proj=pop v_3 step proj=tmerc lat_0=0 lon_0=13.3333333333333 k=1 x_0=0 y_0=-5000000 ellps=bessel",
+    "coordinateAccuracyMeters": 1.5,
+    "pyprojVersion": "3.8.0",
+    "projVersion": "9.8.1",
+    "note": "Source OSM data adapted under ODbL. Not a real-world navigation product; widths marked inferred are estimates. Geometry is cut at original way-node segments; isolated stubs may remain, no geometric-only crossing connections. Verified play routes exclude tunnel segments and bicycle=use_sidepath; those ways remain for map display. Layer is from OSM tags, not physical terrain height; game access is not legal route advice."
+  },
+  "geometry": "buffer centerline using width explicitly tagged in original OSM; flat caps, miter joins, no inferred widths; exact OSM surface and water polygons subtracted; same material unions; priority asphalt, sett, paving_stones, cobblestone, unhewn_cobblestone, bricks, concrete",
+  "rawGraphSHA256": "dd22aeef94c0b04a11faca8ee3423cbb1f6a76e2143ed2a2d1896cce5da6c940",
+  "sourceWays": {
+    "asphalt": [
+      {
+        "osmWayId": 4328014,
+        "part": 0,
+        "widthMetres": 6.3,
+        "surface": "asphalt",
+        "lengthMetres": 290.28,
+        "sourceWidthTag": "6.3"
+      },
+      {
+        "osmWayId": 4328034,
+        "part": 0,
+        "widthMetres": 10.4,
+        "surface": "asphalt",
+        "lengthMetres": 380.733,
+        "sourceWidthTag": "10.4"
+      },
+      {
+        "osmWayId": 4364355,
+        "part": 0,
+        "widthMetres": 7.3,
+        "surface": "asphalt",
+        "lengthMetres": 120.728,
+        "sourceWidthTag": "7.3"
+      },
+      {
+        "osmWayId": 4364356,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 12.446,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 4918394,
+        "part": 0,
+        "widthMetres": 8.7,
+        "surface": "asphalt",
+        "lengthMetres": 234.431,
+        "sourceWidthTag": "8.7"
+      },
+      {
+        "osmWayId": 4919494,
+        "part": 0,
+        "widthMetres": 9.0,
+        "surface": "asphalt",
+        "lengthMetres": 28.543,
+        "sourceWidthTag": "9"
+      },
+      {
+        "osmWayId": 4923264,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 109.782,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 4942366,
+        "part": 0,
+        "widthMetres": 9.0,
+        "surface": "asphalt",
+        "lengthMetres": 50.428,
+        "sourceWidthTag": "9"
+      },
+      {
+        "osmWayId": 4943826,
+        "part": 0,
+        "widthMetres": 5.8,
+        "surface": "asphalt",
+        "lengthMetres": 524.592,
+        "sourceWidthTag": "5.8"
+      },
+      {
+        "osmWayId": 4943831,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 71.828,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 4943840,
+        "part": 0,
+        "widthMetres": 7.7,
+        "surface": "asphalt",
+        "lengthMetres": 331.78,
+        "sourceWidthTag": "7.7"
+      },
+      {
+        "osmWayId": 4944169,
+        "part": 0,
+        "widthMetres": 4.4,
+        "surface": "asphalt",
+        "lengthMetres": 389.357,
+        "sourceWidthTag": "4.4"
+      },
+      {
+        "osmWayId": 4944173,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 611.052,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 4944177,
+        "part": 0,
+        "widthMetres": 4.5,
+        "surface": "asphalt",
+        "lengthMetres": 124.483,
+        "sourceWidthTag": "4.5"
+      },
+      {
+        "osmWayId": 4944225,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 467.116,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 4944227,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 586.52,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 4951000,
+        "part": 0,
+        "widthMetres": 5.4,
+        "surface": "asphalt",
+        "lengthMetres": 92.15,
+        "sourceWidthTag": "5.4"
+      },
+      {
+        "osmWayId": 5110757,
+        "part": 0,
+        "widthMetres": 6.1,
+        "surface": "asphalt",
+        "lengthMetres": 137.581,
+        "sourceWidthTag": "6.1"
+      },
+      {
+        "osmWayId": 6272902,
+        "part": 0,
+        "widthMetres": 8.0,
+        "surface": "asphalt",
+        "lengthMetres": 10.183,
+        "sourceWidthTag": "8"
+      },
+      {
+        "osmWayId": 8075197,
+        "part": 0,
+        "widthMetres": 5.9,
+        "surface": "asphalt",
+        "lengthMetres": 286.382,
+        "sourceWidthTag": "5.9"
+      },
+      {
+        "osmWayId": 9679114,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 48.343,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 9679147,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 176.253,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 13865137,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 153.983,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 13973109,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 198.567,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 14042667,
+        "part": 0,
+        "widthMetres": 7.0,
+        "surface": "asphalt",
+        "lengthMetres": 118.164,
+        "sourceWidthTag": "7"
+      },
+      {
+        "osmWayId": 14042676,
+        "part": 0,
+        "widthMetres": 8.0,
+        "surface": "asphalt",
+        "lengthMetres": 113.821,
+        "sourceWidthTag": "8"
+      },
+      {
+        "osmWayId": 14042677,
+        "part": 0,
+        "widthMetres": 10.0,
+        "surface": "asphalt",
+        "lengthMetres": 241.959,
+        "sourceWidthTag": "10"
+      },
+      {
+        "osmWayId": 15421302,
+        "part": 0,
+        "widthMetres": 8.0,
+        "surface": "asphalt",
+        "lengthMetres": 394.228,
+        "sourceWidthTag": "8"
+      },
+      {
+        "osmWayId": 15431362,
+        "part": 0,
+        "widthMetres": 4.2,
+        "surface": "asphalt",
+        "lengthMetres": 121.595,
+        "sourceWidthTag": "4.2"
+      },
+      {
+        "osmWayId": 15431364,
+        "part": 0,
+        "widthMetres": 3.8,
+        "surface": "asphalt",
+        "lengthMetres": 46.648,
+        "sourceWidthTag": "3.8"
+      },
+      {
+        "osmWayId": 15745021,
+        "part": 0,
+        "widthMetres": 5.2,
+        "surface": "asphalt",
+        "lengthMetres": 33.541,
+        "sourceWidthTag": "5.2"
+      },
+      {
+        "osmWayId": 15745022,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 318.023,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 15745023,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 223.997,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 16124027,
+        "part": 0,
+        "widthMetres": 8.3,
+        "surface": "asphalt",
+        "lengthMetres": 174.54,
+        "sourceWidthTag": "8.3"
+      },
+      {
+        "osmWayId": 16124028,
+        "part": 0,
+        "widthMetres": 5.3,
+        "surface": "asphalt",
+        "lengthMetres": 410.169,
+        "sourceWidthTag": "5.3"
+      },
+      {
+        "osmWayId": 23115184,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 71.427,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 23547907,
+        "part": 0,
+        "widthMetres": 7.5,
+        "surface": "asphalt",
+        "lengthMetres": 586.763,
+        "sourceWidthTag": "7.5"
+      },
+      {
+        "osmWayId": 23558080,
+        "part": 0,
+        "widthMetres": 11.7,
+        "surface": "asphalt",
+        "lengthMetres": 269.991,
+        "sourceWidthTag": "11.7"
+      },
+      {
+        "osmWayId": 23558273,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 38.1,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 23599471,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 30.124,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 23603928,
+        "part": 0,
+        "widthMetres": 5.6,
+        "surface": "asphalt",
+        "lengthMetres": 58.26,
+        "sourceWidthTag": "5.6"
+      },
+      {
+        "osmWayId": 23620840,
+        "part": 0,
+        "widthMetres": 4.9,
+        "surface": "asphalt",
+        "lengthMetres": 320.727,
+        "sourceWidthTag": "4.9"
+      },
+      {
+        "osmWayId": 23620993,
+        "part": 0,
+        "widthMetres": 7.2,
+        "surface": "asphalt",
+        "lengthMetres": 135.504,
+        "sourceWidthTag": "7.2"
+      },
+      {
+        "osmWayId": 23621015,
+        "part": 0,
+        "widthMetres": 5.2,
+        "surface": "asphalt",
+        "lengthMetres": 104.616,
+        "sourceWidthTag": "5.2"
+      },
+      {
+        "osmWayId": 23621041,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 75.531,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 23621050,
+        "part": 0,
+        "widthMetres": 5.7,
+        "surface": "asphalt",
+        "lengthMetres": 116.985,
+        "sourceWidthTag": "5.7"
+      },
+      {
+        "osmWayId": 23621077,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 15.61,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 23621078,
+        "part": 0,
+        "widthMetres": 5.7,
+        "surface": "asphalt",
+        "lengthMetres": 128.185,
+        "sourceWidthTag": "5.7"
+      },
+      {
+        "osmWayId": 23621090,
+        "part": 0,
+        "widthMetres": 7.7,
+        "surface": "asphalt",
+        "lengthMetres": 41.872,
+        "sourceWidthTag": "7.7"
+      },
+      {
+        "osmWayId": 23621160,
+        "part": 0,
+        "widthMetres": 5.4,
+        "surface": "asphalt",
+        "lengthMetres": 459.494,
+        "sourceWidthTag": "5.4"
+      },
+      {
+        "osmWayId": 23621175,
+        "part": 0,
+        "widthMetres": 4.9,
+        "surface": "asphalt",
+        "lengthMetres": 118.764,
+        "sourceWidthTag": "4.9"
+      },
+      {
+        "osmWayId": 23621179,
+        "part": 0,
+        "widthMetres": 4.4,
+        "surface": "asphalt",
+        "lengthMetres": 95.783,
+        "sourceWidthTag": "4.4"
+      },
+      {
+        "osmWayId": 23621185,
+        "part": 0,
+        "widthMetres": 4.8,
+        "surface": "asphalt",
+        "lengthMetres": 116.38,
+        "sourceWidthTag": "4.8"
+      },
+      {
+        "osmWayId": 23621289,
+        "part": 0,
+        "widthMetres": 5.8,
+        "surface": "asphalt",
+        "lengthMetres": 233.491,
+        "sourceWidthTag": "5.8"
+      },
+      {
+        "osmWayId": 23640822,
+        "part": 0,
+        "widthMetres": 7.0,
+        "surface": "asphalt",
+        "lengthMetres": 112.187,
+        "sourceWidthTag": "7"
+      },
+      {
+        "osmWayId": 23652940,
+        "part": 0,
+        "widthMetres": 6.1,
+        "surface": "asphalt",
+        "lengthMetres": 321.295,
+        "sourceWidthTag": "6.1"
+      },
+      {
+        "osmWayId": 23652957,
+        "part": 0,
+        "widthMetres": 5.7,
+        "surface": "asphalt",
+        "lengthMetres": 130.147,
+        "sourceWidthTag": "5.7"
+      },
+      {
+        "osmWayId": 23652960,
+        "part": 0,
+        "widthMetres": 3.2,
+        "surface": "asphalt",
+        "lengthMetres": 178.753,
+        "sourceWidthTag": "3.2"
+      },
+      {
+        "osmWayId": 23652976,
+        "part": 0,
+        "widthMetres": 7.5,
+        "surface": "asphalt",
+        "lengthMetres": 288.998,
+        "sourceWidthTag": "7.5"
+      },
+      {
+        "osmWayId": 23653020,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 183.824,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 23653300,
+        "part": 0,
+        "widthMetres": 5.7,
+        "surface": "asphalt",
+        "lengthMetres": 129.162,
+        "sourceWidthTag": "5.7"
+      },
+      {
+        "osmWayId": 23653334,
+        "part": 0,
+        "widthMetres": 5.1,
+        "surface": "asphalt",
+        "lengthMetres": 175.186,
+        "sourceWidthTag": "5.1"
+      },
+      {
+        "osmWayId": 23683456,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 163.433,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 23683616,
+        "part": 0,
+        "widthMetres": 5.3,
+        "surface": "asphalt",
+        "lengthMetres": 200.716,
+        "sourceWidthTag": "5.3"
+      },
+      {
+        "osmWayId": 23759411,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 618.772,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 23911781,
+        "part": 0,
+        "widthMetres": 5.4,
+        "surface": "asphalt",
+        "lengthMetres": 44.816,
+        "sourceWidthTag": "5.4"
+      },
+      {
+        "osmWayId": 23911834,
+        "part": 0,
+        "widthMetres": 8.0,
+        "surface": "asphalt",
+        "lengthMetres": 115.354,
+        "sourceWidthTag": "8"
+      },
+      {
+        "osmWayId": 23911840,
+        "part": 0,
+        "widthMetres": 7.0,
+        "surface": "asphalt",
+        "lengthMetres": 218.782,
+        "sourceWidthTag": "7"
+      },
+      {
+        "osmWayId": 24004814,
+        "part": 0,
+        "widthMetres": 7.0,
+        "surface": "asphalt",
+        "lengthMetres": 132.093,
+        "sourceWidthTag": "7"
+      },
+      {
+        "osmWayId": 24004816,
+        "part": 0,
+        "widthMetres": 4.1,
+        "surface": "asphalt",
+        "lengthMetres": 144.259,
+        "sourceWidthTag": "4.1"
+      },
+      {
+        "osmWayId": 24004817,
+        "part": 0,
+        "widthMetres": 7.0,
+        "surface": "asphalt",
+        "lengthMetres": 200.19,
+        "sourceWidthTag": "7"
+      },
+      {
+        "osmWayId": 24017987,
+        "part": 0,
+        "widthMetres": 3.9,
+        "surface": "asphalt",
+        "lengthMetres": 148.089,
+        "sourceWidthTag": "3.9"
+      },
+      {
+        "osmWayId": 24246417,
+        "part": 0,
+        "widthMetres": 4.7,
+        "surface": "asphalt",
+        "lengthMetres": 110.841,
+        "sourceWidthTag": "4.7"
+      },
+      {
+        "osmWayId": 24246460,
+        "part": 0,
+        "widthMetres": 5.18,
+        "surface": "asphalt",
+        "lengthMetres": 161.106,
+        "sourceWidthTag": "5.18"
+      },
+      {
+        "osmWayId": 24375002,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 267.701,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 24458181,
+        "part": 0,
+        "widthMetres": 5.9,
+        "surface": "asphalt",
+        "lengthMetres": 243.901,
+        "sourceWidthTag": "5.9"
+      },
+      {
+        "osmWayId": 24536139,
+        "part": 0,
+        "widthMetres": 4.5,
+        "surface": "asphalt",
+        "lengthMetres": 297.468,
+        "sourceWidthTag": "4.5"
+      },
+      {
+        "osmWayId": 24536153,
+        "part": 0,
+        "widthMetres": 6.6,
+        "surface": "asphalt",
+        "lengthMetres": 48.016,
+        "sourceWidthTag": "6.6"
+      },
+      {
+        "osmWayId": 24541809,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 130.184,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 24541893,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 351.131,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 24542140,
+        "part": 0,
+        "widthMetres": 5.4,
+        "surface": "asphalt",
+        "lengthMetres": 169.945,
+        "sourceWidthTag": "5.4"
+      },
+      {
+        "osmWayId": 24603997,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 167.822,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 25418541,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 1970.051,
+        "sourceWidthTag": "3.0 m"
+      },
+      {
+        "osmWayId": 25539094,
+        "part": 0,
+        "widthMetres": 1.2,
+        "surface": "asphalt",
+        "lengthMetres": 13.462,
+        "sourceWidthTag": "1.2"
+      },
+      {
+        "osmWayId": 25615742,
+        "part": 0,
+        "widthMetres": 2.4,
+        "surface": "asphalt",
+        "lengthMetres": 80.704,
+        "sourceWidthTag": "2.4"
+      },
+      {
+        "osmWayId": 25862525,
+        "part": 0,
+        "widthMetres": 1.0,
+        "surface": "asphalt",
+        "lengthMetres": 163.111,
+        "sourceWidthTag": "1"
+      },
+      {
+        "osmWayId": 26095670,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 407.345,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 26095671,
+        "part": 0,
+        "widthMetres": 6.1,
+        "surface": "asphalt",
+        "lengthMetres": 152.715,
+        "sourceWidthTag": "6.1"
+      },
+      {
+        "osmWayId": 26154918,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 379.762,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 26157764,
+        "part": 0,
+        "widthMetres": 2.4,
+        "surface": "asphalt",
+        "lengthMetres": 49.972,
+        "sourceWidthTag": "2.4"
+      },
+      {
+        "osmWayId": 26293596,
+        "part": 0,
+        "widthMetres": 5.6,
+        "surface": "asphalt",
+        "lengthMetres": 78.601,
+        "sourceWidthTag": "5.6"
+      },
+      {
+        "osmWayId": 26318401,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 221.979,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 26692408,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 499.994,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 26796508,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 49.713,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 27365945,
+        "part": 0,
+        "widthMetres": 5.4,
+        "surface": "asphalt",
+        "lengthMetres": 360.437,
+        "sourceWidthTag": "5.4"
+      },
+      {
+        "osmWayId": 27393701,
+        "part": 0,
+        "widthMetres": 7.5,
+        "surface": "asphalt",
+        "lengthMetres": 33.982,
+        "sourceWidthTag": "7.5"
+      },
+      {
+        "osmWayId": 27416740,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 209.214,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 27608919,
+        "part": 0,
+        "widthMetres": 3.7,
+        "surface": "asphalt",
+        "lengthMetres": 15.455,
+        "sourceWidthTag": "3.7"
+      },
+      {
+        "osmWayId": 27943321,
+        "part": 0,
+        "widthMetres": 4.6,
+        "surface": "asphalt",
+        "lengthMetres": 194.263,
+        "sourceWidthTag": "4.6"
+      },
+      {
+        "osmWayId": 27943331,
+        "part": 0,
+        "widthMetres": 5.3,
+        "surface": "asphalt",
+        "lengthMetres": 59.42,
+        "sourceWidthTag": "5.3"
+      },
+      {
+        "osmWayId": 27943355,
+        "part": 0,
+        "widthMetres": 4.9,
+        "surface": "asphalt",
+        "lengthMetres": 169.096,
+        "sourceWidthTag": "4.9"
+      },
+      {
+        "osmWayId": 27951538,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 71.658,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 28005943,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 382.532,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 28099624,
+        "part": 0,
+        "widthMetres": 4.2,
+        "surface": "asphalt",
+        "lengthMetres": 193.511,
+        "sourceWidthTag": "4.2"
+      },
+      {
+        "osmWayId": 28101209,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 149.779,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 28717911,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 5.186,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 28980413,
+        "part": 0,
+        "widthMetres": 7.4,
+        "surface": "asphalt",
+        "lengthMetres": 114.373,
+        "sourceWidthTag": "7.4"
+      },
+      {
+        "osmWayId": 28980414,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 38.533,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 28980415,
+        "part": 0,
+        "widthMetres": 4.6,
+        "surface": "asphalt",
+        "lengthMetres": 33.436,
+        "sourceWidthTag": "4.6"
+      },
+      {
+        "osmWayId": 29161807,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 399.636,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 29255903,
+        "part": 0,
+        "widthMetres": 4.6,
+        "surface": "asphalt",
+        "lengthMetres": 12.767,
+        "sourceWidthTag": "4.6"
+      },
+      {
+        "osmWayId": 29571721,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 395.723,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 29572719,
+        "part": 0,
+        "widthMetres": 6.3,
+        "surface": "asphalt",
+        "lengthMetres": 236.936,
+        "sourceWidthTag": "6.3"
+      },
+      {
+        "osmWayId": 29574049,
+        "part": 0,
+        "widthMetres": 4.5,
+        "surface": "asphalt",
+        "lengthMetres": 131.835,
+        "sourceWidthTag": "4.5"
+      },
+      {
+        "osmWayId": 29576484,
+        "part": 0,
+        "widthMetres": 4.3,
+        "surface": "asphalt",
+        "lengthMetres": 86.186,
+        "sourceWidthTag": "4.3"
+      },
+      {
+        "osmWayId": 29577149,
+        "part": 0,
+        "widthMetres": 5.8,
+        "surface": "asphalt",
+        "lengthMetres": 392.921,
+        "sourceWidthTag": "5.8"
+      },
+      {
+        "osmWayId": 29579440,
+        "part": 0,
+        "widthMetres": 4.8,
+        "surface": "asphalt",
+        "lengthMetres": 215.345,
+        "sourceWidthTag": "4.8"
+      },
+      {
+        "osmWayId": 29603871,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 137.926,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 29693254,
+        "part": 0,
+        "widthMetres": 8.0,
+        "surface": "asphalt",
+        "lengthMetres": 55.789,
+        "sourceWidthTag": "8"
+      },
+      {
+        "osmWayId": 29722428,
+        "part": 0,
+        "widthMetres": 6.6,
+        "surface": "asphalt",
+        "lengthMetres": 26.658,
+        "sourceWidthTag": "6.6"
+      },
+      {
+        "osmWayId": 29859056,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 582.369,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 30019675,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 228.406,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 30024597,
+        "part": 0,
+        "widthMetres": 9.0,
+        "surface": "asphalt",
+        "lengthMetres": 94.576,
+        "sourceWidthTag": "9"
+      },
+      {
+        "osmWayId": 30046106,
+        "part": 0,
+        "widthMetres": 7.0,
+        "surface": "asphalt",
+        "lengthMetres": 63.186,
+        "sourceWidthTag": "7"
+      },
+      {
+        "osmWayId": 30198599,
+        "part": 0,
+        "widthMetres": 2.7,
+        "surface": "asphalt",
+        "lengthMetres": 50.721,
+        "sourceWidthTag": "2.7"
+      },
+      {
+        "osmWayId": 34730012,
+        "part": 0,
+        "widthMetres": 4.2,
+        "surface": "asphalt",
+        "lengthMetres": 33.97,
+        "sourceWidthTag": "4.2"
+      },
+      {
+        "osmWayId": 35063886,
+        "part": 0,
+        "widthMetres": 1.5,
+        "surface": "asphalt",
+        "lengthMetres": 264.927,
+        "sourceWidthTag": "1.5"
+      },
+      {
+        "osmWayId": 35825569,
+        "part": 0,
+        "widthMetres": 8.0,
+        "surface": "asphalt",
+        "lengthMetres": 43.08,
+        "sourceWidthTag": "8"
+      },
+      {
+        "osmWayId": 35913073,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 84.724,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 41732590,
+        "part": 0,
+        "widthMetres": 1.7,
+        "surface": "asphalt",
+        "lengthMetres": 298.957,
+        "sourceWidthTag": "1.7"
+      },
+      {
+        "osmWayId": 42333246,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 11.575,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 43141918,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 83.747,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 44427272,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 155.759,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 48549606,
+        "part": 0,
+        "widthMetres": 3.5,
+        "surface": "asphalt",
+        "lengthMetres": 215.579,
+        "sourceWidthTag": "3.5"
+      },
+      {
+        "osmWayId": 49713902,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 126.261,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 49723094,
+        "part": 0,
+        "widthMetres": 5.8,
+        "surface": "asphalt",
+        "lengthMetres": 134.5,
+        "sourceWidthTag": "5.8"
+      },
+      {
+        "osmWayId": 49723116,
+        "part": 0,
+        "widthMetres": 8.0,
+        "surface": "asphalt",
+        "lengthMetres": 127.683,
+        "sourceWidthTag": "8"
+      },
+      {
+        "osmWayId": 49795916,
+        "part": 0,
+        "widthMetres": 4.4,
+        "surface": "asphalt",
+        "lengthMetres": 10.932,
+        "sourceWidthTag": "4.4"
+      },
+      {
+        "osmWayId": 52569491,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 180.273,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 53208555,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 169.887,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 54890420,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 85.941,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 55467342,
+        "part": 0,
+        "widthMetres": 1.5,
+        "surface": "asphalt",
+        "lengthMetres": 25.511,
+        "sourceWidthTag": "1.5"
+      },
+      {
+        "osmWayId": 56022370,
+        "part": 0,
+        "widthMetres": 3.3,
+        "surface": "asphalt",
+        "lengthMetres": 6.937,
+        "sourceWidthTag": "3.3"
+      },
+      {
+        "osmWayId": 57768959,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 93.299,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 59711810,
+        "part": 0,
+        "widthMetres": 2.55,
+        "surface": "asphalt",
+        "lengthMetres": 1417.398,
+        "sourceWidthTag": "2.55"
+      },
+      {
+        "osmWayId": 66193546,
+        "part": 0,
+        "widthMetres": 1.2,
+        "surface": "asphalt",
+        "lengthMetres": 66.713,
+        "sourceWidthTag": "1.2"
+      },
+      {
+        "osmWayId": 66193556,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 123.64,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 68632694,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 167.172,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 68634044,
+        "part": 0,
+        "widthMetres": 6.8,
+        "surface": "asphalt",
+        "lengthMetres": 245.816,
+        "sourceWidthTag": "6.8"
+      },
+      {
+        "osmWayId": 68634046,
+        "part": 0,
+        "widthMetres": 7.5,
+        "surface": "asphalt",
+        "lengthMetres": 255.202,
+        "sourceWidthTag": "7.5"
+      },
+      {
+        "osmWayId": 70581819,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 191.966,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 70599369,
+        "part": 0,
+        "widthMetres": 7.0,
+        "surface": "asphalt",
+        "lengthMetres": 62.686,
+        "sourceWidthTag": "7"
+      },
+      {
+        "osmWayId": 70914231,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 37.906,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 71124342,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 12.082,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 71588526,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 63.824,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 71588527,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 11.817,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 75509157,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 35.514,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 75641663,
+        "part": 0,
+        "widthMetres": 9.2,
+        "surface": "asphalt",
+        "lengthMetres": 17.652,
+        "sourceWidthTag": "9.2"
+      },
+      {
+        "osmWayId": 75642965,
+        "part": 0,
+        "widthMetres": 8.5,
+        "surface": "asphalt",
+        "lengthMetres": 194.443,
+        "sourceWidthTag": "8.5"
+      },
+      {
+        "osmWayId": 78497146,
+        "part": 0,
+        "widthMetres": 12.0,
+        "surface": "asphalt",
+        "lengthMetres": 111.353,
+        "sourceWidthTag": "12"
+      },
+      {
+        "osmWayId": 82567827,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 24.469,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 83653762,
+        "part": 0,
+        "widthMetres": 8.0,
+        "surface": "asphalt",
+        "lengthMetres": 54.736,
+        "sourceWidthTag": "8"
+      },
+      {
+        "osmWayId": 85029301,
+        "part": 0,
+        "widthMetres": 5.9,
+        "surface": "asphalt",
+        "lengthMetres": 189.146,
+        "sourceWidthTag": "5.9"
+      },
+      {
+        "osmWayId": 86993149,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 142.242,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 92729981,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 223.866,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 92730017,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 499.727,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 92929084,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 428.66,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 92929092,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 229.267,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 93624900,
+        "part": 0,
+        "widthMetres": 6.8,
+        "surface": "asphalt",
+        "lengthMetres": 179.323,
+        "sourceWidthTag": "6.8"
+      },
+      {
+        "osmWayId": 95462822,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 50.383,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 98711604,
+        "part": 0,
+        "widthMetres": 6.3,
+        "surface": "asphalt",
+        "lengthMetres": 35.461,
+        "sourceWidthTag": "6.3"
+      },
+      {
+        "osmWayId": 98711626,
+        "part": 0,
+        "widthMetres": 1.8,
+        "surface": "asphalt",
+        "lengthMetres": 31.221,
+        "sourceWidthTag": "1.8"
+      },
+      {
+        "osmWayId": 98714971,
+        "part": 0,
+        "widthMetres": 5.8,
+        "surface": "asphalt",
+        "lengthMetres": 74.947,
+        "sourceWidthTag": "5.8"
+      },
+      {
+        "osmWayId": 98999241,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 1034.748,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 101210471,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 30.853,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 101272453,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 126.012,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 101272481,
+        "part": 0,
+        "widthMetres": 1.5,
+        "surface": "asphalt",
+        "lengthMetres": 26.683,
+        "sourceWidthTag": "1.5"
+      },
+      {
+        "osmWayId": 101502613,
+        "part": 0,
+        "widthMetres": 3.3,
+        "surface": "asphalt",
+        "lengthMetres": 302.824,
+        "sourceWidthTag": "3.3"
+      },
+      {
+        "osmWayId": 101892822,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 10.554,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 102154971,
+        "part": 0,
+        "widthMetres": 6.1,
+        "surface": "asphalt",
+        "lengthMetres": 137.947,
+        "sourceWidthTag": "6.1"
+      },
+      {
+        "osmWayId": 102154998,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 196.842,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 102169566,
+        "part": 0,
+        "widthMetres": 5.1,
+        "surface": "asphalt",
+        "lengthMetres": 4.518,
+        "sourceWidthTag": "5.1"
+      },
+      {
+        "osmWayId": 102169640,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 36.213,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 103541805,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 628.605,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 103541811,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 155.197,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 105234083,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 40.872,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 106102980,
+        "part": 0,
+        "widthMetres": 6.6,
+        "surface": "asphalt",
+        "lengthMetres": 8.059,
+        "sourceWidthTag": "6.6"
+      },
+      {
+        "osmWayId": 108457269,
+        "part": 0,
+        "widthMetres": 5.4,
+        "surface": "asphalt",
+        "lengthMetres": 6.806,
+        "sourceWidthTag": "5.4"
+      },
+      {
+        "osmWayId": 108457284,
+        "part": 0,
+        "widthMetres": 2.7,
+        "surface": "asphalt",
+        "lengthMetres": 10.83,
+        "sourceWidthTag": "2.7"
+      },
+      {
+        "osmWayId": 108457302,
+        "part": 0,
+        "widthMetres": 3.1,
+        "surface": "asphalt",
+        "lengthMetres": 381.402,
+        "sourceWidthTag": "3.1"
+      },
+      {
+        "osmWayId": 108457306,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 362.121,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 108457353,
+        "part": 0,
+        "widthMetres": 2.1,
+        "surface": "asphalt",
+        "lengthMetres": 58.815,
+        "sourceWidthTag": "2.1 m"
+      },
+      {
+        "osmWayId": 108457362,
+        "part": 0,
+        "widthMetres": 2.6,
+        "surface": "asphalt",
+        "lengthMetres": 81.072,
+        "sourceWidthTag": "2.6"
+      },
+      {
+        "osmWayId": 108503602,
+        "part": 0,
+        "widthMetres": 1.9,
+        "surface": "asphalt",
+        "lengthMetres": 227.16,
+        "sourceWidthTag": "1.9"
+      },
+      {
+        "osmWayId": 108581517,
+        "part": 0,
+        "widthMetres": 5.2,
+        "surface": "asphalt",
+        "lengthMetres": 145.957,
+        "sourceWidthTag": "5.2"
+      },
+      {
+        "osmWayId": 108581519,
+        "part": 0,
+        "widthMetres": 8.5,
+        "surface": "asphalt",
+        "lengthMetres": 186.421,
+        "sourceWidthTag": "8.5"
+      },
+      {
+        "osmWayId": 108581521,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 144.779,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 108581522,
+        "part": 0,
+        "widthMetres": 9.0,
+        "surface": "asphalt",
+        "lengthMetres": 39.404,
+        "sourceWidthTag": "9"
+      },
+      {
+        "osmWayId": 110675654,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 150.695,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 112658844,
+        "part": 0,
+        "widthMetres": 7.0,
+        "surface": "asphalt",
+        "lengthMetres": 190.263,
+        "sourceWidthTag": "7"
+      },
+      {
+        "osmWayId": 116039691,
+        "part": 0,
+        "widthMetres": 2.2,
+        "surface": "asphalt",
+        "lengthMetres": 11.144,
+        "sourceWidthTag": "2.2"
+      },
+      {
+        "osmWayId": 116269994,
+        "part": 0,
+        "widthMetres": 9.0,
+        "surface": "asphalt",
+        "lengthMetres": 51.253,
+        "sourceWidthTag": "9"
+      },
+      {
+        "osmWayId": 116761506,
+        "part": 0,
+        "widthMetres": 3.8,
+        "surface": "asphalt",
+        "lengthMetres": 148.799,
+        "sourceWidthTag": "3.8"
+      },
+      {
+        "osmWayId": 117224621,
+        "part": 0,
+        "widthMetres": 2.7,
+        "surface": "asphalt",
+        "lengthMetres": 94.798,
+        "sourceWidthTag": "2.7"
+      },
+      {
+        "osmWayId": 117359139,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 80.283,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 117632199,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 109.939,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 117632285,
+        "part": 0,
+        "widthMetres": 1.1,
+        "surface": "asphalt",
+        "lengthMetres": 35.241,
+        "sourceWidthTag": "1.1"
+      },
+      {
+        "osmWayId": 118117143,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 13.797,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 118117151,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 146.119,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 118181163,
+        "part": 0,
+        "widthMetres": 6.5,
+        "surface": "asphalt",
+        "lengthMetres": 243.617,
+        "sourceWidthTag": "6.5"
+      },
+      {
+        "osmWayId": 118249828,
+        "part": 0,
+        "widthMetres": 7.0,
+        "surface": "asphalt",
+        "lengthMetres": 10.5,
+        "sourceWidthTag": "7"
+      },
+      {
+        "osmWayId": 125827040,
+        "part": 0,
+        "widthMetres": 8.0,
+        "surface": "asphalt",
+        "lengthMetres": 115.435,
+        "sourceWidthTag": "8"
+      },
+      {
+        "osmWayId": 132823211,
+        "part": 0,
+        "widthMetres": 2.3,
+        "surface": "asphalt",
+        "lengthMetres": 33.979,
+        "sourceWidthTag": "2.3"
+      },
+      {
+        "osmWayId": 133201964,
+        "part": 0,
+        "widthMetres": 3.4,
+        "surface": "asphalt",
+        "lengthMetres": 12.069,
+        "sourceWidthTag": "3.4"
+      },
+      {
+        "osmWayId": 133423601,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 102.199,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 133423609,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 75.758,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 133550946,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 110.656,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 133873180,
+        "part": 0,
+        "widthMetres": 8.5,
+        "surface": "asphalt",
+        "lengthMetres": 36.272,
+        "sourceWidthTag": "8.5"
+      },
+      {
+        "osmWayId": 133873219,
+        "part": 0,
+        "widthMetres": 6.8,
+        "surface": "asphalt",
+        "lengthMetres": 8.913,
+        "sourceWidthTag": "6.8"
+      },
+      {
+        "osmWayId": 134112953,
+        "part": 0,
+        "widthMetres": 2.6,
+        "surface": "asphalt",
+        "lengthMetres": 83.276,
+        "sourceWidthTag": "2.6"
+      },
+      {
+        "osmWayId": 135229841,
+        "part": 0,
+        "widthMetres": 5.7,
+        "surface": "asphalt",
+        "lengthMetres": 20.293,
+        "sourceWidthTag": "5.7"
+      },
+      {
+        "osmWayId": 135700912,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 51.279,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 135766593,
+        "part": 0,
+        "widthMetres": 9.0,
+        "surface": "asphalt",
+        "lengthMetres": 117.334,
+        "sourceWidthTag": "9"
+      },
+      {
+        "osmWayId": 139628426,
+        "part": 0,
+        "widthMetres": 5.1,
+        "surface": "asphalt",
+        "lengthMetres": 23.666,
+        "sourceWidthTag": "5.1"
+      },
+      {
+        "osmWayId": 141219122,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 71.035,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 142846522,
+        "part": 0,
+        "widthMetres": 9.0,
+        "surface": "asphalt",
+        "lengthMetres": 64.386,
+        "sourceWidthTag": "9"
+      },
+      {
+        "osmWayId": 142894757,
+        "part": 0,
+        "widthMetres": 7.8,
+        "surface": "asphalt",
+        "lengthMetres": 108.301,
+        "sourceWidthTag": "7.8"
+      },
+      {
+        "osmWayId": 142894758,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 62.191,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 142894759,
+        "part": 0,
+        "widthMetres": 5.4,
+        "surface": "asphalt",
+        "lengthMetres": 99.296,
+        "sourceWidthTag": "5.4"
+      },
+      {
+        "osmWayId": 143101532,
+        "part": 0,
+        "widthMetres": 7.6,
+        "surface": "asphalt",
+        "lengthMetres": 176.825,
+        "sourceWidthTag": "7.6"
+      },
+      {
+        "osmWayId": 143101542,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 98.933,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 143101544,
+        "part": 0,
+        "widthMetres": 5.8,
+        "surface": "asphalt",
+        "lengthMetres": 59.672,
+        "sourceWidthTag": "5.8"
+      },
+      {
+        "osmWayId": 143101548,
+        "part": 0,
+        "widthMetres": 6.7,
+        "surface": "asphalt",
+        "lengthMetres": 373.183,
+        "sourceWidthTag": "6.7"
+      },
+      {
+        "osmWayId": 143101558,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 218.817,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 143101572,
+        "part": 0,
+        "widthMetres": 3.4,
+        "surface": "asphalt",
+        "lengthMetres": 518.166,
+        "sourceWidthTag": "3.4"
+      },
+      {
+        "osmWayId": 143121790,
+        "part": 0,
+        "widthMetres": 8.0,
+        "surface": "asphalt",
+        "lengthMetres": 66.614,
+        "sourceWidthTag": "8"
+      },
+      {
+        "osmWayId": 143121824,
+        "part": 0,
+        "widthMetres": 9.0,
+        "surface": "asphalt",
+        "lengthMetres": 337.876,
+        "sourceWidthTag": "9"
+      },
+      {
+        "osmWayId": 143713505,
+        "part": 0,
+        "widthMetres": 3.5,
+        "surface": "asphalt",
+        "lengthMetres": 156.574,
+        "sourceWidthTag": "3.5"
+      },
+      {
+        "osmWayId": 143768579,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 1781.986,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 144479952,
+        "part": 0,
+        "widthMetres": 1.3,
+        "surface": "asphalt",
+        "lengthMetres": 90.512,
+        "sourceWidthTag": "1.3"
+      },
+      {
+        "osmWayId": 144815032,
+        "part": 0,
+        "widthMetres": 1.15,
+        "surface": "asphalt",
+        "lengthMetres": 12.147,
+        "sourceWidthTag": "1.15"
+      },
+      {
+        "osmWayId": 144975422,
+        "part": 0,
+        "widthMetres": 1.1,
+        "surface": "asphalt",
+        "lengthMetres": 11.86,
+        "sourceWidthTag": "1.1"
+      },
+      {
+        "osmWayId": 145040287,
+        "part": 0,
+        "widthMetres": 1.2,
+        "surface": "asphalt",
+        "lengthMetres": 12.29,
+        "sourceWidthTag": "1.2"
+      },
+      {
+        "osmWayId": 145071538,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 486.127,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 146815936,
+        "part": 0,
+        "widthMetres": 1.8,
+        "surface": "asphalt",
+        "lengthMetres": 36.818,
+        "sourceWidthTag": "1.8"
+      },
+      {
+        "osmWayId": 146815941,
+        "part": 0,
+        "widthMetres": 1.8,
+        "surface": "asphalt",
+        "lengthMetres": 84.63,
+        "sourceWidthTag": "1.8"
+      },
+      {
+        "osmWayId": 146913291,
+        "part": 0,
+        "widthMetres": 0.8,
+        "surface": "asphalt",
+        "lengthMetres": 38.626,
+        "sourceWidthTag": "0.8"
+      },
+      {
+        "osmWayId": 146940049,
+        "part": 0,
+        "widthMetres": 1.0,
+        "surface": "asphalt",
+        "lengthMetres": 36.892,
+        "sourceWidthTag": "1"
+      },
+      {
+        "osmWayId": 147085886,
+        "part": 0,
+        "widthMetres": 1.3,
+        "surface": "asphalt",
+        "lengthMetres": 28.94,
+        "sourceWidthTag": "1.3"
+      },
+      {
+        "osmWayId": 147921753,
+        "part": 0,
+        "widthMetres": 4.1,
+        "surface": "asphalt",
+        "lengthMetres": 40.017,
+        "sourceWidthTag": "4.1"
+      },
+      {
+        "osmWayId": 147921768,
+        "part": 0,
+        "widthMetres": 4.15,
+        "surface": "asphalt",
+        "lengthMetres": 40.153,
+        "sourceWidthTag": "4.15"
+      },
+      {
+        "osmWayId": 147921770,
+        "part": 0,
+        "widthMetres": 4.85,
+        "surface": "asphalt",
+        "lengthMetres": 35.311,
+        "sourceWidthTag": "4.85"
+      },
+      {
+        "osmWayId": 147921786,
+        "part": 0,
+        "widthMetres": 4.1,
+        "surface": "asphalt",
+        "lengthMetres": 31.027,
+        "sourceWidthTag": "4.1"
+      },
+      {
+        "osmWayId": 147921801,
+        "part": 0,
+        "widthMetres": 4.1,
+        "surface": "asphalt",
+        "lengthMetres": 30.632,
+        "sourceWidthTag": "4.1"
+      },
+      {
+        "osmWayId": 147994175,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 702.576,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 148519129,
+        "part": 0,
+        "widthMetres": 1.2,
+        "surface": "asphalt",
+        "lengthMetres": 15.164,
+        "sourceWidthTag": "1.2"
+      },
+      {
+        "osmWayId": 148567071,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 11.636,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 149132640,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 439.677,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 154706283,
+        "part": 0,
+        "widthMetres": 2.1,
+        "surface": "asphalt",
+        "lengthMetres": 18.242,
+        "sourceWidthTag": "2.1"
+      },
+      {
+        "osmWayId": 168925122,
+        "part": 0,
+        "widthMetres": 10.0,
+        "surface": "asphalt",
+        "lengthMetres": 4.475,
+        "sourceWidthTag": "10"
+      },
+      {
+        "osmWayId": 168925128,
+        "part": 0,
+        "widthMetres": 5.2,
+        "surface": "asphalt",
+        "lengthMetres": 212.236,
+        "sourceWidthTag": "5.2"
+      },
+      {
+        "osmWayId": 168925148,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 107.974,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 173455442,
+        "part": 0,
+        "widthMetres": 8.0,
+        "surface": "asphalt",
+        "lengthMetres": 946.781,
+        "sourceWidthTag": "8"
+      },
+      {
+        "osmWayId": 175643978,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 1010.011,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 176527897,
+        "part": 0,
+        "widthMetres": 3.4,
+        "surface": "asphalt",
+        "lengthMetres": 39.389,
+        "sourceWidthTag": "3.4"
+      },
+      {
+        "osmWayId": 211248851,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 262.528,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 217629089,
+        "part": 0,
+        "widthMetres": 5.8,
+        "surface": "asphalt",
+        "lengthMetres": 127.051,
+        "sourceWidthTag": "5.8"
+      },
+      {
+        "osmWayId": 229165437,
+        "part": 0,
+        "widthMetres": 10.0,
+        "surface": "asphalt",
+        "lengthMetres": 296.707,
+        "sourceWidthTag": "10"
+      },
+      {
+        "osmWayId": 322524814,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 908.917,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 332308632,
+        "part": 0,
+        "widthMetres": 5.6,
+        "surface": "asphalt",
+        "lengthMetres": 198.972,
+        "sourceWidthTag": "5.6"
+      },
+      {
+        "osmWayId": 332673190,
+        "part": 0,
+        "widthMetres": 6.7,
+        "surface": "asphalt",
+        "lengthMetres": 81.025,
+        "sourceWidthTag": "6.7"
+      },
+      {
+        "osmWayId": 349182910,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 173.084,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 349182912,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 6.73,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 349182913,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 28.928,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 349182914,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 8.816,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 349560430,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 12.983,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 361384700,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 36.624,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 362163453,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 28.155,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 364038422,
+        "part": 0,
+        "widthMetres": 3.5,
+        "surface": "asphalt",
+        "lengthMetres": 223.323,
+        "sourceWidthTag": "3.5"
+      },
+      {
+        "osmWayId": 370596876,
+        "part": 0,
+        "widthMetres": 5.3,
+        "surface": "asphalt",
+        "lengthMetres": 155.182,
+        "sourceWidthTag": "5.3"
+      },
+      {
+        "osmWayId": 370596877,
+        "part": 0,
+        "widthMetres": 7.2,
+        "surface": "asphalt",
+        "lengthMetres": 40.268,
+        "sourceWidthTag": "7.2"
+      },
+      {
+        "osmWayId": 370596878,
+        "part": 0,
+        "widthMetres": 7.2,
+        "surface": "asphalt",
+        "lengthMetres": 97.118,
+        "sourceWidthTag": "7.2"
+      },
+      {
+        "osmWayId": 401643404,
+        "part": 0,
+        "widthMetres": 14.5,
+        "surface": "asphalt",
+        "lengthMetres": 9.138,
+        "sourceWidthTag": "14.5"
+      },
+      {
+        "osmWayId": 416753853,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 22.877,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 419734712,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 21.447,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 421983982,
+        "part": 0,
+        "widthMetres": 1.8,
+        "surface": "asphalt",
+        "lengthMetres": 469.634,
+        "sourceWidthTag": "1.8"
+      },
+      {
+        "osmWayId": 464512720,
+        "part": 0,
+        "widthMetres": 3.8,
+        "surface": "asphalt",
+        "lengthMetres": 35.308,
+        "sourceWidthTag": "3.8"
+      },
+      {
+        "osmWayId": 467748804,
+        "part": 0,
+        "widthMetres": 3.5,
+        "surface": "asphalt",
+        "lengthMetres": 21.184,
+        "sourceWidthTag": "3.5"
+      },
+      {
+        "osmWayId": 551953590,
+        "part": 0,
+        "widthMetres": 5.6,
+        "surface": "asphalt",
+        "lengthMetres": 171.088,
+        "sourceWidthTag": "5.6"
+      },
+      {
+        "osmWayId": 552428512,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 88.204,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 557068819,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 287.676,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 609669819,
+        "part": 0,
+        "widthMetres": 1.0,
+        "surface": "asphalt",
+        "lengthMetres": 145.256,
+        "sourceWidthTag": "1"
+      },
+      {
+        "osmWayId": 690218465,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 111.384,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 841884175,
+        "part": 0,
+        "widthMetres": 1.5,
+        "surface": "asphalt",
+        "lengthMetres": 25.73,
+        "sourceWidthTag": "1.5"
+      },
+      {
+        "osmWayId": 844998106,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 124.418,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 917134539,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 138.592,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 992439601,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 10.692,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 1002690152,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 37.505,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 1040379399,
+        "part": 0,
+        "widthMetres": 8.5,
+        "surface": "asphalt",
+        "lengthMetres": 20.912,
+        "sourceWidthTag": "8.5"
+      },
+      {
+        "osmWayId": 1046465785,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 360.576,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 1049589612,
+        "part": 0,
+        "widthMetres": 3.5,
+        "surface": "asphalt",
+        "lengthMetres": 10.687,
+        "sourceWidthTag": "3.5"
+      },
+      {
+        "osmWayId": 1055735378,
+        "part": 0,
+        "widthMetres": 14.0,
+        "surface": "asphalt",
+        "lengthMetres": 8.279,
+        "sourceWidthTag": "14"
+      },
+      {
+        "osmWayId": 1055735380,
+        "part": 0,
+        "widthMetres": 9.0,
+        "surface": "asphalt",
+        "lengthMetres": 6.909,
+        "sourceWidthTag": "9"
+      },
+      {
+        "osmWayId": 1055888285,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 14.735,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 1055979831,
+        "part": 0,
+        "widthMetres": 9.0,
+        "surface": "asphalt",
+        "lengthMetres": 7.009,
+        "sourceWidthTag": "9"
+      },
+      {
+        "osmWayId": 1061181064,
+        "part": 0,
+        "widthMetres": 5.7,
+        "surface": "asphalt",
+        "lengthMetres": 9.746,
+        "sourceWidthTag": "5.7"
+      },
+      {
+        "osmWayId": 1061181065,
+        "part": 0,
+        "widthMetres": 5.7,
+        "surface": "asphalt",
+        "lengthMetres": 5.952,
+        "sourceWidthTag": "5.7"
+      },
+      {
+        "osmWayId": 1061330109,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 65.371,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 1062355219,
+        "part": 0,
+        "widthMetres": 5.6,
+        "surface": "asphalt",
+        "lengthMetres": 5.352,
+        "sourceWidthTag": "5.6"
+      },
+      {
+        "osmWayId": 1062359289,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 5.741,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 1062362949,
+        "part": 0,
+        "widthMetres": 5.1,
+        "surface": "asphalt",
+        "lengthMetres": 95.508,
+        "sourceWidthTag": "5.1"
+      },
+      {
+        "osmWayId": 1062364217,
+        "part": 0,
+        "widthMetres": 5.4,
+        "surface": "asphalt",
+        "lengthMetres": 46.072,
+        "sourceWidthTag": "5.4"
+      },
+      {
+        "osmWayId": 1062366687,
+        "part": 0,
+        "widthMetres": 8.0,
+        "surface": "asphalt",
+        "lengthMetres": 163.107,
+        "sourceWidthTag": "8"
+      },
+      {
+        "osmWayId": 1064650117,
+        "part": 0,
+        "widthMetres": 9.0,
+        "surface": "asphalt",
+        "lengthMetres": 9.777,
+        "sourceWidthTag": "9"
+      },
+      {
+        "osmWayId": 1064650122,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 86.077,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 1083781680,
+        "part": 0,
+        "widthMetres": 1.0,
+        "surface": "asphalt",
+        "lengthMetres": 5.757,
+        "sourceWidthTag": "1"
+      },
+      {
+        "osmWayId": 1090593072,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 184.891,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 1091145064,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 139.048,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 1091378041,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 272.147,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 1093245169,
+        "part": 0,
+        "widthMetres": 2.35,
+        "surface": "asphalt",
+        "lengthMetres": 56.435,
+        "sourceWidthTag": "2.35"
+      },
+      {
+        "osmWayId": 1093245172,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 127.947,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 1097703159,
+        "part": 0,
+        "widthMetres": 5.75,
+        "surface": "asphalt",
+        "lengthMetres": 39.352,
+        "sourceWidthTag": "5.75"
+      },
+      {
+        "osmWayId": 1097703160,
+        "part": 0,
+        "widthMetres": 5.8,
+        "surface": "asphalt",
+        "lengthMetres": 18.572,
+        "sourceWidthTag": "5.8"
+      },
+      {
+        "osmWayId": 1097823256,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 34.381,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 1097823264,
+        "part": 0,
+        "widthMetres": 3.93,
+        "surface": "asphalt",
+        "lengthMetres": 28.895,
+        "sourceWidthTag": "3.93"
+      },
+      {
+        "osmWayId": 1097823265,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 34.69,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 1111815384,
+        "part": 0,
+        "widthMetres": 6.5,
+        "surface": "asphalt",
+        "lengthMetres": 44.989,
+        "sourceWidthTag": "6.5"
+      },
+      {
+        "osmWayId": 1111862562,
+        "part": 0,
+        "widthMetres": 7.5,
+        "surface": "asphalt",
+        "lengthMetres": 19.94,
+        "sourceWidthTag": "7.5"
+      },
+      {
+        "osmWayId": 1111863041,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 47.481,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 1118129009,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 40.694,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 1130924080,
+        "part": 0,
+        "widthMetres": 5.8,
+        "surface": "asphalt",
+        "lengthMetres": 100.452,
+        "sourceWidthTag": "5.8"
+      },
+      {
+        "osmWayId": 1137034025,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 46.275,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 1160009428,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 416.294,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 1160238731,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 109.447,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 1160239356,
+        "part": 0,
+        "widthMetres": 6.5,
+        "surface": "asphalt",
+        "lengthMetres": 79.009,
+        "sourceWidthTag": "6.5"
+      },
+      {
+        "osmWayId": 1167135758,
+        "part": 0,
+        "widthMetres": 1.0,
+        "surface": "asphalt",
+        "lengthMetres": 50.85,
+        "sourceWidthTag": "1"
+      },
+      {
+        "osmWayId": 1176255581,
+        "part": 0,
+        "widthMetres": 3.5,
+        "surface": "asphalt",
+        "lengthMetres": 294.134,
+        "sourceWidthTag": "3.5"
+      },
+      {
+        "osmWayId": 1177901095,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 144.806,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 1177901097,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 115.529,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 1179607292,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 113.371,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 1209508769,
+        "part": 0,
+        "widthMetres": 3.5,
+        "surface": "asphalt",
+        "lengthMetres": 33.974,
+        "sourceWidthTag": "3.5"
+      },
+      {
+        "osmWayId": 1210765735,
+        "part": 0,
+        "widthMetres": 2.8,
+        "surface": "asphalt",
+        "lengthMetres": 48.618,
+        "sourceWidthTag": "2.8"
+      },
+      {
+        "osmWayId": 1215565092,
+        "part": 0,
+        "widthMetres": 3.2,
+        "surface": "asphalt",
+        "lengthMetres": 40.908,
+        "sourceWidthTag": "3.2"
+      },
+      {
+        "osmWayId": 1215565096,
+        "part": 0,
+        "widthMetres": 4.9,
+        "surface": "asphalt",
+        "lengthMetres": 72.705,
+        "sourceWidthTag": "4.9"
+      },
+      {
+        "osmWayId": 1218195046,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 13.636,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 1218608916,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 80.125,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 1218609024,
+        "part": 0,
+        "widthMetres": 5.4,
+        "surface": "asphalt",
+        "lengthMetres": 148.044,
+        "sourceWidthTag": "5.4"
+      },
+      {
+        "osmWayId": 1220123331,
+        "part": 0,
+        "widthMetres": 3.1,
+        "surface": "asphalt",
+        "lengthMetres": 46.117,
+        "sourceWidthTag": "3.1"
+      },
+      {
+        "osmWayId": 1221247713,
+        "part": 0,
+        "widthMetres": 1.5,
+        "surface": "asphalt",
+        "lengthMetres": 24.395,
+        "sourceWidthTag": "1.5"
+      },
+      {
+        "osmWayId": 1222604413,
+        "part": 0,
+        "widthMetres": 1.0,
+        "surface": "asphalt",
+        "lengthMetres": 8.806,
+        "sourceWidthTag": "1"
+      },
+      {
+        "osmWayId": 1222950056,
+        "part": 0,
+        "widthMetres": 1.6,
+        "surface": "asphalt",
+        "lengthMetres": 44.562,
+        "sourceWidthTag": "1.6"
+      },
+      {
+        "osmWayId": 1223297209,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 23.669,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 1225233975,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 242.097,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 1226732968,
+        "part": 0,
+        "widthMetres": 5.8,
+        "surface": "asphalt",
+        "lengthMetres": 41.453,
+        "sourceWidthTag": "5.8"
+      },
+      {
+        "osmWayId": 1236899394,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 18.086,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 1236899395,
+        "part": 0,
+        "widthMetres": 3.5,
+        "surface": "asphalt",
+        "lengthMetres": 19.216,
+        "sourceWidthTag": "3.5"
+      },
+      {
+        "osmWayId": 1236899396,
+        "part": 0,
+        "widthMetres": 2.6,
+        "surface": "asphalt",
+        "lengthMetres": 73.115,
+        "sourceWidthTag": "2.6"
+      },
+      {
+        "osmWayId": 1236899397,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 31.125,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 1236921818,
+        "part": 0,
+        "widthMetres": 4.3,
+        "surface": "asphalt",
+        "lengthMetres": 43.05,
+        "sourceWidthTag": "4.3"
+      },
+      {
+        "osmWayId": 1245570708,
+        "part": 0,
+        "widthMetres": 9.4,
+        "surface": "asphalt",
+        "lengthMetres": 106.564,
+        "sourceWidthTag": "9.4"
+      },
+      {
+        "osmWayId": 1245570709,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 299.425,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 1245885166,
+        "part": 0,
+        "widthMetres": 1.4,
+        "surface": "asphalt",
+        "lengthMetres": 19.489,
+        "sourceWidthTag": "1.4"
+      },
+      {
+        "osmWayId": 1254234188,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 14.568,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 1255226823,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 213.324,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 1262900111,
+        "part": 0,
+        "widthMetres": 6.3,
+        "surface": "asphalt",
+        "lengthMetres": 107.3,
+        "sourceWidthTag": "6.3"
+      },
+      {
+        "osmWayId": 1262900116,
+        "part": 0,
+        "widthMetres": 3.7,
+        "surface": "asphalt",
+        "lengthMetres": 15.5,
+        "sourceWidthTag": "3.7"
+      },
+      {
+        "osmWayId": 1262900146,
+        "part": 0,
+        "widthMetres": 3.4,
+        "surface": "asphalt",
+        "lengthMetres": 211.011,
+        "sourceWidthTag": "3.4"
+      },
+      {
+        "osmWayId": 1279921851,
+        "part": 0,
+        "widthMetres": 6.2,
+        "surface": "asphalt",
+        "lengthMetres": 266.821,
+        "sourceWidthTag": "6.2"
+      },
+      {
+        "osmWayId": 1280157899,
+        "part": 0,
+        "widthMetres": 1.5,
+        "surface": "asphalt",
+        "lengthMetres": 177.559,
+        "sourceWidthTag": "1.5"
+      },
+      {
+        "osmWayId": 1282438896,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 57.837,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 1282563075,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 39.07,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 1282563076,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 141.504,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 1290078093,
+        "part": 0,
+        "widthMetres": 5.7,
+        "surface": "asphalt",
+        "lengthMetres": 106.99,
+        "sourceWidthTag": "5.7"
+      },
+      {
+        "osmWayId": 1292680919,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 28.472,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 1298505171,
+        "part": 0,
+        "widthMetres": 6.0,
+        "surface": "asphalt",
+        "lengthMetres": 177.273,
+        "sourceWidthTag": "6"
+      },
+      {
+        "osmWayId": 1312667865,
+        "part": 0,
+        "widthMetres": 7.0,
+        "surface": "asphalt",
+        "lengthMetres": 77.718,
+        "sourceWidthTag": "7"
+      },
+      {
+        "osmWayId": 1320785441,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 126.022,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 1321610813,
+        "part": 0,
+        "widthMetres": 1.0,
+        "surface": "asphalt",
+        "lengthMetres": 12.284,
+        "sourceWidthTag": "1"
+      },
+      {
+        "osmWayId": 1337953182,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 1260.501,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 1337953183,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 146.404,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 1337953184,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 800.793,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 1337953185,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 167.827,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 1345179153,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 295.714,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 1378376112,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 72.034,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 1389628351,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 94.565,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 1390757965,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 338.971,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 1408876968,
+        "part": 0,
+        "widthMetres": 1.0,
+        "surface": "asphalt",
+        "lengthMetres": 5.269,
+        "sourceWidthTag": "1"
+      },
+      {
+        "osmWayId": 1408876969,
+        "part": 0,
+        "widthMetres": 1.0,
+        "surface": "asphalt",
+        "lengthMetres": 5.625,
+        "sourceWidthTag": "1"
+      },
+      {
+        "osmWayId": 1408876970,
+        "part": 0,
+        "widthMetres": 1.0,
+        "surface": "asphalt",
+        "lengthMetres": 2.379,
+        "sourceWidthTag": "1"
+      },
+      {
+        "osmWayId": 1408883406,
+        "part": 0,
+        "widthMetres": 1.0,
+        "surface": "asphalt",
+        "lengthMetres": 5.019,
+        "sourceWidthTag": "1"
+      },
+      {
+        "osmWayId": 1408883409,
+        "part": 0,
+        "widthMetres": 1.0,
+        "surface": "asphalt",
+        "lengthMetres": 1.553,
+        "sourceWidthTag": "1"
+      },
+      {
+        "osmWayId": 1412826633,
+        "part": 0,
+        "widthMetres": 3.4,
+        "surface": "asphalt",
+        "lengthMetres": 104.408,
+        "sourceWidthTag": "3.4"
+      },
+      {
+        "osmWayId": 1417676585,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "asphalt",
+        "lengthMetres": 30.183,
+        "sourceWidthTag": "5"
+      },
+      {
+        "osmWayId": 1418141887,
+        "part": 0,
+        "widthMetres": 3.4,
+        "surface": "asphalt",
+        "lengthMetres": 9.663,
+        "sourceWidthTag": "3.4"
+      },
+      {
+        "osmWayId": 1419914875,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 147.385,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 1419916417,
+        "part": 0,
+        "widthMetres": 5.5,
+        "surface": "asphalt",
+        "lengthMetres": 29.608,
+        "sourceWidthTag": "5.5"
+      },
+      {
+        "osmWayId": 1486349001,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 116.657,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 1486349003,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 190.95,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 1486349004,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "asphalt",
+        "lengthMetres": 134.464,
+        "sourceWidthTag": "2"
+      },
+      {
+        "osmWayId": 1514527457,
+        "part": 0,
+        "widthMetres": 3.0,
+        "surface": "asphalt",
+        "lengthMetres": 702.476,
+        "sourceWidthTag": "3"
+      },
+      {
+        "osmWayId": 1514527458,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "asphalt",
+        "lengthMetres": 118.357,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 1526658673,
+        "part": 0,
+        "widthMetres": 8.0,
+        "surface": "asphalt",
+        "lengthMetres": 26.546,
+        "sourceWidthTag": "8"
+      },
+      {
+        "osmWayId": 1526658674,
+        "part": 0,
+        "widthMetres": 8.0,
+        "surface": "asphalt",
+        "lengthMetres": 85.934,
+        "sourceWidthTag": "8"
+      },
+      {
+        "osmWayId": 1539553016,
+        "part": 0,
+        "widthMetres": 5.9,
+        "surface": "asphalt",
+        "lengthMetres": 121.221,
+        "sourceWidthTag": "5.9"
+      },
+      {
+        "osmWayId": 1545384246,
+        "part": 0,
+        "widthMetres": 5.2,
+        "surface": "asphalt",
+        "lengthMetres": 282.978,
+        "sourceWidthTag": "5.2"
+      },
+      {
+        "osmWayId": 1546341426,
+        "part": 0,
+        "widthMetres": 10.4,
+        "surface": "asphalt",
+        "lengthMetres": 61.988,
+        "sourceWidthTag": "10.4"
+      },
+      {
+        "osmWayId": 1546341427,
+        "part": 0,
+        "widthMetres": 10.4,
+        "surface": "asphalt",
+        "lengthMetres": 5.89,
+        "sourceWidthTag": "10.4"
+      },
+      {
+        "osmWayId": 1546341428,
+        "part": 0,
+        "widthMetres": 10.4,
+        "surface": "asphalt",
+        "lengthMetres": 29.436,
+        "sourceWidthTag": "10.4"
+      },
+      {
+        "osmWayId": 1557589087,
+        "part": 0,
+        "widthMetres": 2.5,
+        "surface": "asphalt",
+        "lengthMetres": 103.645,
+        "sourceWidthTag": "2.5"
+      },
+      {
+        "osmWayId": 1587110075,
+        "part": 0,
+        "widthMetres": 12.0,
+        "surface": "asphalt",
+        "lengthMetres": 40.18,
+        "sourceWidthTag": "12"
+      },
+      {
+        "osmWayId": 1587110076,
+        "part": 0,
+        "widthMetres": 12.0,
+        "surface": "asphalt",
+        "lengthMetres": 30.241,
+        "sourceWidthTag": "12"
+      },
+      {
+        "osmWayId": 1587110077,
+        "part": 0,
+        "widthMetres": 12.0,
+        "surface": "asphalt",
+        "lengthMetres": 30.295,
+        "sourceWidthTag": "12"
+      },
+      {
+        "osmWayId": 1588378541,
+        "part": 0,
+        "widthMetres": 12.0,
+        "surface": "asphalt",
+        "lengthMetres": 13.994,
+        "sourceWidthTag": "12"
+      },
+      {
+        "osmWayId": 1590798792,
+        "part": 0,
+        "widthMetres": 12.0,
+        "surface": "asphalt",
+        "lengthMetres": 13.503,
+        "sourceWidthTag": "12"
+      },
+      {
+        "osmWayId": 1593313441,
+        "part": 0,
+        "widthMetres": 9.0,
+        "surface": "asphalt",
+        "lengthMetres": 8.496,
+        "sourceWidthTag": "9"
+      }
+    ],
+    "sett": [
+      {
+        "osmWayId": 15431360,
+        "part": 0,
+        "widthMetres": 3.4,
+        "surface": "sett",
+        "lengthMetres": 232.44,
+        "sourceWidthTag": "3.4"
+      },
+      {
+        "osmWayId": 23548816,
+        "part": 0,
+        "widthMetres": 5.9,
+        "surface": "sett",
+        "lengthMetres": 299.705,
+        "sourceWidthTag": "5.9"
+      },
+      {
+        "osmWayId": 23548829,
+        "part": 0,
+        "widthMetres": 8.2,
+        "surface": "sett",
+        "lengthMetres": 14.434,
+        "sourceWidthTag": "8.2"
+      },
+      {
+        "osmWayId": 55467343,
+        "part": 0,
+        "widthMetres": 1.5,
+        "surface": "sett",
+        "lengthMetres": 25.975,
+        "sourceWidthTag": "1.5"
+      },
+      {
+        "osmWayId": 104883427,
+        "part": 0,
+        "widthMetres": 2.0,
+        "surface": "sett",
+        "lengthMetres": 38.237,
+        "sourceWidthTag": "2"
+      }
+    ],
+    "paving_stones": [
+      {
+        "osmWayId": 16703523,
+        "part": 0,
+        "widthMetres": 4.0,
+        "surface": "paving_stones",
+        "lengthMetres": 116.579,
+        "sourceWidthTag": "4"
+      },
+      {
+        "osmWayId": 29573297,
+        "part": 0,
+        "widthMetres": 10.0,
+        "surface": "paving_stones",
+        "lengthMetres": 116.804,
+        "sourceWidthTag": "10"
+      },
+      {
+        "osmWayId": 50073233,
+        "part": 0,
+        "widthMetres": 1.1,
+        "surface": "paving_stones",
+        "lengthMetres": 128.773,
+        "sourceWidthTag": "1.1"
+      },
+      {
+        "osmWayId": 760254282,
+        "part": 0,
+        "widthMetres": 5.6,
+        "surface": "paving_stones",
+        "lengthMetres": 38.827,
+        "sourceWidthTag": "5.6"
+      }
+    ],
+    "concrete": [
+      {
+        "osmWayId": 132964292,
+        "part": 0,
+        "widthMetres": 5.0,
+        "surface": "concrete",
+        "lengthMetres": 74.845,
+        "sourceWidthTag": "5"
+      }
+    ]
+  },
+  "derivedPolygonCount": 183,
+  "areaSqMeters": 302013.115856
+}

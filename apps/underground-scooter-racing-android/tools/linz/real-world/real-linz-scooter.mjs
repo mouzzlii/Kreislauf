@@ -8,9 +8,9 @@ export const SCOOTER_SIZE=Object.freeze({
   deckWidth:.17, deckLength:.78, deckHeight:.18,
 });
 
-export function makeDetailedScooter(THREE){
+export function makeDetailedScooter(THREE,{cockpitOnly=false}={}){
   const root=new THREE.Group(), buckets=new Map();
-  root.name='Metric commuter scooter and helmeted rider';
+  root.name=cockpitOnly?'Meter-scale first-person scooter cockpit':'Metric commuter scooter and helmeted rider';
   const M=(name,color,roughness,metalness=0,extra={})=>{
     const m=new THREE.MeshStandardMaterial({name,color,roughness,metalness,...extra});return m};
   const paint=M('satin petrol enamel',0x1d746c,.34,.24);
@@ -192,6 +192,8 @@ export function makeDetailedScooter(THREE){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
     g.setIndex(idx);g.computeVertexNormals();add(g,visor);
   }
+  // Omit body surfaces that could occlude the first-person optical center.
+  if(!cockpitOnly){
   // Hips, lower and upper torso and padded shoulders; layered seam and pocket details.
   oval([0,1.062,-.122],[.17,.102,.107],trim,[.15,0,0]);
   oval([0,1.118,-.103],[.167,.052,.118],jacket,[.13,0,0],18,8);
@@ -211,6 +213,7 @@ export function makeDetailedScooter(THREE){
     cable([[side*.064,1.258,.025],[side*.106,1.234,.015],[side*.139,1.21,-.019]],.004,trim);
     round([side*.068,1.48,-.195],[.084,.011,.007],reflector,.003,[.13,0,side*.08]);
   }
+  }
   // Asymmetric commuting stance. Both shoe soles sit on the deck mat.
   for(const [side,zFoot,zKnee] of [[-1,-.221,-.165],[1,.126,.135]]){
     const hip=[side*.094,1.043,-.119],knee=[side*.104,.658,zKnee],ankle=[side*.057,.278,zFoot-.025];
@@ -229,6 +232,7 @@ export function makeDetailedScooter(THREE){
     round([footX,.232,zFoot+.081],[.084,.018,.081],trim,.008);
     for(let j=0;j<3;j++)round([footX,.278-j*.004,zFoot+.015+j*.024],[.041,.005,.006],reflector,.002);
   }
+  if(!cockpitOnly){
   // Neck and helmet including visor, seam, and strap.
   rod([0,1.564,-.015],[0,1.653,.005],.065,.064,skin,14);
   oval([0,1.737,.015],[.104,.126,.104],skin,[.1,0,0],14,10);
@@ -239,11 +243,14 @@ export function makeDetailedScooter(THREE){
   for(const side of [-1,1]){
     oval([side*.119,1.75,.028],[.008,.021,.022],dark,null,10,6);
     cable([[side*.11,1.736,-.015],[side*.086,1.663,.034],[side*.036,1.648,.081]],.005,trim);
+  }
+  }
+  for(const side of [-1,1]){
     // Upper arm and forearm have different cross sections for natural silhouette.
     const shoulder=[side*.195,1.506,-.043],elbow=[side*.253,1.31,.155],hand=[side*.238,1.11,.407];
     const interp=(a,b,t,rx,rz)=>[...a.map((v,i)=>v+(b[i]-v)*t),rx,rz];
     fabric([
-      [side*.14,1.523,-.063,.047,.061],[...shoulder,.072,.076],
+      ...(cockpitOnly?[]:[[side*.14,1.523,-.063,.047,.061]]),[...shoulder,.072,.076],
       interp(shoulder,elbow,.3,.071,.070),interp(shoulder,elbow,.66,.062,.064),
       [...elbow,.057,.058],interp(elbow,hand,.30,.054,.051),interp(elbow,hand,.62,.045,.044),
       interp(elbow,hand,.86,.036,.038),[...hand,.034,.034]
@@ -254,6 +261,7 @@ export function makeDetailedScooter(THREE){
     round([side*.24,1.133,.425],[.055,.013,.047],knees,.005);
     oval([side*.216,1.092,.432],[.017,.020,.023],trim,null,10,6);
   }
+  if(!cockpitOnly){
   // Compact fabric commuter backpack with rounded edges, seams and fitted straps.
   round([0,1.405,-.224],[.274,.321,.134],trim,.049,[.12,0,0]);
   round([0,1.360,-.295],[.227,.179,.038],knees,.025,[.12,0,0]);
@@ -266,6 +274,7 @@ export function makeDetailedScooter(THREE){
   round([0,1.345,-.316],[.092,.014,.006],reflector,.002);
   // A shallow rear helmet reflector is legible from the chase view.
   round([0,1.786,-.138],[.055,.019,.006],reflector,.002);
+  }
   let triangles=0;
   for(const [mat,parts] of buckets){
     const geo=mergeGeometries(parts,false);
@@ -275,6 +284,6 @@ export function makeDetailedScooter(THREE){
     triangles+=geo.attributes.position.count/3;
     const mesh=new THREE.Mesh(geo,mat);mesh.name=mat.name;mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);
   }
-  root.userData={dimensionsMetres:SCOOTER_SIZE,originalModel:true,triangleCount:triangles,materialMeshes:root.children.length};
+  root.userData={dimensionsMetres:SCOOTER_SIZE,originalModel:true,cockpitOnly,triangleCount:triangles,materialMeshes:root.children.length};
   return root;
 }

@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "genericNotOriginalLinz": true,
+  "assets": [
+    {
+      "asset": "cobblestone_pavement",
+      "name": "Cobblestone Pavement",
+      "contributors": {
+        "Charlotte Baglioni": "All"
+      },
+      "license": "CC0-1.0",
+      "page": "https://polyhaven.com/a/cobblestone_pavement",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_pavement/cobblestone_pavement_diff_1k.jpg",
+      "publisherMetadataURL": "https://api.polyhaven.com/files/cobblestone_pavement",
+      "publisherMD5": "a1b10c497b682a04084316527efb497d",
+      "sourceSHA256": "23836906f541944eac09108d94d232a4f80d0c22f52aa5b2f849c22f1dda3a25",
+      "sourceBytes": 811243,
+      "sourceImageSize": [
+        1024,
+        1024
+      ],
+      "sourceScaleMetres": [
+        2.5,
+        2.5
+      ],
+      "output": "sett-diff.jpg",
+      "outputSHA256": "e319689afefd32e1d750def5bfab19555a86276c9de96fcfc317d82a6c919d2c",
+      "outputBytes": 311142,
+      "outputImageSize": [
+        1024,
+        1024
+      ],
+      "colorSpace": "sRGB",
+      "operation": "RGB JPEG of original CC0 photoscan, Lanczos if needed, quality 90. No generated imagery."
+    },
+    {
+      "asset": "cobblestone_pavement",
+      "name": "Cobblestone Pavement",
+      "contributors": {
+        "Charlotte Baglioni": "All"
+      },
+      "license": "CC0-1.0",
+      "page": "https://polyhaven.com/a/cobblestone_pavement",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_pavement/cobblestone_pavement_nor_gl_1k.jpg",
+      "publisherMetadataURL": "https://api.polyhaven.com/files/cobblestone_pavement",
+      "publisherMD5": "fdf410896de8bcf6a78cc968fa361a2d",
+      "sourceSHA256": "46695fa2e50044144d866c4305bf9e391dce7ecfa6fb4e24f7770fe849b60276",
+      "sourceBytes": 606222,
+      "sourceImageSize": [
+        1024,
+        1024
+      ],
+      "sourceScaleMetres": [
+        2.5,
+        2.5
+      ],
+      "output": "sett-normal.jpg",
+      "outputSHA256": "e342739fe3d1b49aec97b58e04a4e251e0e70146897c251807721501f56d60e2",
+      "outputBytes": 146172,
+      "outputImageSize": [
+        1024,
+        1024
+      ],
+      "colorSpace": "linear data",
+      "operation": "RGB JPEG of original CC0 photoscan, Lanczos if needed, quality 90. No generated imagery."
+    },
+    {
+      "asset": "cobblestone_pavement",
+      "name": "Cobblestone Pavement",
+      "contributors": {
+        "Charlotte Baglioni": "All"
+      },
+      "license": "CC0-1.0",
+      "page": "https://polyhaven.com/a/cobblestone_pavement",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_pavement/cobblestone_pavement_rough_1k.jpg",
+      "publisherMetadataURL": "https://api.polyhaven.com/files/cobblestone_pavement",
+      "publisherMD5": "af95a84e9c0047fd630bcaf6d5ebd331",
+      "sourceSHA256": "20548051a9d0e6e0a570c370cf4e7e95ab62cf9af3c48f5eb8536b7ab0e8b836",
+      "sourceBytes": 239176,
+      "sourceImageSize": [
+        1024,
+        1024
+      ],
+      "sourceScaleMetres": [
+        2.5,
+        2.5
+      ],
+      "output": "sett-rough.jpg",
+      "outputSHA256": "6d3d4d3e43523cf97c5b75220a43f9f2267f4deadeafd5107e057844e8fe55a4",
+      "outputBytes": 14217,
+      "outputImageSize": [
+        512,
+        512
+      ],
+      "colorSpace": "linear data",
+      "operation": "RGB JPEG of original CC0 photoscan, Lanczos if needed, quality 90. No generated imagery."
+    },
+    {
+      "asset": "cobblestone_pavement",
+      "name": "Cobblestone Pavement",
+      "contributors": {
+        "Charlotte Baglioni": "All"
+      },
+      "license": "CC0-1.0",
+      "page": "https://polyhaven.com/a/cobblestone_pavement",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_pavement/cobblestone_pavement_ao_1k.jpg",
+      "publisherMetadataURL": "https://api.polyhaven.com/files/cobblestone_pavement",
+      "publisherMD5": "1b43c2eff5d0cb419f5b0edd7a22613d",
+      "sourceSHA256": "b08ab0df34b48eb5cf0e8b33df3ace531d2d8c8eb68271142a60c55813a89144",
+      "sourceBytes": 531732,
+      "sourceImageSize": [
+        1024,
+        1024
+      ],
+      "sourceScaleMetres": [
+        2.5,
+        2.5
+      ],
+      "output": "sett-ao.jpg",
+      "outputSHA256": "1fa9e0884f296aec9034a9369f208ca2c4fb7602c487a2b3be82fc54b5d38b33",
+      "outputBytes": 52488,
+      "outputImageSize": [
+        512,
+        512
+      ],
+      "colorSpace": "linear data",
+      "operation": "RGB JPEG of original CC0 photoscan, Lanczos if needed, quality 90. No generated imagery."
+    }
+  ]
+}

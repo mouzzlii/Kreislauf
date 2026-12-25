@@ -47,21 +47,35 @@ function pointInRing(x,z,ring){
  for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside}
  return inside;
 }
-const footprintBoxes=new WeakMap();
-function buildingAt(index,x,z){
- if(!index)return false;
- const cx=Math.floor(x/CHUNK),cz=Math.floor(z/CHUNK);
- for(let i=cx-1;i<=cx+1;i++)for(let j=cz-1;j<=cz+1;j++)for(const b of index.get(i+','+j)||[]){const outer=b.polygon?.[0];if(!outer?.length)continue;let box=footprintBoxes.get(outer);if(!box){box=[Infinity,Infinity,-Infinity,-Infinity];for(const [a,c] of outer){box[0]=Math.min(box[0],a);box[1]=Math.min(box[1],c);box[2]=Math.max(box[2],a);box[3]=Math.max(box[3],c)}footprintBoxes.set(outer,box)}if(x>=box[0]&&x<=box[2]&&z>=box[1]&&z<=box[3]&&pointInRing(x,z,outer)&&!b.polygon.slice(1).some(h=>pointInRing(x,z,h)))return true}
- return false;
+// Fixed 32m broad phase of the existing render footprints. Keep the prior
+// original 3x3 coarse-chunk eligibility rule (including its limitations),
+// exact ring/hole test, and boundary comparisons. Only candidate lookup changes.
+function makeFixtureFootprintLookup(index){
+ if(!index)return ()=>false;
+ const GRID=32,cells=new Map(),big=[];
+ for(const [k,records] of index){const [ix,iz]=k.split(',').map(Number);
+  for(const b of records){const outer=b.polygon?.[0];if(!outer?.length)continue;
+   const box=[Infinity,Infinity,-Infinity,-Infinity];for(const [a,c] of outer){box[0]=Math.min(box[0],a);box[1]=Math.min(box[1],c);box[2]=Math.max(box[2],a);box[3]=Math.max(box[3],c)}
+   const x0=Math.floor(box[0]/GRID),z0=Math.floor(box[1]/GRID),x1=Math.floor(box[2]/GRID),z1=Math.floor(box[3]/GRID),record={polygon:b.polygon,box,ix,iz};
+   if(![x0,z0,x1,z1].every(Number.isFinite))continue;
+   if((x1-x0+1)*(z1-z0+1)>240){big.push(record);continue;}
+   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){const k=x+','+z;if(!cells.has(k))cells.set(k,[]);cells.get(k).push(record)}
+  }
+ }
+ return (x,z)=>{const cx=Math.floor(x/CHUNK),cz=Math.floor(z/CHUNK);
+  function inside(items){for(const b of items){if(Math.abs(b.ix-cx)>1||Math.abs(b.iz-cz)>1)continue;const box=b.box;if(x>=box[0]&&x<=box[2]&&z>=box[1]&&z<=box[3]&&pointInRing(x,z,b.polygon[0])&&!b.polygon.slice(1).some(h=>pointInRing(x,z,h)))return true}return false;}
+  return inside(cells.get(Math.floor(x/GRID)+','+Math.floor(z/GRID))||[])||inside(big);
+ };
 }
 function put(map,k,value){if(!map.has(k))map.set(k,[]);map.get(k).push(value)}
 export function prepareRealFixtures(graph,treeSource,osmSource,buildingIndex,publicBoardsSource=null){
+ const buildingAt=makeFixtureFootprintLookup(buildingIndex);
  const trees=new Map(),fixtures=new Map(),referencePoints=new Map(),stats={treeSource:treeSource?.trees?.length||0,treeRendered:0,treeUnusable:0,treeRoadOverlap:0,treeBuildingOverlap:0,treeHeightMeasured:0,treeCrownMeasured:0,treeTrunkMeasured:0,treeEstimatedParts:0,treeConifer:0,treeDeciduous:0,fixtureSource:osmSource?.points?.length||0,fixtureRendered:0,fixtureReferenceOnly:0,fixtureRoadOverlap:0,fixtureBuildingOverlap:0,fixtureUnknownType:0,fixtureDimensionsTagged:0,fixtureDirectionTagged:0,publicBoardSource:0,publicBoardRendered:0,publicBoardReferenceOnly:0,publicBoardDuplicateVisual:0,publicBoardOutsideBounds:0,countsByKind:{}};
  for(const row of treeSource?.trees||[]){
   const tree=normalizeTree(row,treeSource.columns,treeSource.taxonomy||treeSource.taxa||treeSource.taxonomies);
   if(!tree){stats.treeUnusable++;continue;}
   if(nearbyEdges(graph,tree.x,tree.z,tree.radius+.78).size){stats.treeRoadOverlap++;continue}
-  if(buildingAt(buildingIndex,tree.x,tree.z)){stats.treeBuildingOverlap++;continue}
+  if(buildingAt(tree.x,tree.z)){stats.treeBuildingOverlap++;continue}
   put(trees,key(tree.x,tree.z),tree);stats.treeRendered++;
   stats.treeHeightMeasured+=+tree.measured.height;stats.treeCrownMeasured+=+tree.measured.crown;stats.treeTrunkMeasured+=+tree.measured.trunk;stats.treeEstimatedParts+=+!tree.measured.height+ +!tree.measured.crown+ +!tree.measured.trunk;stats[tree.type==='conifer'?'treeConifer':'treeDeciduous']++;
  }
@@ -78,7 +92,7 @@ export function prepareRealFixtures(graph,treeSource,osmSource,buildingIndex,pub
   const width=positive(p.widthMeters)?clampDim(p.widthMeters,.15,18):null,height=positive(p.heightMeters)?clampDim(p.heightMeters,.15,25):null;
   const margin=(kind==='board'?Math.max(.7,(width||3)*.52):kind==='poster-box'||kind==='totem'?1:kind==='column'?1:kind==='shelter'?1.5:kind==='bench'?1.1:.7)+.75;
   if(nearbyEdges(graph,p.x,p.z,margin).size){stats.fixtureRoadOverlap++;ref();continue}
-  if(buildingAt(buildingIndex,p.x,p.z)){stats.fixtureBuildingOverlap++;ref();continue}
+  if(buildingAt(p.x,p.z)){stats.fixtureBuildingOverlap++;ref();continue}
   const orientation=finite(p.bearingDegrees)?p.bearingDegrees:null;
   put(fixtures,key(p.x,p.z),{...pos,width,height,orientation});stats.fixtureRendered++;record.rendered++;
   stats.fixtureDimensionsTagged+=+!!(width||height);stats.fixtureDirectionTagged+=+(orientation!==null);
@@ -93,7 +107,7 @@ export function prepareRealFixtures(graph,treeSource,osmSource,buildingIndex,pub
   const cx=Math.floor(x/CHUNK),cz=Math.floor(z/CHUNK),near=[];
   for(let i=cx-1;i<=cx+1;i++)for(let j=cz-1;j<=cz+1;j++)for(const f of fixtures.get(i+','+j)||[])if(['board','poster-box','totem','column'].includes(f.kind)&&Math.hypot(f.x-x,f.z-z)<1)near.push(f);
   if(near.length){stats.publicBoardDuplicateVisual++;put(referencePoints,key(x,z),p);stats.publicBoardReferenceOnly++;continue}
-  if(nearbyEdges(graph,x,z,1.7).size||buildingAt(buildingIndex,x,z)){put(referencePoints,key(x,z),p);stats.publicBoardReferenceOnly++;continue}
+  if(nearbyEdges(graph,x,z,1.7).size||buildingAt(x,z)){put(referencePoints,key(x,z),p);stats.publicBoardReferenceOnly++;continue}
   put(fixtures,key(x,z),p);stats.publicBoardRendered++;
  }
  return {trees,fixtures,referencePoints,stats};

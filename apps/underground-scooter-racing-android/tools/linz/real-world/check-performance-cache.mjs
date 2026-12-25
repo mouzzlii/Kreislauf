@@ -1,0 +1,29 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {performance} from 'node:perf_hooks';
+import * as THREE from 'three';
+import {buildGraph,resolveAnchor,nearestNode,edgeAllowed} from './real-linz-core.mjs';import {buildBuildingIndex} from './real-linz-buildings.mjs';import {prepareRealFixtures} from './real-linz-fixtures.mjs';import {buildFreeCollisionWorld,planClearGuide,createFreeRide,circleHitsPolygon} from './real-linz-free-drive.mjs';
+import {CAMERA_RADIUS,cameraClearDistance,cameraPositionSafe} from './real-linz-camera.mjs';import {createHeightfield,createTerrainStream} from './real-linz-heightfield.mjs';
+// Reference is the complete previous camera sweep, including dense sampling/binary refinement.
+function oldHit(world,x,z,r=CAMERA_RADIUS){if(!world?.solid||!Number.isFinite(x)||!Number.isFinite(z))return null;for(const o of world.solid.candidates(x,z,r)){if((o.type!=='building'&&o.type!=='building-photo')||!o.polygon)continue;const b=o.box;if(x+r<b.minX||x-r>b.maxX||z+r<b.minZ||z-r>b.maxZ)continue;if(circleHitsPolygon(x,z,r,o.polygon))return o;}return null;}
+function oldClear(world,p,ux,uz,distance){if(!(distance>0))return 0;const n=Math.max(1,Math.ceil(distance/.14));let last=0;for(let i=1;i<=n;i++){const d=distance*i/n;if(oldHit(world,p.x+ux*d,p.z+uz*d)){let lo=last,hi=d;for(let j=0;j<7;j++){const m=(lo+hi)/2;if(oldHit(world,p.x+ux*m,p.z+uz*m))hi=m;else lo=m;}return Math.max(0,lo-.05);}last=d;}return distance;}
+function oldSafe(world,p,x,z){if(oldHit(world,x,z))return false;const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);return d<.001||oldClear(world,p,dx/d,dz/d,d)>=d-.005;}
+const html=fs.readFileSync(process.argv[2]||'www/real-linz.html','utf8');const read=id=>JSON.parse(html.match(new RegExp('<script id="'+id+'" type="application/json">(.*?)</script>','s'))[1]);
+const data=read('data'),g=buildGraph(data),photo=read('photoBuildings');const special=name=>nearestNode(g,...photo.buildings.find(b=>b.sourceId===name).centerXZ,(n,i)=>n.edges.some(e=>edgeAllowed(e,i))).index;const names=['solarCity','Ebelsberg','Kleinmünchen','Hauptplatz','Urfahr'],idx=names.map(n=>resolveAnchor(data,g,n));const sets=[idx,[idx[3],idx[4]],[idx[4],idx[3]],[special('AEC'),idx[3]],[special('g_8.30_330_0'),idx[3]]];
+const b=buildBuildingIndex(g,read('buildings'),read('osmBuildings'),photo,sets,{freeDrive:true}),f=prepareRealFixtures(g,read('treeData'),read('fixtureData'),b.index,read('publicBoardsData')),world=buildFreeCollisionWorld(g,b.index,b.textureIndex,f,read('water'));
+let state=0x75fab962;function rand(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/2**32;}const road=g.drawable.filter(e=>e.playable),buildings=[...b.index.values()].flat(),cases=[];
+// 2,400 realistic samples from real playable road segments, 1,000 near source
+// footprint vertices (includes thin walls and oblique rays), 1,200 near the five starts.
+function add(p,angle,d){cases.push({p,ux:Math.sin(angle),uz:Math.cos(angle),d});}
+for(let i=0;i<2400;i++){const e=road[Math.floor(rand()*road.length)],t=rand(),p={x:e.a.x+(e.b.x-e.a.x)*t+(rand()-.5)*8,z:e.a.z+(e.b.z-e.a.z)*t+(rand()-.5)*8};add(p,rand()*2*Math.PI,rand()*11+.001);}
+for(let i=0;i<1000;i++){const p=buildings[Math.floor(rand()*buildings.length)].polygon[0],v=p[Math.floor(rand()*p.length)];add({x:v[0]+(rand()-.5)*7,z:v[1]+(rand()-.5)*7},rand()*2*Math.PI,rand()*11+.001);}
+for(const a of sets){const r=planClearGuide(g,world,a),ride=createFreeRide(g,world,r,a[0]);for(let i=0;i<240;i++)add({x:ride.position.x+(rand()-.5)*12,z:ride.position.z+(rand()-.5)*12},rand()*2*Math.PI,rand()*11+.001);}
+let queries=0;const originalCandidates=world.solid.candidates.bind(world.solid);world.solid.candidates=(...args)=>{queries++;return originalCandidates(...args)};
+function timed(fn){queries=0;const t=performance.now(),values=cases.map(c=>fn(world,c.p,c.ux,c.uz,c.d));return {ms:performance.now()-t,queries,values};}
+timed(oldClear);timed(cameraClearDistance);const runs=[];let equal=0,blocked=0;
+for(let i=0;i<3;i++){const old=timed(oldClear),next=timed(cameraClearDistance);for(let n=0;n<cases.length;n++)assert.equal(next.values[n],old.values[n],`sweep ${n}`);if(i===0){equal=old.values.length;blocked=old.values.reduce((n,x,i)=>n+ +(x<cases[i].d),0);}runs.push({oldMs:old.ms,newMs:next.ms,oldQueries:old.queries,newQueries:next.queries,speedup:old.ms/next.ms});}
+for(const c of cases){const x=c.p.x+c.ux*c.d,z=c.p.z+c.uz*c.d;assert.equal(cameraPositionSafe(world,c.p,x,z),oldSafe(world,c.p,x,z));}
+// Terrain cache: repeated updates retain exact geometry identity and stats;
+// moving across the real 320m tile changes the expected set and returning
+// after disposal rebuilds exactly the same geometry set.
+const hf=createHeightfield(read('heightfield'));const stream=createTerrainStream(THREE,hf,{radius:2,nearRadius:1,midRadius:2});const p=cases.at(-1).p;assert(stream.update(p.x,p.z));const first=stream.group.children.slice(),stats=stream.stats(),terrainT=performance.now();for(let i=0;i<5000;i++){assert(stream.update(p.x+(i%2)*.001,p.z));}const terrainMs=performance.now()-terrainT;assert.equal(stream.group.children.length,first.length);for(let i=0;i<first.length;i++)assert.equal(stream.group.children[i],first[i]);assert.deepEqual(stream.stats(),stats);
+assert(stream.update(p.x+321,p.z));assert(stream.group.children.some(m=>!first.includes(m)));assert(stream.update(p.x,p.z));assert.deepEqual(stream.stats(),stats);stream.dispose();assert.equal(stream.group.children.length,0);assert(stream.update(p.x,p.z));assert.deepEqual(stream.stats(),stats);stream.dispose();
+const report={collisionWorld:world.stats,identicalSweeps:equal,identicalSafeChecks:cases.length,actualBlockedSweeps:blocked,runs,terrain:{repeatedIdenticalGeometry:5000,updateMs:terrainMs,stats,crossingAndDisposeRebuild:true}};console.log(JSON.stringify(report,null,2));

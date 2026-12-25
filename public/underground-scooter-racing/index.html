@@ -306,7 +306,25 @@ button{font:inherit;cursor:pointer}
 (function(){
  var button=document.getElementById('realLinzBtn'),back=document.getElementById('realLinzBack'),layer=document.getElementById('realLinzOverlay'),host=document.getElementById('realLinzFrameHost'),frame=null;
  var layoutKey='usr-real-linz-stick-layout-v1',layout='drive-left';
+ var driveModeKey='usr-real-linz-drive-mode-v1',driveMode='direction';
+ function validDriveMode(v){return v==='direction'||v==='classic'}
+ try{var savedDriveMode=localStorage.getItem(driveModeKey);if(validDriveMode(savedDriveMode))driveMode=savedDriveMode}catch(_){}
+ function sendDriveMode(){if(frame&&frame.contentWindow)frame.contentWindow.postMessage({type:'usr-real-linz-drive-mode-state',mode:driveMode},'*')}
  function validLayout(v){return v==='drive-left'||v==='drive-right'}
+ var viewMode='first',hudMode='compact';
+ function validView(v){return v==='first'||v==='third'}
+ function validHud(v){return v==='compact'||v==='full'}
+ try{var sv=localStorage.getItem('usr-real-linz-view-mode-v1'),sh=localStorage.getItem('usr-real-linz-hud-mode-v1');if(validView(sv))viewMode=sv;if(validHud(sh))hudMode=sh}catch(_){}
+ function sendViewPrefs(){if(frame&&frame.contentWindow)frame.contentWindow.postMessage({type:'usr-real-linz-view-prefs-state',viewMode:viewMode,hudMode:hudMode},'*')}
+ window.addEventListener('message',function(e){
+  if(!frame||e.source!==frame.contentWindow||!e.data||typeof e.data!=='object')return;
+  if(e.data.type==='usr-real-linz-view-prefs-request'){sendViewPrefs();return}
+  if(e.data.type==='usr-real-linz-view-prefs'&&validView(e.data.viewMode)&&validHud(e.data.hudMode)){
+    viewMode=e.data.viewMode;hudMode=e.data.hudMode;
+    try{localStorage.setItem('usr-real-linz-view-mode-v1',viewMode);localStorage.setItem('usr-real-linz-hud-mode-v1',hudMode)}catch(_){}
+    sendViewPrefs();
+  }
+ });
  try{var saved=localStorage.getItem(layoutKey);if(validLayout(saved))layout=saved}catch(_){}
  function sendLayout(){if(frame&&frame.contentWindow)frame.contentWindow.postMessage({type:'usr-real-linz-stick-layout-state',layout:layout},'*')}
  button.addEventListener('click',function(){
@@ -314,13 +332,15 @@ button{font:inherit;cursor:pointer}
   layer.hidden=false;window.__USR_REAL_LINZ_ACTIVE__=true;window.dispatchEvent(new Event('usr-real-linz-open'));
   frame=document.createElement('iframe');frame.title='Originalstadt Linz – Erkundung';frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
   if(typeof window.__USR_REAL_LINZ_HTML__==='string')frame.srcdoc=window.__USR_REAL_LINZ_HTML__;else frame.src='./real-linz.html';
-  frame.addEventListener('load',function(){if(frame){frame.focus();sendLayout()}});host.appendChild(frame);
+  frame.addEventListener('load',function(){if(frame){frame.focus();sendLayout();sendDriveMode()}});host.appendChild(frame);
  });
  function close(){if(!frame)return;host.removeChild(frame);frame=null;layer.hidden=true;window.__USR_REAL_LINZ_ACTIVE__=false;window.dispatchEvent(new Event('usr-real-linz-close'));button.focus()}
  back.addEventListener('click',close);
  window.addEventListener('message',function(e){
   if(!frame||e.source!==frame.contentWindow||!e.data||typeof e.data!=='object')return;
   if(e.data.type==='usr-real-linz-exit'){close();return}
+  if(e.data.type==='usr-real-linz-drive-mode-request'){sendDriveMode();return}
+  if(e.data.type==='usr-real-linz-drive-mode'&&validDriveMode(e.data.mode)){driveMode=e.data.mode;try{localStorage.setItem(driveModeKey,driveMode)}catch(_){}sendDriveMode();return}
   if(e.data.type==='usr-real-linz-stick-layout-request'){sendLayout();return}
   if(e.data.type==='usr-real-linz-stick-layout'&&validLayout(e.data.layout)){
    layout=e.data.layout;try{localStorage.setItem(layoutKey,layout)}catch(_){}sendLayout();

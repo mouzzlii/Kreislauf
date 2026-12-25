@@ -61,13 +61,21 @@ function actualOrSchematicHeight(b){
  if(Number.isFinite(b.renderHeightM))return {height:clamp(b.renderHeightM,2,90),basis:b.renderHeightBasis||'schematicDefault'};
  return {height:['garage','garages','shed','kiosk','hut','service','roof','carport'].includes(b.building)?3.2:['industrial','warehouse','retail','commercial'].includes(b.building)?7.5:7,basis:'schematicDefault'};
 }
-function polygonOverlapsVisible(index,textureIndex,polygon,box){
+// Only official and photo-source footprints participate in the OSM masking
+// decision. Precompute unchanged boxes once, instead of scanning the growing
+// (all-city 50k+ OSM) render index and recalculating the same polygons per query.
+function visibleFootprintIndex(index,textureIndex){
+ const footprints=new Map(),add=(k,polygon)=>{const box=bboxRing(polygon[0]);if(!box)return;if(!footprints.has(k))footprints.set(k,[]);footprints.get(k).push({polygon,box});};
+ for(const [k,records] of index)for(const b of records)if(b.kind==='official')add(k,b.polygon);
+ for(const [k,records] of textureIndex)for(const b of records)for(const polygon of b.footprints||[])add(k,polygon);
+ return footprints;
+}
+function polygonOverlapsVisible(visible,polygon,box){
  const ring=polygon[0],pts=[],center=[0,0];for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length];center[0]+=a[0];center[1]+=a[1];pts.push(a,[(a[0]+b[0])/2,(a[1]+b[1])/2])}
  center[0]/=ring.length;center[1]/=ring.length;if(pointInRing(center[0],center[1],ring))pts.push(center);
  const candidates=[];
  for(let ix=Math.floor((box.minX-5)/CHUNK)-1;ix<=Math.floor((box.maxX+5)/CHUNK)+1;ix++)for(let iz=Math.floor((box.minZ-5)/CHUNK)-1;iz<=Math.floor((box.maxZ+5)/CHUNK)+1;iz++){
-  const k=ix+','+iz;for(const b of index.get(k)||[])if(b.kind==='official'){const bounds=bboxRing(b.polygon[0]);if(bounds&&overlaps(bounds,box))candidates.push(b.polygon);}
-  for(const b of textureIndex.get(k)||[])for(const p of b.footprints||[]){const bounds=bboxRing(p[0]);if(bounds&&overlaps(bounds,box))candidates.push(p)}
+  const k=ix+','+iz;for(const b of visible.get(k)||[])if(overlaps(b.box,box))candidates.push(b.polygon);
  }
  if(!candidates.length)return false;
  return pts.filter(([x,z])=>candidates.some(p=>pointInRing(x,z,p[0])&&!p.slice(1).some(h=>pointInRing(x,z,h))||p[0].some((a,i)=>pointSegment([x,z],a,p[0][(i+1)%p[0].length])<.3))).length/pts.length>.70;
@@ -87,9 +95,9 @@ export function buildBuildingIndex(graph,official,osm,photo,routeAnchorSets=[],o
   const id=buildingKey(b.tile,b.sourceId),found=officialRecords.get(id),matches=[],visualOverlaps=[],projection=projectedCoverage(b);
   for(const [k,v] of officialRecords){
    if(b.tile&&!k.startsWith(b.tile+'|'))continue;
-   const sourceId=v.sourceId,match=sourceId===b.sourceId;
+   const sourceId=v.sourceId,match=sourceId===b.sourceId||b.sourcePartIds?.includes(sourceId);
    if(match&&v.footprints?.some(p=>{const box=bboxRing(p[0]);return box&&overlaps(box,bounds)}))matches.push([k,v]);
-   else if(v.footprints?.length&&v.footprints.every(p=>projectedOverlapRatio(p[0],projection)>.83))visualOverlaps.push(k);
+   else if(v.footprints?.length&&v.footprints.every(p=>{const box=bboxRing(p[0]);return box&&overlaps(box,bounds)&&projectedOverlapRatio(p[0],projection)>.83;}))visualOverlaps.push(k);
   }
   if(found&&!matches.some(([k])=>k===id))matches.push([id,found]);
   const syntheticBounds=[[bounds.minX,bounds.minZ],[bounds.maxX,bounds.minZ],[bounds.maxX,bounds.maxZ],[bounds.minX,bounds.maxZ]];
@@ -123,10 +131,11 @@ export function buildBuildingIndex(graph,official,osm,photo,routeAnchorSets=[],o
    }
   }
  }
+ const visible=options.freeDrive?visibleFootprintIndex(index,textureIndex):null;
  for(const b of osm?.buildings||[]){
   const h=actualOrSchematicHeight(b),height=h.height;if(!Number.isFinite(height))continue;
   for(const polygon of b.polygons||[]){const box=bboxRing(polygon[0]);if(!box)continue;
-   if(options.freeDrive?polygonOverlapsVisible(index,textureIndex,polygon,box):masks.some(mask=>overlaps(mask,box))){stats.osmMasked++;continue}
+   if(options.freeDrive?polygonOverlapsVisible(visible,polygon,box):masks.some(mask=>overlaps(mask,box))){stats.osmMasked++;continue}
    if(!options.freeDrive&&!clearFootprint(graph,polygon[0])){stats.omitted++;continue}
    const k=chunkKey((box.minX+box.maxX)/2,(box.minZ+box.maxZ)/2);put(index,k,{polygon,height,kind:'osm',sourceId:b.id,heightBasis:h.basis});stats.osm++;
    if(h.basis==='sourceHeight')stats.osmHeightTagged++;else stats.osmHeightEstimated++;
