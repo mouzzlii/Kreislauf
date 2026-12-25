@@ -18,7 +18,7 @@ import {
   type Review,
   type TradeRequest,
 } from "./types";
-import { normalizeExchangeListing, normalizeTradeOffer } from "./trade-rules";
+import { normalizeExchangeListing, normalizeListingPrice, normalizeTradeOffer } from "./trade-rules";
 import { CREATE_TRADE_REQUEST_SQL, TRANSITION_TRADE_REQUEST_SQL, CONFIRM_TRADE_REQUEST_SQL } from "./trade-queries";
 
 type Row = Record<string, unknown>;
@@ -468,10 +468,7 @@ export const createListing = createServerFn({ method: "POST" })
     if ((offerType === "barter" || offerType === "combined") && category === "sharing") {
       throw new Error("Direkter und kombinierter Tausch sind derzeit für Güter und Hilfen vorgesehen, nicht für Leihgeräte.");
     }
-    const priceKarma = offerType === "gift" || offerType === "barter" || offerType === "combined"
-      ? 0
-      : typeof source.priceKarma === "number" ? Math.round(source.priceKarma) : -1;
-    if (priceKarma < (offerType === "gift" ? 0 : 1) || priceKarma > 500) throw new Error("Karma zwischen 1 und 500");
+    const priceKarma = normalizeListingPrice(offerType, source.priceKarma);
     const what3wordsAddress = typeof source.what3wordsAddress === "string" ? source.what3wordsAddress.trim().replace(/^\/+/, "").slice(0, 100) : "";
     if (what3wordsAddress && !/^[a-zäöüß]+\.[a-zäöüß]+\.[a-zäöüß]+$/i.test(what3wordsAddress)) throw new Error("what3words-Adresse bitte im Format wort.wort.wort eingeben");
     const placeLabel =

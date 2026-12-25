@@ -1,3 +1,18 @@
+/**
+ * Gifts and exchange listings store no direct sale price. Combined exchanges
+ * store their separate, bounded Karma adjustment via normalizeExchangeListing.
+ */
+export function normalizeListingPrice(offerType: string, rawPrice: unknown): number {
+  if (offerType === "gift" || offerType === "barter" || offerType === "combined") {
+    return 0;
+  }
+  const price = typeof rawPrice === "number" ? Math.round(rawPrice) : Number.NaN;
+  if (!Number.isFinite(price) || price < 1 || price > 500) {
+    throw new Error("Karma zwischen 1 und 500");
+  }
+  return price;
+}
+
 export type ExchangeListingType = "barter" | "combined";
 
 export type NormalizedExchangeListing = {

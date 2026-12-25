@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   canRequestTrade,
   normalizeExchangeListing,
+  normalizeListingPrice,
   normalizeTradeOffer,
 } from "./trade-rules.ts";
 
@@ -59,4 +60,27 @@ test("trade request requires availability, a different member, same region and s
   assert.equal(canRequestTrade({ ...base, karmaBalance: 24 }), false);
   assert.equal(canRequestTrade({ ...base, status: "booked" }), false);
   assert.equal(canRequestTrade({ ...base, offerType: "sell" }), false);
+});
+
+
+test("barter, combined and gift listings store zero direct price regardless of hidden input", () => {
+  for (const offerType of ["barter", "combined", "gift"]) {
+    for (const rawPrice of [undefined, 0, 10, 500, Number.NaN]) {
+      assert.equal(normalizeListingPrice(offerType, rawPrice), 0);
+    }
+  }
+  assert.deepEqual(normalizeExchangeListing("combined", "Gartenhilfe gegen Reparatur", 25), {
+    exchangeTerms: "Gartenhilfe gegen Reparatur", karmaAdjustment: 25,
+  });
+});
+
+test("normal offer and search prices keep their existing bounds and reject non-finite inputs", () => {
+  for (const offerType of ["sell", "search"]) {
+    assert.equal(normalizeListingPrice(offerType, 1), 1);
+    assert.equal(normalizeListingPrice(offerType, 24.9), 25);
+    assert.equal(normalizeListingPrice(offerType, 500), 500);
+    for (const invalid of [undefined, null, "100", 0, -1, 501, Number.NaN, Infinity, -Infinity]) {
+      assert.throws(() => normalizeListingPrice(offerType, invalid), /Karma zwischen 1 und 500/);
+    }
+  }
 });
