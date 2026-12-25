@@ -23,7 +23,7 @@ const FILTERS: Array<{ id: "all" | Category; label: string }> = [
 function Home() {
   const initial = Route.useLoaderData();
   const { board } = useLiveBoard(initial);
-  const { profile, bump, refreshProfile } = useKreislauf();
+  const { profile, bump, refreshProfile, hydrated } = useKreislauf();
   const [filter, setFilter] = useState<"all" | Category>("all");
   const [offerFilter, setOfferFilter] = useState<"all" | OfferType>("all");
   const [near, setNear] = useState(false);
@@ -61,7 +61,7 @@ function Home() {
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Button
           variant="ghost"
-          disabled={working || board.stats.idle < 1}
+          disabled={!hydrated || working || board.stats.idle < 1}
           onClick={() => {
             setWorking(true);
             void runDemurrage()
@@ -87,6 +87,9 @@ function Home() {
         </p>
       ) : null}
 
+      {!hydrated ? (
+        <p className="mt-8 text-sm text-muted" role="status">Filter werden geladen…</p>
+      ) : null}
       <div className="mt-8 flex flex-wrap gap-2" aria-label="Inseratstyp">
         {[
           { id: "all", label: "Alle Inserate" },
@@ -96,9 +99,9 @@ function Home() {
           { id: "barter", label: "Direkter Tausch" },
           { id: "combined", label: "Kombiniert" },
         ].map((item) => (
-          <button key={item.id} type="button" aria-pressed={offerFilter === item.id}
+          <button key={item.id} type="button" disabled={!hydrated} aria-pressed={offerFilter === item.id}
             onClick={() => setOfferFilter(item.id as typeof offerFilter)}
-            className={`h-10 rounded-full px-4 text-sm ${offerFilter === item.id ? "bg-forest text-paper" : "border border-line bg-elev text-fg"}`}>
+            className={`h-10 rounded-full px-4 text-sm disabled:cursor-wait disabled:opacity-50 ${offerFilter === item.id ? "bg-forest text-paper" : "border border-line bg-elev text-fg"}`}>
             {item.label}
           </button>
         ))}
@@ -109,26 +112,29 @@ function Home() {
           <button
             key={item.id}
             type="button"
+            disabled={!hydrated}
             aria-pressed={filter === item.id}
             onClick={() => setFilter(item.id)}
-            className={`h-11 shrink-0 rounded-full px-4 text-sm ${filter === item.id ? "bg-forest text-paper" : "border border-line bg-elev text-fg"}`}
+            className={`h-11 shrink-0 rounded-full px-4 text-sm disabled:cursor-wait disabled:opacity-50 ${filter === item.id ? "bg-forest text-paper" : "border border-line bg-elev text-fg"}`}
           >
             {item.label}
           </button>
         ))}
         <button
           type="button"
+          disabled={!hydrated}
           aria-pressed={near}
           onClick={() => setNear((value) => !value)}
-          className={`h-11 shrink-0 rounded-full px-4 text-sm ${near ? "bg-forest text-paper" : "border border-line bg-elev text-fg"}`}
+          className={`h-11 shrink-0 rounded-full px-4 text-sm disabled:cursor-wait disabled:opacity-50 ${near ? "bg-forest text-paper" : "border border-line bg-elev text-fg"}`}
         >
           Bis 5 km
         </button>
         <button
           type="button"
+          disabled={!hydrated}
           aria-pressed={showDone}
           onClick={() => setShowDone((value) => !value)}
-          className={`h-11 shrink-0 rounded-full px-4 text-sm ${showDone ? "bg-forest text-paper" : "border border-line bg-elev text-fg"}`}
+          className={`h-11 shrink-0 rounded-full px-4 text-sm disabled:cursor-wait disabled:opacity-50 ${showDone ? "bg-forest text-paper" : "border border-line bg-elev text-fg"}`}
         >
           Abgeschlossen
         </button>
