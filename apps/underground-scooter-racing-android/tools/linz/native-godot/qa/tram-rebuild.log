@@ -1,0 +1,11 @@
+{
+  "railStrips": 26,
+  "railEdgeVertices": 8578,
+  "centerlineLengthM": 885.433278443567,
+  "maxRailQuadDeviationM": 0.003997198386390011,
+  "routeLengthM": 391.98710741823095,
+  "stopM": 129.27196696032817,
+  "routeSamples": 799,
+  "dataSha256": "85c7ec014370773a2279bc3b7ec130add6c92df6cb5bd4768c842b9bd43588b5"
+}
+BIT_EXACT_TRAM_REBUILD_PASS

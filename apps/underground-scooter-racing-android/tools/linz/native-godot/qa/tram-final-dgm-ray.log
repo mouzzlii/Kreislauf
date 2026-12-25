@@ -1,0 +1,26 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WARNING: glTF: File uses different UV maps for metallic/roughness and base color textures. Godot does not support this. Using base color texture's UV map only and ignoring metallic/roughness texture's UV map.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:3129)
+     GDScript backtrace (most recent call first):
+         [0] _ready (res://main.gd:57)
+         [1] run (res://../qa/check_terrain05.gd:8)
+WARNING: glTF: File uses different UV maps for normal and base color textures. Godot does not support this. Using base color texture's UV map only and ignoring normal texture's UV map.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:3146)
+     GDScript backtrace (most recent call first):
+         [0] _ready (res://main.gd:57)
+         [1] run (res://../qa/check_terrain05.gd:8)
+WARNING: glTF: File uses different UV maps for metallic/roughness and base color textures. Godot does not support this. Using base color texture's UV map only and ignoring metallic/roughness texture's UV map.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:3129)
+     GDScript backtrace (most recent call first):
+         [0] _ready (res://main.gd:57)
+         [1] run (res://../qa/check_terrain05.gd:8)
+WARNING: glTF: File uses different UV maps for normal and base color textures. Godot does not support this. Using base color texture's UV map only and ignoring normal texture's UV map.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:3146)
+     GDScript backtrace (most recent call first):
+         [0] _ready (res://main.gd:57)
+         [1] run (res://../qa/check_terrain05.gd:8)
+NATIVE_LIGHTING {"material_instances":55,"material_slots":55,"msaa":1,"normal_slots":4,"occlusion_map_slots":1,"paved_slots":2,"photo_sky":true,"photo_slots":14,"preset":"balanced","renderer":"gl_compatibility","roughness_map_slots":3,"shadow_distance_m":115.0,"shell_slots":1,"ssao":false,"street_uv2_failed":0,"street_uv2_slots":2}
+NATIVE_TRAM_READY strips=26 triangles=8526 relation=32253.0 length_m=391.987107418231 stop_m=129.271966960328 segments=7 body_batches=59
+NATIVE_READY meshes=50 surfaces=55 spawn=(-0.183, 12.06904, -5.928)
+DGM05_COLLISION_PASS actual_terrain_rays=151 max_height_deviation_m=0.00020313262939

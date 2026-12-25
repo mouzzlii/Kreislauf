@@ -1,6 +1,7 @@
 extends Node3D
 const Joy = preload("res://joystick.gd")
 var body: CharacterBody3D
+var bim: Node3D
 var scooter: Node3D
 var rider_mesh: Node3D
 var cockpit_mesh: Node3D
@@ -80,6 +81,11 @@ func _ready() -> void:
 		colliders+=1
 	add_scene_lighting()
 	add_player()
+	bim=preload("res://native_tram.gd").new()
+	bim.name="LinzBimDemonstrator"
+	add_child(bim)
+	if not bim.initialize(body):
+		push_error("Tram source invalid; Bim disabled")
 	add_ui()
 	ready_game=true
 	print("NATIVE_READY meshes=",colliders," surfaces=",surface_count," spawn=",spawn)
@@ -189,14 +195,16 @@ func add_ui() -> void:
 	view_button=make_button(func(): set_view_mode("third" if view_mode=="first" else "first"))
 	follow_button=make_button(func(): set_auto_follow(not auto_follow))
 	var source:=Label.new()
+	source.name="SourceAttribution"
+	source.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	viewport_ui.add_child(source)
 	source.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	source.offset_top=-28
-	source.offset_bottom=-5
+	source.offset_top=-34
+	source.offset_bottom=-3
 	source.offset_left=10
 	source.offset_right=-10
 	source.clip_text=true
-	source.text="Daten: 3d.linz.at · Stadt Linz · DORIS DGM0,5m (adaptives Raster) · © OSM · CC BY 4.0 / ODbL"
+	source.text="© OpenStreetMap contributors · ODbL\n3d.linz.at · DORIS DGM0,5m · CC BY 4.0"
 	source.add_theme_font_size_override("font_size",12)
 	source.add_theme_color_override("font_shadow_color",Color.BLACK)
 	source.add_theme_constant_override("shadow_offset_y",1)
@@ -284,6 +292,7 @@ func manual_look(yaw_delta:float,pitch_delta:float) -> void:
 	manual_hold=LOOK_RELEASE_DELAY
 func _physics_process(dt: float) -> void:
 	if not ready_game: return
+	if is_instance_valid(bim): bim.tick(dt)
 	var drive_slot:=1 if joy.swapped else 0
 	var look_slot:=0 if joy.swapped else 1
 	var drive: Vector2=joy.axes[drive_slot]

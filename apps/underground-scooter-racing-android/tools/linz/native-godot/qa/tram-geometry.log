@@ -1,0 +1,21 @@
+{
+  "source_way_count": 13,
+  "original_edge_count": 88,
+  "rail_strips": 26,
+  "rail_vertices": 8578,
+  "rail_max_vertical_error_m": 6.533783376269642e-06,
+  "rail_max_centroid_error_m": 0.0065794936705631385,
+  "rail_width_m": [
+    0.06998893126773426,
+    0.07016479174058919
+  ],
+  "centerline_offset_m": [
+    0.449994037907492,
+    0.4510178683821744
+  ],
+  "route_source_segment_deviation_m": 6.137521649376971e-06,
+  "route_height_error_m": 6.01704880587306e-06,
+  "verified_stop_osm_id": 904551601,
+  "verified_stop_source_layer": 1
+}
+TRAM_GEOMETRY_PASS

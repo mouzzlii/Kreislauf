@@ -1,0 +1,1183 @@
+{
+  "schema": 1,
+  "source": {
+    "url": "https://download.bbbike.org/osm/bbbike/Linz/Linz.osm.pbf",
+    "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "attribution": "© OpenStreetMap contributors; extract by BBBike",
+    "copyright": "https://www.openstreetmap.org/copyright",
+    "downloadSha256": "8394df0a8889e4a612c7721a82fb8d89d3b1ddfb585dd3d0b35027d1a35aa1bb",
+    "extractLastModified": "2026-12-19T16:39:50Z",
+    "coordinateTransformation": "Inverse of MGI to WGS 84 (3) + Austria Gauss-Kruger Central (with axis order normalized for visualization)",
+    "coordinatePipeline": "proj=pipeline step proj=unitconvert xy_in=deg xy_out=rad step proj=push v_3 step proj=cart ellps=WGS84 step inv proj=helmert x=577.326 y=90.129 z=463.919 rx=5.137 ry=1.474 rz=5.297 s=2.4232 convention=position_vector step inv proj=cart ellps=bessel step proj=pop v_3 step proj=tmerc lat_0=0 lon_0=13.3333333333333 k=1 x_0=0 y_0=-5000000 ellps=bessel",
+    "coordinateAccuracyMeters": 1.5,
+    "pyprojVersion": "3.8.0",
+    "projVersion": "9.8.1",
+    "note": "Source OSM data adapted under ODbL. Not a real-world navigation product; widths marked inferred are estimates. Geometry is cut at original way-node segments; isolated stubs may remain, no geometric-only crossing connections. Verified play routes exclude tunnel segments and bicycle=use_sidepath; those ways remain for map display. Layer is from OSM tags, not physical terrain height; game access is not legal route advice."
+  },
+  "origin": {
+    "crs": "EPSG:31255",
+    "easting": 76309.319,
+    "northing": 347127.651,
+    "elevation": 248,
+    "zPositive": "south",
+    "xPositive": "east"
+  },
+  "sectorOrigin": [
+    -5550,
+    0,
+    -5280
+  ],
+  "sectorBounds": {
+    "minX": -209.319,
+    "maxX": 200.681,
+    "minZ": -202.349,
+    "maxZ": 207.651
+  },
+  "sourceCommit": "b61432b9eb7ba36dc70a7a942a686141e6963579",
+  "sourcePartGitBlobShas": [
+    "3c231c9c38f83fb56733feafcad255d759c89f0c",
+    "38471791584ab20f3d3cc9d4a4d74867c9348452",
+    "a196c93c7994d7819e9114477e43e2dd962600e8",
+    "9f8670ca2cae483b473250499fa765f8ca66d694",
+    "34aab4727c988190e553c8410d2728b90559e285",
+    "fc498d322021fb75361c229613e2e8e3ba133721",
+    "6372dc890c2126227c0f1c2394ab0279ba8e15b4",
+    "717f9aabf7ce6b7b1b45f833c6992d4f9c0e4f6d",
+    "b1bec490d0e45fe3c6dbd40196b2fc1b4eb6fcdf",
+    "7ef06f47b9c8403fd88ff828a119832e36ffb1b5",
+    "4335149fe91c64e59108b1dabc7bf7b879d6e182",
+    "624122f3e06d55a95c66774b8af6c6e6b04bceb1"
+  ],
+  "trackWays": [
+    {
+      "osmWayId": 5853777,
+      "part": 0,
+      "tags": {
+        "railway": "tram",
+        "oneway": "yes",
+        "maxspeed": "30",
+        "gauge": "900"
+      },
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "sourceNodes": [
+        {
+          "id": 25250281,
+          "x": -8.125,
+          "z": -37.982
+        },
+        {
+          "id": 1564525654,
+          "x": -16.578,
+          "z": -54.347
+        },
+        {
+          "id": 860701215,
+          "x": -18.715,
+          "z": -58.536
+        },
+        {
+          "id": 14274560252,
+          "x": -20.753,
+          "z": -62.581
+        },
+        {
+          "id": 14274480632,
+          "x": -23.126,
+          "z": -67.3
+        },
+        {
+          "id": 14274480620,
+          "x": -26.177,
+          "z": -73.357
+        },
+        {
+          "id": 1541459527,
+          "x": -27.028,
+          "z": -75.048
+        }
+      ]
+    },
+    {
+      "osmWayId": 5853779,
+      "part": 0,
+      "tags": {
+        "railway": "tram",
+        "oneway": "yes",
+        "maxspeed": "60",
+        "gauge": "900"
+      },
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "sourceNodes": [
+        {
+          "id": 14274480628,
+          "x": -35.835,
+          "z": -92.444
+        },
+        {
+          "id": 1109355831,
+          "x": -37.082,
+          "z": -94.897
+        },
+        {
+          "id": 14274560251,
+          "x": -38.656,
+          "z": -97.969
+        },
+        {
+          "id": 1564525793,
+          "x": -40.793,
+          "z": -102.147
+        },
+        {
+          "id": 47169668,
+          "x": -44.908,
+          "z": -110.37
+        },
+        {
+          "id": 1321762396,
+          "x": -59.564,
+          "z": -139.371
+        }
+      ]
+    },
+    {
+      "osmWayId": 70559879,
+      "part": 0,
+      "tags": {
+        "railway": "tram",
+        "oneway": "yes",
+        "maxspeed": "30",
+        "gauge": "900"
+      },
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "sourceNodes": [
+        {
+          "id": 1566502135,
+          "x": 131.381,
+          "z": 210.25
+        },
+        {
+          "id": 1108411150,
+          "x": 128.665,
+          "z": 207.192
+        },
+        {
+          "id": 1108411105,
+          "x": 124.565,
+          "z": 202.683
+        },
+        {
+          "id": 1108411080,
+          "x": 118.747,
+          "z": 195.982
+        },
+        {
+          "id": 1564230015,
+          "x": 114.644,
+          "z": 190.595
+        },
+        {
+          "id": 1564230313,
+          "x": 98.646,
+          "z": 167.227
+        },
+        {
+          "id": 1564230445,
+          "x": 80.84,
+          "z": 141.558
+        },
+        {
+          "id": 1108411164,
+          "x": 63.555,
+          "z": 115.982
+        },
+        {
+          "id": 1108411179,
+          "x": 60.763,
+          "z": 111.046
+        }
+      ]
+    },
+    {
+      "osmWayId": 76771310,
+      "part": 0,
+      "tags": {
+        "railway": "tram",
+        "oneway": "no",
+        "gauge": "900"
+      },
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "sourceNodes": [
+        {
+          "id": 904436843,
+          "x": -20.715,
+          "z": -43.898
+        },
+        {
+          "id": 852800115,
+          "x": -12.557,
+          "z": -22.613
+        },
+        {
+          "id": 412509585,
+          "x": -8.203,
+          "z": -11.345
+        }
+      ]
+    },
+    {
+      "osmWayId": 76783043,
+      "part": 0,
+      "tags": {
+        "railway": "tram",
+        "oneway": "yes",
+        "maxspeed": "60",
+        "gauge": "900"
+      },
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "sourceNodes": [
+        {
+          "id": 1321762403,
+          "x": -62.373,
+          "z": -137.957
+        },
+        {
+          "id": 904551576,
+          "x": -47.85,
+          "z": -108.888
+        },
+        {
+          "id": 1564525787,
+          "x": -43.54,
+          "z": -100.5
+        },
+        {
+          "id": 1109355861,
+          "x": -39.988,
+          "z": -93.505
+        },
+        {
+          "id": 14274480629,
+          "x": -38.718,
+          "z": -90.996
+        }
+      ]
+    },
+    {
+      "osmWayId": 76783049,
+      "part": 0,
+      "tags": {
+        "railway": "tram",
+        "oneway": "no",
+        "gauge": "900"
+      },
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "sourceNodes": [
+        {
+          "id": 14246598119,
+          "x": -22.749,
+          "z": -49.378
+        },
+        {
+          "id": 14274560250,
+          "x": -22.542,
+          "z": -48.824
+        },
+        {
+          "id": 904436843,
+          "x": -20.715,
+          "z": -43.898
+        }
+      ]
+    },
+    {
+      "osmWayId": 77049873,
+      "part": 0,
+      "tags": {
+        "railway": "tram",
+        "oneway": "yes",
+        "gauge": "900"
+      },
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "sourceNodes": [
+        {
+          "id": 8493688591,
+          "x": -31.828,
+          "z": -77.369
+        },
+        {
+          "id": 14274560254,
+          "x": -29.651,
+          "z": -71.735
+        },
+        {
+          "id": 14274480622,
+          "x": -29.237,
+          "z": -70.672
+        },
+        {
+          "id": 1564525667,
+          "x": -28.354,
+          "z": -67.647
+        },
+        {
+          "id": 14274480630,
+          "x": -27.805,
+          "z": -65.252
+        },
+        {
+          "id": 1564525657,
+          "x": -26.872,
+          "z": -61.204
+        },
+        {
+          "id": 14274480621,
+          "x": -26.297,
+          "z": -59.154
+        },
+        {
+          "id": 1564525650,
+          "x": -25.657,
+          "z": -57.16
+        },
+        {
+          "id": 412509584,
+          "x": -22.841,
+          "z": -49.621
+        },
+        {
+          "id": 14246598119,
+          "x": -22.749,
+          "z": -49.378
+        }
+      ]
+    },
+    {
+      "osmWayId": 77049874,
+      "part": 0,
+      "tags": {
+        "railway": "tram",
+        "oneway": "yes",
+        "maxspeed": "30",
+        "gauge": "900"
+      },
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "sourceNodes": [
+        {
+          "id": 8493688591,
+          "x": -31.828,
+          "z": -77.369
+        },
+        {
+          "id": 14274480618,
+          "x": -29.135,
+          "z": -71.975
+        },
+        {
+          "id": 14274480631,
+          "x": -26.137,
+          "z": -65.984
+        },
+        {
+          "id": 1564525658,
+          "x": -24.022,
+          "z": -61.751
+        },
+        {
+          "id": 1564525649,
+          "x": -21.597,
+          "z": -57.021
+        },
+        {
+          "id": 1564525645,
+          "x": -19.559,
+          "z": -53.032
+        },
+        {
+          "id": 904551601,
+          "x": -3.973,
+          "z": -22.63
+        },
+        {
+          "id": 1564525582,
+          "x": -2.391,
+          "z": -19.502
+        },
+        {
+          "id": 904551603,
+          "x": 3.633,
+          "z": -7.544
+        },
+        {
+          "id": 1564392586,
+          "x": 8.803,
+          "z": 3.091
+        },
+        {
+          "id": 1079734800,
+          "x": 18.981,
+          "z": 23.394
+        },
+        {
+          "id": 1079734442,
+          "x": 24.768,
+          "z": 35.311
+        },
+        {
+          "id": 904551607,
+          "x": 31.918,
+          "z": 51.304
+        },
+        {
+          "id": 1564392391,
+          "x": 51.589,
+          "z": 98.203
+        },
+        {
+          "id": 1564392377,
+          "x": 53.966,
+          "z": 103.212
+        },
+        {
+          "id": 1564392369,
+          "x": 55.176,
+          "z": 105.621
+        },
+        {
+          "id": 7104359297,
+          "x": 57.108,
+          "z": 109.478
+        },
+        {
+          "id": 8493688592,
+          "x": 57.565,
+          "z": 110.385
+        },
+        {
+          "id": 1108411078,
+          "x": 58.622,
+          "z": 112.485
+        }
+      ]
+    },
+    {
+      "osmWayId": 77050038,
+      "part": 0,
+      "tags": {
+        "railway": "tram",
+        "oneway": "yes",
+        "gauge": "900"
+      },
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "sourceNodes": [
+        {
+          "id": 14246598119,
+          "x": -22.749,
+          "z": -49.378
+        },
+        {
+          "id": 14274480627,
+          "x": -22.811,
+          "z": -49.633
+        },
+        {
+          "id": 14274480626,
+          "x": -23.527,
+          "z": -52.304
+        },
+        {
+          "id": 14274480625,
+          "x": -24.017,
+          "z": -54.767
+        },
+        {
+          "id": 1564525652,
+          "x": -24.157,
+          "z": -57.023
+        },
+        {
+          "id": 1564525658,
+          "x": -24.022,
+          "z": -61.751
+        },
+        {
+          "id": 14274480617,
+          "x": -24.022,
+          "z": -64.12
+        },
+        {
+          "id": 1564525671,
+          "x": -24.087,
+          "z": -65.743
+        },
+        {
+          "id": 14274480616,
+          "x": -24.241,
+          "z": -66.819
+        },
+        {
+          "id": 14274480614,
+          "x": -24.628,
+          "z": -68.728
+        },
+        {
+          "id": 14274480615,
+          "x": -25.309,
+          "z": -70.966
+        },
+        {
+          "id": 14274480619,
+          "x": -26.295,
+          "z": -73.3
+        },
+        {
+          "id": 1541459527,
+          "x": -27.028,
+          "z": -75.048
+        }
+      ]
+    },
+    {
+      "osmWayId": 402960552,
+      "part": 0,
+      "tags": {
+        "railway": "tram",
+        "oneway": "yes",
+        "maxspeed": "30",
+        "gauge": "900"
+      },
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "sourceNodes": [
+        {
+          "id": 1108411179,
+          "x": 60.763,
+          "z": 111.046
+        },
+        {
+          "id": 9620495074,
+          "x": 59.82,
+          "z": 109.2
+        },
+        {
+          "id": 7104359296,
+          "x": 59.326,
+          "z": 108.216
+        },
+        {
+          "id": 1564392371,
+          "x": 57.097,
+          "z": 103.807
+        },
+        {
+          "id": 1108411213,
+          "x": 56.246,
+          "z": 102.138
+        },
+        {
+          "id": 1564392401,
+          "x": 53.935,
+          "z": 97.073
+        },
+        {
+          "id": 40766020,
+          "x": 34.494,
+          "z": 50.216
+        },
+        {
+          "id": 1564392545,
+          "x": 27.429,
+          "z": 33.977
+        },
+        {
+          "id": 1564392561,
+          "x": 21.797,
+          "z": 21.88
+        },
+        {
+          "id": 1079733993,
+          "x": 11.971,
+          "z": 1.951
+        },
+        {
+          "id": 132094563,
+          "x": 6.415,
+          "z": -8.779
+        },
+        {
+          "id": 1564525586,
+          "x": 0.345,
+          "z": -20.849
+        },
+        {
+          "id": 25250281,
+          "x": -8.125,
+          "z": -37.982
+        }
+      ]
+    },
+    {
+      "osmWayId": 402960553,
+      "part": 0,
+      "tags": {
+        "railway": "tram",
+        "oneway": "no",
+        "maxspeed": "30",
+        "gauge": "900"
+      },
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "sourceNodes": [
+        {
+          "id": 1108411078,
+          "x": 58.622,
+          "z": 112.485
+        },
+        {
+          "id": 1108411003,
+          "x": 61.466,
+          "z": 117.465
+        },
+        {
+          "id": 1564230436,
+          "x": 78.826,
+          "z": 143.084
+        },
+        {
+          "id": 1564230188,
+          "x": 95.79,
+          "z": 169.02
+        },
+        {
+          "id": 1108410966,
+          "x": 112.267,
+          "z": 192.192
+        },
+        {
+          "id": 1564229964,
+          "x": 116.543,
+          "z": 197.767
+        },
+        {
+          "id": 1108411030,
+          "x": 122.539,
+          "z": 204.387
+        },
+        {
+          "id": 1566502114,
+          "x": 129.207,
+          "z": 212.045
+        }
+      ]
+    },
+    {
+      "osmWayId": 1567396276,
+      "part": 0,
+      "tags": {
+        "railway": "tram",
+        "oneway": "yes",
+        "maxspeed": "30",
+        "gauge": "900"
+      },
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "sourceNodes": [
+        {
+          "id": 1541459527,
+          "x": -27.028,
+          "z": -75.048
+        },
+        {
+          "id": 14274480628,
+          "x": -35.835,
+          "z": -92.444
+        }
+      ]
+    },
+    {
+      "osmWayId": 1567396277,
+      "part": 0,
+      "tags": {
+        "railway": "tram",
+        "oneway": "yes",
+        "maxspeed": "30",
+        "gauge": "900"
+      },
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "sourceNodes": [
+        {
+          "id": 14274480629,
+          "x": -38.718,
+          "z": -90.996
+        },
+        {
+          "id": 14274560249,
+          "x": -34.041,
+          "z": -81.745
+        },
+        {
+          "id": 8493688591,
+          "x": -31.828,
+          "z": -77.369
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "osmRelationId": 32253,
+      "ref": "2",
+      "from": "Universität",
+      "to": "solarCity",
+      "groundRuns": [
+        [
+          {
+            "id": 1321762403,
+            "x": -62.373,
+            "z": -137.957
+          },
+          {
+            "id": 904551576,
+            "x": -47.85,
+            "z": -108.888,
+            "edgeFromPreviousWayId": 76783043
+          },
+          {
+            "id": 1564525787,
+            "x": -43.54,
+            "z": -100.5,
+            "edgeFromPreviousWayId": 76783043
+          },
+          {
+            "id": 1109355861,
+            "x": -39.988,
+            "z": -93.505,
+            "edgeFromPreviousWayId": 76783043
+          },
+          {
+            "id": 14274480629,
+            "x": -38.718,
+            "z": -90.996,
+            "edgeFromPreviousWayId": 76783043
+          },
+          {
+            "id": 14274560249,
+            "x": -34.041,
+            "z": -81.745,
+            "edgeFromPreviousWayId": 1567396277
+          },
+          {
+            "id": 8493688591,
+            "x": -31.828,
+            "z": -77.369,
+            "edgeFromPreviousWayId": 1567396277
+          },
+          {
+            "id": 14274480618,
+            "x": -29.135,
+            "z": -71.975,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 14274480631,
+            "x": -26.137,
+            "z": -65.984,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 1564525658,
+            "x": -24.022,
+            "z": -61.751,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 1564525649,
+            "x": -21.597,
+            "z": -57.021,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 1564525645,
+            "x": -19.559,
+            "z": -53.032,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 904551601,
+            "x": -3.973,
+            "z": -22.63,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 1564525582,
+            "x": -2.391,
+            "z": -19.502,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 904551603,
+            "x": 3.633,
+            "z": -7.544,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 1564392586,
+            "x": 8.803,
+            "z": 3.091,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 1079734800,
+            "x": 18.981,
+            "z": 23.394,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 1079734442,
+            "x": 24.768,
+            "z": 35.311,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 904551607,
+            "x": 31.918,
+            "z": 51.304,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 1564392391,
+            "x": 51.589,
+            "z": 98.203,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 1564392377,
+            "x": 53.966,
+            "z": 103.212,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 1564392369,
+            "x": 55.176,
+            "z": 105.621,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 7104359297,
+            "x": 57.108,
+            "z": 109.478,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 8493688592,
+            "x": 57.565,
+            "z": 110.385,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 1108411078,
+            "x": 58.622,
+            "z": 112.485,
+            "edgeFromPreviousWayId": 77049874
+          },
+          {
+            "id": 1108411003,
+            "x": 61.466,
+            "z": 117.465,
+            "edgeFromPreviousWayId": 402960553
+          },
+          {
+            "id": 1564230436,
+            "x": 78.826,
+            "z": 143.084,
+            "edgeFromPreviousWayId": 402960553
+          },
+          {
+            "id": 1564230188,
+            "x": 95.79,
+            "z": 169.02,
+            "edgeFromPreviousWayId": 402960553
+          },
+          {
+            "id": 1108410966,
+            "x": 112.267,
+            "z": 192.192,
+            "edgeFromPreviousWayId": 402960553
+          },
+          {
+            "id": 1564229964,
+            "x": 116.543,
+            "z": 197.767,
+            "edgeFromPreviousWayId": 402960553
+          },
+          {
+            "id": 1108411030,
+            "x": 122.539,
+            "z": 204.387,
+            "edgeFromPreviousWayId": 402960553
+          },
+          {
+            "id": 1566502114,
+            "x": 129.207,
+            "z": 212.045,
+            "edgeFromPreviousWayId": 402960553
+          }
+        ]
+      ]
+    },
+    {
+      "osmRelationId": 1149418,
+      "ref": "2",
+      "from": "solarCity",
+      "to": "Universität",
+      "groundRuns": [
+        [
+          {
+            "id": 1566502135,
+            "x": 131.381,
+            "z": 210.25
+          },
+          {
+            "id": 1108411150,
+            "x": 128.665,
+            "z": 207.192,
+            "edgeFromPreviousWayId": 70559879
+          },
+          {
+            "id": 1108411105,
+            "x": 124.565,
+            "z": 202.683,
+            "edgeFromPreviousWayId": 70559879
+          },
+          {
+            "id": 1108411080,
+            "x": 118.747,
+            "z": 195.982,
+            "edgeFromPreviousWayId": 70559879
+          },
+          {
+            "id": 1564230015,
+            "x": 114.644,
+            "z": 190.595,
+            "edgeFromPreviousWayId": 70559879
+          },
+          {
+            "id": 1564230313,
+            "x": 98.646,
+            "z": 167.227,
+            "edgeFromPreviousWayId": 70559879
+          },
+          {
+            "id": 1564230445,
+            "x": 80.84,
+            "z": 141.558,
+            "edgeFromPreviousWayId": 70559879
+          },
+          {
+            "id": 1108411164,
+            "x": 63.555,
+            "z": 115.982,
+            "edgeFromPreviousWayId": 70559879
+          },
+          {
+            "id": 1108411179,
+            "x": 60.763,
+            "z": 111.046,
+            "edgeFromPreviousWayId": 70559879
+          },
+          {
+            "id": 9620495074,
+            "x": 59.82,
+            "z": 109.2,
+            "edgeFromPreviousWayId": 402960552
+          },
+          {
+            "id": 7104359296,
+            "x": 59.326,
+            "z": 108.216,
+            "edgeFromPreviousWayId": 402960552
+          },
+          {
+            "id": 1564392371,
+            "x": 57.097,
+            "z": 103.807,
+            "edgeFromPreviousWayId": 402960552
+          },
+          {
+            "id": 1108411213,
+            "x": 56.246,
+            "z": 102.138,
+            "edgeFromPreviousWayId": 402960552
+          },
+          {
+            "id": 1564392401,
+            "x": 53.935,
+            "z": 97.073,
+            "edgeFromPreviousWayId": 402960552
+          },
+          {
+            "id": 40766020,
+            "x": 34.494,
+            "z": 50.216,
+            "edgeFromPreviousWayId": 402960552
+          },
+          {
+            "id": 1564392545,
+            "x": 27.429,
+            "z": 33.977,
+            "edgeFromPreviousWayId": 402960552
+          },
+          {
+            "id": 1564392561,
+            "x": 21.797,
+            "z": 21.88,
+            "edgeFromPreviousWayId": 402960552
+          },
+          {
+            "id": 1079733993,
+            "x": 11.971,
+            "z": 1.951,
+            "edgeFromPreviousWayId": 402960552
+          },
+          {
+            "id": 132094563,
+            "x": 6.415,
+            "z": -8.779,
+            "edgeFromPreviousWayId": 402960552
+          },
+          {
+            "id": 1564525586,
+            "x": 0.345,
+            "z": -20.849,
+            "edgeFromPreviousWayId": 402960552
+          },
+          {
+            "id": 25250281,
+            "x": -8.125,
+            "z": -37.982,
+            "edgeFromPreviousWayId": 402960552
+          },
+          {
+            "id": 1564525654,
+            "x": -16.578,
+            "z": -54.347,
+            "edgeFromPreviousWayId": 5853777
+          },
+          {
+            "id": 860701215,
+            "x": -18.715,
+            "z": -58.536,
+            "edgeFromPreviousWayId": 5853777
+          },
+          {
+            "id": 14274560252,
+            "x": -20.753,
+            "z": -62.581,
+            "edgeFromPreviousWayId": 5853777
+          },
+          {
+            "id": 14274480632,
+            "x": -23.126,
+            "z": -67.3,
+            "edgeFromPreviousWayId": 5853777
+          },
+          {
+            "id": 14274480620,
+            "x": -26.177,
+            "z": -73.357,
+            "edgeFromPreviousWayId": 5853777
+          },
+          {
+            "id": 1541459527,
+            "x": -27.028,
+            "z": -75.048,
+            "edgeFromPreviousWayId": 5853777
+          },
+          {
+            "id": 14274480628,
+            "x": -35.835,
+            "z": -92.444,
+            "edgeFromPreviousWayId": 1567396276
+          },
+          {
+            "id": 1109355831,
+            "x": -37.082,
+            "z": -94.897,
+            "edgeFromPreviousWayId": 5853779
+          },
+          {
+            "id": 14274560251,
+            "x": -38.656,
+            "z": -97.969,
+            "edgeFromPreviousWayId": 5853779
+          },
+          {
+            "id": 1564525793,
+            "x": -40.793,
+            "z": -102.147,
+            "edgeFromPreviousWayId": 5853779
+          },
+          {
+            "id": 47169668,
+            "x": -44.908,
+            "z": -110.37,
+            "edgeFromPreviousWayId": 5853779
+          },
+          {
+            "id": 1321762396,
+            "x": -59.564,
+            "z": -139.371,
+            "edgeFromPreviousWayId": 5853779
+          }
+        ]
+      ]
+    }
+  ],
+  "stops": [
+    {
+      "osmId": 860701215,
+      "name": "Hauptplatz",
+      "x": -18.715,
+      "z": -58.536,
+      "sourceLayer": 1
+    },
+    {
+      "osmId": 904436843,
+      "name": "Hauptplatz",
+      "x": -20.715,
+      "z": -43.898,
+      "sourceLayer": 1
+    },
+    {
+      "osmId": 904551601,
+      "name": "Hauptplatz",
+      "x": -3.973,
+      "z": -22.63,
+      "sourceLayer": 1
+    }
+  ],
+  "note": "Only source layer-0 non-bridge/non-tunnel segments intersecting this sector. Exact OSM node IDs retained. OSM projected coordinate accuracy 1.5m; rail display derived from tagged 900mm gauge. Stops retain disputed source layer tags; no deck, platform or operational service claim; prototype movement restricted to ground."
+}
