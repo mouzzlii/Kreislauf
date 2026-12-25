@@ -117,9 +117,9 @@ export function buildBuildingIndex(graph,official,osm,photo,routeAnchorSets=[],o
   if(tile.kind!=='visual-building-lod1-footprint-extrusion')continue;
   for(const b of tile.buildings||[]){
    if(replacement.has(buildingKey(tile.tile,b.sourceId))){stats.officialReplaced++;continue}
-   const height=clamp(Number(b.roofY)-Number(b.groundY),2,90);if(!Number.isFinite(height))continue;
+   const height=Number(b.roofY)-Number(b.groundY);if(!Number.isFinite(height)||height<=0)continue;
    for(const polygon of b.footprints||[]){const box=bboxRing(polygon[0]);if(!box||!options.freeDrive&&!clearFootprint(graph,polygon[0])){stats.omitted++;continue}
-    const k=chunkKey((box.minX+box.maxX)/2,(box.minZ+box.maxZ)/2);put(index,k,{polygon,height,kind:'official',sourceId:b.sourceId});stats.official++;
+    const k=chunkKey((box.minX+box.maxX)/2,(box.minZ+box.maxZ)/2);put(index,k,{polygon,height,groundY:Number(b.groundY),kind:'official',sourceId:b.sourceId});stats.official++;
    }
   }
  }

@@ -139,6 +139,81 @@
       ],
       "operation": "Lanczos downsample of original artist asset (tonemapped original JPG for sky); convert RGB JPEG quality 84, optimize. No generated content.",
       "colorSpace": "sRGB"
+    },
+    {
+      "asset": "asphalt_01",
+      "name": "Asphalt 01",
+      "contributors": {
+        "Dario Barresi": "Processing",
+        "Charlotte Baglioni": "Photography"
+      },
+      "page": "https://polyhaven.com/a/asphalt_01",
+      "publisherInfo": "https://api.polyhaven.com/info/asphalt_01",
+      "publisherFileMetadata": "https://api.polyhaven.com/files/asphalt_01",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_01/asphalt_01_diff_1k.jpg",
+      "sourceBytes": 739513,
+      "sourceSHA256": "99b6f6bdfbd09279f3f550ac9593336df541aa2319537566eeb3e737d8512010",
+      "publisherMD5": "43c88946c38109d77a24456686a376f9",
+      "output": "road-clean.jpg",
+      "outputBytes": 44208,
+      "outputSHA256": "d896d3122461d4e4e6d7817781dab634abc95d547a2d025fda50fa31c82baf2a",
+      "outputImageSize": [
+        512,
+        512
+      ],
+      "sourceScaleMetres": 2.08,
+      "colorSpace": "sRGB",
+      "operation": "Downsample licensed original photoscanned generic asphalt with Lanczos; RGB JPEG q88, no generated images."
+    },
+    {
+      "asset": "asphalt_01",
+      "name": "Asphalt 01",
+      "contributors": {
+        "Dario Barresi": "Processing",
+        "Charlotte Baglioni": "Photography"
+      },
+      "page": "https://polyhaven.com/a/asphalt_01",
+      "publisherInfo": "https://api.polyhaven.com/info/asphalt_01",
+      "publisherFileMetadata": "https://api.polyhaven.com/files/asphalt_01",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_01/asphalt_01_nor_gl_1k.jpg",
+      "sourceBytes": 1237059,
+      "sourceSHA256": "b745fd20cfb775ae907786ff0ffe200cedf73f3a6ef4e60c637b85b08e0a4f9a",
+      "publisherMD5": "ff3e4a0fc157cfa014fbcac68e662c38",
+      "output": "road-clean-normal.jpg",
+      "outputBytes": 11869,
+      "outputSHA256": "4e0480a363335e31baa3f70cb43448296f02c65e7d16f18dfd61fd61a20c19c4",
+      "outputImageSize": [
+        256,
+        256
+      ],
+      "sourceScaleMetres": 2.08,
+      "colorSpace": "linear data",
+      "operation": "Downsample licensed original photoscanned generic asphalt with Lanczos; RGB JPEG q88, no generated images."
+    },
+    {
+      "asset": "asphalt_01",
+      "name": "Asphalt 01",
+      "contributors": {
+        "Dario Barresi": "Processing",
+        "Charlotte Baglioni": "Photography"
+      },
+      "page": "https://polyhaven.com/a/asphalt_01",
+      "publisherInfo": "https://api.polyhaven.com/info/asphalt_01",
+      "publisherFileMetadata": "https://api.polyhaven.com/files/asphalt_01",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_01/asphalt_01_rough_1k.jpg",
+      "sourceBytes": 344964,
+      "sourceSHA256": "147891957807bb03cc565c9daa8a16a4af7713449a0f475c638f78f833ad0646",
+      "publisherMD5": "92ffad35bc543f59ffd9860c53a98214",
+      "output": "road-clean-rough.jpg",
+      "outputBytes": 1224,
+      "outputSHA256": "bca07d47068612e281c6a5f93d30b51cb3c3a4b908c02155e9f88062e258ba5e",
+      "outputImageSize": [
+        256,
+        256
+      ],
+      "sourceScaleMetres": 2.08,
+      "colorSpace": "linear data",
+      "operation": "Downsample licensed original photoscanned generic asphalt with Lanczos; RGB JPEG q88, no generated images."
     }
   ]
 }

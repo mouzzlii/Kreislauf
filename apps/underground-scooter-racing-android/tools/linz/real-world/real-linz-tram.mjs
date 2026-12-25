@@ -30,7 +30,7 @@ export function tramClearance(p,poses,margin=.75){
  }
  return true;
 }
-export function createLinzTrams(THREE,scene,data,graph){
+export function createLinzTrams(THREE,scene,data,graph,{elevationAt=()=>0}={}){
  const runs=createRailRuns(data,graph),trains=[],geo=new Map(),mat=new Map();
  const material=color=>{if(!mat.has(color))mat.set(color,new THREE.MeshStandardMaterial({color,roughness:.5,metalness:.16}));return mat.get(color)};
  const geometry=(w,h,d)=>{const key=[w,h,d].join('/');if(!geo.has(key))geo.set(key,new THREE.BoxGeometry(w,h,d));return geo.get(key)};
@@ -47,7 +47,7 @@ export function createLinzTrams(THREE,scene,data,graph){
    if(poses.length&&!tramClearance(player,poses,.55)){candidate=t.dist;poses=trainSections(t.run,candidate)}
    t.dist=candidate;t.poses=poses;
    const near=poses.some(p=>hypot(p,player)<430);t.group.visible=near;
-   if(near){for(let i=0;i<poses.length;i++){const p=poses[i],m=t.group.children[i];m.position.set(p.x,.12,p.z);m.rotation.y=p.heading;nearby.push(p)}}
+   if(near){for(let i=0;i<poses.length;i++){const p=poses[i],m=t.group.children[i];m.position.set(p.x,(elevationAt(p.x,p.z)??0)+.12,p.z);m.rotation.y=p.heading;nearby.push(p)}}
   }
   return nearby
  }

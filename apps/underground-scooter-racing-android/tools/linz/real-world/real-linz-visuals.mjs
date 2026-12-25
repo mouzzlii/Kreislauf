@@ -5,20 +5,25 @@ export const skySource='Poly Haven Kloppenheim 03 (Pure Sky) · CC0, generic pho
 
 // Real georeferenced orthophoto remains the primary ground color. Generic, real scanned surface
 // texture adds only small-scale shading detail at low altitude, not invented land-cover geometry.
-export function createAerialMaterial(THREE,map,detail){
+export function createAerialMaterial(THREE,map,detail,mineralDetail=detail){
  const mat=new THREE.MeshLambertMaterial({map,color:0xffffff,side:THREE.FrontSide});
  if(detail){
   mat.onBeforeCompile=shader=>{
    shader.uniforms.groundDetailMap={value:detail};
+   shader.uniforms.groundMineralMap={value:mineralDetail||detail};
    shader.vertexShader='varying vec2 vGroundWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGroundWorld=(modelMatrix * vec4(transformed,1.0)).xz;');
-   shader.fragmentShader='uniform sampler2D groundDetailMap;\nvarying vec2 vGroundWorld;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-    vec3 detailSample=texture2D(groundDetailMap,vGroundWorld/1.30).rgb;
-    float grain=dot(detailSample,vec3(.2126,.7152,.0722));
-    float nearDetail=1.0-smoothstep(30.0,95.0,length(vGroundWorld-cameraPosition.xz));
-    float greenness=smoothstep(-.018,.06,diffuseColor.g-max(diffuseColor.r,diffuseColor.b));
-    float amount=nearDetail*mix(.17,.48,greenness);
-    diffuseColor.rgb*=mix(1.0,clamp(.65+grain*1.35,.76,1.25),amount);`);
-  };mat.customProgramCacheKey=()=> 'linz-aerial-authentic-grain-v1';
+   shader.fragmentShader='uniform sampler2D groundDetailMap;\nuniform sampler2D groundMineralMap;\nvarying vec2 vGroundWorld;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    vec3 grassSample=texture2D(groundDetailMap,vGroundWorld/1.30).rgb;
+    vec3 mineralSample=texture2D(groundMineralMap,vGroundWorld/2.08).rgb;
+    float grassGrain=dot(grassSample,vec3(.2126,.7152,.0722));
+    float mineralGrain=dot(mineralSample,vec3(.2126,.7152,.0722));
+    float nearDetail=1.0-smoothstep(24.0,75.0,length(vGroundWorld-cameraPosition.xz));
+    float greenness=smoothstep(-.008,.045,diffuseColor.g-max(diffuseColor.r,diffuseColor.b));
+    // High-frequency detail only; low-frequency color/geometry stays the official aerial photo.
+    float grassMod=clamp(.65+grassGrain*1.35,.77,1.25);
+    float mineralMod=clamp(.72+mineralGrain*1.15,.82,1.21);
+    diffuseColor.rgb*=mix(1.0,mix(mineralMod,grassMod,greenness),nearDetail*mix(.47,.68,greenness));`);
+  };mat.customProgramCacheKey=()=> 'linz-aerial-surface-detail-v3';
  }
  return mat;
 }
@@ -58,16 +63,17 @@ export function createSchematicFacadeMaterial(THREE,map,normalMap,{windows=true}
 // Soft near-player shadows; the single map is refreshed only when the scooter moves far enough.
 // Makes geometry sit on the ground without a full city-wide every-frame shadow pass.
 export function setupDaylight(THREE,scene,renderer){
- renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.21;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
- scene.add(new THREE.HemisphereLight(0xdce9f4,0x93917d,1.35));
- const sun=new THREE.DirectionalLight(0xfff1d8,2.25);scene.add(sun,sun.target);sun.position.set(-80,120,-100);sun.castShadow=true;
+ scene.add(new THREE.HemisphereLight(0xe4edf7,0xb0a99b,2.1));
+ const sun=new THREE.DirectionalLight(0xfff6e8,1.95);scene.add(sun,sun.target);sun.position.set(-80,120,-100);sun.castShadow=true;
  const h=VISUAL_LIMITS.shadowHalfExtent,cam=sun.shadow.camera;cam.left=-h;cam.right=h;cam.top=h;cam.bottom=-h;cam.near=.5;cam.far=240;cam.updateProjectionMatrix();
  sun.shadow.mapSize.set(VISUAL_LIMITS.shadowMapSize,VISUAL_LIMITS.shadowMapSize);sun.shadow.bias=-.0002;sun.shadow.normalBias=.035;sun.shadow.radius=1.1;
- let lastX=Infinity,lastZ=Infinity;
- function update(x,z,force=false){
-  if(!force&&Math.hypot(x-lastX,z-lastZ)<VISUAL_LIMITS.shadowUpdateMetres)return false;
-  lastX=x;lastZ=z;sun.position.set(x-80,120,z-100);sun.target.position.set(x,0,z);renderer.shadowMap.needsUpdate=true;return true;
+ let lastX=Infinity,lastZ=Infinity,lastY=Infinity;
+ function update(x,z,force=false,y=0){
+  if(!Number.isFinite(y))y=0;
+  if(!force&&Math.hypot(x-lastX,z-lastZ,y-lastY)<VISUAL_LIMITS.shadowUpdateMetres)return false;
+  lastX=x;lastZ=z;lastY=y;sun.position.set(x-80,y+120,z-100);sun.target.position.set(x,y,z);renderer.shadowMap.needsUpdate=true;return true;
  }
  return {sun,update};
 }

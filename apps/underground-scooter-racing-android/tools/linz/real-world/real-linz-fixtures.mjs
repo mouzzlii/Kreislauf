@@ -129,17 +129,17 @@ export function createFixtureRenderer(THREE,index,textures={}){
  if(textures.conifer)materials.set('needle-card',new THREE.MeshStandardMaterial({map:textures.conifer,color:0xffffff,roughness:1,alphaTest:.49,transparent:false,side:THREE.DoubleSide}));
  function prototype(kind){if(!prototypes.has(kind))prototypes.set(kind,makePrototype(THREE,kind));return prototypes.get(kind)}
  function renderChunk(group,k,detail='far',viewer=null){
-  const byKind=new Map(),tmp=new THREE.Object3D();
+  const byKind=new Map(),tmp=new THREE.Object3D();let baseY=0;
   const stored=index.trees.get(k)||[],nearTreeLimit=160;
   const [ix,iz]=k.split(',').map(Number),cx=viewer?.x??(ix+.5)*CHUNK,cz=viewer?.z??(iz+.5)*CHUNK;
   const detailed=detail==='near'?new Set(stored.length<=nearTreeLimit?stored:stored.slice().sort((a,b)=>Math.hypot(a.x-cx,a.z-cz)-Math.hypot(b.x-cx,b.z-cz)).slice(0,nearTreeLimit)):new Set();
   function part(geometry,color,x,y,z,sx,sy,sz,yaw=0,rx=0,rz=0){
    if(!byKind.has(geometry))byKind.set(geometry,[]);
-   byKind.get(geometry).push({color,x,y,z,sx,sy,sz,yaw,rx,rz});
+   byKind.get(geometry).push({color,x,y:y+baseY,z,sx,sy,sz,yaw,rx,rz});
   }
   // Photo-derived, alpha-tested branch cards now occupy the actual measured crown shell,
   // not its hidden interior. Near LOD only; shape dimensions remain sourced and placement unchanged.
-  for(const t of stored){
+  for(const t of stored){baseY=textures.elevationAt?.(t.x,t.z)??0;
    const h=hash(t.id),rotation=(h%360)*Math.PI/180,isConifer=t.type==='conifer',height=t.height,crown=t.crown,r=t.radius;
    const fullDetail=detailed.has(t)&&(isConifer?!!textures.conifer:!!textures.broadleaf);
    const trunkH=height*(isConifer?.8:.63);part('trunk',textures.bark?0xc2b7a4:bark[h%bark.length],t.x,trunkH/2,t.z,r,trunkH,r,rotation);
@@ -177,7 +177,7 @@ export function createFixtureRenderer(THREE,index,textures={}){
     }
    }
   }
-  for(const f of index.fixtures.get(k)||[]){
+  for(const f of index.fixtures.get(k)||[]){baseY=textures.elevationAt?.(f.x,f.z)??0;
    const {x,z,kind,width,height,orientation}=f,yaw=orientation===null?0:Math.PI-orientation*Math.PI/180;
    const place=(geo,color,sx,sy,sz,h=0,dx=0,dz=0,rx=0)=>part(geo,color,x+dx*Math.cos(yaw)+dz*Math.sin(yaw),h,z-dx*Math.sin(yaw)+dz*Math.cos(yaw),sx,sy,sz,yaw,rx);
    if(kind==='street-lamp'){
