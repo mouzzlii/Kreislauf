@@ -1,0 +1,10 @@
+project/.godot/
+project/*.glb
+project/visual/*.glb
+project/*.bin
+source-pipeline/slice-source.json
+source-pipeline/geometry.json
+source-pipeline/project/
+*.p12
+*.jks
+*.keystore

@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {angleDiff} from './real-linz-core.mjs';
+import {advanceDirectionalRide,cameraRelativeIntent} from './real-linz-direction-drive.mjs';
+import {createAdaptiveCamera,lockDriveReference,stepAdaptiveCamera,manualCameraDelta,adaptiveLens,LOOK_OVERRIDE_SECONDS,resetAdaptiveCamera} from './real-linz-adaptive-camera.mjs';
+const world={collision:()=>null};
+const dt=1/60;
+let state=createAdaptiveCamera(),pose={cameraHeading:0,lookYaw:0,lookPitch:.1};
+let ride={position:{x:0,z:0},heading:0,speed:0,totalSteps:0,distance:0};
+const step=(x,y,manual=false,yaw=0,mode='adaptive')=>{
+ const basis=lockDriveReference(state,pose.cameraHeading,Math.hypot(x,y));
+ advanceDirectionalRide(ride,world,{x,y},basis,dt);
+ pose=stepAdaptiveCamera(state,pose,{bodyHeading:ride.heading,speed:ride.speed,mode,view:'first',dt,manualActive:manual,yaw});
+};
+for(let i=0;i<180;i++)step(1,0);
+assert(Math.abs(ride.position.z)<1.2 && ride.position.x<-12,'held lateral input moves world-right rather than spiralling');
+assert(Math.abs(angleDiff(pose.cameraHeading,-Math.PI/2))<.035);
+assert(Math.abs(angleDiff(state.driveBasis,0))<1e-10);
+assert(Math.abs(angleDiff(ride.desiredHeading,-Math.PI/2))<1e-10);
+const follow=pose.cameraHeading,fast=adaptiveLens(state,'first',60);assert(fast.fov>65&&fast.chaseDistance>9.6);
+for(let i=0;i<60;i++)step(0,0);
+assert(ride.speed===0);
+let stopped={...pose},pos={...ride.position};
+for(let i=0;i<30;i++)step(0,0,true,.03);
+const looked=pose.cameraHeading;
+assert(Math.abs(angleDiff(looked,stopped.cameraHeading)-.9)<1e-5);
+for(let i=0;i<300;i++)step(0,0);
+assert.equal(looked,pose.cameraHeading);
+assert.deepEqual(pos,ride.position);
+assert(adaptiveLens(state,'first',60).fov<60.01);
+// New gesture establishes the current user view basis; auto motion never writes to it.
+for(let i=0;i<20;i++)step(0,-1);
+assert(Math.abs(angleDiff(state.driveBasis,looked))<1e-8);
+const base=state.driveBasis;
+for(let i=0;i<20;i++)step(0,-1,true,-.015);
+assert(Math.abs(angleDiff(state.driveBasis,base)-(-.3))<1e-8);
+assert(state.manualHold===LOOK_OVERRIDE_SECONDS);
+const afterLook=pose.cameraHeading;
+for(let i=0;i<60;i++)step(1,0);
+assert.equal(pose.cameraHeading,afterLook,'manual override holds through early recovery');
+let maxStep=0;
+for(let i=0;i<180;i++){const last=pose.cameraHeading;step(1,0);maxStep=Math.max(maxStep,Math.abs(angleDiff(pose.cameraHeading,last)));}
+assert(maxStep<.045&&maxStep>0,'follow recovers gradually');
+assert(Math.abs(angleDiff(pose.cameraHeading,ride.heading))<.04);
+const manualYaw=pose.cameraHeading;
+for(let i=0;i<180;i++)step(-1,0,false,0,'manual');
+assert.equal(pose.cameraHeading,manualYaw,'optional manual camera ignores automatic turning');
+resetAdaptiveCamera(state);assert.equal(state.driveBasis,null);
+console.log('PASS adaptive steering lock, automatic turn following, speed lens, independent manual look, stationary hold, delayed bounded recovery, manual mode');

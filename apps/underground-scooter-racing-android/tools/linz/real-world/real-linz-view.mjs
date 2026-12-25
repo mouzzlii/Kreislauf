@@ -57,16 +57,17 @@ export function firstPersonPose(camera,world,elevation,p,bodyHeading,bodyGround,
   camera.lookAt(eye.x+dir.x*20,eye.y+dir.y*20,eye.z+dir.z*20);
   return eye;
 }
-export function chasePose(THREE,camera,world,elevation,p,gy,cameraHeading,lookPitch,lookYaw,dt,snapCamera=false){
- const sin=Math.sin(cameraHeading),cos=Math.cos(cameraHeading),preferredDistance=8.7*Math.cos(lookPitch);
+export function chasePose(THREE,camera,world,elevation,p,gy,cameraHeading,lookPitch,lookYaw,dt,snapCamera=false,lens={}){
+ const chaseDistance=lens.chaseDistance??8.7,lookAhead=lens.lookAhead??7;
+ const sin=Math.sin(cameraHeading),cos=Math.cos(cameraHeading),preferredDistance=chaseDistance*Math.cos(lookPitch);
  const distance=cameraClearDistance(world,p,-sin,-cos,preferredDistance);
  const tx=p.x-sin*distance,tz=p.z-cos*distance;
- const targetY=Math.max(gy+1.5+8.7*Math.sin(lookPitch)*Math.max(.15,distance/preferredDistance),(elevation.at(tx,tz)??gy)+1.5);
+ const targetY=Math.max(gy+1.5+chaseDistance*Math.sin(lookPitch)*Math.max(.15,distance/preferredDistance),(elevation.at(tx,tz)??gy)+1.5);
  const target=new THREE.Vector3(tx,targetY,tz);
  if(snapCamera||!cameraPositionSafe(world,p,camera.position.x,camera.position.z))camera.position.copy(target);
  else{
    const smooth=camera.position.clone().lerp(target,Math.min(1,dt*7));
    if(cameraPositionSafe(world,p,smooth.x,smooth.z))camera.position.copy(smooth);else camera.position.copy(target);
  }
- camera.lookAt(p.x+sin*(Math.abs(lookYaw)>.1?1.2:7),gy+1.25,p.z+cos*(Math.abs(lookYaw)>.1?1.2:7));
+ camera.lookAt(p.x+sin*(Math.abs(lookYaw)>.1?1.2:lookAhead),gy+1.25,p.z+cos*(Math.abs(lookYaw)>.1?1.2:lookAhead));
 }

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {DEFAULT_CAMERA_MODE,validCameraMode,createAdaptiveCamera,resetAdaptiveCamera,lockDriveReference,manualCameraDelta,stepAdaptiveCamera,adaptiveLens} from './real-linz-adaptive-camera.mjs';
 import {DEFAULT_VIEW_MODE,DEFAULT_HUD_MODE,validViewMode,validHudMode,viewFov,neutralPitch,limitViewPitch,rotateView,firstPersonPose,chasePose} from './real-linz-view.mjs';
 import {makeDetailedScooter} from './real-linz-scooter.mjs';
 import {advanceDirectionalRide,normalizedStick,DIRECTION_LIMITS} from './real-linz-direction-drive.mjs';
@@ -302,14 +303,15 @@ function updateHUD(){
  $('toast').classList.toggle('show',ride.completed);if(ride.completed)$('toast').textContent=activeNames.at(-1).toUpperCase()+' ERREICHT ✓';
  if(frame%5===0){mapDraw();const p=ride.position;if(!lastNearby||lastNearby.x!==p.x||lastNearby.z!==p.z){lastNearby={x:p.x,z:p.z};updateSponsorPanel();updateNearbyFixture();updateNearbyPhoto();}}
 }
-let cameraHeading=0,lookYaw=0,lookPitch=neutralPitch(DEFAULT_VIEW_MODE),lookPointer=null,lookX=0,lookY=0,cockpit=null,viewMode=DEFAULT_VIEW_MODE,hudMode=DEFAULT_HUD_MODE,hudMapOpen=false,cameraSnapPending=true;
-function refreshCameraLens(){if(!camera)return;camera.fov=viewFov(viewMode,camera.aspect);camera.near=viewMode==='first'?.07:.15;camera.updateProjectionMatrix()}
+let cameraHeading=0,lookYaw=0,lookPitch=neutralPitch(DEFAULT_VIEW_MODE),lookPointer=null,lookX=0,lookY=0,cockpit=null,viewMode=DEFAULT_VIEW_MODE,hudMode=DEFAULT_HUD_MODE,hudMapOpen=false,cameraSnapPending=true,cameraMode=DEFAULT_CAMERA_MODE;
+const adaptiveCamera=createAdaptiveCamera();
+function refreshCameraLens(){if(!camera)return;camera.fov=adaptiveLens(adaptiveCamera,viewMode,viewFov(viewMode,camera.aspect)).fov;camera.near=viewMode==='first'?.07:.15;camera.updateProjectionMatrix()}
 function syncHudMap(){
  const ui=document.querySelector('.ui');ui.classList.toggle('hud-compact',hudMode==='compact');ui.classList.toggle('hud-map-open',hudMapOpen);
  $('mapToggle').setAttribute('aria-pressed',String(hudMode==='compact'?hudMapOpen:mapFull));
 }
-function sendViewPrefs(){if(parent!==window)parent.postMessage({type:'usr-real-linz-view-prefs',viewMode,hudMode},'*')}
-function saveViewPrefs(){try{localStorage.setItem('usr-real-linz-view-mode-v1',viewMode);localStorage.setItem('usr-real-linz-hud-mode-v1',hudMode)}catch{}sendViewPrefs()}
+function sendViewPrefs(){if(parent!==window)parent.postMessage({type:'usr-real-linz-view-prefs',viewMode,hudMode,cameraMode},'*')}
+function saveViewPrefs(){try{localStorage.setItem('usr-real-linz-view-mode-v1',viewMode);localStorage.setItem('usr-real-linz-hud-mode-v1',hudMode);localStorage.setItem('usr-real-linz-camera-mode-v1',cameraMode)}catch{}sendViewPrefs()}
 function applyViewMode(value,persist=true){
  if(!validViewMode(value))return;const changed=viewMode!==value;viewMode=value;
  if(changed){lookPitch=neutralPitch(viewMode);cameraSnapPending=true}
@@ -323,16 +325,22 @@ function applyHudMode(value,persist=true){
  $('hudToggle').setAttribute('aria-pressed',String(hudMode==='full'));$('hudToggle').title=hudMode==='compact'?'Vollständige Fahranzeige einblenden':'Fahranzeige reduzieren';
  syncHudMap();if(persist)saveViewPrefs();
 }
+function applyCameraMode(value,persist=true){
+ if(!validCameraMode(value))return;cameraMode=value;adaptiveCamera.manualHold=0;adaptiveCamera.following=false;
+ $('cameraModeSelect').value=cameraMode;if(persist)saveViewPrefs();
+}
 function bindViewPreferences(){
- let view=DEFAULT_VIEW_MODE,hud=DEFAULT_HUD_MODE;
- try{view=localStorage.getItem('usr-real-linz-view-mode-v1')||view;hud=localStorage.getItem('usr-real-linz-hud-mode-v1')||hud}catch{}
- applyViewMode(validViewMode(view)?view:DEFAULT_VIEW_MODE,false);applyHudMode(validHudMode(hud)?hud:DEFAULT_HUD_MODE,false);
+ let view=DEFAULT_VIEW_MODE,hud=DEFAULT_HUD_MODE,cam=DEFAULT_CAMERA_MODE;
+ try{view=localStorage.getItem('usr-real-linz-view-mode-v1')||view;hud=localStorage.getItem('usr-real-linz-hud-mode-v1')||hud;cam=localStorage.getItem('usr-real-linz-camera-mode-v1')||cam}catch{}
+ applyViewMode(validViewMode(view)?view:DEFAULT_VIEW_MODE,false);applyHudMode(validHudMode(hud)?hud:DEFAULT_HUD_MODE,false);applyCameraMode(validCameraMode(cam)?cam:DEFAULT_CAMERA_MODE,false);
+ $('cameraModeSelect').onchange=()=>applyCameraMode($('cameraModeSelect').value);
  $('viewToggle').onclick=()=>applyViewMode(viewMode==='first'?'third':'first');
  $('hudToggle').onclick=()=>applyHudMode(hudMode==='compact'?'full':'compact');
  $('viewSelect').onchange=()=>applyViewMode($('viewSelect').value);$('hudSelect').onchange=()=>applyHudMode($('hudSelect').value);
  window.addEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='usr-real-linz-view-prefs-state')return;
   if(validViewMode(e.data.viewMode)&&e.data.viewMode!==viewMode)applyViewMode(e.data.viewMode,false);
-  if(validHudMode(e.data.hudMode)&&e.data.hudMode!==hudMode)applyHudMode(e.data.hudMode,false)});
+  if(validHudMode(e.data.hudMode)&&e.data.hudMode!==hudMode)applyHudMode(e.data.hudMode,false);
+  if(validCameraMode(e.data.cameraMode)&&e.data.cameraMode!==cameraMode)applyCameraMode(e.data.cameraMode,false)});
  if(parent!==window)parent.postMessage({type:'usr-real-linz-view-prefs-request'},'*');
 }
 function render(dt,snapCamera=false){
@@ -342,14 +350,16 @@ function render(dt,snapCamera=false){
  // Pitch along actual road/ground profile, keeping wheels tangent (body still independently steered).
  const hs=Math.sin(ride.heading),hc=Math.cos(ride.heading),front=elevation.at(p.x+hs*.5,p.z+hc*.5),rear=elevation.at(p.x-hs*.5,p.z-hc*.5);
  if(Number.isFinite(front)&&Number.isFinite(rear)&&Math.abs(front-rear)<.75)rider.rotation.x=-Math.atan2(front-rear,1);
- const rotated=rotateView({cameraHeading,lookYaw,lookPitch},ride.heading,driveMode,viewMode,{yaw:-sticks.look.x*dt*2.35,pitch:sticks.look.y*dt*.95,dt});
+ const rotated=stepAdaptiveCamera(adaptiveCamera,{cameraHeading,lookYaw,lookPitch},{bodyHeading:ride.heading,speed:ride.speed,mode:cameraMode,view:viewMode,manualActive:sticks.look.pointer!==null||lookPointer!==null,yaw:-sticks.look.x*dt*2.35,pitch:sticks.look.y*dt*.95,dt});
+ const lens=adaptiveLens(adaptiveCamera,viewMode,viewFov(viewMode,camera.aspect));
+ if(Math.abs(camera.fov-lens.fov)>.02){camera.fov=lens.fov;camera.updateProjectionMatrix();}
  ({cameraHeading,lookYaw,lookPitch}=rotated);
  rider.visible=viewMode==='third';cockpit.visible=viewMode==='first';
  if(cockpit.visible){cockpit.position.copy(rider.position);cockpit.rotation.copy(rider.rotation);
   firstPersonPose(camera,freeWorld,elevation,p,ride.heading,gy,cameraHeading,lookPitch);
- }else chasePose(THREE,camera,freeWorld,elevation,p,gy,cameraHeading,lookPitch,driveMode==='direction'?0:lookYaw,dt,snapCamera||cameraSnapPending);
+ }else chasePose(THREE,camera,freeWorld,elevation,p,gy,cameraHeading,lookPitch,0,dt,snapCamera||cameraSnapPending,lens);
  cameraSnapPending=false;
- daylight?.update(p.x,p.z,shadowDirty,gy);shadowDirty=false;renderer.render(scene,camera);window.__LINZ_CONTROLS__={drive:{x:sticks.drive.x,y:sticks.drive.y,active:sticks.drive.pointer!==null},look:{x:sticks.look.x,y:sticks.look.y,active:sticks.look.pointer!==null},lookYaw,lookPitch,cameraHeading,stickLayout,driveMode,viewMode,hudMode,desiredHeading:ride.desiredHeading??null,targetSpeed:ride.targetSpeed??null,inputMagnitude:ride.inputMagnitude??null,cockpitVisible:cockpit.visible,firstPersonFov:camera.fov,speed:ride.speed,heading:ride.heading,x:ride.position.x,z:ride.position.z,reverseEngaged:ride.speed<-.08,freeDrive:true,guide:ride.assist,collisionType:ride.collision?.type||null,simulationSteps:ride.totalSteps,groundY:gy,riderY:rider.position.y,cameraY:camera.position.y,cameraX:camera.position.x,cameraZ:camera.position.z,cameraWallClear:!cameraBuildingHit(freeWorld,camera.position.x,camera.position.z),cameraDistance:Math.hypot(camera.position.x-p.x,camera.position.z-p.z),elevationAbsolute:gy+elevation.hf.origin.elevation,surfaceKind:surf.kind};
+ daylight?.update(p.x,p.z,shadowDirty,gy);shadowDirty=false;renderer.render(scene,camera);window.__LINZ_CONTROLS__={drive:{x:sticks.drive.x,y:sticks.drive.y,active:sticks.drive.pointer!==null},look:{x:sticks.look.x,y:sticks.look.y,active:sticks.look.pointer!==null},lookYaw,lookPitch,cameraHeading,stickLayout,driveMode,viewMode,hudMode,cameraMode,cameraFollowing:adaptiveCamera.following,cameraManualHold:adaptiveCamera.manualHold,driveReference:adaptiveCamera.driveBasis,desiredHeading:ride.desiredHeading??null,targetSpeed:ride.targetSpeed??null,inputMagnitude:ride.inputMagnitude??null,cockpitVisible:cockpit.visible,firstPersonFov:camera.fov,speed:ride.speed,heading:ride.heading,x:ride.position.x,z:ride.position.z,reverseEngaged:ride.speed<-.08,freeDrive:true,guide:ride.assist,collisionType:ride.collision?.type||null,simulationSteps:ride.totalSteps,groundY:gy,riderY:rider.position.y,cameraY:camera.position.y,cameraX:camera.position.x,cameraZ:camera.position.z,cameraWallClear:!cameraBuildingHit(freeWorld,camera.position.x,camera.position.z),cameraDistance:Math.hypot(camera.position.x-p.x,camera.position.z-p.z),elevationAbsolute:gy+elevation.hf.origin.elevation,surfaceKind:surf.kind};
 }
 function loop(t){requestAnimationFrame(loop);const dt=last?Math.min(.1,(t-last)/1000):.016;last=t;if(!active)return;
  const poses=tramSystem?.update(dt,ride.position)||[];
@@ -358,7 +368,8 @@ function loop(t){requestAnimationFrame(loop);const dt=last?Math.min(.1,(t-last)/
  const obstacle=(x,z,r)=>elevation.blockedSlope(ride.position,{x,z})?{type:'slope'}:tramClearance({x,z},poses,r+.08)?null:{type:'tram'};
  if(driveMode==='direction'){
   const n=Math.max(1,Math.hypot(driveX,driveY));
-  advanceDirectionalRide(ride,freeWorld,{x:driveX/n,y:driveY/n},cameraHeading,dt,obstacle);
+  const driveReference=lockDriveReference(adaptiveCamera,cameraHeading,Math.hypot(driveX,driveY));
+  advanceDirectionalRide(ride,freeWorld,{x:driveX/n,y:driveY/n},driveReference,dt,obstacle);
  }else{
   const throttle=Math.max(+input.throttle,-sticks.drive.y,0),brake=Math.max(+input.brake,sticks.drive.y,0);
   advanceFreeRide(ride,freeWorld,{steer:driveX,throttle,brake},dt,obstacle);
@@ -369,7 +380,7 @@ function setRoute(next){
  route=next;routeEdges.clear();for(const e of route.edges)(!route.conflictEdgeIds?.includes(e.id))&&routeEdges.add(e.id);
  for(const [k,g] of chunks){scene.remove(g);disposeChunk(g)}chunks.clear();lastSceneChunkX=null;lastSceneChunkZ=null;lastMapState=null;lastNearby=null;
 }
-function reset(){if(initialRoute&&route!==initialRoute)setRoute(initialRoute);lastRerouteEdge=-1;ride=createFreeRide(graph,freeWorld,route,anchors[0]);lookYaw=0;lookPitch=neutralPitch(viewMode);reverseHold=0;reverseEngaged=false;
+function reset(){resetAdaptiveCamera(adaptiveCamera);if(initialRoute&&route!==initialRoute)setRoute(initialRoute);lastRerouteEdge=-1;ride=createFreeRide(graph,freeWorld,route,anchors[0]);lookYaw=0;lookPitch=neutralPitch(viewMode);reverseHold=0;reverseEngaged=false;
  if(viewMode==='third'&&(mode==='hauptplatz'||mode==='aec'||mode==='landstrasse')){
   const targets=(photoData?.buildings||[]).filter(b=>mode==='aec'?b.sourceId==='AEC':mode==='landstrasse'?/^g_8\.30_330_/.test(b.sourceId):b.sourceId!=='AEC'&&!/^g_8\.30_330_/.test(b.sourceId));
   const target=targets.sort((a,b)=>Math.hypot(a.centerXZ[0]-ride.position.x,a.centerXZ[1]-ride.position.z)-Math.hypot(b.centerXZ[0]-ride.position.x,b.centerXZ[1]-ride.position.z))[0];
@@ -385,7 +396,7 @@ function switchLocation(nextMode){
  window.__LINZ_READY__.mode=mode;window.__LINZ_READY__.spawn=mode==='route'?'solarCity':chosen[0];return true;
 }
 function resetStick(name){const v=sticks[name],old=v.pointer;v.x=v.y=0;v.pointer=null;const stick=document.querySelector('[data-stick="'+name+'"]');if(stick){if(old!==null&&stick.hasPointerCapture?.(old)){try{stick.releasePointerCapture(old)}catch{}}stick.style.setProperty('--dx','0px');stick.style.setProperty('--dy','0px');stick.classList.remove('active')}}
-function release(){for(const k of Object.keys(input))input[k]=false;for(const name of Object.keys(sticks))resetStick(name);const oldLook=lookPointer;lookPointer=null;const view=renderer?.domElement;if(oldLook!==null&&view?.hasPointerCapture?.(oldLook)){try{view.releasePointerCapture(oldLook)}catch{}}reverseHold=0;reverseEngaged=false;if(ride&&driveMode==='direction')ride.speed=0}
+function release(){adaptiveCamera.driveBasis=null;for(const k of Object.keys(input))input[k]=false;for(const name of Object.keys(sticks))resetStick(name);const oldLook=lookPointer;lookPointer=null;const view=renderer?.domElement;if(oldLook!==null&&view?.hasPointerCapture?.(oldLook)){try{view.releasePointerCapture(oldLook)}catch{}}reverseHold=0;reverseEngaged=false;if(ride&&driveMode==='direction')ride.speed=0}
 function driveStickDescription(){return driveMode==='direction'?'Fahr-Joystick: in jede gewünschte Richtung ziehen; loslassen stoppt':'Fahr-Joystick: vorwärts, bremsen, rückwärts, links, rechts'}
 function applyDriveMode(next,persist=true){
  if(!['direction','classic'].includes(next))return;
@@ -428,9 +439,9 @@ function bind(){
  for(const stick of document.querySelectorAll('[data-stick]'))bindStick(stick);
  const view=renderer.domElement;
  view.addEventListener('pointerdown',e=>{if(lookPointer!==null)return;lookPointer=e.pointerId;lookX=e.clientX;lookY=e.clientY;view.setPointerCapture(e.pointerId)});
- view.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lookX,dy=e.clientY-lookY;lookX=e.clientX;lookY=e.clientY;if(driveMode==='direction'){cameraHeading=angleDiff(cameraHeading-dx*.008,0);lookYaw=angleDiff(cameraHeading,ride.heading)}else lookYaw=angleDiff(lookYaw-dx*.008,0);lookPitch=limitViewPitch(lookPitch+dy*.004,viewMode);});
+ view.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lookX,dy=e.clientY-lookY;lookX=e.clientX;lookY=e.clientY;({cameraHeading,lookYaw,lookPitch}=manualCameraDelta(adaptiveCamera,{cameraHeading,lookYaw,lookPitch},ride.heading,viewMode,-dx*.008,dy*.004));});
  for(const type of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(type,e=>{if(e.pointerId===lookPointer)lookPointer=null});
- $('centerLook').onclick=()=>{lookYaw=0;lookPitch=neutralPitch(viewMode);cameraHeading=ride.heading;cameraSnapPending=true};
+ $('centerLook').onclick=()=>{resetAdaptiveCamera(adaptiveCamera);lookYaw=0;lookPitch=neutralPitch(viewMode);cameraHeading=ride.heading;cameraSnapPending=true};
  $('restart').onclick=()=>{release();reset()};$('assist').onclick=()=>{ride.assist=!ride.assist;mapCacheRoute=null;for(const group of chunks.values())for(const child of group.children)if(child.userData.guide)child.visible=ride.assist;updateHUD()};$('reverse').onclick=()=>{if(!freeTurnAround(ride)){$('tip').textContent='Zum Wenden anhalten.';setTimeout(()=>$('tip').textContent='',3500)}};
  $('mapToggle').onclick=()=>{if(hudMode==='compact'){if(!hudMapOpen){hudMapOpen=true;mapFull=false}else if(!mapFull)mapFull=true;else{hudMapOpen=false;mapFull=false}}else mapFull=!mapFull;syncHudMap();mapDraw();updateHUD()};$('exit').onclick=()=>{release();if(parent!==window){parent.postMessage({type:'usr-real-linz-exit'},'*');active=false}else{active=false;$('loading').style.display='grid';$('loadText').textContent='Fahrt pausiert.'}};
  $('launch').onclick=()=>{if(!ready)return;if(!switchLocation($('location').value)){$('loadText').textContent='Dieser Start ist noch nicht auf befahrbaren Wegen erreichbar.';return}active=true;$('loading').style.display='none';window.focus();if(renderer.domElement)renderer.domElement.focus();};
@@ -446,7 +457,7 @@ async function start(){
  initialRoute=route;routeTotal=route.distance;for(const e of route.edges)(!route.conflictEdgeIds?.includes(e.id))&&routeEdges.add(e.id);prepareTramStops(data);
  initScene();await loadLocalImages();bind();bindStreetPhotos();reset();ready=true;window.__LINZ_READY__={nodes:graph.nodes.length,segments:graph.edges.length,routeKm:route.distance/1000,gpsPhysicalConflicts:route.physicalConflictCount,gpsRerouted:route.rerouted,anchors:valid.length,drawables:graph.drawable.length,tramStops:[...tramStopIndex.values()].reduce((s,a)=>s+a.length,0),buildings:buildingCount,omittedBuildings,waterPolygons:waterPolygonCount,bridgeOutlinePolygons:bridgePolygonCount,tramRuns:tramSystem?.runs.length||0,tramUnits:tramSystem?.trains.length||0,sponsorBoards:sponsorBoardCount,buildingStats,collisionStats:freeWorld.stats,freeDrive:true,spawnOffsetM:ride.spawn.offset,fixtureStats:realFixtureIndex?.stats,streetPhotoCount:streetPhotos.length,treeMaterialCount:treeMaterialLoaded,visualAssetCount:visualAssetsLoaded,renderLOD:{radiusChunks:1,maxDetailedTrees:160,fogEndM:550},loadedFixtureInstances:[...chunks.values()].reduce((s,c)=>s+(c.userData.fixtureInstances||0),0),photoAtlasesLoaded,photoRendered,aerialLoaded,streetSurfaceStats:streetSurfaceIndex?.stats,mode,spawn:'solarCity',terrain:{...elevation.stats,...terrainStream.stats(),gameGround:true,measuredRoadDecks:false},renderer:renderer.info.render};
  $('loadText').textContent='Echte Linzer Wege · '+(route.distance/1000).toFixed(1)+' km Route. '+photoRendered+' Gebäude mit originalen Linzer Foto-Fassaden, '+buildingStats.official+' amtliche Gebäudekörper und '+buildingStats.osm+' OSM-Körper (überwiegend geschätzte Höhen). '+aerialLoaded+' echte Luftbildkacheln. '+(realFixtureIndex?.stats.treeRendered||0).toLocaleString('de-AT')+' Bäume an echten Standorten, '+(realFixtureIndex?.stats.fixtureSource||0).toLocaleString('de-AT')+' kartierte Stadtobjekte; Schilderpositionen teils Referenzknoten, Werbeinhalte und unbekannte Abmessungen schematisch. Freie 1:1-Lenkung ohne Schienenführung. GPS nur Kartenhilfe. Kollisionen aus dargestellten realen Grundrissen, Bäumen und Stadtobjekten; amtliches DGM10m-Gelände; Straßenhöhe interpoliert, Brückendecks geschätzt, keine Vermessung der Fahrbahn.';
- $('location').hidden=false;$('driveModeSelect').hidden=false;$('driveModeHint').hidden=false;$('layoutSelect').hidden=false;$('viewSelect').hidden=false;$('hudSelect').hidden=false;$('launch').hidden=false;requestAnimationFrame(loop);
+ $('location').hidden=false;$('driveModeSelect').hidden=false;$('driveModeHint').hidden=false;$('layoutSelect').hidden=false;$('viewSelect').hidden=false;$('cameraModeSelect').hidden=false;$('hudSelect').hidden=false;$('launch').hidden=false;requestAnimationFrame(loop);
  }catch(e){window.__LINZ_ERROR__=String(e?.stack||e);$('loadText').textContent='Stadtstrecke konnte nicht geladen werden: '+e.message;console.error(e)}
 }
 start();

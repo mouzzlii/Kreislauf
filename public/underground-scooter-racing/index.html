@@ -311,17 +311,18 @@ button{font:inherit;cursor:pointer}
  try{var savedDriveMode=localStorage.getItem(driveModeKey);if(validDriveMode(savedDriveMode))driveMode=savedDriveMode}catch(_){}
  function sendDriveMode(){if(frame&&frame.contentWindow)frame.contentWindow.postMessage({type:'usr-real-linz-drive-mode-state',mode:driveMode},'*')}
  function validLayout(v){return v==='drive-left'||v==='drive-right'}
- var viewMode='first',hudMode='compact';
+ var viewMode='first',hudMode='compact',cameraMode='adaptive';
+ function validCamera(v){return v==='adaptive'||v==='manual'}
  function validView(v){return v==='first'||v==='third'}
  function validHud(v){return v==='compact'||v==='full'}
- try{var sv=localStorage.getItem('usr-real-linz-view-mode-v1'),sh=localStorage.getItem('usr-real-linz-hud-mode-v1');if(validView(sv))viewMode=sv;if(validHud(sh))hudMode=sh}catch(_){}
- function sendViewPrefs(){if(frame&&frame.contentWindow)frame.contentWindow.postMessage({type:'usr-real-linz-view-prefs-state',viewMode:viewMode,hudMode:hudMode},'*')}
+ try{var sv=localStorage.getItem('usr-real-linz-view-mode-v1'),sh=localStorage.getItem('usr-real-linz-hud-mode-v1');if(validView(sv))viewMode=sv;if(validHud(sh))hudMode=sh;var sc=localStorage.getItem('usr-real-linz-camera-mode-v1');if(validCamera(sc))cameraMode=sc}catch(_){}
+ function sendViewPrefs(){if(frame&&frame.contentWindow)frame.contentWindow.postMessage({type:'usr-real-linz-view-prefs-state',viewMode:viewMode,hudMode:hudMode,cameraMode:cameraMode},'*')}
  window.addEventListener('message',function(e){
   if(!frame||e.source!==frame.contentWindow||!e.data||typeof e.data!=='object')return;
   if(e.data.type==='usr-real-linz-view-prefs-request'){sendViewPrefs();return}
   if(e.data.type==='usr-real-linz-view-prefs'&&validView(e.data.viewMode)&&validHud(e.data.hudMode)){
-    viewMode=e.data.viewMode;hudMode=e.data.hudMode;
-    try{localStorage.setItem('usr-real-linz-view-mode-v1',viewMode);localStorage.setItem('usr-real-linz-hud-mode-v1',hudMode)}catch(_){}
+    viewMode=e.data.viewMode;hudMode=e.data.hudMode;if(validCamera(e.data.cameraMode))cameraMode=e.data.cameraMode;
+    try{localStorage.setItem('usr-real-linz-view-mode-v1',viewMode);localStorage.setItem('usr-real-linz-hud-mode-v1',hudMode);localStorage.setItem('usr-real-linz-camera-mode-v1',cameraMode)}catch(_){}
     sendViewPrefs();
   }
  });

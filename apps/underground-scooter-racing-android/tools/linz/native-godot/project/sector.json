@@ -1,0 +1,143 @@
+{
+  "origin": [
+    -5550,
+    0,
+    -5280
+  ],
+  "terrainBounds": {
+    "minX": -5759.3189999999995,
+    "maxX": -5349.3189999999995,
+    "minZ": -5482.349,
+    "maxZ": -5072.349
+  },
+  "spawn": [
+    -0.18299999999999272,
+    11.403838580322274,
+    -5.927999999999884
+  ],
+  "textured": 35,
+  "massing": 573,
+  "surfaceEvidence": [
+    {
+      "kind": "exact-mapped-polygons",
+      "triangleCount": 5510,
+      "clippedSqMetres": 19362.046674658894,
+      "preparedSourceStats": {
+        "sourceAreas": 101,
+        "renderAreas": 80,
+        "renderPolygons": 80,
+        "holes": 25,
+        "unknownMaterial": 21,
+        "invalid": 0,
+        "sourceSqMeters": 101179.956
+      }
+    },
+    {
+      "kind": "derived-explicit-width-buffers",
+      "triangleCount": 1253,
+      "clippedSqMetres": 1814.7098880321091,
+      "preparedSourceStats": {
+        "sourceAreas": 183,
+        "renderAreas": 183,
+        "renderPolygons": 183,
+        "holes": 25,
+        "unknownMaterial": 0,
+        "invalid": 0,
+        "sourceSqMeters": 302013.1158630002
+      }
+    }
+  ],
+  "monument": {
+    "sourceId": "Dreifaltigkeitssaeule_0",
+    "originalParts": 131,
+    "actualTriangles": 135296,
+    "sourceBounds": [
+      -5551.625,
+      11.841,
+      -5273.096,
+      -5540.045,
+      29.202,
+      -5260.666
+    ],
+    "localCenter": [
+      4.164999999999964,
+      11.841,
+      13.119000000000597
+    ],
+    "collisionBasis": "conservative projection of exact official source mesh; visual detail excluded from physics",
+    "localCollisionPolygon": [
+      [
+        -0.7650000000003274,
+        17.134000000000015
+      ],
+      [
+        2.0150000000003274,
+        19.22400000000016
+      ],
+      [
+        4.524999999999636,
+        19.333999999999833
+      ],
+      [
+        8.274999999999636,
+        17.644000000000233
+      ],
+      [
+        9.845000000000255,
+        15.524000000000342
+      ],
+      [
+        9.954999999999927,
+        12.024000000000342
+      ],
+      [
+        8.734999999999673,
+        9.703999999999724
+      ],
+      [
+        5.5349999999998545,
+        7.274000000000342
+      ],
+      [
+        3.2650000000003274,
+        6.904000000000451
+      ],
+      [
+        -0.005000000000109139,
+        8.554000000000087
+      ],
+      [
+        -1.2250000000003638,
+        10.644000000000233
+      ],
+      [
+        -1.625,
+        14.85400000000027
+      ]
+    ]
+  },
+  "meshes": 55,
+  "triangles": 181416,
+  "orthoCropSources": [
+    "basemap-level14-full-overview",
+    "5336-57-1",
+    "5336-57-2",
+    "5336-57-4",
+    "native-hauptplatz",
+    "native-taubenmarkt"
+  ],
+  "textureAtlases": 14,
+  "glbSha256": "8d895e43c639535fd41b2c96a03c7073d8293f8108f5a9700b713929c49b6be3",
+  "glbBytes": 20765812,
+  "collisionNodePolicy": {
+    "visualOnlyPrefixes": [
+      "surface_",
+      "monument_"
+    ],
+    "alwaysCollideHideNodes": [
+      "monument_collision"
+    ],
+    "otherMeshes": "legacy mesh triangles"
+  },
+  "groundAppearance": "registered genuine orthophoto base with generic CC0 normal/roughness/AO relief; do not claim exact street-level texture"
+}

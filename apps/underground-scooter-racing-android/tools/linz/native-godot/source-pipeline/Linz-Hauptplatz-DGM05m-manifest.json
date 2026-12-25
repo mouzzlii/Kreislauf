@@ -1,0 +1,57 @@
+{
+  "source": "Land Oberösterreich, DORIS — Digitales Geländemodell 0,5m (CC BY 4.0)",
+  "catalog": "https://www.data.gv.at/datasets/68cfe491-7cdf-4781-a1f1-603cd0738abd",
+  "sourceZip": "https://e-gov.ooe.gv.at/at.gv.ooe.intramapgem/dop/downloads/40101/40101_DGM_tif.zip",
+  "zipEntry": "G-T5336-57.tif",
+  "sourceSha256": "2c6420a8c16b6e28b5007065b2fe1abfc946a662c67274784315a283be3a7013",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "horizontalCRS": "EPSG:31255",
+  "verticalCRS": "EPSG:5778 (source catalog)",
+  "sourceGeoTransform": [
+    69999.75,
+    0.5,
+    0.0,
+    353000.25,
+    0.0,
+    -0.5
+  ],
+  "cropGeoTransform": [
+    70549.75,
+    0.5,
+    0.0,
+    352610.25,
+    0.0,
+    -0.5
+  ],
+  "origin": {
+    "E": 76309.319,
+    "N": 347127.651,
+    "H": 248
+  },
+  "cols": 821,
+  "rows": 821,
+  "sampleSpacingM": 0.5,
+  "firstSampleEN": [
+    70550.0,
+    352610.0
+  ],
+  "localBoundsXZ": {
+    "minX": -5759.3189999999995,
+    "maxX": -5349.3189999999995,
+    "minZ": -5482.349,
+    "maxZ": -5072.349
+  },
+  "validPixels": 674041,
+  "minAbsoluteM": 251.4158935546875,
+  "maxAbsoluteM": 271.6033020019531,
+  "sha256Float32LE": "f98f1267f2c351ee6c998de0b71e31669924b6a83b7c45c8a08562b9614eca9d",
+  "sha256Tif": "ca94fe983731136c3b5fdf56ce2a8c3c6cb8ba062cd2d7acc63ff3c063fd6344",
+  "status": "Exact source raster crop; no measured road-deck claim; prepared, NOT integrated into existing game.",
+  "comparisonTo10mAt1764IdenticalNodeCoords": {
+    "count": 1764,
+    "minDeltaM": -2.640106201171875,
+    "maxDeltaM": 1.58038330078125,
+    "medianDeltaM": -0.0059814453125,
+    "p95AbsoluteDeltaM": 0.26437072753906243
+  }
+}
